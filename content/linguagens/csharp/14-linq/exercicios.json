@@ -1,0 +1,334 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-linq-01",
+      "titulo": "Quadrados dos pares",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma linha com inteiros separados por espaço e imprima, numa linha, os **quadrados dos números pares**,",
+        "em ordem **crescente** — usando LINQ (`Where`, `Select`, `OrderBy`). Se não houver pares, imprima uma linha",
+        "vazia."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": "int[] v = Console.ReadLine().Split(' ').Select(int.Parse).ToArray();"
+      },
+      "testes": [
+        {
+          "entrada": "5 4 -2 7 10",
+          "saida": "4 16 100"
+        },
+        {
+          "entrada": "1 3 5",
+          "saida": ""
+        },
+        {
+          "entrada": "0 -6 6 2",
+          "saida": "0 4 36 36",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`v.Where(x => x % 2 == 0)` filtra os pares.",
+        "Encadeie: `.Select(x => x * x).OrderBy(x => x)` e imprima com `string.Join(\" \", …)`."
+      ],
+      "solucao": {
+        "csharp": [
+          "int[] v = Console.ReadLine().Split(' ').Select(int.Parse).ToArray();",
+          "var r = v.Where(x => x % 2 == 0).Select(x => x * x).OrderBy(x => x);",
+          "Console.WriteLine(string.Join(\" \", r));"
+        ]
+      }
+    },
+    {
+      "id": "cs-linq-02",
+      "titulo": "Estatísticas",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma linha com números reais separados por espaço e imprima, cada um numa linha e com 2 casas:",
+        "`min`, `max`, `media` e quantos ficaram **acima da média** — usando os métodos do LINQ.",
+        "",
+        "```",
+        "min 1.00",
+        "max 9.00",
+        "media 4.00",
+        "acima 1",
+        "```"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "1 2 9 4",
+          "saida": [
+            "min 1.00",
+            "max 9.00",
+            "media 4.00",
+            "acima 1"
+          ]
+        },
+        {
+          "entrada": "3.5",
+          "saida": [
+            "min 3.50",
+            "max 3.50",
+            "media 3.50",
+            "acima 0"
+          ],
+          "oculto": true
+        },
+        {
+          "entrada": "-1 -2.25 10 0.75",
+          "saida": [
+            "min -2.25",
+            "max 10.00",
+            "media 1.88",
+            "acima 1"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`v.Min()`, `v.Max()`, `v.Average()` e `v.Count(x => x > media)`."
+      ],
+      "solucao": {
+        "csharp": [
+          "double[] v = Console.ReadLine().Split(' ').Select(double.Parse).ToArray();",
+          "double media = v.Average();",
+          "Console.WriteLine($\"min {v.Min():F2}\");",
+          "Console.WriteLine($\"max {v.Max():F2}\");",
+          "Console.WriteLine($\"media {media:F2}\");",
+          "Console.WriteLine($\"acima {v.Count(x => x > media)}\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-linq-03",
+      "titulo": "Pódio",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Cada linha da entrada é `nome nota` (nota real). Imprima os **três primeiros** colocados no formato",
+        "`posicao. nome nota` (nota com 1 casa), ordenando por nota **decrescente** e, no empate, por nome em",
+        "ordem alfabética. Se houver menos de três alunos, imprima todos."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "ana 8.5",
+            "bia 9.0",
+            "caio 7.0",
+            "davi 9.0",
+            "eva 6.5"
+          ],
+          "saida": [
+            "1. bia 9.0",
+            "2. davi 9.0",
+            "3. ana 8.5"
+          ]
+        },
+        {
+          "entrada": "zeca 5",
+          "saida": "1. zeca 5.0"
+        },
+        {
+          "entrada": [
+            "d 7",
+            "c 7",
+            "b 7",
+            "a 6.9",
+            "e 7.1"
+          ],
+          "saida": [
+            "1. e 7.1",
+            "2. b 7.0",
+            "3. c 7.0"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`OrderByDescending(a => a.Nota).ThenBy(a => a.Nome).Take(3)`.",
+        "Uma tupla com nomes `(string Nome, double Nota)` evita criar uma classe só para isso."
+      ],
+      "solucao": {
+        "csharp": [
+          "var alunos = new List<(string Nome, double Nota)>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    alunos.Add((p[0], double.Parse(p[1])));",
+          "}",
+          "var podio = alunos.OrderByDescending(a => a.Nota).ThenBy(a => a.Nome, StringComparer.Ordinal).Take(3).ToList();",
+          "for (int i = 0; i < podio.Count; i++)",
+          "    Console.WriteLine($\"{i + 1}. {podio[i].Nome} {podio[i].Nota:F1}\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-linq-04",
+      "titulo": "Vendas por categoria",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Cada linha da entrada é uma venda: `produto categoria quantidade precoUnitario`. Usando `GroupBy`, imprima",
+        "para cada categoria `categoria: total (N vendas)`, com o total (soma de quantidade × preço) em 2 casas,",
+        "ordenando pelo **total decrescente** (empates: nome da categoria em ordem alfabética)."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "cafe bebida 2 12.50",
+            "pao padaria 10 0.80",
+            "suco bebida 1 9",
+            "bolo padaria 1 30"
+          ],
+          "saida": [
+            "padaria: 38.00 (2 vendas)",
+            "bebida: 34.00 (2 vendas)"
+          ]
+        },
+        {
+          "entrada": [
+            "a x 1 10",
+            "b y 2 5",
+            "c z 1 1",
+            "d z 1 0.5"
+          ],
+          "saida": [
+            "x: 10.00 (1 vendas)",
+            "y: 10.00 (1 vendas)",
+            "z: 1.50 (2 vendas)"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`GroupBy(v => v.Categoria)` e, para cada grupo `g`: `g.Key`, `g.Sum(v => v.Qtd * v.Preco)` e `g.Count()`.",
+        "Ordene o resultado do `Select` com `OrderByDescending(...).ThenBy(...)`."
+      ],
+      "solucao": {
+        "csharp": [
+          "var vendas = new List<(string Produto, string Categoria, int Qtd, decimal Preco)>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    vendas.Add((p[0], p[1], int.Parse(p[2]), decimal.Parse(p[3])));",
+          "}",
+          "var resumo = vendas",
+          "    .GroupBy(v => v.Categoria)",
+          "    .Select(g => (Categoria: g.Key, Total: g.Sum(v => v.Qtd * v.Preco), N: g.Count()))",
+          "    .OrderByDescending(x => x.Total)",
+          "    .ThenBy(x => x.Categoria, StringComparer.Ordinal);",
+          "foreach (var r in resumo)",
+          "    Console.WriteLine($\"{r.Categoria}: {r.Total:F2} ({r.N} vendas)\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-linq-05",
+      "titulo": "Relatório de produtos",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Declare `record Produto(string Nome, string Categoria, decimal Preco, int Estoque)`. A entrada tem um produto",
+        "por linha: `nome;categoria;preco;estoque` (separados por `;`).",
+        "",
+        "Usando LINQ, imprima:",
+        "1. `categorias: N` — quantas categorias diferentes existem;",
+        "2. para cada categoria, em ordem alfabética: `categoria | mais caro: NOME | media: X | estoque: Y`, em que",
+        "   `X` é o preço médio (2 casas) e `Y` a soma dos estoques;",
+        "3. `sem estoque: ...` — os nomes dos produtos com estoque 0, em ordem alfabética, separados por `, `",
+        "   (ou `nenhum`);",
+        "4. `valor total: X` — soma de preço × estoque de todos os produtos (2 casas).",
+        "",
+        "No \"mais caro\", em caso de empate fica o primeiro que aparece na entrada."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "teclado;perifericos;150.00;10",
+            "mouse;perifericos;80.00;0",
+            "monitor;video;900.00;3",
+            "placa;video;1500.00;0",
+            "cabo;acessorios;15.90;100"
+          ],
+          "saida": [
+            "categorias: 3",
+            "acessorios | mais caro: cabo | media: 15.90 | estoque: 100",
+            "perifericos | mais caro: teclado | media: 115.00 | estoque: 10",
+            "video | mais caro: placa | media: 1200.00 | estoque: 3",
+            "sem estoque: mouse, placa",
+            "valor total: 5790.00"
+          ]
+        },
+        {
+          "entrada": [
+            "a;x;10;1",
+            "b;x;10;2",
+            "c;y;0.99;0",
+            "d;y;5;0",
+            "e;x;3.33;3"
+          ],
+          "saida": [
+            "categorias: 2",
+            "x | mais caro: a | media: 7.78 | estoque: 6",
+            "y | mais caro: d | media: 3.00 | estoque: 0",
+            "sem estoque: c, d",
+            "valor total: 39.99"
+          ],
+          "oculto": true
+        },
+        {
+          "entrada": "unico;cat;1;1",
+          "saida": [
+            "categorias: 1",
+            "cat | mais caro: unico | media: 1.00 | estoque: 1",
+            "sem estoque: nenhum",
+            "valor total: 1.00"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`produtos.Select(p => p.Categoria).Distinct().Count()` conta as categorias.",
+        "Num grupo `g`: `g.MaxBy(p => p.Preco)` devolve o produto mais caro (o primeiro, se houver empate).",
+        "`produtos.Sum(p => p.Preco * p.Estoque)` dá o valor total."
+      ],
+      "solucao": {
+        "csharp": [
+          "var produtos = new List<Produto>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(';');",
+          "    produtos.Add(new Produto(p[0], p[1], decimal.Parse(p[2]), int.Parse(p[3])));",
+          "}",
+          "",
+          "Console.WriteLine($\"categorias: {produtos.Select(p => p.Categoria).Distinct().Count()}\");",
+          "foreach (var g in produtos.GroupBy(p => p.Categoria).OrderBy(g => g.Key, StringComparer.Ordinal))",
+          "{",
+          "    var maisCaro = g.MaxBy(p => p.Preco);",
+          "    Console.WriteLine($\"{g.Key} | mais caro: {maisCaro.Nome} | media: {g.Average(p => p.Preco):F2} | estoque: {g.Sum(p => p.Estoque)}\");",
+          "}",
+          "var semEstoque = produtos.Where(p => p.Estoque == 0).Select(p => p.Nome).OrderBy(n => n, StringComparer.Ordinal).ToList();",
+          "Console.WriteLine($\"sem estoque: {(semEstoque.Any() ? string.Join(\", \", semEstoque) : \"nenhum\")}\");",
+          "Console.WriteLine($\"valor total: {produtos.Sum(p => p.Preco * p.Estoque):F2}\");",
+          "",
+          "record Produto(string Nome, string Categoria, decimal Preco, int Estoque);"
+        ]
+      }
+    }
+  ]
+}

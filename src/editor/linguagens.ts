@@ -1,0 +1,76 @@
+// Linguagens do realce (editor e código estático). Python usa a gramática Lezer oficial; C, C++ e C#
+// usam o modo "clike" do @codemirror/legacy-modes (tokenizador simples, sem árvore sintática): não
+// existe pacote oficial de C# para o CodeMirror 6, e o realce por tokens basta para colorir e indentar.
+import { pythonLanguage } from '@codemirror/lang-python';
+import { StreamLanguage, type Language } from '@codemirror/language';
+import { c, clike, cpp } from '@codemirror/legacy-modes/mode/clike';
+
+const palavras = (s: string) => Object.fromEntries(s.split(' ').map((p) => [p, true]));
+
+/** O pedaço do StringStream/estado do clike que o gancho de strings verbatim usa. */
+interface Fluxo { next(): string | void; eat(c: string): string | void; eatWhile(r: RegExp): boolean }
+interface EstadoClike { tokenize: ((s: Fluxo, st: EstadoClike) => string) | null }
+
+/**
+ * Mesmo C# do clike, com as palavras-chave novas (C# 7–12: nameof, when, with, is not/and/or…) e os
+ * tipos da biblioteca que aparecem no conteúdo (List, Dictionary, Console…) coloridos como tipos.
+ */
+// defKeywords e typeFirstDefinitions existem no clike, mas faltam no .d.ts do pacote.
+const csharpModo = clike({
+  name: 'csharp',
+  keywords: palavras(
+    'abstract as async await base break case catch checked class const continue default delegate do else enum ' +
+    'event explicit extern finally fixed for foreach goto if implicit in init interface internal is lock namespace ' +
+    'new operator out override params private protected public readonly record ref required return sealed sizeof ' +
+    'stackalloc static struct switch this throw try typeof unchecked unsafe using virtual void volatile while add ' +
+    'alias ascending descending dynamic from get global group into join let orderby partial remove select set ' +
+    'value var yield nameof when with not and or file scoped where',
+  ),
+  types: palavras(
+    'bool byte char decimal double short int long object sbyte float string ushort uint ulong nint nuint ' +
+    'Action Func Boolean Byte Char DateTime Decimal Double Guid Int16 Int32 Int64 Object Single String Task TimeSpan ' +
+    'Console Math Convert Array List Dictionary HashSet SortedSet SortedDictionary Queue Stack LinkedList ' +
+    'PriorityQueue IEnumerable IList ICollection IDictionary IComparable IComparer IEquatable Enumerable ' +
+    'StringBuilder Exception ArgumentException ArgumentOutOfRangeException ArgumentNullException ' +
+    'InvalidOperationException FormatException OverflowException DivideByZeroException NullReferenceException ' +
+    'IndexOutOfRangeException KeyNotFoundException NotImplementedException KeyValuePair Tuple Random Environment',
+  ),
+  blockKeywords: palavras('catch class do else finally for foreach if struct switch try while'),
+  defKeywords: palavras('class interface namespace record struct var enum'),
+  typeFirstDefinitions: true,
+  atoms: palavras('true false null'),
+  hooks: {
+    // Strings verbatim (@"c:\pasta") e atributos.
+    '@': (stream: Fluxo, state: EstadoClike) => {
+      if (stream.eat('"')) {
+        state.tokenize = (s, st) => {
+          let ch;
+          while ((ch = s.next()) != null) {
+            if (ch === '"' && !s.eat('"')) { st.tokenize = null; break; }
+          }
+          return 'string';
+        };
+        return state.tokenize(stream, state);
+      }
+      stream.eatWhile(/[\w$_]/);
+      return 'meta';
+    },
+  },
+} as Parameters<typeof clike>[0]);
+
+export const csharpLanguage = StreamLanguage.define(csharpModo);
+export const cLanguage = StreamLanguage.define(c);
+export const cppLanguage = StreamLanguage.define(cpp);
+
+/** Nome da cerca de código (```csharp, ```cs, ```c…) ou do runner -> linguagem do realce. */
+export const LINGUAGENS_REALCE: Record<string, Language> = {
+  python: pythonLanguage,
+  py: pythonLanguage,
+  csharp: csharpLanguage,
+  cs: csharpLanguage,
+  'c#': csharpLanguage,
+  c: cLanguage,
+  h: cLanguage,
+  cpp: cppLanguage,
+  'c++': cppLanguage,
+};

@@ -1,0 +1,377 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-col-01",
+      "titulo": "Frequência de palavras",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um texto (várias linhas, até o fim da entrada; palavras separadas por espaços) e conte quantas vezes",
+        "cada palavra aparece, **ignorando maiúsculas**. Imprima `palavra: vezes` em **ordem alfabética**."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "var contagem = new SortedDictionary<string, int>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "o rato roeu",
+            "a roupa do Rei de Roma O RATO"
+          ],
+          "saida": [
+            "a: 1",
+            "de: 1",
+            "do: 1",
+            "o: 2",
+            "rato: 2",
+            "rei: 1",
+            "roeu: 1",
+            "roma: 1",
+            "roupa: 1"
+          ]
+        },
+        {
+          "entrada": [
+            "um  dois   um",
+            "DOIS Um"
+          ],
+          "saida": [
+            "dois: 2",
+            "um: 3"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O `SortedDictionary` já mantém as chaves em ordem alfabética.",
+        "`contagem[p] = contagem.GetValueOrDefault(p) + 1;` conta sem precisar testar se a chave existe."
+      ],
+      "solucao": {
+        "csharp": [
+          "var contagem = new SortedDictionary<string, int>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    foreach (string p in linha.ToLower().Split(' ', StringSplitOptions.RemoveEmptyEntries))",
+          "    {",
+          "        contagem[p] = contagem.GetValueOrDefault(p) + 1;",
+          "    }",
+          "}",
+          "foreach (var (palavra, vezes) in contagem)",
+          "{",
+          "    Console.WriteLine($\"{palavra}: {vezes}\");",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-col-02",
+      "titulo": "Primeiro repetido",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma linha com inteiros separados por espaço e imprima o **primeiro** número que aparece pela segunda",
+        "vez (na ordem de leitura). Se nenhum se repetir, imprima `nenhum`.",
+        "",
+        "Exemplo: em `4 2 7 2 4`, o primeiro a se repetir é o `2` (a segunda ocorrência do 2 vem antes da do 4)."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "4 2 7 2 4",
+          "saida": "2"
+        },
+        {
+          "entrada": "1 2 3",
+          "saida": "nenhum"
+        },
+        {
+          "entrada": "5 5",
+          "saida": "5",
+          "oculto": true
+        },
+        {
+          "entrada": "-1 3 9 -7 3 -1",
+          "saida": "3",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`HashSet<int>.Add` devolve `false` quando o número já estava no conjunto."
+      ],
+      "solucao": {
+        "csharp": [
+          "var vistos = new HashSet<int>();",
+          "string resposta = \"nenhum\";",
+          "foreach (string s in Console.ReadLine().Split(' '))",
+          "{",
+          "    int x = int.Parse(s);",
+          "    if (!vistos.Add(x))",
+          "    {",
+          "        resposta = x.ToString();",
+          "        break;",
+          "    }",
+          "}",
+          "Console.WriteLine(resposta);"
+        ]
+      }
+    },
+    {
+      "id": "cs-col-03",
+      "titulo": "Fila do banco",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Simule uma fila de atendimento. Cada linha da entrada é um comando:",
+        "- `chega NOME`: a pessoa entra no fim da fila;",
+        "- `atende`: imprime `atendendo NOME` (o primeiro da fila) ou `fila vazia`;",
+        "- `prox`: imprime quem é o próximo, sem tirar da fila (ou `fila vazia`).",
+        "",
+        "No fim, imprima `restam: N` e, se houver alguém, os nomes de quem ficou, na ordem, separados por espaço,",
+        "na linha seguinte."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "chega Ana",
+            "chega Bia",
+            "prox",
+            "atende",
+            "chega Caio",
+            "atende"
+          ],
+          "saida": [
+            "Ana",
+            "atendendo Ana",
+            "atendendo Bia",
+            "restam: 1",
+            "Caio"
+          ]
+        },
+        {
+          "entrada": [
+            "atende",
+            "prox"
+          ],
+          "saida": [
+            "fila vazia",
+            "fila vazia",
+            "restam: 0"
+          ]
+        },
+        {
+          "entrada": [
+            "chega A",
+            "chega B",
+            "chega C",
+            "atende",
+            "chega D",
+            "prox"
+          ],
+          "saida": [
+            "atendendo A",
+            "B",
+            "restam: 3",
+            "B C D"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`Queue<string>`: `Enqueue` no fim, `Dequeue` tira do começo e `Peek` só olha o começo.",
+        "Percorrer uma `Queue` com `foreach` (ou `string.Join`) visita os elementos do primeiro ao último sem tirá-los."
+      ],
+      "solucao": {
+        "csharp": [
+          "var fila = new Queue<string>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    switch (p[0])",
+          "    {",
+          "        case \"chega\":",
+          "            fila.Enqueue(p[1]);",
+          "            break;",
+          "        case \"atende\":",
+          "            Console.WriteLine(fila.Count > 0 ? $\"atendendo {fila.Dequeue()}\" : \"fila vazia\");",
+          "            break;",
+          "        case \"prox\":",
+          "            Console.WriteLine(fila.Count > 0 ? fila.Peek() : \"fila vazia\");",
+          "            break;",
+          "    }",
+          "}",
+          "Console.WriteLine($\"restam: {fila.Count}\");",
+          "if (fila.Count > 0) Console.WriteLine(string.Join(\" \", fila));"
+        ]
+      }
+    },
+    {
+      "id": "cs-col-04",
+      "titulo": "Parênteses balanceados",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Cada linha da entrada é uma expressão com `()`, `[]`, `{}` e outros caracteres. Imprima `ok` se todos os",
+        "delimitadores estiverem balanceados e corretamente aninhados, e `erro` caso contrário.",
+        "",
+        "Exemplos: `{a[b(c)]}` → `ok`; `(]` → `erro`; `((x)` → `erro`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "{a[b(c)]}",
+            "(]",
+            "((x)"
+          ],
+          "saida": [
+            "ok",
+            "erro",
+            "erro"
+          ]
+        },
+        {
+          "entrada": [
+            "sem nada",
+            ")(",
+            "{[()()]}[]",
+            "[(])",
+            "(((((((((())))))))))",
+            "}"
+          ],
+          "saida": [
+            "ok",
+            "erro",
+            "ok",
+            "erro",
+            "ok",
+            "erro"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Empilhe cada abertura; ao ver um fechamento, o topo da pilha precisa ser a abertura correspondente.",
+        "No fim, a pilha precisa estar vazia (senão sobrou alguém aberto)."
+      ],
+      "solucao": {
+        "csharp": [
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    Console.WriteLine(Balanceada(linha) ? \"ok\" : \"erro\");",
+          "}",
+          "",
+          "static bool Balanceada(string s)",
+          "{",
+          "    var pilha = new Stack<char>();",
+          "    var par = new Dictionary<char, char> { [')'] = '(', [']'] = '[', ['}'] = '{' };",
+          "    foreach (char c in s)",
+          "    {",
+          "        if (c == '(' || c == '[' || c == '{') pilha.Push(c);",
+          "        else if (par.ContainsKey(c))",
+          "        {",
+          "            if (pilha.Count == 0 || pilha.Pop() != par[c]) return false;",
+          "        }",
+          "    }",
+          "    return pilha.Count == 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-col-05",
+      "titulo": "Grupos de anagramas",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia palavras (uma por linha, só letras minúsculas) e agrupe as que são **anagramas** entre si (mesmas",
+        "letras, em outra ordem). Imprima um grupo por linha, com as palavras em ordem alfabética separadas por",
+        "espaço; ordene os grupos pela **primeira palavra** de cada um. Palavras repetidas aparecem uma vez só.",
+        "",
+        "Exemplo:",
+        "```",
+        "amor             amor ramo roma",
+        "roma        →    lata",
+        "lata             pato topa",
+        "ramo",
+        "topa",
+        "pato",
+        "```",
+        "Use um `Dictionary<string, SortedSet<string>>` cuja chave é a palavra com as letras ordenadas."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "amor",
+            "roma",
+            "lata",
+            "ramo",
+            "topa",
+            "pato"
+          ],
+          "saida": [
+            "amor ramo roma",
+            "lata",
+            "pato topa"
+          ]
+        },
+        {
+          "entrada": [
+            "abc",
+            "cab",
+            "z",
+            "bca",
+            "abc",
+            "ba",
+            "ab"
+          ],
+          "saida": [
+            "ab ba",
+            "abc bca cab",
+            "z"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Duas palavras são anagramas se, ordenando as letras, ficam iguais: `char[] l = p.ToCharArray(); Array.Sort(l); new string(l)`.",
+        "O `SortedSet` já ignora repetidas e mantém a ordem alfabética dentro de cada grupo.",
+        "Para ordenar os grupos, monte uma `List<string>` com cada grupo já em texto e chame `Sort()`."
+      ],
+      "solucao": {
+        "csharp": [
+          "var grupos = new Dictionary<string, SortedSet<string>>();",
+          "string palavra;",
+          "while ((palavra = Console.ReadLine()) != null)",
+          "{",
+          "    char[] letras = palavra.ToCharArray();",
+          "    Array.Sort(letras);",
+          "    string chave = new string(letras);",
+          "    if (!grupos.ContainsKey(chave)) grupos[chave] = new SortedSet<string>();",
+          "    grupos[chave].Add(palavra);",
+          "}",
+          "var linhas = new List<string>();",
+          "foreach (var g in grupos.Values) linhas.Add(string.Join(\" \", g));",
+          "linhas.Sort(string.CompareOrdinal);",
+          "foreach (string l in linhas) Console.WriteLine(l);"
+        ]
+      }
+    }
+  ]
+}

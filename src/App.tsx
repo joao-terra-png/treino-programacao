@@ -23,6 +23,7 @@ export function App() {
           <nav>
             <NavLink to="/" end>Início</NavLink>
             <NavLink to="/trilha/python">Python</NavLink>
+            <NavLink to="/trilha/csharp">C#</NavLink>
             <NavLink to="/laboratorio">Runners</NavLink>
             <SeletorTema />
           </nav>

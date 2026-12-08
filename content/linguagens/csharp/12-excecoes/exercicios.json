@@ -1,0 +1,506 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-exc-01",
+      "titulo": "Divisão segura",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Cada linha da entrada tem dois valores `a b`. Para cada uma, imprima o resultado da **divisão inteira**",
+        "`a / b` ou, usando `try`/`catch`:",
+        "- `erro: divisao por zero` se `b` for 0;",
+        "- `erro: entrada invalida` se algum dos valores não for um inteiro."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    int a = int.Parse(p[0]);",
+          "    int b = int.Parse(p[1]);",
+          "    Console.WriteLine(a / b);",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "10 3",
+            "7 0",
+            "x 2"
+          ],
+          "saida": [
+            "3",
+            "erro: divisao por zero",
+            "erro: entrada invalida"
+          ]
+        },
+        {
+          "entrada": [
+            "-9 2",
+            "0 0",
+            "5 2.5",
+            "100 -10"
+          ],
+          "saida": [
+            "-4",
+            "erro: divisao por zero",
+            "erro: entrada invalida",
+            "-10"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Envolva o corpo do laço num `try` e acrescente um `catch` para cada tipo de exceção.",
+        "`int.Parse(\"x\")` lança `FormatException`; `a / 0` lança `DivideByZeroException`."
+      ],
+      "solucao": {
+        "csharp": [
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    try",
+          "    {",
+          "        string[] p = linha.Split(' ');",
+          "        int a = int.Parse(p[0]);",
+          "        int b = int.Parse(p[1]);",
+          "        Console.WriteLine(a / b);",
+          "    }",
+          "    catch (DivideByZeroException)",
+          "    {",
+          "        Console.WriteLine(\"erro: divisao por zero\");",
+          "    }",
+          "    catch (FormatException)",
+          "    {",
+          "        Console.WriteLine(\"erro: entrada invalida\");",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-exc-02",
+      "titulo": "Idade validada",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Complete o método `ValidarIdade(int idade)`: ele deve lançar `ArgumentOutOfRangeException` quando a idade",
+        "for menor que 0 ou maior que 150. O programa lê várias idades e, para cada uma, imprime `ok` ou",
+        "`idade invalida: X`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    int idade = int.Parse(linha);",
+          "    try",
+          "    {",
+          "        ValidarIdade(idade);",
+          "        Console.WriteLine(\"ok\");",
+          "    }",
+          "    catch (ArgumentOutOfRangeException)",
+          "    {",
+          "        Console.WriteLine($\"idade invalida: {idade}\");",
+          "    }",
+          "}",
+          "",
+          "static void ValidarIdade(int idade)",
+          "{",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "20",
+            "-1",
+            "151"
+          ],
+          "saida": [
+            "ok",
+            "idade invalida: -1",
+            "idade invalida: 151"
+          ]
+        },
+        {
+          "entrada": [
+            "0",
+            "150",
+            "1000"
+          ],
+          "saida": [
+            "ok",
+            "ok",
+            "idade invalida: 1000"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`throw new ArgumentOutOfRangeException(nameof(idade));`"
+      ],
+      "solucao": {
+        "csharp": [
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    int idade = int.Parse(linha);",
+          "    try",
+          "    {",
+          "        ValidarIdade(idade);",
+          "        Console.WriteLine(\"ok\");",
+          "    }",
+          "    catch (ArgumentOutOfRangeException)",
+          "    {",
+          "        Console.WriteLine($\"idade invalida: {idade}\");",
+          "    }",
+          "}",
+          "",
+          "static void ValidarIdade(int idade)",
+          "{",
+          "    if (idade < 0 || idade > 150)",
+          "        throw new ArgumentOutOfRangeException(nameof(idade));",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-exc-03",
+      "titulo": "Consultas no vetor",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A primeira linha tem os elementos de um vetor de inteiros. Cada linha seguinte é uma consulta com um",
+        "**índice**. Para cada consulta, imprima o elemento ou:",
+        "- `indice fora do vetor` se o índice não existir;",
+        "- `consulta invalida` se a linha não for um inteiro.",
+        "",
+        "Trate os erros com `try`/`catch` (sem testar o índice com `if`)."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "10 20 30",
+            "0",
+            "2",
+            "3",
+            "-1",
+            "um"
+          ],
+          "saida": [
+            "10",
+            "30",
+            "indice fora do vetor",
+            "indice fora do vetor",
+            "consulta invalida"
+          ]
+        },
+        {
+          "entrada": [
+            "5",
+            "0",
+            "",
+            "1",
+            "1.0"
+          ],
+          "saida": [
+            "5",
+            "consulta invalida",
+            "indice fora do vetor",
+            "consulta invalida"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`v[int.Parse(linha)]` pode lançar duas exceções diferentes: trate cada uma no seu `catch`."
+      ],
+      "solucao": {
+        "csharp": [
+          "int[] v = Array.ConvertAll(Console.ReadLine().Split(' '), int.Parse);",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    try",
+          "    {",
+          "        Console.WriteLine(v[int.Parse(linha)]);",
+          "    }",
+          "    catch (IndexOutOfRangeException)",
+          "    {",
+          "        Console.WriteLine(\"indice fora do vetor\");",
+          "    }",
+          "    catch (FormatException)",
+          "    {",
+          "        Console.WriteLine(\"consulta invalida\");",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-exc-04",
+      "titulo": "Saldo insuficiente",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a exceção `SaldoInsuficienteException` (derivada de `Exception`) com a propriedade `Faltam`",
+        "(`decimal`), e a classe `Conta` com `Depositar(v)` e `Sacar(v)`: se não houver saldo, `Sacar` lança a",
+        "exceção (sem alterar o saldo); valores ≤ 0 em qualquer operação lançam `ArgumentException`.",
+        "",
+        "Cada linha da entrada é `D valor` ou `S valor`. Para cada operação com problema, imprima:",
+        "- `faltam X` (2 casas) quando o saldo não for suficiente;",
+        "- `valor invalido` quando o valor for ≤ 0.",
+        "",
+        "No fim, imprima `saldo X` (2 casas)."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "D 100",
+            "S 30",
+            "S 100",
+            "D -5"
+          ],
+          "saida": [
+            "faltam 30.00",
+            "valor invalido",
+            "saldo 70.00"
+          ]
+        },
+        {
+          "entrada": [
+            "S 0.01",
+            "D 0",
+            "S 0",
+            "D 10.5",
+            "S 10.50"
+          ],
+          "saida": [
+            "faltam 0.01",
+            "valor invalido",
+            "valor invalido",
+            "saldo 0.00"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`class SaldoInsuficienteException : Exception` com um construtor que recebe o valor que falta e chama `: base(mensagem)`.",
+        "A ordem dos `catch` importa se uma exceção derivar da outra; aqui as duas são independentes."
+      ],
+      "solucao": {
+        "csharp": [
+          "var conta = new Conta();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    decimal v = decimal.Parse(p[1]);",
+          "    try",
+          "    {",
+          "        if (p[0] == \"D\") conta.Depositar(v);",
+          "        else conta.Sacar(v);",
+          "    }",
+          "    catch (SaldoInsuficienteException e)",
+          "    {",
+          "        Console.WriteLine($\"faltam {e.Faltam:F2}\");",
+          "    }",
+          "    catch (ArgumentException)",
+          "    {",
+          "        Console.WriteLine(\"valor invalido\");",
+          "    }",
+          "}",
+          "Console.WriteLine($\"saldo {conta.Saldo:F2}\");",
+          "",
+          "class SaldoInsuficienteException : Exception",
+          "{",
+          "    public decimal Faltam { get; }",
+          "    public SaldoInsuficienteException(decimal faltam) : base($\"faltam {faltam}\") => Faltam = faltam;",
+          "}",
+          "",
+          "class Conta",
+          "{",
+          "    public decimal Saldo { get; private set; }",
+          "",
+          "    public void Depositar(decimal v)",
+          "    {",
+          "        if (v <= 0) throw new ArgumentException(\"valor invalido\");",
+          "        Saldo += v;",
+          "    }",
+          "",
+          "    public void Sacar(decimal v)",
+          "    {",
+          "        if (v <= 0) throw new ArgumentException(\"valor invalido\");",
+          "        if (v > Saldo) throw new SaldoInsuficienteException(v - Saldo);",
+          "        Saldo -= v;",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-exc-05",
+      "titulo": "Máquina de pilha",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Simule uma pilha de inteiros que recebe comandos, um por linha:",
+        "- `push n`: empilha `n`;",
+        "- `pop`: desempilha e imprime o topo;",
+        "- `add` / `mul`: desempilha dois valores e empilha a soma / o produto;",
+        "- `dup`: duplica o topo.",
+        "",
+        "Os erros **não** podem parar o programa. Imprima `erro: <mensagem>` e siga para o próximo comando, sem",
+        "alterar a pilha (um `add` com um só elemento deixa a pilha como estava):",
+        "- pilha sem elementos suficientes → `erro: pilha vazia`;",
+        "- comando desconhecido → `erro: comando desconhecido`;",
+        "- `push` sem número válido → `erro: numero invalido`;",
+        "- resultado que não cabe em `int` → `erro: overflow` (use `checked`).",
+        "",
+        "No fim, imprima o conteúdo da pilha, da base para o topo, separado por espaço (ou `vazia`).",
+        "Organize lançando exceções (`InvalidOperationException`, etc.) numa classe `Maquina` e tratando no laço principal."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "push 3",
+            "push 4",
+            "add",
+            "dup",
+            "mul",
+            "pop",
+            "pop"
+          ],
+          "saida": [
+            "49",
+            "erro: pilha vazia",
+            "vazia"
+          ]
+        },
+        {
+          "entrada": [
+            "push 2",
+            "add",
+            "push x",
+            "sub",
+            "push 5"
+          ],
+          "saida": [
+            "erro: pilha vazia",
+            "erro: numero invalido",
+            "erro: comando desconhecido",
+            "2 5"
+          ]
+        },
+        {
+          "entrada": [
+            "push 2147483647",
+            "push 1",
+            "add",
+            "pop",
+            "push 65536",
+            "dup",
+            "mul",
+            "push",
+            "dup",
+            "add"
+          ],
+          "saida": [
+            "erro: overflow",
+            "1",
+            "erro: overflow",
+            "erro: numero invalido",
+            "2147483647 65536 131072"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Antes de desempilhar, confira se há elementos suficientes e lance `InvalidOperationException` se não houver.",
+        "Calcule o resultado **antes** de remover os operandos: se `checked(a * b)` estourar, a pilha continua intacta.",
+        "`int.Parse` já lança `FormatException` com texto inválido; para o `push` sem número, lance você mesmo."
+      ],
+      "solucao": {
+        "csharp": [
+          "var m = new Maquina();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    try",
+          "    {",
+          "        m.Executar(linha);",
+          "    }",
+          "    catch (InvalidOperationException) { Console.WriteLine(\"erro: pilha vazia\"); }",
+          "    catch (FormatException) { Console.WriteLine(\"erro: numero invalido\"); }",
+          "    catch (OverflowException) { Console.WriteLine(\"erro: overflow\"); }",
+          "    catch (ArgumentException) { Console.WriteLine(\"erro: comando desconhecido\"); }",
+          "}",
+          "Console.WriteLine(m.Conteudo());",
+          "",
+          "class Maquina",
+          "{",
+          "    private readonly List<int> pilha = new();",
+          "",
+          "    private void Exigir(int n)",
+          "    {",
+          "        if (pilha.Count < n) throw new InvalidOperationException();",
+          "    }",
+          "",
+          "    private int Pop()",
+          "    {",
+          "        int x = pilha[^1];",
+          "        pilha.RemoveAt(pilha.Count - 1);",
+          "        return x;",
+          "    }",
+          "",
+          "    public void Executar(string comando)",
+          "    {",
+          "        string[] p = comando.Split(' ');",
+          "        switch (p[0])",
+          "        {",
+          "            case \"push\":",
+          "                if (p.Length < 2) throw new FormatException();",
+          "                pilha.Add(int.Parse(p[1]));",
+          "                break;",
+          "            case \"pop\":",
+          "                Exigir(1);",
+          "                Console.WriteLine(Pop());",
+          "                break;",
+          "            case \"dup\":",
+          "                Exigir(1);",
+          "                pilha.Add(pilha[^1]);",
+          "                break;",
+          "            case \"add\":",
+          "            case \"mul\":",
+          "                Exigir(2);",
+          "                int b = pilha[^1], a = pilha[^2];",
+          "                int r = checked(p[0] == \"add\" ? a + b : a * b);",
+          "                Pop();",
+          "                Pop();",
+          "                pilha.Add(r);",
+          "                break;",
+          "            default:",
+          "                throw new ArgumentException();",
+          "        }",
+          "    }",
+          "",
+          "    public string Conteudo() => pilha.Count == 0 ? \"vazia\" : string.Join(\" \", pilha);",
+          "}"
+        ]
+      }
+    }
+  ]
+}

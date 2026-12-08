@@ -1,0 +1,316 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-var-01",
+      "titulo": "Olá, variáveis",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Declare três variáveis com os valores abaixo, usando o tipo mais adequado para cada uma, e imprima",
+        "uma frase com elas **exatamente** neste formato:",
+        "",
+        "```",
+        "Ana tem 20 anos e 1.68 m de altura.",
+        "```",
+        "",
+        "- nome: `Ana`",
+        "- idade: `20`",
+        "- altura: `1.68`"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "// Declare as variáveis aqui",
+          "",
+          "Console.WriteLine(\"...\");"
+        ]
+      },
+      "testes": [
+        {
+          "saida": "Ana tem 20 anos e 1.68 m de altura."
+        }
+      ],
+      "dicas": [
+        "`string` para texto, `int` para a idade e `double` para a altura.",
+        "Use uma string interpolada: `$\"{nome} tem {idade} anos...\"`."
+      ],
+      "solucao": {
+        "csharp": [
+          "string nome = \"Ana\";",
+          "int idade = 20;",
+          "double altura = 1.68;",
+          "Console.WriteLine($\"{nome} tem {idade} anos e {altura} m de altura.\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-var-02",
+      "titulo": "Quociente e resto",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia dois inteiros `a` e `b` (um por linha) e imprima, em linhas separadas, o **quociente inteiro**",
+        "e o **resto** da divisão de `a` por `b`.",
+        "",
+        "Para ler um inteiro: `int a = int.Parse(Console.ReadLine());`"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "int a = int.Parse(Console.ReadLine());",
+          "int b = int.Parse(Console.ReadLine());"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "17",
+            "5"
+          ],
+          "saida": [
+            "3",
+            "2"
+          ]
+        },
+        {
+          "entrada": [
+            "3",
+            "10"
+          ],
+          "saida": [
+            "0",
+            "3"
+          ]
+        },
+        {
+          "entrada": [
+            "100",
+            "7"
+          ],
+          "saida": [
+            "14",
+            "2"
+          ],
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "42",
+            "6"
+          ],
+          "saida": [
+            "7",
+            "0"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Entre dois `int`, o operador `/` já faz divisão inteira.",
+        "O resto é o operador `%`."
+      ],
+      "solucao": {
+        "csharp": [
+          "int a = int.Parse(Console.ReadLine());",
+          "int b = int.Parse(Console.ReadLine());",
+          "Console.WriteLine(a / b);",
+          "Console.WriteLine(a % b);"
+        ]
+      }
+    },
+    {
+      "id": "cs-var-03",
+      "titulo": "Média com casas decimais",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia três notas **inteiras** (uma por linha) e imprima a média com **duas casas decimais**.",
+        "",
+        "Para formatar: `media.ToString(\"F2\")` ou `$\"{media:F2}\"`.",
+        "",
+        "Cuidado com a divisão inteira!"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "int n1 = int.Parse(Console.ReadLine());",
+          "int n2 = int.Parse(Console.ReadLine());",
+          "int n3 = int.Parse(Console.ReadLine());",
+          "double media = (n1 + n2 + n3) / 3;",
+          "Console.WriteLine($\"{media:F2}\");"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "7",
+            "8",
+            "10"
+          ],
+          "saida": "8.33"
+        },
+        {
+          "entrada": [
+            "5",
+            "5",
+            "6"
+          ],
+          "saida": "5.33"
+        },
+        {
+          "entrada": [
+            "10",
+            "10",
+            "10"
+          ],
+          "saida": "10.00",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "0",
+            "1",
+            "1"
+          ],
+          "saida": "0.67",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O código inicial calcula a soma entre `int` e divide por `3`, outro `int`: o resultado é truncado antes de virar `double`.",
+        "Divida por `3.0` (ou faça um cast: `(double)(n1 + n2 + n3) / 3`)."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n1 = int.Parse(Console.ReadLine());",
+          "int n2 = int.Parse(Console.ReadLine());",
+          "int n3 = int.Parse(Console.ReadLine());",
+          "double media = (n1 + n2 + n3) / 3.0;",
+          "Console.WriteLine($\"{media:F2}\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-var-04",
+      "titulo": "Segundos em horas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um número inteiro de segundos e mostre quanto tempo isso dá no formato `H:MM:SS`",
+        "(horas sem zeros à esquerda; minutos e segundos sempre com dois dígitos).",
+        "",
+        "Exemplo: `3725` segundos → `1:02:05`.",
+        "",
+        "Dica de formatação: `$\"{m:D2}\"` imprime um inteiro com pelo menos 2 dígitos."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "3725",
+          "saida": "1:02:05"
+        },
+        {
+          "entrada": "59",
+          "saida": "0:00:59"
+        },
+        {
+          "entrada": "86399",
+          "saida": "23:59:59",
+          "oculto": true
+        },
+        {
+          "entrada": "360000",
+          "saida": "100:00:00",
+          "oculto": true
+        },
+        {
+          "entrada": "3600",
+          "saida": "1:00:00",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Horas: `total / 3600`. O que sobra (`total % 3600`) ainda precisa ser dividido em minutos e segundos.",
+        "Minutos: `total % 3600 / 60`; segundos: `total % 60`."
+      ],
+      "solucao": {
+        "csharp": [
+          "int total = int.Parse(Console.ReadLine());",
+          "int h = total / 3600;",
+          "int m = total % 3600 / 60;",
+          "int s = total % 60;",
+          "Console.WriteLine($\"{h}:{m:D2}:{s:D2}\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-var-05",
+      "titulo": "Fatorial sem estouro",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia um inteiro `n` (0 ≤ n ≤ 20) e imprima `n!` (o fatorial de `n`).",
+        "",
+        "O valor de `20!` passa de 2 bilhões — escolha o tipo da variável com cuidado.",
+        "(Ainda não estudamos laços? Tudo bem: este exercício também pode ser resolvido com um `for`, que",
+        "você verá no tópico 4. Se quiser, volte a ele depois.)"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "int fat = 1;",
+          "for (int i = 2; i <= n; i++)",
+          "{",
+          "    fat *= i;",
+          "}",
+          "Console.WriteLine(fat);"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "5",
+          "saida": "120"
+        },
+        {
+          "entrada": "0",
+          "saida": "1"
+        },
+        {
+          "entrada": "13",
+          "saida": "6227020800"
+        },
+        {
+          "entrada": "20",
+          "saida": "2432902008176640000",
+          "oculto": true
+        },
+        {
+          "entrada": "17",
+          "saida": "355687428096000",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O código inicial está quase certo: rode com `n = 13` e compare com a resposta esperada.",
+        "`int` estoura em 2 147 483 647. Troque o tipo de `fat` para `long` (64 bits)."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "long fat = 1;",
+          "for (int i = 2; i <= n; i++)",
+          "{",
+          "    fat *= i;",
+          "}",
+          "Console.WriteLine(fat);"
+        ]
+      }
+    }
+  ]
+}

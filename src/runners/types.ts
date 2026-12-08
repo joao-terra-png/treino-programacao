@@ -58,7 +58,8 @@ export type FromWorker =
   | { type: 'running'; id: number; compileMs?: number }
   /** Pedaço de saída enviado durante a execução (para mostrar o que saiu antes de um timeout). */
   | { type: 'output'; id: number; stream: 'stdout' | 'stderr'; text: string }
-  | { type: 'result'; id: number; result: RunResult };
+  /** reiniciar: o runtime morreu (ex.: pilha estourada no .NET) e o worker precisa ser recriado. */
+  | { type: 'result'; id: number; result: RunResult; reiniciar?: boolean };
 
 /** Limite de saída guardada por execução (evita travar a página com print em laço infinito). */
 export const OUTPUT_LIMIT = 1 << 20;

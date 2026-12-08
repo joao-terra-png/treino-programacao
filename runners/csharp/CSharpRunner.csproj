@@ -17,8 +17,14 @@
     <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
     <!-- Só recursos em português (os satélites do Roslyn ainda não chegam ao publish: ver PROGRESSO.md). -->
     <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
-    <!-- Sem trimming: o código do aluno pode chamar qualquer API da BCL, e o Roslyn usa reflexão. -->
-    <PublishTrimmed>false</PublishTrimmed>
+    <!--
+      Trimming só do framework (TrimMode=partial: o Roslyn, que não é marcado como "trimmable", fica inteiro)
+      e sem cortar nada dos assemblies que o código do aluno pode usar (TrimmerRootAssembly, mais abaixo).
+      O resto do framework (Xml, Data, Net, Cryptography…) sai do download ou fica só com o que o Roslyn usa.
+    -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
     <RunAOTCompilation>false</RunAOTCompilation>
     <WasmEnableThreads>false</WasmEnableThreads>
     <!-- Sem fingerprint nos nomes: o worker importa _framework/dotnet.js por um caminho fixo. -->
@@ -44,6 +50,12 @@
     <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="$(RoslynVersion)" ExcludeAssets="compile;runtime" />
     <Reference Include="Microsoft.CodeAnalysis" HintPath="$(NuGetPackageRoot)microsoft.codeanalysis.common/$(RoslynVersion)/lib/netstandard2.0/Microsoft.CodeAnalysis.dll" />
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(NuGetPackageRoot)microsoft.codeanalysis.csharp/$(RoslynVersion)/lib/netstandard2.0/Microsoft.CodeAnalysis.CSharp.dll" />
+    <!--
+      Com <Reference>, o SDK não publica os assemblies satélite (traduções) do Roslyn. Embutimos os
+      de pt-BR e o Runner os entrega pelo evento AssemblyLoadContext.Resolving: mensagens do compilador em português.
+    -->
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.codeanalysis.common/$(RoslynVersion)/lib/netstandard2.0/pt-BR/Microsoft.CodeAnalysis.resources.dll" LogicalName="sat/Microsoft.CodeAnalysis.resources.dll" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.codeanalysis.csharp/$(RoslynVersion)/lib/netstandard2.0/pt-BR/Microsoft.CodeAnalysis.CSharp.resources.dll" LogicalName="sat/Microsoft.CodeAnalysis.CSharp.resources.dll" />
   </ItemGroup>
 
   <!--
@@ -55,8 +67,15 @@
     <RefPackDir>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Ref/$(BundledNETCoreAppPackageVersion)/ref/$(TargetFramework)</RefPackDir>
   </PropertyGroup>
   <ItemGroup>
-    <RefAsm Include="System.Runtime;System.Console;System.Collections;System.Collections.Concurrent;System.Linq;System.Linq.Expressions;System.Memory;System.Runtime.Numerics;System.Text.RegularExpressions;System.Threading;netstandard;mscorlib" />
+    <RefAsm Include="System.Runtime;System.Console;System.Collections;System.Collections.Concurrent;System.Linq;System.Memory;System.Runtime.Numerics;System.Text.RegularExpressions;System.Threading;netstandard;mscorlib" />
     <EmbeddedResource Include="@(RefAsm->'$(RefPackDir)/%(Identity).dll')" LogicalName="refs/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!--
+    Implementações dos tipos que o aluno enxerga pelas referências acima: ficam inteiras no trimming.
+    (System.Runtime e System.Threading são quase só type forwards para o System.Private.CoreLib.)
+  -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="System.Private.CoreLib;System.Private.Uri;System.Runtime;System.Console;System.Collections;System.Collections.Concurrent;System.Linq;System.Memory;System.Runtime.Numerics;System.Text.RegularExpressions;System.Threading" />
   </ItemGroup>
   <Target Name="ChecarRefPack" BeforeTargets="BeforeBuild">
     <Error Condition="!Exists('$(RefPackDir)/System.Runtime.dll')" Text="Targeting pack não encontrado em $(RefPackDir)" />

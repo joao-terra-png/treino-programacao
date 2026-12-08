@@ -32,10 +32,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      # Roda todas as soluções de referência e os blocos da teoria (Pyodide no Node).
+      # O runtime do C# vem antes do validador: ele roda as soluções de C# nesse mesmo runtime.
+      - run: npm run build:csharp
+      # Roda todas as soluções de referência e os blocos da teoria (Pyodide e .NET WebAssembly no Node).
       - run: npm run validar-conteudo
         timeout-minutes: 10
-      - run: npm run build:csharp
       - run: npm run build
 
       - name: Tamanho do site

@@ -80,6 +80,7 @@ export class WorkerHost {
         } else if (m.type === 'output') {
           if (m.stream === 'stdout') stdout += m.text; else stderr += m.text;
         } else if (m.type === 'result') {
+          if (m.reiniciar) this.reset();
           finish(m.result);
         }
       };

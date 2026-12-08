@@ -30,8 +30,11 @@ export function Inicio() {
             </>
           ) : (
             <>
-              <p className="muted">Nada por aqui ainda. Que tal começar pelo Python?</p>
-              <Link className="botao primario" to="/trilha/python/sintaxe-e-tipos">Começar</Link>
+              <p className="muted">Nada por aqui ainda. Por onde quer começar?</p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <Link className="botao primario" to="/trilha/python/sintaxe-e-tipos">Python</Link>
+                <Link className="botao primario" to="/trilha/csharp/variaveis-e-tipos">C#</Link>
+              </div>
             </>
           )}
         </section>

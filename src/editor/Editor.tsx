@@ -4,10 +4,11 @@ import { basicSetup } from 'codemirror';
 import { EditorState, Prec, type Extension, type Text } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
-import { indentUnit, syntaxHighlighting } from '@codemirror/language';
+import { indentUnit, LanguageSupport, syntaxHighlighting } from '@codemirror/language';
 import { lintGutter, setDiagnostics, type Diagnostic as DiagnosticoCM } from '@codemirror/lint';
 import { python } from '@codemirror/lang-python';
 import { classHighlighter } from '@lezer/highlight';
+import { cLanguage, cppLanguage, csharpLanguage } from './linguagens';
 import type { Diagnostic, Lang } from '../runners/types';
 
 export interface EditorHandle {
@@ -31,10 +32,15 @@ interface Props {
   ref?: Ref<EditorHandle>;
 }
 
-/** Realce por linguagem. Só Python por enquanto; as outras entram com as trilhas delas. */
+/** Realce e indentação por linguagem (C, C++ e C# pelo modo clike: ver linguagens.ts). */
 function linguagemExt(l: Lang): Extension[] {
-  if (l === 'python') return [python(), indentUnit.of('    ')];
-  return [indentUnit.of('    ')];
+  const quatro = indentUnit.of('    ');
+  switch (l) {
+    case 'python': return [python(), quatro];
+    case 'csharp': return [new LanguageSupport(csharpLanguage), quatro];
+    case 'c': return [new LanguageSupport(cLanguage), quatro];
+    case 'cpp': return [new LanguageSupport(cppLanguage), quatro];
+  }
 }
 
 // Cores e fontes só por tokens (src/styles/tokens.css): o editor acompanha o tema do site.
