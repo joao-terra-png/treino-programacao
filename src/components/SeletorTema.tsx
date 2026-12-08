@@ -25,7 +25,7 @@ export function SeletorTema() {
   };
   return (
     <select aria-label="Tema" value={tema} onChange={(e) => mudar(e.target.value as Tema)}>
-      <option value="sistema">Tema do sistema</option>
+      <option value="sistema" title="Segue o tema do sistema">Automático</option>
       <option value="claro">Claro</option>
       <option value="escuro">Escuro</option>
     </select>

@@ -19,20 +19,22 @@ Publicado em: https://joao-terra-png.github.io/treino-programacao/
 ```
 index.html, src/main.tsx      → React 19 + HashRouter (o Pages não reescreve rotas)
 src/App.tsx                   → layout e rotas
-src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Laboratorio)
+src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
 src/conteudo/                 → schema zod, parser da teoria, comparador, correção, carregamento
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna)
-src/exercicio/                → painel de resultado, dicas e solução
+src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), modelos de código, resultado, dicas e solução
+src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
 src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts) e linguagens (linguagens.ts)
-src/dados/                    → Dexie (db.ts) e regras puras do progresso (progresso.ts)
+src/dados/                    → Dexie (db.ts); funções puras: progresso.ts, estatisticas.ts, backup.ts (mesclar, zip das
+                                soluções), zip.ts (escritor de zip), rotas.ts; ler-backup.ts (zod, só carregado ao importar)
 src/styles/tokens.css         → design tokens (CSS variables) dos temas claro/escuro (aero na Fase 7)
 src/runners/                  → execução de código (ver abaixo)
 runners/csharp/               → projeto .NET (Roslyn em WebAssembly) do runner de C#
 scripts/build-csharp.mjs      → gera public/runtimes/csharp/<hash>/ (não versionado)
 scripts/validar-conteudo.mjs  → roda as soluções de referência e os blocos da teoria (Pyodide e .NET WASM no Node)
 scripts/csharp-worker.mjs     → worker_thread do validador que carrega o runtime de C# do site
-content/                      → conteúdo (formato documentado no README, "Adicionar conteúdo")
+content/                      → conteúdo (formato documentado no README, "Adicionar conteúdo"); problemas em content/problemas/
 .github/workflows/deploy.yml  → CI: typecheck, testes, build do .NET e do site, deploy no Pages
 ```
 
@@ -53,6 +55,8 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 - `clang.worker.ts` — clang/LLD do YoWASP (jsDelivr) compilando para `wasm32-wasi`; o programa
   roda no mesmo worker com `@bjorn3/browser_wasi_shim` (stdin, stdout, stderr e um diretório `/`
   em memória para arquivos).
+  Compilar e executar ficam em `clang-nucleo.ts` (sem DOM, usado também pelo validador); o worker guarda o
+  último módulo compilado, então um envio compila uma vez só para todos os casos.
 - `csharp.worker.ts` — .NET 10 WebAssembly com Roslyn (`runners/csharp/Runner.cs`, métodos
   `[JSExport] Compile/Execute/Warmup` e `[JSImport] output`). A conversão do JSON do .NET para o
   resultado comum fica em `csharp-nucleo.ts` (sem DOM: usada também pelo validador e testada).
@@ -136,6 +140,22 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 13. **Errar não revela a resposta**: nos blocos da teoria (preveja, quiz, lacuna) o aluno só fica sabendo
     que errou e pode tentar de novo; a resposta e a explicação aparecem ao acertar ou quando ele pede
     ("Revelar resposta"). Mesmo espírito das dicas progressivas dos exercícios.
+14. **Problemas gerais = trilha virtual `problemas`** (sem `trilha.json`): um arquivo
+    `content/problemas/problemas.json`, rota `#/problemas/:id`; nas submissões e no progresso a trilha é
+    `problemas` e o tópico é a **primeira tag**. Todos aceitam as quatro linguagens (o validador exige); a tela do
+    exercício mostra o seletor quando há mais de uma, com rascunho por linguagem e a última escolhida como preferida
+    (`estado.linguagemPreferida`). Tags numa lista fechada (`TAGS` em `schema.ts`).
+15. **Estatísticas só a partir das submissões** (`src/dados/estatisticas.ts`, puro e testado), recalculadas a cada
+    visita (são poucas mil linhas). "Revisar hoje": não resolvidos primeiro, depois caixas de Leitner
+    (`INTERVALOS` = 1, 3, 7, 16, 35, 75 dias): acertar na data da revisão (ou depois) sobe uma caixa, acertar antes não
+    conta, errar volta para a primeira. A caixa do primeiro acerto depende de dicas, solução vista e número de envios.
+16. **Backup**: JSON com `formato`/`versao` (`src/dados/backup.ts`). Mesclar junta as submissões sem repetir
+    (chave `exercicioId|linguagem|criadoEm`, ids do arquivo descartados) e o progresso junta os dois lados (resolvido se algum resolveu; tentativas até resolver recontadas pelas submissões);
+    substituir apaga tudo numa transação. O schema zod do backup fica em `ler-backup.ts`, importado só pela página de
+    estatísticas: **zod não pode entrar no pedaço principal** (a tela inicial importa `db.ts`).
+17. **Zip próprio** (`src/dados/zip.ts`, método STORE + CRC32, nomes UTF-8): ~60 linhas no lugar de uma dependência.
+18. **Validador com C/C++**: o pacote npm `@yowasp/clang` com a **mesma versão** da URL do worker
+    (`CLANG_VERSION` em `clang-nucleo.ts`; um teste compara com o `package.json`) e as mesmas flags.
 
 ## Convenções
 

@@ -28,8 +28,8 @@ code, pre, textarea.codigo { font-family: var(--fonte-codigo); }
   .topo .marca-texto { display: none; }
   .topo .container { gap: 8px; }
   .topo nav { gap: 0; min-width: 0; }
-  .topo nav a { padding: 6px 6px; }
-  .topo nav select { max-width: 100px; min-width: 0; }
+  .topo nav a { padding: 6px 5px; }
+  .topo nav select { max-width: 112px; min-width: 0; padding: 6px 4px; }
 }
 
 .cartao {
@@ -198,3 +198,79 @@ kbd {
 @media (max-width: 899px) { .so-desktop { display: none; } }
 .so-celular { display: none !important; }
 @media (max-width: 899px) { .so-celular { display: inline-flex !important; justify-content: center; } }
+
+/* ---------- Fase 3: problemas gerais, estatísticas e dados ---------- */
+
+/* Seletor de linguagem (exercícios com várias linguagens) */
+.seletor-linguagem { display: inline-flex; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); overflow: hidden; margin-bottom: 8px; }
+.seletor-linguagem button { border: 0; background: var(--cor-superficie); padding: 5px 14px; cursor: pointer; font-size: 14px; }
+.seletor-linguagem button + button { border-left: 1px solid var(--cor-borda); }
+.seletor-linguagem button[aria-checked='true'] { background: var(--cor-primaria); color: var(--cor-primaria-texto); }
+.seletor-linguagem button:disabled { cursor: default; }
+
+/* Filtros (pílulas) */
+.filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.filtro {
+  font-size: 14px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--cor-borda); background: var(--cor-superficie);
+}
+.filtro[aria-pressed='true'] { background: var(--cor-primaria); color: var(--cor-primaria-texto); border-color: transparent; }
+
+/* Lista dos problemas gerais */
+.lista-problemas { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.lista-problemas a { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+.lista-problemas a.resolvido { border-color: color-mix(in srgb, var(--cor-sucesso) 50%, transparent); }
+.lista-problemas .titulo { font-weight: 600; }
+.lista-problemas .tags { display: inline-flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+
+/* Navegação: textos que somem no celular */
+.so-estreito { display: none; }
+@media (max-width: 600px) {
+  .so-largo { display: none; }
+  .so-estreito { display: inline; }
+}
+
+/* Estatísticas */
+.secao { margin-top: 16px; }
+.secao h2 { font-size: 18px; margin: 0 0 12px; }
+.secao h3 { font-size: 16px; margin: 0 0 6px; }
+.numeros { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.numero .valor { font-size: 28px; font-weight: 700; line-height: 1.1; }
+@media (max-width: 600px) {
+  .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .numero .valor { font-size: 24px; }
+}
+.grade-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.grade-2 > .secao { margin-top: 16px; }
+.grade-dados { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.grade-dados p { margin-top: 0; }
+.lista-simples { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.lista-simples li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.lista-simples li .muted { font-size: 13px; }
+.rolagem-x { overflow-x: auto; }
+td.num, th.num, .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabela-barras th[scope='row'] { font-weight: 500; }
+.celula-barra { width: 40%; min-width: 120px; }
+/* Barras de uma série só (magnitude): um matiz, ponta arredondada, número escrito ao lado. */
+.barra-dado { flex: 1; height: 8px; min-width: 60px; border-radius: 4px; background: var(--cor-superficie-2); overflow: hidden; }
+.barra-dado > span { display: block; height: 100%; border-radius: 4px; background: var(--cor-primaria); }
+.busca {
+  width: 100%; max-width: 360px; margin-bottom: 8px; padding: 6px 10px; min-height: 36px;
+  border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); background: var(--cor-superficie);
+}
+/* Calendário de atividade: um matiz (sequencial), do fundo ao verde cheio. */
+.calendario { overflow-x: auto; padding-bottom: 4px; }
+.calendario svg { display: block; }
+.cal-rotulo { font-size: 10px; fill: var(--cor-texto-2); }
+.cal-celula { stroke: none; }
+.cal-celula.n0 { fill: var(--cor-superficie-2); }
+.cal-celula.n1 { fill: color-mix(in srgb, var(--cor-sucesso) 30%, var(--cor-superficie-2)); }
+.cal-celula.n2 { fill: color-mix(in srgb, var(--cor-sucesso) 55%, var(--cor-superficie-2)); }
+.cal-celula.n3 { fill: color-mix(in srgb, var(--cor-sucesso) 78%, var(--cor-superficie-2)); }
+.cal-celula.n4 { fill: var(--cor-sucesso); }
+.cal-celula.foco { stroke: var(--cor-texto); stroke-width: 1.5; }
+
+/* Histórico de um exercício */
+.historico { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.historico summary { cursor: pointer; }
+.historico pre.codigo { margin-bottom: 0; }

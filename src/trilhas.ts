@@ -9,7 +9,7 @@ export interface TrilhaInfo {
 export const TRILHAS: TrilhaInfo[] = [
   { id: 'python', titulo: 'Python', descricao: 'Da sintaxe às classes, com exercícios corrigidos na hora.', fase: 1 },
   { id: 'csharp', titulo: 'C#', descricao: 'Tipos, coleções, orientação a objetos e LINQ.', fase: 2 },
-  { id: 'problemas-gerais', titulo: 'Problemas gerais', descricao: 'Entrada e saída padrão, na linguagem que você escolher.', fase: 3 },
+  { id: 'problemas', titulo: 'Problemas gerais', descricao: 'Entrada e saída padrão, na linguagem que você escolher.', fase: 3 },
   { id: 'logica', titulo: 'Lógica de Programação', descricao: 'Fluxogramas, teste de mesa e tabelas-verdade.', fase: 4 },
   { id: 'c', titulo: 'C', descricao: 'Ponteiros, memória e structs, com visualização da memória.', fase: 5 },
   { id: 'aed', titulo: 'Algoritmos e Estruturas de Dados', descricao: 'Complexidade, estruturas, ordenação, árvores, grafos e PD.', fase: 5 },

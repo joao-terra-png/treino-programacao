@@ -10,7 +10,9 @@ for (const caminho of Object.keys(trilhasJson)) {
   pastaDaTrilha.set(pasta.slice(pasta.lastIndexOf('/') + 1), pasta);
 }
 
-/** Trilhas que já têm conteúdo (sem baixar nada). */
+const problemasJson = import.meta.glob('/content/problemas/problemas.json');
+
+/** Trilhas que já têm conteúdo (sem baixar nada). "problemas" = problemas gerais. */
 export function trilhaDisponivel(id: string): boolean {
-  return pastaDaTrilha.has(id);
+  return id === 'problemas' ? Object.keys(problemasJson).length > 0 : pastaDaTrilha.has(id);
 }

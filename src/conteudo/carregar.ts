@@ -82,3 +82,15 @@ export function carregarTeoria(trilha: Trilha, topico: Topico): Promise<BlocoTeo
     }
   });
 }
+
+const problemasJson = import.meta.glob<unknown>('/content/problemas/problemas.json', { import: 'default' });
+
+/** Problemas gerais (content/problemas/problemas.json), num pedaço separado do bundle. */
+export function carregarProblemas(): Promise<Exercicio[]> {
+  return memo('problemas', async () => {
+    const arquivo = '/content/problemas/problemas.json';
+    const carregar = problemasJson[arquivo];
+    if (!carregar) return [];
+    return validar(ArquivoExerciciosSchema, await carregar(), arquivo.slice(1)).exercicios;
+  });
+}

@@ -53,6 +53,17 @@ Interface comum: `run(lang, code, stdin, timeoutMs)` → `{ status, stdout, stde
 Laço infinito: o worker é encerrado no tempo limite e recriado na próxima execução.
 A página `#/laboratorio` testa e mede os runners. Detalhes e decisões em [`CLAUDE.md`](CLAUDE.md).
 
+## Estatísticas e seus dados
+
+Cada envio fica guardado no navegador (IndexedDB): código, veredito, tempos, dicas vistas. A página
+`#/estatisticas` calcula tudo a partir disso: taxa de acerto por trilha, linguagem e tópico, envios até acertar,
+tipos de erro, calendário de atividade, sequência de dias, tópicos mais fracos, "Revisar hoje" (repetição espaçada)
+e o histórico de cada exercício com o código de cada tentativa.
+
+Não há servidor nem login: para levar o progresso a outro aparelho, use **Estatísticas → Seus dados →
+Exportar dados (JSON)** e importe lá (mesclando ou substituindo). O mesmo lugar baixa as soluções aceitas
+num `.zip`, em pastas por trilha e tópico.
+
 ## Adicionar conteúdo
 
 Todo o conteúdo fica em `content/`, separado do código: para criar um tópico ou exercício não é preciso
@@ -139,6 +150,20 @@ A saída é comparada sem ligar para espaços no fim das linhas, `\r\n` e quebra
 o resto (maiúsculas, espaços no meio, linhas vazias no meio) precisa bater. Cada tópico precisa de pelo
 menos **4 exercícios** com pelo menos duas dificuldades diferentes.
 
+### Problemas gerais (`content/problemas/problemas.json`)
+
+Um único arquivo `{ "exercicios": [ … ] }` com o mesmo formato acima, mais o campo **`tags`**. Regras extras:
+
+- cada problema aceita **as quatro linguagens** (`["python", "csharp", "c", "cpp"]`), com `solucao` em todas;
+  o aluno escolhe a linguagem na página e cada uma tem o seu rascunho;
+- pelo menos uma tag, da lista fechada `TAGS` em `src/conteudo/schema.ts` (`strings`, `matematica`, `simulacao`,
+  `ordenacao`, `recursao`, `grafos`, `programacao-dinamica`; para criar uma nova, acrescente-a lá com o rótulo).
+  A primeira tag é o "tópico" do problema nas estatísticas;
+- pelo menos **15 problemas**, ids únicos em todo o site;
+- entrada e saída simples, sem nada específico de uma linguagem (ex.: números com ponto decimal, sem `locale`).
+
+As URLs ficam `#/problemas/<id>`.
+
 ### `teoria.md`: Markdown estendido
 
 Markdown comum (GitHub Flavored, com tabelas) mais blocos interativos entre `:::tipo` e `:::`.
@@ -222,7 +247,8 @@ npm run validar-conteudo     # roda TODAS as soluções e os blocos executar/pre
 npm run validar-conteudo -- 03-condicionais   # só o que tiver esse trecho no caminho ou no id
 ```
 
-O validador usa o pacote npm `pyodide` (mesma versão e mesmo *harness* do runner do navegador) para Python e,
+O validador usa o pacote npm `pyodide` (mesma versão e mesmo *harness* do runner do navegador) para Python,
+o pacote npm `@yowasp/clang` (mesma versão da URL do navegador e as mesmas flags) para C e C++ e,
 para C#, o próprio runtime WebAssembly do site (`public/runtimes/csharp/`, gerado por `npm run build:csharp`)
 num *worker thread* do Node. Ele falha
 se uma solução não passar em todos os casos, se a saída de um `preveja` ou `lacuna` não bater, ou se um
@@ -238,7 +264,7 @@ todos os testes. Roda no CI a cada push.
 | vite-plugin-pwa, Workbox | service worker | MIT |
 | TypeScript | linguagem | Apache-2.0 |
 | Pyodide | runner de Python | MPL-2.0 (CPython: PSF) |
-| @yowasp/clang (LLVM/Clang/LLD, wasi-libc, libc++) | runner de C/C++ | ISC (empacotamento); Apache-2.0 com exceção LLVM |
+| @yowasp/clang (LLVM/Clang/LLD, wasi-libc, libc++) | runner de C/C++ (navegador e validador) | ISC (empacotamento); Apache-2.0 com exceção LLVM |
 | @bjorn3/browser_wasi_shim | WASI para os programas em C/C++ | MIT ou Apache-2.0 |
 | .NET runtime (WebAssembly) | runner de C# | MIT |
 | CodeMirror 6, Lezer, @codemirror/legacy-modes | editor e realce de código | MIT |

@@ -1,13 +1,17 @@
 // Validação estrutural de todo o conteúdo (schema + regras entre arquivos), sem executar nada.
 // Usada pelo teste do schema (arquivos via import.meta.glob) e pelo validador do CI (via fs).
 import {
-  ArquivoExerciciosSchema, TrilhaSchema, formatarErroZod, idDoTopico,
+  ArquivoExerciciosSchema, LINGUAGENS, TrilhaSchema, formatarErroZod, idDoTopico,
   type Exercicio, type TopicoInfo, type TrilhaConteudo,
 } from './schema.ts';
 import { lerTeoria, type BlocoTeoria } from './teoria.ts';
 
 /** Mínimo de exercícios por tópico (docs/ESPECIFICACAO.md, "Conteúdo inicial das linguagens"). */
 export const MIN_EXERCICIOS = 4;
+/** Mínimo de problemas gerais (mesma seção da especificação). */
+export const MIN_PROBLEMAS = 15;
+/** Onde ficam os problemas gerais. */
+export const CAMINHO_PROBLEMAS = 'content/problemas/problemas.json';
 
 /** Arquivos de uma trilha como lidos do disco (ainda sem validar). */
 export interface TrilhaBruta {
@@ -35,7 +39,18 @@ export interface TrilhaValidada {
   topicos: TopicoValidado[];
 }
 
-export function validarEstrutura(brutas: TrilhaBruta[]): { trilhas: TrilhaValidada[]; erros: string[] } {
+export interface EstruturaValidada {
+  trilhas: TrilhaValidada[];
+  /** Problemas gerais (vazio se o arquivo não foi passado ou é inválido). */
+  problemas: Exercicio[];
+  erros: string[];
+}
+
+/**
+ * Valida as trilhas e, se passado, o arquivo dos problemas gerais (JSON já lido, ainda sem validar).
+ * Os ids de exercício precisam ser únicos no site todo (são a chave do progresso).
+ */
+export function validarEstrutura(brutas: TrilhaBruta[], problemasBrutos?: unknown): EstruturaValidada {
   const erros: string[] = [];
   const trilhas: TrilhaValidada[] = [];
   const idsExercicios = new Map<string, string>();
@@ -92,5 +107,24 @@ export function validarEstrutura(brutas: TrilhaBruta[]): { trilhas: TrilhaValida
     }
     trilhas.push(validada);
   }
-  return { trilhas, erros };
+
+  let problemas: Exercicio[] = [];
+  if (problemasBrutos !== undefined) {
+    const r = ArquivoExerciciosSchema.safeParse(problemasBrutos);
+    if (!r.success) erros.push(`${CAMINHO_PROBLEMAS}:\n${formatarErroZod(r.error)}`);
+    else {
+      problemas = r.data.exercicios;
+      if (problemas.length < MIN_PROBLEMAS) erros.push(`${CAMINHO_PROBLEMAS}: só ${problemas.length} problemas (mínimo ${MIN_PROBLEMAS})`);
+      for (const p of problemas) {
+        const outro = idsExercicios.get(p.id);
+        if (outro) erros.push(`${CAMINHO_PROBLEMAS}: id "${p.id}" repetido (já usado em ${outro})`);
+        idsExercicios.set(p.id, CAMINHO_PROBLEMAS);
+        if (!p.tags.length) erros.push(`${CAMINHO_PROBLEMAS}: "${p.id}" precisa de pelo menos uma tag`);
+        // "Resolvidos na linguagem que eu escolher": todo problema aceita todas as linguagens com runner.
+        const faltam = LINGUAGENS.filter((l) => !p.linguagens.includes(l));
+        if (faltam.length) erros.push(`${CAMINHO_PROBLEMAS}: "${p.id}" precisa aceitar todas as linguagens (faltam ${faltam.join(', ')})`);
+      }
+    }
+  }
+  return { trilhas, problemas, erros };
 }

@@ -1,4 +1,4 @@
-// Valida todo o conteúdo de content/:
+// Valida todo o conteúdo de content/ (trilhas e problemas gerais):
 //  1. schema (zod) e regras entre arquivos (src/conteudo/estrutura.ts);
 //  2. roda cada solução de referência em todos os casos de teste e confere a saída;
 //  3. roda os blocos da teoria: "executar" (não pode dar erro, a não ser ":::executar erro"),
@@ -12,15 +12,18 @@
 // tempo real: uma solução Python com laço infinito trava o script; o CI tem timeout).
 // C# roda no MESMO runtime .NET WebAssembly do site (public/runtimes/csharp, gerado por
 // "npm run build:csharp"), num worker_thread com timeout de verdade (scripts/csharp-worker.mjs).
+// C e C++ rodam no MESMO clang do YoWASP (pacote npm na versão do runner do navegador) e com o mesmo
+// código de compilação/execução (src/runners/clang-nucleo.ts); sem timeout real, como o Python.
 import { readdir, readFile } from 'node:fs/promises';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validarEstrutura } from '../src/conteudo/estrutura.ts';
+import { CAMINHO_PROBLEMAS, validarEstrutura } from '../src/conteudo/estrutura.ts';
 import { corrigir, VEREDITO_TEXTO } from '../src/conteudo/correcao.ts';
 import { compararSaida } from '../src/conteudo/comparador.ts';
 import { preencherLacunas } from '../src/conteudo/teoria.ts';
 import { PYTHON_HARNESS } from '../src/runners/python-harness.ts';
+import { compilarClang, executarWasm, resultadoCompilacaoClang } from '../src/runners/clang-nucleo.ts';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filtro = process.argv[2] ?? '';
@@ -138,11 +141,27 @@ async function criarCSharp() {
   };
 }
 
+/** C e C++: compila uma vez por código (o C++ leva segundos) e roda cada caso no mesmo módulo. */
+async function criarClang() {
+  const { runClang } = await import('@yowasp/clang');
+  const compilados = new Map();
+  return async (lang, code, stdin) => {
+    const chave = `${lang}\0${code}`;
+    if (!compilados.has(chave)) compilados.set(chave, await compilarClang(runClang, lang, code));
+    const c = compilados.get(chave);
+    if (!c.modulo) return resultadoCompilacaoClang(c);
+    let out = '';
+    let err = '';
+    return executarWasm(c.modulo, stdin, { out: (s) => { out += s; }, err: (s) => { err += s; }, texto: () => ({ stdout: out, stderr: err }) });
+  };
+}
+
 const runners = {};
 async function runnerPara(lang) {
   if (lang === 'python') return (runners.python ??= criarPython());
   if (lang === 'csharp') return (runners.csharp ??= criarCSharp());
-  return null; // C e C++ entram no validador junto com o conteúdo deles.
+  if (lang === 'c' || lang === 'cpp') return (runners.clang ??= criarClang());
+  return null;
 }
 
 // ---------- verificações ----------
@@ -206,7 +225,12 @@ async function validarBloco(b, caminho, contagem) {
 
 const t0 = performance.now();
 const brutas = await Promise.all((await acharTrilhas(path.join(raiz, 'content'))).map(lerTrilha));
-const { trilhas, erros: errosEstrutura } = validarEstrutura(brutas);
+let problemasBrutos;
+const jsonProblemas = await lerSeExistir(path.join(raiz, CAMINHO_PROBLEMAS));
+if (jsonProblemas !== undefined) {
+  try { problemasBrutos = JSON.parse(jsonProblemas); } catch (err) { erros.push(`${CAMINHO_PROBLEMAS}: JSON inválido (${err.message})`); }
+}
+const { trilhas, problemas, erros: errosEstrutura } = validarEstrutura(brutas, problemasBrutos);
 erros.push(...errosEstrutura);
 
 const contagem = { topicos: 0, exercicios: 0, solucoes: 0, blocos: 0 };
@@ -223,6 +247,12 @@ for (const t of trilhas) {
       await validarExercicio(ex, `${tp.caminho}/exercicios.json`, contagem);
     }
   }
+}
+
+for (const p of problemas) {
+  if (filtro && !CAMINHO_PROBLEMAS.includes(filtro) && !p.id.includes(filtro)) continue;
+  contagem.exercicios++;
+  await validarExercicio(p, CAMINHO_PROBLEMAS, contagem);
 }
 
 const seg = ((performance.now() - t0) / 1000).toFixed(1);

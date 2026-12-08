@@ -20,6 +20,22 @@ export const DIFICULDADES = ['facil', 'medio', 'dificil'] as const;
 export const DificuldadeSchema = z.enum(DIFICULDADES);
 export type Dificuldade = z.infer<typeof DificuldadeSchema>;
 
+/**
+ * Tags dos problemas gerais (assunto). A ordem é a dos filtros na página; o título é o que aparece.
+ * Para criar uma tag nova, acrescente aqui.
+ */
+export const TAGS = {
+  strings: 'Strings',
+  matematica: 'Matemática',
+  simulacao: 'Simulação',
+  ordenacao: 'Ordenação',
+  recursao: 'Recursão',
+  grafos: 'Grafos',
+  'programacao-dinamica': 'Programação dinâmica',
+} as const;
+export type Tag = keyof typeof TAGS;
+export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
+
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
 
 export const CasoTesteSchema = z.strictObject({
@@ -42,6 +58,8 @@ export const ExercicioSchema = z
     enunciado: Texto,
     dificuldade: DificuldadeSchema,
     linguagens: z.array(LinguagemSchema).min(1),
+    /** Assuntos (obrigatório nos problemas gerais; a primeira tag faz o papel do tópico nas estatísticas). */
+    tags: z.array(TagSchema).default([]),
     codigoInicial: PorLinguagem.default({}),
     testes: z.array(CasoTesteSchema).min(1),
     /** Mostradas uma por vez, na ordem. */

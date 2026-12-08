@@ -2,6 +2,7 @@
 import Dexie, { liveQuery, type Table } from 'dexie';
 import { useEffect, useState } from 'react';
 import type { ResultadoCorrecao } from '../conteudo/correcao';
+import { mesclar, type Backup, type Tabelas } from './backup';
 import type { Lang } from '../runners/types';
 import {
   comDicas, comSolucaoVista, comSubmissao, progressoVazio,
@@ -123,6 +124,45 @@ export async function registrarLugar(lugar: Omit<UltimoLugar, 'em'>): Promise<vo
 
 export async function lerUltimoLugar(): Promise<UltimoLugar | undefined> {
   return (await db.estado.get('ultimoLugar'))?.valor as UltimoLugar | undefined;
+}
+
+// ---------- backup (exportar/importar) ----------
+
+export async function lerTabelas(): Promise<Tabelas> {
+  return db.transaction('r', [db.submissoes, db.progresso, db.rascunhos, db.teoria, db.estado], async () => ({
+    submissoes: await db.submissoes.toArray(),
+    progresso: await db.progresso.toArray(),
+    rascunhos: await db.rascunhos.toArray(),
+    teoria: await db.teoria.toArray(),
+    estado: await db.estado.toArray(),
+  }));
+}
+
+/**
+ * Grava um backup. "mesclar" junta com os dados deste aparelho (ver mesclar em backup.ts);
+ * "substituir" apaga tudo daqui antes. Devolve quantas submissões entraram.
+ */
+export async function importarBackup(b: Backup, modo: 'mesclar' | 'substituir'): Promise<{ submissoesNovas: number }> {
+  return db.transaction('rw', [db.submissoes, db.progresso, db.rascunhos, db.teoria, db.estado], async () => {
+    const local = await lerTabelas();
+    const dados = modo === 'mesclar' ? mesclar(local, b.dados) : b.dados;
+    await Promise.all([db.submissoes.clear(), db.progresso.clear(), db.rascunhos.clear(), db.teoria.clear(), db.estado.clear()]);
+    await db.submissoes.bulkAdd(dados.submissoes);
+    await db.progresso.bulkPut(dados.progresso);
+    await db.rascunhos.bulkPut(dados.rascunhos);
+    await db.teoria.bulkPut(dados.teoria);
+    await db.estado.bulkPut(dados.estado);
+    return { submissoesNovas: dados.submissoes.length - (modo === 'mesclar' ? local.submissoes.length : 0) };
+  });
+}
+
+/** Linguagem escolhida por último nos exercícios que aceitam várias (problemas gerais). */
+export async function lerLinguagemPreferida(): Promise<Lang | undefined> {
+  return (await db.estado.get('linguagemPreferida'))?.valor as Lang | undefined;
+}
+
+export async function salvarLinguagemPreferida(lang: Lang): Promise<void> {
+  await db.estado.put({ chave: 'linguagemPreferida', valor: lang });
 }
 
 /**
