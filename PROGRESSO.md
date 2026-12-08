@@ -16,7 +16,8 @@
   `estrutura.ts`.
 - **Blocos da teoria**: `executar` (editável, com entrada; `executar erro` para mostrar erros), `preveja`,
   `quiz` (uma ou várias corretas, com explicação), `lacuna` (`[[resposta|alternativa]]`), `erro-comum`,
-  `comparacao` e `nota`.
+  `comparacao` e `nota`. Errar um `preveja`/`quiz`/`lacuna` só avisa "Ainda não" (sem dizer o que está
+  errado); a resposta aparece ao acertar ou com "Revelar resposta", liberado depois da primeira tentativa.
 - **Exercícios**: casos visíveis e ocultos; "Rodar testes" (visíveis) e "Enviar" (todos, conta tentativa);
   comparação tolerante (espaços no fim, `\r\n`, quebras finais) mostrando a primeira linha diferente, com
   dicas ("só espaços", "maiúsculas", "separador decimal"); dicas progressivas; solução liberada ao acertar
@@ -36,17 +37,7 @@
 - Testado no navegador (dev e build de produção): teoria (rodar, erro sublinhado, quiz, lacuna), exercício
   no desktop e no celular (375 px), envio errado e aceito, dicas, liberação da solução após 3 envios,
   rascunho restaurado, gravação no IndexedDB, tema claro e escuro.
-- **Decisões técnicas** (ainda não copiadas para o `CLAUDE.md`, cuja edição foi bloqueada nesta sessão):
-  - o validador no Node importa `src/conteudo/*.ts` direto (remoção de tipos nativa), por isso os imports
-    *entre* esses arquivos levam `.ts` (`allowImportingTsExtensions`); Python roda no pacote npm
-    `pyodide@314.0.8` com o mesmo harness do worker (`src/runners/python-harness.ts`);
-  - `corrigir` recebe a função de execução (navegador: runners; validador: Pyodide do Node) e para no
-    primeiro erro de compilação ou tempo esgotado;
-  - `WorkerHost.run` enfileira as execuções (vários blocos da teoria podem pedir ao mesmo tempo);
-  - `marked` sem sanitizar (o conteúdo é nosso e passa por PR); cores do código pelas classes `tok-*`
-    do `classHighlighter`, iguais no editor e no código estático;
-  - a tela inicial usa só `src/conteudo/indice.ts` (sem zod) para manter o pedaço principal leve;
-  - booleanos não viram índice no IndexedDB: o progresso filtra em memória.
+- Decisões técnicas registradas no `CLAUDE.md` (itens 7 a 13).
 
 ### Fase 0 — Setup, deploy e protótipos dos runners (2026-12-08)
 

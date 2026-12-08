@@ -19,13 +19,19 @@ Publicado em: https://joao-terra-png.github.io/treino-programacao/
 ```
 index.html, src/main.tsx      → React 19 + HashRouter (o Pages não reescreve rotas)
 src/App.tsx                   → layout e rotas
-src/pages/                    → páginas (Inicio, Laboratorio, …)
-src/components/               → componentes pequenos e reutilizáveis
+src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Laboratorio)
+src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
+src/conteudo/                 → schema zod, parser da teoria, comparador, correção, carregamento
+src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna)
+src/exercicio/                → painel de resultado, dicas e solução
+src/editor/                   → CodeMirror 6 (Editor.tsx) e realce estático com Lezer (realce.ts)
+src/dados/                    → Dexie (db.ts) e regras puras do progresso (progresso.ts)
 src/styles/tokens.css         → design tokens (CSS variables) dos temas claro/escuro (aero na Fase 7)
 src/runners/                  → execução de código (ver abaixo)
 runners/csharp/               → projeto .NET (Roslyn em WebAssembly) do runner de C#
 scripts/build-csharp.mjs      → gera public/runtimes/csharp/<hash>/ (não versionado)
-content/                      → conteúdo (teoria/exercícios) — começa na Fase 1
+scripts/validar-conteudo.mjs  → roda as soluções de referência e os blocos da teoria (Pyodide no Node)
+content/                      → conteúdo (formato documentado no README, "Adicionar conteúdo")
 .github/workflows/deploy.yml  → CI: typecheck, testes, build do .NET e do site, deploy no Pages
 ```
 
@@ -85,7 +91,28 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 5. **Saída** em pedaços para a página (Python/C via `OutputBuffer`; C# chama `output()` a cada
    quebra de linha), limitada a 1 MB.
 6. **HashRouter** e `base: '/treino-programacao/'` no Vite.
-7. **Dexie** entra quando houver dado para guardar (Fase 1); nada de dependência antes de usar.
+7. **Dexie** guarda `submissoes`, `progresso`, `rascunhos`, `teoria` (vista) e `estado` (último lugar).
+   As regras do progresso são funções puras em `src/dados/progresso.ts` (testadas); `db.ts` só persiste.
+   Booleanos não viram índice no IndexedDB: filtre em memória.
+8. **Conteúdo**: `trilha.json` (ordem dos tópicos) + por tópico `teoria.md` e `exercicios.json`.
+   Textos longos em JSON aceitam lista de linhas. A teoria usa blocos `:::tipo … :::` lidos por
+   `src/conteudo/teoria.ts` (sem dependências: o mesmo parser roda no navegador e no validador).
+   O Markdown vira HTML com `marked` sem sanitizar: o conteúdo é nosso e passa por PR.
+9. **Validador no Node** importa `src/conteudo/*.ts` direto (remoção de tipos nativa do Node), por isso
+   os imports *entre* esses arquivos levam `.ts` (`allowImportingTsExtensions`). Python roda no pacote
+   npm `pyodide` (versão fixa) com o **mesmo harness** do worker (`src/runners/python-harness.ts`).
+   Não há timeout real no Node: o passo do CI tem `timeout-minutes`.
+10. **Correção** (`corrigir`) recebe a função de execução: o navegador passa o `run` dos runners e o
+    validador passa o Pyodide do Node. Para no primeiro erro de compilação ou tempo esgotado.
+    Comparação tolerante só a espaços no fim das linhas, `\r\n` e quebras de linha finais.
+11. **`WorkerHost.run` enfileira** as execuções (vários blocos da teoria podem pedir ao mesmo tempo).
+12. **Editor**: `basicSetup` do CodeMirror + Tab indenta (4 espaços em Python) + Ctrl+Enter / Ctrl+Shift+Enter
+    com `Prec.highest`. Cores pelas classes `tok-*` do `classHighlighter`, estilizadas por tokens CSS, iguais
+    no editor e no código estático. Editor e páginas com código são `lazy`; a tela inicial usa só
+    `src/conteudo/indice.ts` (sem zod) para manter o pedaço principal leve.
+13. **Errar não revela a resposta**: nos blocos da teoria (preveja, quiz, lacuna) o aluno só fica sabendo
+    que errou e pode tentar de novo; a resposta e a explicação aparecem ao acertar ou quando ele pede
+    ("Revelar resposta"). Mesmo espírito das dicas progressivas dos exercícios.
 
 ## Convenções
 
