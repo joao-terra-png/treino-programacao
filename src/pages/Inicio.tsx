@@ -1,16 +1,21 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TRILHAS } from '../trilhas';
 import { trilhaDisponivel } from '../conteudo/indice';
 import { db, lerUltimoLugar, useConsulta } from '../dados/db';
+import { revisarHoje } from '../dados/estatisticas';
+import { rotaDaTrilha } from '../dados/rotas';
+import { RevisarHoje } from '../estatisticas/RevisarHoje';
 
 export function Inicio() {
   const ultimo = useConsulta(() => lerUltimoLugar(), []);
   const progresso = useConsulta(() => db.progresso.toArray(), []);
+  const subs = useConsulta(() => db.submissoes.toArray(), []);
+  const [agora] = useState(() => Date.now());
   const resolvidosPorTrilha = new Map<string, number>();
   for (const p of progresso ?? []) if (p.resolvido) resolvidosPorTrilha.set(p.trilha, (resolvidosPorTrilha.get(p.trilha) ?? 0) + 1);
-  // "Revisar hoje" simples (a repetição espaçada de verdade chega com as estatísticas, Fase 3):
-  // exercícios tentados e ainda não resolvidos, dos mais recentes para os mais antigos.
-  const pendentes = (progresso ?? []).filter((p) => !p.resolvido && p.tentativas > 0).sort((a, b) => b.atualizadoEm - a.atualizadoEm).slice(0, 5);
+  // Repetição espaçada simples (src/dados/estatisticas.ts): não resolvidos e revisões vencidas.
+  const revisar = subs ? revisarHoje(subs, agora) : [];
   const disponiveis = TRILHAS.filter((t) => trilhaDisponivel(t.id));
   const emBreve = TRILHAS.filter((t) => !trilhaDisponivel(t.id));
 
@@ -34,34 +39,24 @@ export function Inicio() {
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <Link className="botao primario" to="/trilha/python/sintaxe-e-tipos">Python</Link>
                 <Link className="botao primario" to="/trilha/csharp/variaveis-e-tipos">C#</Link>
+                <Link className="botao" to="/problemas">Problemas gerais</Link>
               </div>
             </>
           )}
         </section>
         <section className="cartao">
           <h2 style={{ fontSize: 18, marginTop: 0 }}>Revisar hoje</h2>
-          {pendentes.length ? (
-            <ul style={{ margin: 0, paddingLeft: 18 }}>
-              {pendentes.map((p) => (
-                <li key={p.exercicioId}>
-                  <Link to={`/trilha/${p.trilha}/${p.topico}/${p.exercicioId}`}>{p.titulo}</Link>{' '}
-                  <span className="muted" style={{ fontSize: 13 }}>· {p.tentativas} {p.tentativas === 1 ? 'tentativa' : 'tentativas'}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">Os exercícios que você tentou e ainda não acertou aparecem aqui.</p>
-          )}
+          {subs && <RevisarHoje itens={revisar} agora={agora} limite={5} />}
         </section>
       </div>
 
       <h2>Trilhas</h2>
       <div className="grade">
         {disponiveis.map((t) => (
-          <Link key={t.id} to={`/trilha/${t.id}`} className="cartao cartao-link">
+          <Link key={t.id} to={rotaDaTrilha(t.id)} className="cartao cartao-link">
             <h3 style={{ marginTop: 0, fontSize: 17 }}>{t.titulo}</h3>
             <p className="muted" style={{ marginBottom: 8 }}>{t.descricao}</p>
-            <span className="etiqueta ok">{resolvidosPorTrilha.get(t.id) ?? 0} exercícios resolvidos</span>
+            <span className="etiqueta ok">{resolvidosPorTrilha.get(t.id) ?? 0} {t.id === 'problemas' ? 'problemas' : 'exercícios'} resolvidos</span>
           </Link>
         ))}
         {emBreve.map((t) => (
@@ -73,11 +68,18 @@ export function Inicio() {
         ))}
       </div>
 
-      <section className="cartao" style={{ marginTop: 24 }}>
-        <h2 style={{ fontSize: 18, marginTop: 0 }}>Laboratório dos runners</h2>
-        <p className="muted">Teste Python, C, C++ e C# rodando direto no navegador.</p>
-        <Link className="botao" to="/laboratorio">Abrir</Link>
-      </section>
+      <div className="grade" style={{ marginTop: 24 }}>
+        <section className="cartao">
+          <h2 style={{ fontSize: 18, marginTop: 0 }}>Estatísticas e backup</h2>
+          <p className="muted">Acertos por trilha e tópico, tipos de erro, calendário de atividade e o histórico de cada exercício. Exporte seus dados para levar a outro aparelho.</p>
+          <Link className="botao" to="/estatisticas">Ver estatísticas</Link>
+        </section>
+        <section className="cartao">
+          <h2 style={{ fontSize: 18, marginTop: 0 }}>Laboratório dos runners</h2>
+          <p className="muted">Teste Python, C, C++ e C# rodando direto no navegador.</p>
+          <Link className="botao" to="/laboratorio">Abrir</Link>
+        </section>
+      </div>
     </>
   );
 }

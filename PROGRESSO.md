@@ -4,9 +4,46 @@
 
 ## Fase atual
 
-**Fase 2 concluída** (PR aberto em 2026-12-08). **Próxima: Fase 3** (ver `docs/ESPECIFICACAO.md`).
+**Fase 3 concluída** (PR aberto em 2026-12-08). **Próxima: Fase 4** (ver `docs/ESPECIFICACAO.md`).
 
 ## Fases concluídas
+
+### Fase 3 — Problemas gerais, estatísticas, exportar/importar (2026-12-08)
+
+- **18 problemas gerais** (`content/problemas/problemas.json`, rota `#/problemas`): entrada e saída padrão,
+  resolvidos em **Python, C#, C ou C++** à escolha, com solução de referência nas quatro, casos ocultos (alguns
+  grandes, para pegar solução lenta) e dicas. Tags: strings, matemática, simulação, ordenação, recursão, grafos e
+  programação dinâmica (lista fechada em `TAGS`, `src/conteudo/schema.ts`). Lista com filtros por tag, dificuldade e
+  situação (guardados na URL) e barra de progresso. O validador exige ≥ 15 problemas, ids únicos, tag e as quatro linguagens.
+- **Seletor de linguagem** no exercício (aparece quando o exercício aceita mais de uma): cada linguagem tem o seu
+  rascunho e código inicial; a última escolhida vira a preferida. A tela do exercício virou um componente comum
+  (`src/exercicio/TelaExercicio.tsx`) usado pelas trilhas e pelos problemas.
+- **Painel de estatísticas** (`#/estatisticas`), tudo calculado no navegador a partir dos envios (`src/dados/estatisticas.ts`,
+  funções puras com testes): resumo (resolvidos, taxa de acerto, envios até acertar, sequência, tempo), calendário de
+  atividade estilo GitHub (53 semanas, descrição do dia ao passar o mouse/tocar), sequência atual e maior, tópicos mais
+  fracos (≥ 3 envios), taxa de acerto por trilha, linguagem e tópico, distribuição dos tipos de erro e histórico de
+  cada exercício com busca.
+- **Histórico por exercício** (`#/historico/:id`, também pelo botão "Histórico (n)" no exercício): todas as tentativas,
+  da mais recente, com veredito, linguagem, casos, tempos e o código de cada uma.
+- **"Revisar hoje" com repetição espaçada** (caixas de Leitner: 1, 3, 7, 16, 35 e 75 dias). Primeiro os exercícios
+  tentados e não resolvidos; depois os resolvidos cuja revisão venceu. Acertar de primeira sem dica pula caixas; ver a
+  solução ou precisar de muitos envios recomeça do início. Aparece na tela inicial (5 primeiros) e no painel.
+- **Seus dados**: exportar tudo em JSON; importar **mesclando** (junta os envios dos dois aparelhos sem repetir) ou
+  **substituindo** (com confirmação); arquivo inválido dá mensagem clara. **Soluções aceitas em .zip**
+  (`solucoes/<trilha>/<tópico>/<id>.<ext>`, com um comentário de cabeçalho), gerado por um escritor de zip próprio
+  (`src/dados/zip.ts`, sem dependência).
+- **C/C++ mais rápido na correção**: o worker guarda o último módulo compilado; um envio com 6 casos em C++ caiu de
+  ≈ 5 s por caso para ≈ 4 s no total. O núcleo de compilação/execução saiu para `src/runners/clang-nucleo.ts`
+  (sem DOM), usado também pelo validador.
+- **Validador com C e C++**: o pacote npm `@yowasp/clang` (mesma versão da URL do jsDelivr; um teste confere) compila
+  no Node. As 72 soluções dos problemas (18 × 4 linguagens) passam.
+  Tudo (Python, C#, C e C++): 207 soluções e 184 blocos da teoria em ≈ 100 s.
+- Menu: Início, Python, C#, Problemas e Estatísticas (📊 no celular). A página dos runners continua pela tela inicial.
+- Testes Vitest novos: estatísticas (agrupamentos, erros, sequências, calendário, tópicos fracos, repetição espaçada,
+  resumo), backup (zip conferido byte a byte, leitura, mesclagem, soluções) e problemas no schema. 111 testes.
+- Testado no navegador (desktop, 375 px, tema claro e escuro): filtros, troca de linguagem com rascunho por linguagem,
+  envio errado em C e aceito em Python e C++, painel e calendário, histórico com o código, importação mesclando e
+  substituindo, arquivo inválido, conteúdo do .zip, "Revisar hoje" no início e exercício de trilha (sem regressão).
 
 ### Fase 2 — Runner de C# pronto e trilha de C# (2026-12-08)
 
@@ -119,8 +156,8 @@ O que cada runner já trata:
   satélites pt-BR). Compensado pela linha "→ explicação" em português.
 - **C# depende do build netstandard2.0 do Roslyn** por causa do bug do Mono WASM 10.0.11 com
   `Volatile.ReadBarrier`. Rever ao atualizar o SDK.
-- **C++ lento para compilar** (≈ 5–6 s com STL). Ideia: cabeçalho pré-compilado (PCH) dos cabeçalhos comuns,
-  gerado no carregamento do runner.
+- **C++ lento para compilar** (≈ 4–6 s com STL; agora uma vez por envio, não por caso). Ideia: cabeçalho
+  pré-compilado (PCH) dos cabeçalhos comuns, gerado no carregamento do runner.
 - **C++ sem exceções** (`try/throw` dão erro de compilação).
 - **C: erro de memória sem linha.** Ideia: compilar com `-g` e mapear o offset do trap para a linha via DWARF.
 - O tamanho comprimido não é medido pela página (atrás do service worker o navegador só vê o corpo
@@ -129,9 +166,7 @@ O que cada runner já trata:
 - Editor: CodeMirror básico. Temas, fontes, configurações e autocomplete na Fase 8. O realce de C/C#/C++ é do
   modo `clike` (por expressões, sem árvore sintática): bom para cores, mas sem dobra de código nem indentação esperta.
 - **Visualização embutida** na teoria (bloco previsto na especificação) fica para a Fase 4, com o motor de visualização.
-- "Revisar hoje" ainda é só "tentados e não resolvidos"; a repetição espaçada vem com as estatísticas (Fase 3).
-- O schema aceita exercícios com várias linguagens, mas a página usa só a primeira; o seletor entra quando
-  houver exercícios multilinguagem (Problemas gerais, Fase 3).
-- O validador roda Python e C#; C/C++ entram junto com o conteúdo delas (provavelmente o clang do YoWASP no Node).
+- O validador não tem timeout real para Python nem C/C++ no Node (só o `timeout-minutes` do passo no CI).
+- Dados só no navegador: limpar os dados do site apaga o progresso. Exporte de vez em quando (Estatísticas → Seus dados).
 - O validador de C# precisa do runtime gerado (`npm run build:csharp`, que exige o SDK .NET 10 e o workload `wasm-tools`).
 - O pedaço do editor tem ≈ 560 kB (186 kB gzip); dá para enxugar carregando só as linguagens usadas.

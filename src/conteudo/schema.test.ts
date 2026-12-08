@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ArquivoExerciciosSchema, ExercicioSchema, TrilhaSchema } from './schema';
-import { validarEstrutura, type TrilhaBruta } from './estrutura';
+import { MIN_PROBLEMAS, validarEstrutura, type TrilhaBruta } from './estrutura';
 
 const exercicio = {
   id: 'py-teste-01',
@@ -81,6 +81,39 @@ describe('validarEstrutura', () => {
   });
 });
 
+describe('problemas gerais', () => {
+  const problema = (id: string, extra: object = {}) => ({
+    ...exercicio, id, tags: ['strings'], linguagens: ['python', 'csharp', 'c', 'cpp'],
+    solucao: { python: 'x', csharp: 'x', c: 'x', cpp: 'x' }, ...extra,
+  });
+  const muitos = (n: number) => Array.from({ length: n }, (_, i) => problema(`p-${i}`));
+
+  it('aceita problemas com tags e as quatro linguagens', () => {
+    const r = validarEstrutura([], { exercicios: muitos(MIN_PROBLEMAS) });
+    expect(r.erros).toEqual([]);
+    expect(r.problemas).toHaveLength(MIN_PROBLEMAS);
+    expect(r.problemas[0]!.tags).toEqual(['strings']);
+  });
+
+  it('aponta poucos problemas, falta de tag, linguagem faltando e id repetido com uma trilha', () => {
+    const lista = [problema('a', { tags: [] }), problema('b', { linguagens: ['python'], solucao: { python: 'x' } }), problema('py-teste-01')];
+    const t: TrilhaBruta = {
+      id: 't', caminho: 'content/t',
+      trilha: { titulo: 'T', descricao: 'd', linguagem: 'python', topicos: [{ pasta: '01-a', titulo: 'A', resumo: 'r' }] },
+      pastas: { '01-a': { teoria: '# A', exercicios: { exercicios: [exercicio, { ...exercicio, id: 'x2' }, { ...exercicio, id: 'x3', dificuldade: 'medio' }, { ...exercicio, id: 'x4' }] } } },
+    };
+    const erros = validarEstrutura([t], { exercicios: lista }).erros.join('\n');
+    expect(erros).toMatch(/só 3 problemas/);
+    expect(erros).toMatch(/"a" precisa de pelo menos uma tag/);
+    expect(erros).toMatch(/"b" precisa aceitar todas as linguagens \(faltam c, cpp, csharp\)/);
+    expect(erros).toMatch(/"py-teste-01" repetido/);
+  });
+
+  it('rejeita tag desconhecida', () => {
+    expect(ExercicioSchema.safeParse({ ...exercicio, tags: ['culinaria'] }).success).toBe(false);
+  });
+});
+
 // Todo o conteúdo de verdade, lido pelo Vite (sem executar o código: isso é o validador do CI).
 describe('conteúdo em content/', () => {
   const trilhas = import.meta.glob<unknown>('/content/**/trilha.json', { eager: true, import: 'default' });
@@ -100,7 +133,11 @@ describe('conteúdo em content/', () => {
     expect(brutas.length).toBeGreaterThan(0);
   });
 
-  it('tudo segue o schema e as regras entre arquivos', () => {
-    expect(validarEstrutura(brutas).erros).toEqual([]);
+  const problemas = Object.values(import.meta.glob<unknown>('/content/problemas/problemas.json', { eager: true, import: 'default' }))[0];
+
+  it('tudo segue o schema e as regras entre arquivos (trilhas e problemas gerais)', () => {
+    const r = validarEstrutura(brutas, problemas);
+    expect(r.erros).toEqual([]);
+    expect(r.problemas.length).toBeGreaterThanOrEqual(MIN_PROBLEMAS);
   });
 });
