@@ -19,11 +19,16 @@ Publicado em: https://joao-terra-png.github.io/treino-programacao/
 ```
 index.html, src/main.tsx      → React 19 + HashRouter (o Pages não reescreve rotas)
 src/App.tsx                   → layout e rotas
-src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio)
+src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
 src/conteudo/                 → schema zod, parser da teoria, comparador, correção, carregamento
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna)
-src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), modelos de código, resultado, dicas e solução
+src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaTabela (teste de mesa e tabela-verdade),
+                                modelos de código, resultado, dicas e solução
+src/pseudo/                   → pseudocódigo: sintaxe.ts (tokens, AST, checagem), execucao.ts (interpretador-gerador de eventos),
+                                index.ts (RunResult), fluxograma.ts (layout), teste-de-mesa.ts, tabela-verdade.ts (puros, testados)
+src/visualizacao/             → motor de visualização: tipos.ts, registro.ts, algoritmos/ (geradores), Desenho.tsx (vetor, pilha,
+                                fila, tabela), Visualizador.tsx (controles, código, variáveis), Fluxograma.tsx, PassoAPasso.tsx, Grades.tsx
 src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
 src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts) e linguagens (linguagens.ts)
 src/dados/                    → Dexie (db.ts); funções puras: progresso.ts, estatisticas.ts, backup.ts (mesclar, zip das
@@ -34,7 +39,8 @@ runners/csharp/               → projeto .NET (Roslyn em WebAssembly) do runner
 scripts/build-csharp.mjs      → gera public/runtimes/csharp/<hash>/ (não versionado)
 scripts/validar-conteudo.mjs  → roda as soluções de referência e os blocos da teoria (Pyodide e .NET WASM no Node)
 scripts/csharp-worker.mjs     → worker_thread do validador que carrega o runtime de C# do site
-content/                      → conteúdo (formato documentado no README, "Adicionar conteúdo"); problemas em content/problemas/
+content/                      → conteúdo (formato documentado no README, "Adicionar conteúdo"); problemas em content/problemas/,
+                                Lógica em content/logica/ (linguagem padrão: pseudocódigo)
 .github/workflows/deploy.yml  → CI: typecheck, testes, build do .NET e do site, deploy no Pages
 ```
 
@@ -62,6 +68,7 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
   resultado comum fica em `csharp-nucleo.ts` (sem DOM: usada também pelo validador e testada).
   Se o runtime morre (pilha estourada é fatal no .NET WASM), o worker responde com `reiniciar: true`
   e o host recria o worker.
+- `pseudo.worker.ts` — o interpretador de `src/pseudo` num worker (o timeout do host e um limite de passos).
 - `diagnostics.ts` — leitura das mensagens do clang e tradução dos traps do WebAssembly.
 - `globalThis.__treinoRun` — gancho de depuração/testes no navegador (mesma assinatura de `run`).
 
@@ -156,6 +163,28 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 17. **Zip próprio** (`src/dados/zip.ts`, método STORE + CRC32, nomes UTF-8): ~60 linhas no lugar de uma dependência.
 18. **Validador com C/C++**: o pacote npm `@yowasp/clang` com a **mesma versão** da URL do worker
     (`CLANG_VERSION` em `clang-nucleo.ts`; um teste compara com o `package.json`) e as mesmas flags.
+19. **Pseudocódigo com interpretador próprio** (estilo VisuAlg), não transpilado para JS/Python: precisamos de
+    mensagens em português com a linha, checagem de tipos antes de rodar e, principalmente, de **eventos de cada
+    passo** (linha, nó do fluxograma, quadros de variáveis, saída) para o passo a passo, o fluxograma e o teste de
+    mesa. O interpretador é um gerador (`yield` a cada comando/condição); o runner só consome os eventos.
+    Profundidade de chamadas limitada a 250 (geradores aninhados estouram a pilha do JS antes) e `RangeError` vira
+    "pilha estourou". `div`/`mod` truncam como C. Problemas gerais não exigem pseudocódigo (`LINGUAGENS_PROBLEMAS`).
+20. **Motor de visualização = geradores de `Passo`** (`desenhos`, `linha`, `explicacao`, `variaveis`, `contadores`),
+    materializados de uma vez (`todosOsPassos`, até 5000) para o player andar para trás sem recalcular. O código das
+    4 linguagens leva rótulos `⟦nome⟧` nas linhas; o passo aponta o rótulo, não o número da linha (um teste confere
+    que todo rótulo usado existe nas 4). Índices começam em 0 em todas as linguagens, inclusive no pseudocódigo
+    das visualizações. Renderizadores genéricos (vetor, pilha, fila, tabela) recebem só dados; cores pelas classes
+    `d-*` sobre tokens, e o destaque também aparece em texto (ponteiros, explicação).
+21. **Fluxograma gerado do AST** (`src/pseudo/fluxograma.ts`), layout recursivo próprio (sequência empilhada, `se`
+    com ramos lado a lado, laços com a volta pela esquerda), sem biblioteca de grafos. Os ids dos nós são os mesmos
+    `no` dos eventos, então o passo a passo acende o nó certo (testado). Só o programa principal é desenhado.
+22. **Correções especiais** (`correcao: teste-de-mesa | tabela-verdade`): a resposta é calculada a partir do
+    `algoritmo`/`expressao` (não há `testes`/`solucao`); outra tela (`TelaTabela`, escolhida na página porque os
+    hooks impedem ramificar dentro da `TelaExercicio`). Cada envio é uma submissão normal com linguagem
+    `pseudocodigo` e a tabela como texto, então progresso, estatísticas, histórico e backup funcionam sem mudança.
+    Conferir marca as células erradas sem mostrar o valor certo (variação da decisão 13: numa tabela grande, só
+    "está errado" seria frustrante). O V/F alterna com toques (bom no celular) e usa atualização funcional.
+23. **Sem ligaduras na fonte de código** (`font-variant-ligatures: none`): `>=` virando `≥` confunde quem aprende.
 
 ## Convenções
 

@@ -2,7 +2,9 @@
 //  1. schema (zod) e regras entre arquivos (src/conteudo/estrutura.ts);
 //  2. roda cada solução de referência em todos os casos de teste e confere a saída;
 //  3. roda os blocos da teoria: "executar" (não pode dar erro, a não ser ":::executar erro"),
-//     "preveja" (a saída tem de bater) e "lacuna" com ```saida (preenchida com as respostas oficiais).
+//     "preveja" (a saída tem de bater) e "lacuna" com ```saida (preenchida com as respostas oficiais);
+//     "visualizar", "passo-a-passo", "teste-de-mesa" e "tabela-verdade" só precisam montar sem erro;
+//  4. exercícios de teste de mesa e tabela-verdade: o programa/expressão precisa montar a tabela.
 // Também avisa se o código inicial de um exercício já passar em todos os testes.
 //
 // Uso: npm run validar-conteudo [-- filtro]   (filtro = trecho do caminho ou do id do exercício)
@@ -14,6 +16,7 @@
 // "npm run build:csharp"), num worker_thread com timeout de verdade (scripts/csharp-worker.mjs).
 // C e C++ rodam no MESMO clang do YoWASP (pacote npm na versão do runner do navegador) e com o mesmo
 // código de compilação/execução (src/runners/clang-nucleo.ts); sem timeout real, como o Python.
+// Pseudocódigo roda no próprio interpretador (src/pseudo), com um limite de passos no lugar do timeout.
 import { readdir, readFile } from 'node:fs/promises';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
@@ -24,6 +27,12 @@ import { compararSaida } from '../src/conteudo/comparador.ts';
 import { preencherLacunas } from '../src/conteudo/teoria.ts';
 import { PYTHON_HARNESS } from '../src/runners/python-harness.ts';
 import { compilarClang, executarWasm, resultadoCompilacaoClang } from '../src/runners/clang-nucleo.ts';
+import { executarPseudo } from '../src/pseudo/index.ts';
+import { rastrear } from '../src/pseudo/execucao.ts';
+import { montarTesteDeMesa } from '../src/pseudo/teste-de-mesa.ts';
+import { montarTabelaVerdade } from '../src/pseudo/tabela-verdade.ts';
+import { VISUALIZACAO } from '../src/visualizacao/registro.ts';
+import { lerEntradaTexto, todosOsPassos } from '../src/visualizacao/tipos.ts';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filtro = process.argv[2] ?? '';
@@ -161,6 +170,7 @@ async function runnerPara(lang) {
   if (lang === 'python') return (runners.python ??= criarPython());
   if (lang === 'csharp') return (runners.csharp ??= criarCSharp());
   if (lang === 'c' || lang === 'cpp') return (runners.clang ??= criarClang());
+  if (lang === 'pseudocodigo') return async (_l, code, stdin) => executarPseudo(code, stdin, { limitePassos: 5_000_000 });
   return null;
 }
 
@@ -179,6 +189,19 @@ function descreverFalha(caso) {
 }
 
 async function validarExercicio(ex, caminho, contagem) {
+  // Correções especiais: a resposta é calculada; basta o programa/expressão funcionar.
+  if (ex.correcao === 'teste-de-mesa') {
+    const m = montarTesteDeMesa(ex.algoritmo, ex.entrada ?? '', ex.colunas);
+    contagem.solucoes++;
+    if ('erro' in m) erros.push(`${caminho} ${ex.id}: teste de mesa: ${m.erro}`);
+    return;
+  }
+  if (ex.correcao === 'tabela-verdade') {
+    const t = montarTabelaVerdade(ex.expressao);
+    contagem.solucoes++;
+    if ('erro' in t) erros.push(`${caminho} ${ex.id}: tabela-verdade: ${t.erro}`);
+    return;
+  }
   for (const lang of ex.linguagens) {
     const executar = await runnerPara(lang);
     if (!executar) { avisos.push(`${caminho} ${ex.id}: sem runner de ${lang} no validador`); continue; }
@@ -198,7 +221,30 @@ async function validarExercicio(ex, caminho, contagem) {
   }
 }
 
+/** Blocos sem saída para comparar: só precisam montar (visualização, passo a passo, tabelas). */
+function validarBlocoLogica(b, onde, contagem) {
+  contagem.blocos++;
+  if (b.tipo === 'visualizar') {
+    const vis = VISUALIZACAO.get(b.id);
+    if (!vis) { erros.push(`${onde}: visualização "${b.id}" não existe (veja src/visualizacao/registro.ts)`); return; }
+    if (todosOsPassos(vis, lerEntradaTexto(vis, b.entrada)).length < 2) erros.push(`${onde}: a visualização não gerou passos com essa entrada`);
+  } else if (b.tipo === 'passo-a-passo') {
+    const r = rastrear(b.codigo, b.entrada);
+    if (r.erro) erros.push(`${onde}: ${r.erro.tipo} na linha ${r.erro.linha}: ${r.erro.mensagem}`);
+  } else if (b.tipo === 'teste-de-mesa') {
+    const m = montarTesteDeMesa(b.codigo, b.entrada, b.colunas);
+    if ('erro' in m) erros.push(`${onde}: ${m.erro}`);
+  } else if (b.tipo === 'tabela-verdade' && b.expressao) {
+    const t = montarTabelaVerdade(b.expressao);
+    if ('erro' in t) erros.push(`${onde}: ${t.erro}`);
+  }
+}
+
 async function validarBloco(b, caminho, contagem) {
+  if (['visualizar', 'passo-a-passo', 'teste-de-mesa', 'tabela-verdade'].includes(b.tipo)) {
+    validarBlocoLogica(b, `${caminho} linha ${b.linha} (${b.tipo})`, contagem);
+    return;
+  }
   if (b.tipo !== 'executar' && b.tipo !== 'preveja' && b.tipo !== 'lacuna') return;
   if (b.tipo === 'lacuna' && b.saida === undefined) return;
   const executar = await runnerPara(b.linguagem);

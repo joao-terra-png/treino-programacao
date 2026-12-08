@@ -12,7 +12,7 @@ export const Texto = z
   .transform((v) => (Array.isArray(v) ? v.join('\n') : v));
 
 /** Linguagens com runner (mesmos nomes de src/runners/types.ts). */
-export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp'] as const;
+export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo'] as const;
 export const LinguagemSchema = z.enum(LINGUAGENS);
 export type Linguagem = z.infer<typeof LinguagemSchema>;
 
@@ -36,6 +36,9 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade'] as const;
+export type Correcao = (typeof CORRECOES)[number];
+
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
 
 export const CasoTesteSchema = z.strictObject({
@@ -57,22 +60,50 @@ export const ExercicioSchema = z
     /** Markdown. */
     enunciado: Texto,
     dificuldade: DificuldadeSchema,
-    linguagens: z.array(LinguagemSchema).min(1),
+    /** Nas correções especiais (teste de mesa, tabela-verdade) não há código: fica ["pseudocodigo"]. */
+    linguagens: z.array(LinguagemSchema).min(1).default(['pseudocodigo']),
     /** Assuntos (obrigatório nos problemas gerais; a primeira tag faz o papel do tópico nas estatísticas). */
     tags: z.array(TagSchema).default([]),
     codigoInicial: PorLinguagem.default({}),
-    testes: z.array(CasoTesteSchema).min(1),
+    testes: z.array(CasoTesteSchema).default([]),
     /** Mostradas uma por vez, na ordem. */
     dicas: z.array(Texto).default([]),
     /** Solução de referência (uma por linguagem permitida). */
-    solucao: PorLinguagem,
+    solucao: PorLinguagem.default({}),
     /** A solução libera ao acertar ou depois de tantas submissões erradas. */
     tentativasParaSolucao: z.number().int().min(0).default(3),
     tempoLimiteMs: z.number().int().positive().max(30_000).default(5000),
-    /** Tipo de correção. Por enquanto só comparação da saída; os tipos especiais chegam com as trilhas. */
-    correcao: z.literal('saida').default('saida'),
+    /**
+     * Tipo de correção: "saida" (roda o código e compara a saída), "teste-de-mesa" (o aluno preenche a
+     * tabela de execução de `algoritmo` com `entrada`) ou "tabela-verdade" (o aluno completa a tabela de
+     * `expressao`). Os especiais não usam testes nem solução: a resposta é calculada.
+     */
+    correcao: z.enum(CORRECOES).default('saida'),
+    /** teste-de-mesa: o programa em pseudocódigo. */
+    algoritmo: Texto.optional(),
+    /** teste-de-mesa: a entrada (stdin) do programa. */
+    entrada: Texto.optional(),
+    /** teste-de-mesa: variáveis acompanhadas (e "condição"/"saída"); padrão: todas. */
+    colunas: z.array(z.string().min(1)).optional(),
+    /** tabela-verdade: a expressão (e, ou, nao, xou, ->, <->). */
+    expressao: z.string().min(1).optional(),
   })
   .superRefine((ex, ctx) => {
+    const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
+    if (ex.correcao !== 'saida') {
+      if (ex.testes.length) erro('testes', `exercícios de ${ex.correcao} não têm testes`);
+      if (Object.keys(ex.solucao).length) erro('solucao', `exercícios de ${ex.correcao} não têm solução (a resposta é calculada)`);
+      if (ex.correcao === 'teste-de-mesa' && !ex.algoritmo) erro('algoritmo', 'falta o programa do teste de mesa');
+      if (ex.correcao === 'tabela-verdade' && !ex.expressao) erro('expressao', 'falta a expressão');
+      for (const c of ['algoritmo', 'entrada', 'colunas'] as const) {
+        if (ex.correcao !== 'teste-de-mesa' && ex[c] !== undefined) erro(c, `"${c}" só vale no teste de mesa`);
+      }
+      if (ex.correcao !== 'tabela-verdade' && ex.expressao !== undefined) erro('expressao', '"expressao" só vale na tabela-verdade');
+      return;
+    }
+    for (const c of ['algoritmo', 'entrada', 'colunas', 'expressao'] as const) {
+      if (ex[c] !== undefined) erro(c, `"${c}" só vale nas correções especiais`);
+    }
     if (!ex.testes.some((t) => !t.oculto)) {
       ctx.addIssue({ code: 'custom', path: ['testes'], message: 'precisa de pelo menos um caso visível' });
     }

@@ -1,0 +1,314 @@
+{
+  "exercicios": [
+    {
+      "id": "log-laco-01",
+      "titulo": "Contar até n",
+      "dificuldade": "facil",
+      "enunciado": "Leia um inteiro `n` (n ≥ 1) e escreva os números de 1 até `n`, um por linha.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "3",
+          "saida": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "entrada": "1",
+          "saida": "1"
+        },
+        {
+          "entrada": "5",
+          "saida": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`para i de 1 ate n faca ... fimpara`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"contar\"",
+          "var",
+          "   i, n: inteiro",
+          "inicio",
+          "   leia(n)",
+          "   para i de 1 ate n faca",
+          "      escreval(i)",
+          "   fimpara",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "n = int(input())",
+          "for i in range(1, n + 1):",
+          "    print(i)"
+        ]
+      }
+    },
+    {
+      "id": "log-laco-02",
+      "titulo": "Soma dos pares",
+      "dificuldade": "facil",
+      "enunciado": "Leia um inteiro `n` e escreva a soma dos números pares de 1 até `n`.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "10",
+          "saida": "30"
+        },
+        {
+          "entrada": "1",
+          "saida": "0"
+        },
+        {
+          "entrada": "7",
+          "saida": "12",
+          "oculto": true
+        },
+        {
+          "entrada": "100",
+          "saida": "2550",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Um acumulador começa em 0 e recebe `s <- s + i` a cada volta.",
+        "Dá para ir de 2 em 2 com `passo 2`, ou testar `i mod 2 = 0`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"pares\"",
+          "var",
+          "   i, n, s: inteiro",
+          "inicio",
+          "   leia(n)",
+          "   s <- 0",
+          "   para i de 2 ate n passo 2 faca",
+          "      s <- s + i",
+          "   fimpara",
+          "   escreval(s)",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "n = int(input())",
+          "print(sum(range(2, n + 1, 2)))"
+        ]
+      }
+    },
+    {
+      "id": "log-laco-03",
+      "titulo": "Fatorial",
+      "dificuldade": "medio",
+      "enunciado": "Leia um inteiro `n` (0 ≤ n ≤ 12) e escreva `n!` (fatorial). Lembre: 0! = 1.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "5",
+          "saida": "120"
+        },
+        {
+          "entrada": "0",
+          "saida": "1"
+        },
+        {
+          "entrada": "10",
+          "saida": "3628800",
+          "oculto": true
+        },
+        {
+          "entrada": "1",
+          "saida": "1",
+          "oculto": true
+        },
+        {
+          "entrada": "12",
+          "saida": "479001600",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O acumulador de um produto começa em **1**, não em 0."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"fatorial\"",
+          "var",
+          "   i, n, f: inteiro",
+          "inicio",
+          "   leia(n)",
+          "   f <- 1",
+          "   para i de 2 ate n faca",
+          "      f <- f * i",
+          "   fimpara",
+          "   escreval(f)",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "import math",
+          "print(math.factorial(int(input())))"
+        ]
+      }
+    },
+    {
+      "id": "log-laco-04",
+      "titulo": "É primo?",
+      "dificuldade": "dificil",
+      "enunciado": "Leia um inteiro `n` (n ≥ 1) e escreva `primo` se ele for primo e `não é primo` caso contrário. Lembre: 1 não é primo.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "7",
+          "saida": "primo"
+        },
+        {
+          "entrada": "9",
+          "saida": "não é primo"
+        },
+        {
+          "entrada": "2",
+          "saida": "primo"
+        },
+        {
+          "entrada": "1",
+          "saida": "não é primo",
+          "oculto": true
+        },
+        {
+          "entrada": "97",
+          "saida": "primo",
+          "oculto": true
+        },
+        {
+          "entrada": "91",
+          "saida": "não é primo",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Procure um divisor entre 2 e n − 1. Achou: não é primo.",
+        "Basta testar até `d * d <= n`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"primo\"",
+          "var",
+          "   n, d: inteiro",
+          "   eh: logico",
+          "inicio",
+          "   leia(n)",
+          "   eh <- n >= 2",
+          "   d <- 2",
+          "   enquanto eh e d * d <= n faca",
+          "      se n mod d = 0 entao",
+          "         eh <- falso",
+          "      fimse",
+          "      d <- d + 1",
+          "   fimenquanto",
+          "   se eh entao",
+          "      escreval(\"primo\")",
+          "   senao",
+          "      escreval(\"não é primo\")",
+          "   fimse",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "n = int(input())",
+          "print(\"primo\" if n >= 2 and all(n % d for d in range(2, int(n ** 0.5) + 1)) else \"não é primo\")"
+        ]
+      }
+    },
+    {
+      "id": "log-laco-05",
+      "titulo": "Quantos dígitos",
+      "dificuldade": "medio",
+      "enunciado": "Leia um inteiro `n` (n ≥ 0) e escreva quantos dígitos ele tem. O número 0 tem 1 dígito.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "12345",
+          "saida": "5"
+        },
+        {
+          "entrada": "0",
+          "saida": "1"
+        },
+        {
+          "entrada": "7",
+          "saida": "1",
+          "oculto": true
+        },
+        {
+          "entrada": "1000",
+          "saida": "4",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Cada `n <- n div 10` tira um dígito.",
+        "Com `repita ... ate`, o corpo roda pelo menos uma vez: o 0 conta 1 dígito."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"digitos\"",
+          "var",
+          "   n, c: inteiro",
+          "inicio",
+          "   leia(n)",
+          "   c <- 0",
+          "   repita",
+          "      n <- n div 10",
+          "      c <- c + 1",
+          "   ate n = 0",
+          "   escreval(c)",
+          "fimalgoritmo"
+        ],
+        "python": "print(len(input().strip()))"
+      }
+    },
+    {
+      "id": "log-laco-06",
+      "titulo": "Para com acumulador",
+      "dificuldade": "facil",
+      "enunciado": "Faça o teste de mesa. No `para`, a variável de controle recebe cada valor e a condição `i <= 4` é testada antes de cada volta.",
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"quadrados\"",
+        "var",
+        "   i, s: inteiro",
+        "inicio",
+        "   s <- 0",
+        "   para i de 1 ate 4 faca",
+        "      s <- s + i * i",
+        "   fimpara",
+        "   escreval(s)",
+        "fimalgoritmo"
+      ],
+      "dicas": [
+        "Depois da última volta, `i` passa para 5 e a condição dá F."
+      ]
+    }
+  ]
+}

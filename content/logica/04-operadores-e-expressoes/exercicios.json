@@ -1,0 +1,203 @@
+{
+  "exercicios": [
+    {
+      "id": "log-ope-01",
+      "titulo": "Quociente e resto",
+      "dificuldade": "facil",
+      "enunciado": "Leia dois inteiros positivos `a` e `b` e escreva o quociente e o resto da divisão de `a` por `b`, separados por um espaço.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "17",
+            "5"
+          ],
+          "saida": "3 2"
+        },
+        {
+          "entrada": [
+            "20",
+            "4"
+          ],
+          "saida": "5 0"
+        },
+        {
+          "entrada": [
+            "7",
+            "10"
+          ],
+          "saida": "0 7",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`div` dá o quociente inteiro e `mod` o resto."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"divisao\"",
+          "var",
+          "   a, b: inteiro",
+          "inicio",
+          "   leia(a)",
+          "   leia(b)",
+          "   escreval(a div b, \" \", a mod b)",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "a = int(input())",
+          "b = int(input())",
+          "print(a // b, a % b)"
+        ]
+      }
+    },
+    {
+      "id": "log-ope-02",
+      "titulo": "Soma dos dígitos",
+      "dificuldade": "medio",
+      "enunciado": "Leia um inteiro de **três** dígitos e escreva a soma dos seus dígitos. Exemplo: 123 → 6.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "123",
+          "saida": "6"
+        },
+        {
+          "entrada": "909",
+          "saida": "18"
+        },
+        {
+          "entrada": "100",
+          "saida": "1",
+          "oculto": true
+        },
+        {
+          "entrada": "555",
+          "saida": "15",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "A unidade é `n mod 10`.",
+        "A dezena é `(n div 10) mod 10`; a centena, `n div 100`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"digitos\"",
+          "var",
+          "   n, c, d, u: inteiro",
+          "inicio",
+          "   leia(n)",
+          "   c <- n div 100",
+          "   d <- (n div 10) mod 10",
+          "   u <- n mod 10",
+          "   escreval(c + d + u)",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "n = int(input())",
+          "print(n // 100 + n // 10 % 10 + n % 10)"
+        ]
+      }
+    },
+    {
+      "id": "log-ope-03",
+      "titulo": "Precedência dos operadores",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Faça o teste de mesa. A ordem: primeiro `*`, `/`, `div` e `mod`; depois `+` e `-`; depois as comparações; por último `nao`, `e` e `ou`. Parênteses mudam a ordem."
+      ],
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"precedencia\"",
+        "var",
+        "   a, b, c: inteiro",
+        "   r: real",
+        "   t: logico",
+        "inicio",
+        "   a <- 2 + 3 * 4",
+        "   b <- (2 + 3) * 4",
+        "   c <- 17 mod 5 + 10 div 3",
+        "   r <- a / 4",
+        "   t <- a < b e nao (c = 5)",
+        "   escreval(a, \" \", b, \" \", c, \" \", r, \" \", t)",
+        "fimalgoritmo"
+      ],
+      "dicas": [
+        "`2 + 3 * 4` faz a multiplicação primeiro.",
+        "`17 mod 5` é 2 e `10 div 3` é 3."
+      ]
+    },
+    {
+      "id": "log-ope-04",
+      "titulo": "Tabela de \"nao p ou q\"",
+      "dificuldade": "facil",
+      "enunciado": "Complete a tabela-verdade. O `nao` vale só para o `p` (ele tem precedência sobre o `ou`).",
+      "correcao": "tabela-verdade",
+      "expressao": "nao p ou q",
+      "dicas": [
+        "Primeiro a coluna `nao p` (o contrário de `p`).",
+        "Depois, `ou`: V se pelo menos um dos lados for V."
+      ]
+    },
+    {
+      "id": "log-ope-05",
+      "titulo": "Está no intervalo?",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um inteiro `x` e escreva o **valor lógico** da expressão \"x está entre 10 e 20, inclusive\": `verdadeiro` ou `falso`.",
+        "",
+        "Dica: em pseudocódigo, `escreval` de um valor lógico já escreve `verdadeiro`/`falso`."
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "15",
+          "saida": "verdadeiro"
+        },
+        {
+          "entrada": "10",
+          "saida": "verdadeiro"
+        },
+        {
+          "entrada": "21",
+          "saida": "falso",
+          "oculto": true
+        },
+        {
+          "entrada": "3",
+          "saida": "falso",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "São duas comparações ligadas por `e`.",
+        "Em pseudocódigo não dá para escrever `10 <= x <= 20`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"intervalo\"",
+          "var",
+          "   x: inteiro",
+          "inicio",
+          "   leia(x)",
+          "   escreval(x >= 10 e x <= 20)",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "x = int(input())",
+          "print(\"verdadeiro\" if 10 <= x <= 20 else \"falso\")"
+        ]
+      }
+    }
+  ]
+}

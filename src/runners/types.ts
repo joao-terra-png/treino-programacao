@@ -1,6 +1,6 @@
 // Interface comum dos runners (ver docs/ESPECIFICACAO.md, "Execução de código").
 
-export type Lang = 'python' | 'c' | 'cpp' | 'csharp';
+export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo';
 
 export type RunStatus = 'ok' | 'compile_error' | 'runtime_error' | 'timeout';
 

@@ -111,4 +111,14 @@ class Programa
     { nome: 'Exceção', codigo: 'int[] v = new int[3];\nint i = 5;\nConsole.WriteLine(v[i]);\n', stdin: '' },
     { nome: 'Laço infinito', codigo: 'while (true) { }\n', stdin: '' },
   ],
+  pseudocodigo: [
+    {
+      nome: 'Soma de 1 até n',
+      codigo: 'algoritmo "soma"\nvar\n   n, i, soma: inteiro\ninicio\n   leia(n)\n   para i de 1 ate n faca\n      soma <- soma + i\n   fimpara\n   escreval("Soma: ", soma)\nfimalgoritmo\n',
+      stdin: '100',
+    },
+    { nome: 'Erro de sintaxe', codigo: 'algoritmo "erro"\nvar\n   x: inteiro\ninicio\n   se x == 1 entao\n      escreval("um")\nfimalgoritmo\n', stdin: '' },
+    { nome: 'Erro de execução', codigo: 'algoritmo "divisao"\nvar\n   a, b: inteiro\ninicio\n   a <- 10\n   escreval(a div b)\nfimalgoritmo\n', stdin: '' },
+    { nome: 'Laço infinito', codigo: 'algoritmo "infinito"\nvar\n   x: inteiro\ninicio\n   enquanto verdadeiro faca\n      x <- x + 1\n   fimenquanto\nfimalgoritmo\n', stdin: '' },
+  ],
 };

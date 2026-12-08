@@ -7,6 +7,7 @@ export const MODELOS: Record<Lang, string> = {
   csharp: '// Leia a entrada com Console.ReadLine() e escreva com Console.WriteLine().\n',
   c: '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
   cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    \n}\n',
+  pseudocodigo: 'algoritmo "exercicio"\nvar\n   \ninicio\n   \nfimalgoritmo\n',
 };
 
 export function codigoInicialDe(ex: Exercicio, lang: Lang): string {

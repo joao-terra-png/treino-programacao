@@ -3,7 +3,7 @@ import { hostFor, LANG_LABEL, run, runtimeOf, type RuntimeId } from '../runners'
 import type { Lang, LoadInfo, LoadProgress, RunResult } from '../runners/types';
 import { EXEMPLOS } from './exemplos';
 
-const LANGS: Lang[] = ['python', 'c', 'cpp', 'csharp'];
+const LANGS: Lang[] = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo'];
 const STATUS_TEXTO: Record<RunResult['status'], string> = {
   ok: 'Executou sem erros',
   compile_error: 'Erro de compilação',

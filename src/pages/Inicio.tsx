@@ -39,6 +39,7 @@ export function Inicio() {
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <Link className="botao primario" to="/trilha/python/sintaxe-e-tipos">Python</Link>
                 <Link className="botao primario" to="/trilha/csharp/variaveis-e-tipos">C#</Link>
+                <Link className="botao primario" to="/trilha/logica/algoritmos-e-pseudocodigo">Lógica</Link>
                 <Link className="botao" to="/problemas">Problemas gerais</Link>
               </div>
             </>
@@ -75,8 +76,13 @@ export function Inicio() {
           <Link className="botao" to="/estatisticas">Ver estatísticas</Link>
         </section>
         <section className="cartao">
+          <h2 style={{ fontSize: 18, marginTop: 0 }}>Visualizações de algoritmos</h2>
+          <p className="muted">Veja algoritmos rodando passo a passo, com a sua entrada, o código em quatro linguagens e as variáveis.</p>
+          <Link className="botao" to="/visualizacoes">Abrir</Link>
+        </section>
+        <section className="cartao">
           <h2 style={{ fontSize: 18, marginTop: 0 }}>Laboratório dos runners</h2>
-          <p className="muted">Teste Python, C, C++ e C# rodando direto no navegador.</p>
+          <p className="muted">Teste Python, C, C++, C# e pseudocódigo rodando direto no navegador.</p>
           <Link className="botao" to="/laboratorio">Abrir</Link>
         </section>
       </div>

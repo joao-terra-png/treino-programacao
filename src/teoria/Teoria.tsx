@@ -4,6 +4,7 @@ import { BlocoExecutar } from './BlocoExecutar';
 import { BlocoLacuna } from './BlocoLacuna';
 import { BlocoPreveja } from './BlocoPreveja';
 import { BlocoQuiz } from './BlocoQuiz';
+import { BlocoPassoAPasso, BlocoTabelaVerdade, BlocoTesteDeMesa, BlocoVisualizar } from './BlocosLogica';
 
 const ICONE = { 'erro-comum': '⚠️', comparacao: '⇄', nota: 'ℹ️' } as const;
 
@@ -18,6 +19,10 @@ export function Teoria({ blocos }: { blocos: BlocoTeoria[] }) {
           case 'preveja': return <BlocoPreveja key={i} bloco={b} />;
           case 'quiz': return <BlocoQuiz key={i} bloco={b} />;
           case 'lacuna': return <BlocoLacuna key={i} bloco={b} />;
+          case 'visualizar': return <BlocoVisualizar key={i} bloco={b} />;
+          case 'passo-a-passo': return <BlocoPassoAPasso key={i} bloco={b} />;
+          case 'teste-de-mesa': return <BlocoTesteDeMesa key={i} bloco={b} />;
+          case 'tabela-verdade': return <BlocoTabelaVerdade key={i} bloco={b} />;
           case 'caixa':
             return (
               <aside key={i} className={`bloco caixa-${b.variante}`}>

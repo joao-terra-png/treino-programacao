@@ -6,6 +6,8 @@ const hosts = {
   python: new WorkerHost(() => new Worker(new URL('./python.worker.ts', import.meta.url), { type: 'module', name: 'python' })),
   clang: new WorkerHost(() => new Worker(new URL('./clang.worker.ts', import.meta.url), { type: 'module', name: 'clang' })),
   csharp: new WorkerHost(() => new Worker(new URL('./csharp.worker.ts', import.meta.url), { type: 'module', name: 'csharp' })),
+  // Pseudocódigo: interpretador próprio (src/pseudo), sem download; o worker só existe para o timeout.
+  pseudocodigo: new WorkerHost(() => new Worker(new URL('./pseudo.worker.ts', import.meta.url), { type: 'module', name: 'pseudocodigo' })),
 };
 
 export type RuntimeId = keyof typeof hosts;
@@ -28,6 +30,7 @@ export const LANG_LABEL: Record<Lang, string> = {
   c: 'C',
   cpp: 'C++',
   csharp: 'C#',
+  pseudocodigo: 'Pseudocódigo',
 };
 
 export type { Lang, RunResult } from './types';

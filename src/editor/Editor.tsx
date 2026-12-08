@@ -8,7 +8,7 @@ import { indentUnit, LanguageSupport, syntaxHighlighting } from '@codemirror/lan
 import { lintGutter, setDiagnostics, type Diagnostic as DiagnosticoCM } from '@codemirror/lint';
 import { python } from '@codemirror/lang-python';
 import { classHighlighter } from '@lezer/highlight';
-import { cLanguage, cppLanguage, csharpLanguage } from './linguagens';
+import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage } from './linguagens';
 import type { Diagnostic, Lang } from '../runners/types';
 
 export interface EditorHandle {
@@ -40,6 +40,7 @@ function linguagemExt(l: Lang): Extension[] {
     case 'csharp': return [new LanguageSupport(csharpLanguage), quatro];
     case 'c': return [new LanguageSupport(cLanguage), quatro];
     case 'cpp': return [new LanguageSupport(cppLanguage), quatro];
+    case 'pseudocodigo': return [new LanguageSupport(pseudoLanguage), indentUnit.of('   ')];
   }
 }
 

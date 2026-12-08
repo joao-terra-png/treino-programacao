@@ -1,0 +1,140 @@
+{
+  "exercicios": [
+    {
+      "id": "log-prop-01",
+      "titulo": "Conjunção (e)",
+      "dificuldade": "facil",
+      "enunciado": "Complete a tabela-verdade da conjunção.",
+      "correcao": "tabela-verdade",
+      "expressao": "p e q",
+      "dicas": [
+        "`p e q` só é verdadeira quando **as duas** são verdadeiras."
+      ]
+    },
+    {
+      "id": "log-prop-02",
+      "titulo": "Disjunção (ou)",
+      "dificuldade": "facil",
+      "enunciado": "Complete a tabela-verdade da disjunção.",
+      "correcao": "tabela-verdade",
+      "expressao": "p ou q",
+      "dicas": [
+        "`p ou q` só é falsa quando **as duas** são falsas."
+      ]
+    },
+    {
+      "id": "log-prop-03",
+      "titulo": "Condicional (->)",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Complete a tabela de `p -> q` (\"se p, então q\").",
+        "",
+        "Pense numa promessa: \"se chover, levo o guarda-chuva\". Quando a promessa foi quebrada?"
+      ],
+      "correcao": "tabela-verdade",
+      "expressao": "p -> q",
+      "dicas": [
+        "A condicional só é falsa quando `p` é V e `q` é F."
+      ]
+    },
+    {
+      "id": "log-prop-04",
+      "titulo": "Portas lógicas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia dois valores lógicos `p` e `q` (escritos `verdadeiro` ou `falso`, um por linha) e escreva, nesta ordem:",
+        "",
+        "```",
+        "e: <p e q>",
+        "ou: <p ou q>",
+        "xou: <p xou q>",
+        "nao p: <nao p>",
+        "```"
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "verdadeiro",
+            "falso"
+          ],
+          "saida": [
+            "e: falso",
+            "ou: verdadeiro",
+            "xou: verdadeiro",
+            "nao p: falso"
+          ]
+        },
+        {
+          "entrada": [
+            "verdadeiro",
+            "verdadeiro"
+          ],
+          "saida": [
+            "e: verdadeiro",
+            "ou: verdadeiro",
+            "xou: falso",
+            "nao p: falso"
+          ]
+        },
+        {
+          "entrada": [
+            "falso",
+            "falso"
+          ],
+          "saida": [
+            "e: falso",
+            "ou: falso",
+            "xou: falso",
+            "nao p: verdadeiro"
+          ],
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "falso",
+            "verdadeiro"
+          ],
+          "saida": [
+            "e: falso",
+            "ou: verdadeiro",
+            "xou: verdadeiro",
+            "nao p: verdadeiro"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`leia` de uma variável `logico` aceita `verdadeiro` e `falso`.",
+        "`xou` é V quando os dois são **diferentes**."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"portas\"",
+          "var",
+          "   p, q: logico",
+          "inicio",
+          "   leia(p)",
+          "   leia(q)",
+          "   escreval(\"e: \", p e q)",
+          "   escreval(\"ou: \", p ou q)",
+          "   escreval(\"xou: \", p xou q)",
+          "   escreval(\"nao p: \", nao p)",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "p = input().strip() == \"verdadeiro\"",
+          "q = input().strip() == \"verdadeiro\"",
+          "f = lambda b: \"verdadeiro\" if b else \"falso\"",
+          "print(\"e:\", f(p and q))",
+          "print(\"ou:\", f(p or q))",
+          "print(\"xou:\", f(p != q))",
+          "print(\"nao p:\", f(not p))"
+        ]
+      }
+    }
+  ]
+}

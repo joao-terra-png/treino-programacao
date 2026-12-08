@@ -16,7 +16,17 @@ export type BlocoTeoria =
   | { tipo: 'preveja'; linha: number; texto: string; linguagem: Linguagem; codigo: string; entrada: string; saida: string }
   | { tipo: 'quiz'; linha: number; pergunta: string; opcoes: { texto: string; correta: boolean }[]; explicacao: string }
   | { tipo: 'lacuna'; linha: number; texto: string; linguagem: Linguagem; partes: (string | Lacuna)[]; entrada: string; saida?: string }
-  | { tipo: 'caixa'; linha: number; variante: VarianteCaixa; titulo: string; texto: string };
+  | { tipo: 'caixa'; linha: number; variante: VarianteCaixa; titulo: string; texto: string }
+  /** Visualização de algoritmo do registro (src/visualizacao/registro.ts); entrada opcional. */
+  | { tipo: 'visualizar'; linha: number; id: string; texto: string; entrada?: string }
+  /** Execução passo a passo de um programa em pseudocódigo, com ou sem fluxograma. */
+  | { tipo: 'passo-a-passo'; linha: number; texto: string; codigo: string; entrada: string; fluxograma: boolean }
+  /** Teste de mesa para preencher; colunas vazias = todas as variáveis + condição + saída. */
+  | { tipo: 'teste-de-mesa'; linha: number; texto: string; codigo: string; entrada: string; colunas: string[] }
+  /** Tabela-verdade: "preencher" (o aluno completa), "mostrar" (pronta) ou "livre" (o aluno digita a expressão). */
+  | { tipo: 'tabela-verdade'; linha: number; texto: string; modo: ModoTabelaVerdade; expressao: string };
+
+export type ModoTabelaVerdade = 'preencher' | 'mostrar' | 'livre';
 
 export class ErroTeoria extends Error {
   readonly linha: number;
@@ -26,7 +36,10 @@ export class ErroTeoria extends Error {
   }
 }
 
-const TIPOS = ['executar', 'preveja', 'quiz', 'lacuna', 'erro-comum', 'comparacao', 'nota'] as const;
+const TIPOS = [
+  'executar', 'preveja', 'quiz', 'lacuna', 'erro-comum', 'comparacao', 'nota',
+  'visualizar', 'passo-a-passo', 'fluxograma', 'teste-de-mesa', 'tabela-verdade',
+] as const;
 type TipoBloco = (typeof TIPOS)[number];
 
 const CERCA = /^(`{3,})\s*([\w#+-]*)\s*$/;
@@ -131,8 +144,48 @@ export function lacunaCorreta(lacuna: Lacuna, resposta: string): boolean {
   return lacuna.respostas.some((r) => norm(r) === norm(resposta));
 }
 
+/** Blocos de pseudocódigo (passo a passo, fluxograma, teste de mesa): o código precisa ser pseudocódigo. */
+function lerPseudo(tipo: string, linhas: string[], linha: number) {
+  const { texto, cercas } = separarCercas(linhas, linha + 1);
+  const c = lerCodigo(cercas, 'pseudocodigo', linha, tipo);
+  if (c.linguagem !== 'pseudocodigo') throw new ErroTeoria(linha, `o bloco "${tipo}" só aceita pseudocódigo`);
+  if (c.saida !== undefined) throw new ErroTeoria(linha, `o bloco "${tipo}" não tem "saida"`);
+  return { texto, codigo: c.codigo, entrada: c.entrada };
+}
+
 function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number, padrao: Linguagem): BlocoTeoria {
   switch (tipo) {
+    case 'visualizar': {
+      if (!/^[a-z0-9-]+$/.test(args)) throw new ErroTeoria(linha, 'diga o id da visualização: ":::visualizar bubble-sort"');
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      let entrada: string | undefined;
+      for (const c of cercas) {
+        if (c.info !== 'entrada') throw new ErroTeoria(c.linha, 'o bloco "visualizar" só aceita uma cerca ```entrada');
+        entrada = c.conteudo;
+      }
+      return { tipo, linha, id: args, texto, ...(entrada !== undefined ? { entrada } : {}) };
+    }
+    case 'passo-a-passo':
+    case 'fluxograma': {
+      if (args && !(tipo === 'passo-a-passo' && args === 'fluxograma')) throw new ErroTeoria(linha, `argumento "${args}" desconhecido`);
+      return { tipo: 'passo-a-passo', linha, ...lerPseudo(tipo, linhas, linha), fluxograma: tipo === 'fluxograma' || args === 'fluxograma' };
+    }
+    case 'teste-de-mesa': {
+      const colunas = args ? args.split(/[\s,]+/).filter(Boolean) : [];
+      return { tipo, linha, ...lerPseudo(tipo, linhas, linha), colunas };
+    }
+    case 'tabela-verdade': {
+      const modo = (args || 'preencher') as ModoTabelaVerdade;
+      if (!['preencher', 'mostrar', 'livre'].includes(modo)) throw new ErroTeoria(linha, `modo "${args}" desconhecido (use nada, "mostrar" ou "livre")`);
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      let expressao = '';
+      for (const c of cercas) {
+        if (c.info !== 'expressao') throw new ErroTeoria(c.linha, 'o bloco "tabela-verdade" só aceita uma cerca ```expressao');
+        expressao = c.conteudo.trim();
+      }
+      if (!expressao && modo !== 'livre') throw new ErroTeoria(linha, 'o bloco "tabela-verdade" precisa de uma cerca ```expressao');
+      return { tipo, linha, texto, modo, expressao };
+    }
     case 'quiz':
       return lerQuiz(linhas, linha);
     case 'erro-comum':

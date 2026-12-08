@@ -1,0 +1,167 @@
+{
+  "exercicios": [
+    {
+      "id": "log-flx-01",
+      "titulo": "Maior de dois",
+      "dificuldade": "facil",
+      "enunciado": "Leia dois inteiros e escreva o maior deles (se forem iguais, escreva qualquer um).",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "9"
+          ],
+          "saida": "9"
+        },
+        {
+          "entrada": [
+            "7",
+            "2"
+          ],
+          "saida": "7"
+        },
+        {
+          "entrada": [
+            "5",
+            "5"
+          ],
+          "saida": "5",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Um losango no fluxograma é um `se ... entao ... senao ... fimse`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"maior\"",
+          "var",
+          "   a, b: inteiro",
+          "inicio",
+          "   leia(a)",
+          "   leia(b)",
+          "   se a > b entao",
+          "      escreval(a)",
+          "   senao",
+          "      escreval(b)",
+          "   fimse",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "a = int(input())",
+          "b = int(input())",
+          "print(a if a > b else b)"
+        ]
+      }
+    },
+    {
+      "id": "log-flx-02",
+      "titulo": "Par ou ímpar",
+      "dificuldade": "facil",
+      "enunciado": "Leia um inteiro e escreva `par` ou `ímpar`.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "4",
+          "saida": "par"
+        },
+        {
+          "entrada": "7",
+          "saida": "ímpar"
+        },
+        {
+          "entrada": "0",
+          "saida": "par",
+          "oculto": true
+        },
+        {
+          "entrada": "-3",
+          "saida": "ímpar",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`n mod 2` é o resto da divisão por 2.",
+        "Par: o resto é 0."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"par\"",
+          "var",
+          "   n: inteiro",
+          "inicio",
+          "   leia(n)",
+          "   se n mod 2 = 0 entao",
+          "      escreval(\"par\")",
+          "   senao",
+          "      escreval(\"ímpar\")",
+          "   fimse",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "n = int(input())",
+          "print(\"par\" if n % 2 == 0 else \"ímpar\")"
+        ]
+      }
+    },
+    {
+      "id": "log-flx-03",
+      "titulo": "Seguindo um desvio",
+      "dificuldade": "facil",
+      "enunciado": "Faça o teste de mesa do algoritmo com a entrada `7`. Desenhe o fluxograma no papel antes, se ajudar.",
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"desvio\"",
+        "var",
+        "   n, r: inteiro",
+        "inicio",
+        "   leia(n)",
+        "   se n > 10 entao",
+        "      r <- n - 10",
+        "   senao",
+        "      r <- n * 2",
+        "   fimse",
+        "   escreval(r)",
+        "fimalgoritmo"
+      ],
+      "entrada": "7",
+      "dicas": [
+        "A condição `n > 10` é testada uma vez só: anote V ou F.",
+        "Só um dos dois ramos é executado."
+      ]
+    },
+    {
+      "id": "log-flx-04",
+      "titulo": "Laço no fluxograma",
+      "dificuldade": "medio",
+      "enunciado": "Faça o teste de mesa com a entrada `13`. A seta que volta para o losango é o laço.",
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"metades\"",
+        "var",
+        "   n, c: inteiro",
+        "inicio",
+        "   leia(n)",
+        "   c <- 0",
+        "   enquanto n > 1 faca",
+        "      n <- n div 2",
+        "      c <- c + 1",
+        "   fimenquanto",
+        "   escreval(c)",
+        "fimalgoritmo"
+      ],
+      "entrada": "13",
+      "dicas": [
+        "`div` é a divisão inteira: 13 div 2 = 6.",
+        "A condição é testada de novo a cada volta, inclusive na última, quando dá F."
+      ]
+    }
+  ]
+}

@@ -4,9 +4,52 @@
 
 ## Fase atual
 
-**Fase 3 concluída** (PR aberto em 2026-12-08). **Próxima: Fase 4** (ver `docs/ESPECIFICACAO.md`).
+**Fase 4 concluída** (PR aberto em 2026-12-08). **Próxima: Fase 5** (ver `docs/ESPECIFICACAO.md`).
 
 ## Fases concluídas
+
+### Fase 4 — Motor de visualização e trilha de Lógica de Programação (2026-12-08)
+
+- **Pseudocódigo** (estilo VisuAlg) com **interpretador próprio** (`src/pseudo/`): tipos inteiro/real/caractere/lógico,
+  `se`/`escolha`/`enquanto`/`para` (com `passo`)/`repita`/`interrompa`, funções e procedimentos com variáveis locais e
+  recursão, funções prontas, `escreva`/`escreval` com `x:w:d`, `leia` por tokens. Erros de sintaxe e de tipo antes de
+  rodar, com linha/coluna e dicas (`=` como atribuição, `==`, `!=`, comparação encadeada, `fimse` faltando com a linha
+  do `se` aberto, variável não declarada). Virou a 5ª linguagem dos runners (worker próprio), do editor (realce e
+  indentação de 3 espaços), do laboratório e do validador. Sem download: vem com o site.
+- **Motor de visualização** (`src/visualizacao/`): algoritmos como geradores de passos; player com tocar/pausar,
+  avançar/voltar, reiniciar, velocidade (0,5× a 4×), barra de posição e teclado (← → Home End); código em
+  pseudocódigo, C, Python e C# com a linha atual marcada (a linguagem escolhida fica lembrada); variáveis (as que
+  mudaram ficam marcadas); contadores; explicação de cada passo (`aria-live`). Entrada digitada ou gerada (aleatória,
+  ordenada, invertida, quase ordenada). Renderizadores: **vetor** (barras/caixas, ponteiros), **pilha**, **fila** e
+  **tabela**. Seis visualizações: maior elemento, busca linear, tabuada (laços aninhados), inverter texto com pilha,
+  fila de atendimento e bubble sort. Galeria em `#/visualizacoes` (cartão na tela inicial).
+- **Passo a passo de programas em pseudocódigo** (bloco `:::passo-a-passo`): linha atual, uma caixa de variáveis por
+  chamada de função (a pilha de chamadas), saída acumulada e explicação de cada evento.
+- **Fluxograma interativo** gerado do código (`:::fluxograma`): formas padrão (terminal, entrada, processo, decisão,
+  saída, chamada), desvios lado a lado, laços com a seta de volta; o nó do passo atual acende. Modo **"Eu sigo o
+  fluxo"**: antes de cada decisão o aluno diz se a condição é V ou F; errar mostra "Ainda não" e não avança.
+- **Teste de mesa** (`:::teste-de-mesa` e exercícios `correcao: "teste-de-mesa"`): a tabela sai da execução (uma linha
+  por atribuição/leitura, condição V/F e saída), o aluno preenche e a correção marca as células erradas sem revelar o
+  valor; depois, "Ver o passo a passo".
+- **Tabela-verdade** (`:::tabela-verdade` e exercícios `correcao: "tabela-verdade"`): colunas por subexpressão, até
+  5 variáveis; modos preencher, `mostrar` e `livre` (o aluno digita qualquer expressão e vê a tabela e se é
+  tautologia/contradição/contingência).
+- **Trilha de Lógica** (`content/logica/`, link "Lógica" no menu do desktop e na tela inicial): os 12 tópicos (algoritmos e
+  pseudocódigo, fluxogramas, variáveis e tipos, operadores, condicionais, laços, teste de mesa, modularização,
+  proposições e conectivos, tabelas-verdade, equivalências e De Morgan, lógica nas condicionais), **55 exercícios**
+  (código em pseudocódigo **ou** Python, testes de mesa e tabelas-verdade; ≥ 4 por tópico, 2+ dificuldades) e
+  45 blocos verificados na teoria (inclusive todos os blocos novos). Validador do site todo: 208 exercícios,
+  291 soluções e 229 blocos em ≈ 104 s.
+- Exercícios especiais gravam submissões normais (linguagem `pseudocodigo`, tabela como texto): progresso,
+  estatísticas, histórico, "Revisar hoje" e backup funcionam sem mudança; rascunho da tabela salvo sozinho.
+- Fonte de código sem ligaduras (`>=` não vira `≥`) em todo o site.
+- Testes Vitest novos: interpretador (aritmética, formatação, `leia`, controle, funções/recursão, erros, rastro),
+  geradores das visualizações (estado final certo: máximo, posição, vetor ordenado com trocas = inversões, texto
+  invertido, ordem da fila, tabuada; rótulos existentes nas 4 linguagens), fluxograma (todo evento acende um nó, sem
+  sobreposição), teste de mesa, tabela-verdade e os blocos novos do parser. 156 testes.
+- Testado no navegador (desktop e 375 px, claro e escuro): player do bubble sort com troca de linguagem, fluxograma com
+  "Eu sigo o fluxo" (erro e acerto), teste de mesa na teoria, exercício de tabela-verdade com envio errado e aceito,
+  histórico com a tabela, rascunho restaurado, runner de pseudocódigo (saída, laço infinito, erro com linha).
 
 ### Fase 3 — Problemas gerais, estatísticas, exportar/importar (2026-12-08)
 
@@ -165,7 +208,12 @@ O que cada runner já trata:
 - Ícone do PWA só em SVG (falta PNG para iOS).
 - Editor: CodeMirror básico. Temas, fontes, configurações e autocomplete na Fase 8. O realce de C/C#/C++ é do
   modo `clike` (por expressões, sem árvore sintática): bom para cores, mas sem dobra de código nem indentação esperta.
-- **Visualização embutida** na teoria (bloco previsto na especificação) fica para a Fase 4, com o motor de visualização.
+- **Renderizadores que faltam no motor**: memória (C), lista ligada, árvore, grafo, tabela de PD e árvore de recursão
+  (Fases 5–6); diagramas de tempo e formas de onda (com os simuladores). O pseudocódigo ainda não tem vetores
+  (`vetor[1..n] de inteiro`): entram quando a trilha de AED precisar.
+- **Fluxograma só do programa principal** (funções aparecem como um nó de chamada) e, em programas grandes, o desenho
+  fica comprido: a caixa rola. No celular ele não encolhe abaixo de 75% (rola de lado).
+- O teste de mesa acompanha só o programa principal (o que acontece dentro das funções não vira linha).
 - O validador não tem timeout real para Python nem C/C++ no Node (só o `timeout-minutes` do passo no CI).
 - Dados só no navegador: limpar os dados do site apaga o progresso. Exporte de vez em quando (Estatísticas → Seus dados).
 - O validador de C# precisa do runtime gerado (`npm run build:csharp`, que exige o SDK .NET 10 e o workload `wasm-tools`).
