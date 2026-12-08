@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+import { dividirLacunas, lacunaCorreta, lerTeoria, preencherLacunas, ErroTeoria } from './teoria';
+
+const md = (linhas: string[]) => linhas.join('\n');
+
+describe('lerTeoria', () => {
+  it('separa Markdown comum dos blocos interativos', () => {
+    const blocos = lerTeoria(md([
+      '# Título',
+      'Texto.',
+      '',
+      ':::executar',
+      'Rode isto:',
+      '```python',
+      'print(input())',
+      '```',
+      '```entrada',
+      'oi',
+      '```',
+      ':::',
+      '',
+      'Mais texto.',
+    ]), 'python');
+    expect(blocos).toHaveLength(3);
+    expect(blocos[0]).toEqual({ tipo: 'markdown', texto: '# Título\nTexto.' });
+    expect(blocos[1]).toMatchObject({ tipo: 'executar', linha: 4, texto: 'Rode isto:', linguagem: 'python', codigo: 'print(input())', entrada: 'oi', esperaErro: false });
+    expect(blocos[2]).toEqual({ tipo: 'markdown', texto: 'Mais texto.' });
+  });
+
+  it('usa a linguagem padrão quando a cerca não diz', () => {
+    const [b] = lerTeoria(md([':::executar erro', '```', 'x', '```', ':::']), 'csharp');
+    expect(b).toMatchObject({ tipo: 'executar', linguagem: 'csharp', esperaErro: true });
+  });
+
+  it('lê "preveja a saída"', () => {
+    const [b] = lerTeoria(md([':::preveja', '```python', 'print(1 + 1)', '```', '```saida', '2', '```', ':::']), 'python');
+    expect(b).toMatchObject({ tipo: 'preveja', codigo: 'print(1 + 1)', saida: '2' });
+  });
+
+  it('lê o quiz com opções e explicação', () => {
+    const [b] = lerTeoria(md([
+      ':::quiz',
+      'Quanto é `7 // 2`?',
+      '- [ ] 3.5',
+      '- [x] 3',
+      '* [ ] 4',
+      '---',
+      '`//` é a divisão inteira.',
+      ':::',
+    ]), 'python');
+    expect(b).toEqual({
+      tipo: 'quiz', linha: 1, pergunta: 'Quanto é `7 // 2`?',
+      opcoes: [{ texto: '3.5', correta: false }, { texto: '3', correta: true }, { texto: '4', correta: false }],
+      explicacao: '`//` é a divisão inteira.',
+    });
+  });
+
+  it('lê a lacuna com respostas alternativas', () => {
+    const [b] = lerTeoria(md([':::lacuna', '```python', 'for i in [[range]](3):', '    print([[i|i ]])', '```', '```saida', '0', '1', '2', '```', ':::']), 'python');
+    expect(b).toMatchObject({ tipo: 'lacuna', saida: '0\n1\n2' });
+    if (b?.tipo !== 'lacuna') throw new Error();
+    expect(b.partes).toEqual(['for i in ', { respostas: ['range'] }, '(3):\n    print(', { respostas: ['i', 'i'] }, ')']);
+    expect(preencherLacunas(b.partes)).toBe('for i in range(3):\n    print(i)');
+  });
+
+  it('lê as caixas de erro comum, comparação e nota', () => {
+    const blocos = lerTeoria(md([
+      ':::erro-comum Esquecer os dois-pontos', 'Texto', ':::',
+      ':::comparacao C', '```c', 'int x = 1;', '```', ':::',
+      ':::nota', 'Uma nota.', ':::',
+    ]), 'python');
+    expect(blocos).toEqual([
+      { tipo: 'caixa', linha: 1, variante: 'erro-comum', titulo: 'Esquecer os dois-pontos', texto: 'Texto' },
+      { tipo: 'caixa', linha: 4, variante: 'comparacao', titulo: 'Comparando com C', texto: '```c\nint x = 1;\n```' },
+      { tipo: 'caixa', linha: 9, variante: 'nota', titulo: 'Nota', texto: 'Uma nota.' },
+    ]);
+  });
+
+  it('não confunde ":::" dentro de bloco de código com bloco interativo', () => {
+    const blocos = lerTeoria(md(['```', ':::quiz', '```', ':::nota', '```', ':::', '```', ':::']), 'python');
+    expect(blocos).toEqual([
+      { tipo: 'markdown', texto: '```\n:::quiz\n```' },
+      { tipo: 'caixa', linha: 4, variante: 'nota', titulo: 'Nota', texto: '```\n:::\n```' },
+    ]);
+  });
+
+  it.each([
+    [[':::quiz', '- [x] a', '---', 'x', ':::'], /2 opções/],
+    [[':::quiz', '- [ ] a', '- [ ] b', '---', 'x', ':::'], /opção correta/],
+    [[':::quiz', '- [ ] a', '- [x] b', ':::'], /explicação/],
+    [[':::preveja', '```python', 'x', '```', ':::'], /saida/],
+    [[':::lacuna', '```python', 'x', '```', ':::'], /\[\[resposta\]\]/],
+    [[':::executar', 'texto', ':::'], /trecho de código/],
+    [[':::executar', '```rust', 'x', '```', ':::'], /desconhecida/],
+    [[':::video', ':::'], /desconhecido/],
+    [[':::nota', 'x'], /fechamento/],
+    [['texto', ':::'], /sem bloco aberto/],
+    [[':::comparacao', 'x', ':::'], /linguagem/],
+  ])('rejeita bloco malformado %#', (linhas, erro) => {
+    expect(() => lerTeoria(md(linhas), 'python')).toThrow(erro);
+    expect(() => lerTeoria(md(linhas), 'python')).toThrow(ErroTeoria);
+  });
+
+  it('informa a linha do erro', () => {
+    try {
+      lerTeoria(md(['a', 'b', ':::quiz', '- [ ] x', ':::']), 'python');
+      expect.unreachable();
+    } catch (e) {
+      expect((e as ErroTeoria).linha).toBe(3);
+    }
+  });
+});
+
+describe('lacunas', () => {
+  it('confere ignorando espaços nas pontas e repetidos', () => {
+    const [, lac] = dividirLacunas('x = [[a + b|b + a]]');
+    if (!lac || typeof lac === 'string') throw new Error();
+    expect(lacunaCorreta(lac, ' a  +  b ')).toBe(true);
+    expect(lacunaCorreta(lac, 'b + a')).toBe(true);
+    expect(lacunaCorreta(lac, 'a+b')).toBe(false);
+  });
+  it('preenche com as respostas dadas', () => {
+    expect(preencherLacunas(dividirLacunas('[[a]] e [[b]]'), ['1', '2'])).toBe('1 e 2');
+  });
+});

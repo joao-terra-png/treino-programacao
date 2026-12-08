@@ -67,3 +67,130 @@ pre.saida {
 progress { width: 100%; height: 8px; accent-color: var(--cor-primaria); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--cor-borda); }
+
+/* ---------- Fase 1: trilhas, teoria e exercícios ---------- */
+
+.container.largo { max-width: 1440px; }
+.migalhas { font-size: 14px; color: var(--cor-texto-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.migalhas a { color: var(--cor-texto-2); }
+.linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.espaco { flex: 1; }
+.botao.pequeno { min-height: 30px; padding: 3px 10px; font-size: 14px; }
+.botao.sucesso { background: var(--cor-sucesso); color: var(--cor-primaria-texto); border-color: transparent; }
+a.botao { text-decoration: none; color: inherit; }
+a.botao.primario { color: var(--cor-primaria-texto); }
+.cartao-link { display: block; text-decoration: none; color: inherit; transition: border-color .15s; }
+.cartao-link:hover { border-color: var(--cor-primaria); }
+.barra { height: 6px; border-radius: 999px; background: var(--cor-superficie-2); overflow: hidden; }
+.barra > span { display: block; height: 100%; background: var(--cor-sucesso); }
+
+/* Dificuldade e situação dos exercícios */
+.dif { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.dif-facil { color: var(--cor-sucesso); }
+.dif-medio { color: var(--cor-aviso); }
+.dif-dificil { color: var(--cor-erro); }
+.situacao { display: inline-block; width: 1.2em; text-align: center; }
+
+/* Conteúdo em Markdown */
+.md { overflow-wrap: break-word; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md h2 { font-size: 22px; margin-top: 32px; }
+.md h3 { font-size: 18px; margin-top: 24px; }
+.md code { background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda); border-radius: 4px; padding: 0 4px; font-size: .9em; }
+.md pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+.md table { margin-block: 12px; display: block; overflow-x: auto; }
+.md blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid var(--cor-borda); color: var(--cor-texto-2); }
+pre.codigo {
+  background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno);
+  padding: 10px 12px; overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 12px 0;
+}
+
+/* Realce de sintaxe (classes do classHighlighter do Lezer: editor e blocos estáticos) */
+.tok-keyword, .tok-controlKeyword, .tok-definitionKeyword, .tok-moduleKeyword { color: var(--cod-palavra); }
+.tok-string, .tok-string2 { color: var(--cod-texto); }
+.tok-number, .tok-bool, .tok-atom, .tok-literal { color: var(--cod-numero); }
+.tok-comment { color: var(--cod-comentario); font-style: italic; }
+.tok-variableName.tok-definition, .tok-propertyName.tok-definition { color: var(--cod-nome); }
+.tok-className, .tok-typeName, .tok-namespace { color: var(--cod-tipo); }
+.tok-operator { color: var(--cod-operador); }
+.tok-invalid { color: var(--cor-erro); }
+
+/* Editor (CodeMirror) */
+.editor { border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); overflow: hidden; background: var(--cor-codigo-fundo); }
+.editor:focus-within { border-color: var(--cor-primaria); }
+
+/* Blocos da teoria */
+.teoria { max-width: 820px; }
+.bloco { margin: 20px 0; padding: 14px; border-radius: var(--raio); border: 1px solid var(--cor-borda); background: var(--cor-superficie); }
+.bloco-titulo { font-weight: 600; font-size: 14px; margin-bottom: 8px; display: flex; gap: 6px; align-items: center; }
+.bloco .acoes { margin-top: 8px; }
+.caixa-erro-comum { background: var(--cor-erro-fundo); border-color: color-mix(in srgb, var(--cor-erro) 40%, transparent); }
+.caixa-erro-comum .bloco-titulo { color: var(--cor-erro); }
+.caixa-comparacao { background: var(--cor-superficie-2); }
+.caixa-nota { background: var(--cor-nota-fundo); border-color: color-mix(in srgb, var(--cor-primaria) 35%, transparent); }
+.quiz-opcao {
+  display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; margin: 6px 0; padding: 8px 10px;
+  border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); background: var(--cor-superficie); cursor: pointer;
+}
+.quiz-opcao:disabled { cursor: default; }
+.quiz-opcao.marcada { border-color: var(--cor-primaria); }
+.quiz-opcao.certa { border-color: var(--cor-sucesso); background: var(--cor-sucesso-fundo); }
+.quiz-opcao.errada { border-color: var(--cor-erro); background: var(--cor-erro-fundo); }
+.retorno { margin-top: 10px; padding: 10px 12px; border-radius: var(--raio-pequeno); }
+.retorno.certo { background: var(--cor-sucesso-fundo); }
+.retorno.errado { background: var(--cor-erro-fundo); }
+.lacuna-codigo { white-space: pre-wrap; }
+.lacuna-codigo input {
+  font: inherit; padding: 0 4px; margin: 1px 0; border: 1px dashed var(--cor-primaria); border-radius: 4px;
+  background: var(--cor-superficie); min-width: 3ch; max-width: 100%;
+}
+.lacuna-codigo input.certa { border: 1px solid var(--cor-sucesso); background: var(--cor-sucesso-fundo); }
+.lacuna-codigo input.errada { border: 1px solid var(--cor-erro); background: var(--cor-erro-fundo); }
+textarea.entrada, textarea.previsao {
+  width: 100%; font-family: var(--fonte-codigo); font-size: 14px; padding: 8px; resize: vertical;
+  background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno);
+}
+.rotulo { font-size: 13px; color: var(--cor-texto-2); margin: 8px 0 4px; display: block; }
+
+/* Lista de tópicos e exercícios */
+.topicos { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.lista-ex { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.lista-ex a {
+  display: inline-flex; gap: 6px; align-items: center; font-size: 14px; padding: 4px 10px; text-decoration: none;
+  color: var(--cor-texto); border: 1px solid var(--cor-borda); border-radius: 999px; background: var(--cor-superficie);
+}
+.lista-ex a:hover { border-color: var(--cor-primaria); }
+.lista-ex a.resolvido { border-color: color-mix(in srgb, var(--cor-sucesso) 50%, transparent); background: var(--cor-sucesso-fundo); }
+
+/* Página do exercício: lado a lado no desktop, abas no celular */
+.exercicio { display: grid; gap: 16px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+.exercicio .painel { min-width: 0; }
+.exercicio .painel-codigo { position: sticky; top: 64px; }
+.abas { display: none; }
+@media (max-width: 899px) {
+  .exercicio { grid-template-columns: minmax(0, 1fr); }
+  .exercicio .painel-codigo { position: static; }
+  .exercicio .painel[data-ativo='false'] { display: none; }
+  .abas {
+    display: flex; position: sticky; top: 52px; z-index: 5; margin: 0 calc(-1 * var(--espaco)) 12px;
+    background: var(--cor-superficie); border-bottom: 1px solid var(--cor-borda);
+  }
+  .abas button { flex: 1; border: 0; background: none; padding: 10px; border-bottom: 2px solid transparent; cursor: pointer; }
+  .abas button[aria-selected='true'] { border-bottom-color: var(--cor-primaria); font-weight: 600; }
+}
+.resultado { margin-top: 12px; }
+.veredito { font-weight: 700; font-size: 17px; }
+.caso { border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); margin: 6px 0; background: var(--cor-superficie); }
+.caso > summary { padding: 6px 10px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+.caso .corpo { padding: 0 10px 10px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.caso pre.saida { min-height: 0; font-size: 13px; }
+.diferenca { font-size: 14px; padding: 6px 10px; border-radius: var(--raio-pequeno); background: var(--cor-erro-fundo); grid-column: 1 / -1; }
+.dica { background: var(--cor-aviso-fundo); border-radius: var(--raio-pequeno); padding: 8px 12px; margin: 6px 0; }
+kbd {
+  font-family: var(--fonte-codigo); font-size: 12px; padding: 0 4px; border: 1px solid var(--cor-borda);
+  border-bottom-width: 2px; border-radius: 4px; background: var(--cor-superficie-2);
+}
+@media (max-width: 899px) { .so-desktop { display: none; } }
+.so-celular { display: none !important; }
+@media (max-width: 899px) { .so-celular { display: inline-flex !important; justify-content: center; } }

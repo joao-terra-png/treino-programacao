@@ -1,0 +1,161 @@
+// Editor de código (CodeMirror 6, configuração básica da Fase 1; as opções completas chegam na Fase 8).
+import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
+import { basicSetup } from 'codemirror';
+import { EditorState, Prec, type Extension, type Text } from '@codemirror/state';
+import { EditorView, keymap } from '@codemirror/view';
+import { indentWithTab } from '@codemirror/commands';
+import { indentUnit, syntaxHighlighting } from '@codemirror/language';
+import { lintGutter, setDiagnostics, type Diagnostic as DiagnosticoCM } from '@codemirror/lint';
+import { python } from '@codemirror/lang-python';
+import { classHighlighter } from '@lezer/highlight';
+import type { Diagnostic, Lang } from '../runners/types';
+
+export interface EditorHandle {
+  definir(codigo: string): void;
+  codigo(): string;
+  focar(): void;
+}
+
+interface Props {
+  valorInicial: string;
+  linguagem: Lang;
+  rotulo: string;
+  aoMudar?: (codigo: string) => void;
+  /** Ctrl+Enter */
+  aoRodar?: () => void;
+  /** Ctrl+Shift+Enter */
+  aoEnviar?: () => void;
+  diagnosticos?: Diagnostic[];
+  alturaMin?: string;
+  alturaMax?: string;
+  ref?: Ref<EditorHandle>;
+}
+
+/** Realce por linguagem. Só Python por enquanto; as outras entram com as trilhas delas. */
+function linguagemExt(l: Lang): Extension[] {
+  if (l === 'python') return [python(), indentUnit.of('    ')];
+  return [indentUnit.of('    ')];
+}
+
+// Cores e fontes só por tokens (src/styles/tokens.css): o editor acompanha o tema do site.
+const tema = EditorView.theme({
+  '&': { backgroundColor: 'var(--cor-codigo-fundo)', color: 'var(--cor-texto)', fontSize: '14px' },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-scroller': { fontFamily: 'var(--fonte-codigo)', lineHeight: '1.55' },
+  '.cm-content': { caretColor: 'var(--cor-texto)' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--cor-texto)' },
+  '.cm-gutters': { backgroundColor: 'var(--cor-codigo-fundo)', color: 'var(--cor-texto-2)', borderRight: '1px solid var(--cor-borda)' },
+  '.cm-activeLine': { backgroundColor: 'var(--cod-linha-ativa)' },
+  '.cm-activeLineGutter': { backgroundColor: 'var(--cod-linha-ativa)', color: 'var(--cor-texto)' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
+    { backgroundColor: 'var(--cod-selecao) !important' },
+  '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: 'var(--cod-selecao)', outline: 'none' },
+  '.cm-tooltip': { backgroundColor: 'var(--cor-superficie)', color: 'var(--cor-texto)', border: '1px solid var(--cor-borda)', borderRadius: '6px' },
+  '.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--cor-primaria)', color: 'var(--cor-primaria-texto)' },
+  '.cm-panels': { backgroundColor: 'var(--cor-superficie-2)', color: 'var(--cor-texto)' },
+  '.cm-textfield': { backgroundColor: 'var(--cor-superficie)', border: '1px solid var(--cor-borda)' },
+  '.cm-button': { backgroundImage: 'none', backgroundColor: 'var(--cor-superficie)', border: '1px solid var(--cor-borda)' },
+  '.cm-lintRange-error': { backgroundImage: 'none', textDecoration: 'underline wavy var(--cor-erro)', textUnderlineOffset: '3px' },
+  '.cm-lintRange-warning': { backgroundImage: 'none', textDecoration: 'underline wavy var(--cor-aviso)', textUnderlineOffset: '3px' },
+  '.cm-diagnostic-error': { borderLeftColor: 'var(--cor-erro)' },
+  '.cm-diagnostic-warning': { borderLeftColor: 'var(--cor-aviso)' },
+});
+
+/** Linha/coluna (começando em 1) dos runners -> intervalo no documento. */
+export function paraIntervalo(doc: Text, d: Diagnostic): { from: number; to: number } {
+  const limitar = (n: number) => Math.min(Math.max(n, 1), doc.lines);
+  const linha = doc.line(limitar(d.line));
+  let from: number;
+  let to: number;
+  if (d.col > 1 || d.endCol) {
+    from = Math.min(linha.from + d.col - 1, linha.to);
+    if (d.endCol) {
+      const fim = doc.line(limitar(d.endLine ?? d.line));
+      to = Math.min(fim.from + d.endCol - 1, fim.to);
+    } else {
+      to = linha.to;
+    }
+  } else {
+    // Só a linha (ex.: exceção em tempo de execução): sublinha a linha toda, sem a indentação.
+    from = linha.from + (linha.text.length - linha.text.trimStart().length);
+    to = linha.to;
+  }
+  if (to <= from) {
+    // Erro no fim da linha (ex.: faltou fechar parêntese): marca pelo menos um caractere.
+    if (from < doc.length) {
+      to = from + 1;
+    } else {
+      from = Math.max(0, doc.length - 1);
+      to = doc.length;
+    }
+  }
+  return { from, to };
+}
+
+export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEnviar, diagnosticos, alturaMin = '120px', alturaMax, ref }: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<EditorView | null>(null);
+  // Callbacks em refs: o editor é criado uma vez e sempre chama a versão mais nova.
+  const cb = useRef({ aoMudar, aoRodar, aoEnviar });
+  cb.current = { aoMudar, aoRodar, aoEnviar };
+  const temDiagnosticos = useRef(false);
+
+  useEffect(() => {
+    const atalhos = Prec.highest(keymap.of([
+      { key: 'Mod-Enter', run: () => { cb.current.aoRodar?.(); return !!cb.current.aoRodar; } },
+      { key: 'Mod-Shift-Enter', run: () => { cb.current.aoEnviar?.(); return !!cb.current.aoEnviar; } },
+    ]));
+    const v = new EditorView({
+      parent: host.current!,
+      state: EditorState.create({
+        doc: valorInicial,
+        extensions: [
+          basicSetup,
+          atalhos,
+          keymap.of([indentWithTab]),
+          linguagemExt(linguagem),
+          syntaxHighlighting(classHighlighter),
+          lintGutter(),
+          tema,
+          EditorView.theme({
+            '.cm-content, .cm-gutter': { minHeight: alturaMin },
+            ...(alturaMax ? { '.cm-scroller': { maxHeight: alturaMax } } : {}),
+          }),
+          EditorView.contentAttributes.of({ 'aria-label': rotulo }),
+          EditorView.updateListener.of((u) => {
+            if (!u.docChanged) return;
+            cb.current.aoMudar?.(u.state.doc.toString());
+            // Erro antigo sumiria só na próxima execução; tirar ao editar evita sublinhado "fantasma".
+            if (temDiagnosticos.current) {
+              temDiagnosticos.current = false;
+              setTimeout(() => v.dispatch(setDiagnostics(v.state, [])));
+            }
+          }),
+        ],
+      }),
+    });
+    view.current = v;
+    return () => { v.destroy(); view.current = null; };
+    // O editor é criado uma vez por montagem; para trocar o código use a ref (definir).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const v = view.current;
+    if (!v) return;
+    const ds: DiagnosticoCM[] = (diagnosticos ?? []).map((d) => ({ ...paraIntervalo(v.state.doc, d), severity: d.severity, message: d.message }));
+    temDiagnosticos.current = ds.length > 0;
+    v.dispatch(setDiagnostics(v.state, ds));
+  }, [diagnosticos]);
+
+  useImperativeHandle(ref, () => ({
+    definir(codigo) {
+      const v = view.current;
+      if (v) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: codigo } });
+    },
+    codigo: () => view.current?.state.doc.toString() ?? '',
+    focar: () => view.current?.focus(),
+  }), []);
+
+  return <div className="editor" ref={host} />;
+}

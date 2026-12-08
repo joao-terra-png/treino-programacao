@@ -1,0 +1,162 @@
+{
+  "exercicios": [
+    {
+      "id": "py-sintaxe-01",
+      "titulo": "Área do retângulo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia a **base** e a **altura** de um retângulo (dois inteiros, um por linha) e imprima a área.",
+        "",
+        "**Entrada:** dois inteiros, um por linha.  ",
+        "**Saída:** um inteiro, a área."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": ["base = int(input())", "altura = int(input())", "# calcule e imprima a área", ""]
+      },
+      "testes": [
+        { "entrada": ["3", "4"], "saida": "12" },
+        { "entrada": ["10", "1"], "saida": "10" },
+        { "entrada": ["0", "7"], "saida": "0", "oculto": true },
+        { "entrada": ["123", "456"], "saida": "56088", "oculto": true }
+      ],
+      "dicas": [
+        "A área do retângulo é base vezes altura.",
+        "O operador de multiplicação é `*`: `print(base * altura)`."
+      ],
+      "solucao": { "python": ["base = int(input())", "altura = int(input())", "print(base * altura)"] }
+    },
+    {
+      "id": "py-sintaxe-02",
+      "titulo": "Quociente e resto",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia dois inteiros positivos `a` e `b` (um por linha) e imprima, em linhas separadas,",
+        "o **quociente inteiro** e o **resto** da divisão de `a` por `b`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["a = int(input())", "b = int(input())", ""] },
+      "testes": [
+        { "entrada": ["17", "5"], "saida": ["3", "2"] },
+        { "entrada": ["20", "4"], "saida": ["5", "0"] },
+        { "entrada": ["3", "10"], "saida": ["0", "3"], "oculto": true },
+        { "entrada": ["1000000", "7"], "saida": ["142857", "1"], "oculto": true }
+      ],
+      "dicas": [
+        "Python tem um operador para divisão inteira e outro para o resto.",
+        "Use `a // b` e `a % b`, cada um num `print`."
+      ],
+      "solucao": { "python": ["a = int(input())", "b = int(input())", "print(a // b)", "print(a % b)"] }
+    },
+    {
+      "id": "py-sintaxe-03",
+      "titulo": "Segundos em horas, minutos e segundos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia uma duração em segundos (inteiro ≥ 0) e imprima no formato `h:m:s`,",
+        "**sem** zeros à esquerda.",
+        "",
+        "Exemplo: `3725` segundos são 1 hora, 2 minutos e 5 segundos, então a saída é `1:2:5`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["total = int(input())", ""] },
+      "testes": [
+        { "entrada": "3725", "saida": "1:2:5" },
+        { "entrada": "59", "saida": "0:0:59" },
+        { "entrada": "3600", "saida": "1:0:0", "oculto": true },
+        { "entrada": "0", "saida": "0:0:0", "oculto": true },
+        { "entrada": "90061", "saida": "25:1:1", "oculto": true }
+      ],
+      "dicas": [
+        "Uma hora tem 3600 segundos; `total // 3600` dá as horas completas.",
+        "O que sobra depois das horas é `total % 3600`. Divida isso por 60 para achar os minutos.",
+        "Para imprimir com `:` entre os valores, use `print(h, m, s, sep=\":\")`."
+      ],
+      "solucao": {
+        "python": [
+          "total = int(input())",
+          "h = total // 3600",
+          "m = total % 3600 // 60",
+          "s = total % 60",
+          "print(h, m, s, sep=\":\")"
+        ]
+      }
+    },
+    {
+      "id": "py-sintaxe-04",
+      "titulo": "Média ponderada",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia três notas (números reais, uma por linha) com pesos **2**, **3** e **5**, nessa ordem,",
+        "e imprima a média ponderada com **uma** casa decimal.",
+        "",
+        "A média ponderada é a soma de cada nota vezes o seu peso, dividida pela soma dos pesos."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": [
+          "n1 = float(input())",
+          "n2 = float(input())",
+          "n3 = float(input())",
+          "media = 0  # troque pelo cálculo",
+          "print(f\"{media:.1f}\")"
+        ]
+      },
+      "testes": [
+        { "entrada": ["5", "6", "7"], "saida": "6.3" },
+        { "entrada": ["10", "10", "10"], "saida": "10.0" },
+        { "entrada": ["0", "0", "8.5"], "saida": "4.2", "oculto": true },
+        { "entrada": ["7.5", "3.2", "9.9"], "saida": "7.4", "oculto": true }
+      ],
+      "dicas": [
+        "Multiplique cada nota pelo peso: `n1 * 2`, `n2 * 3`, `n3 * 5`.",
+        "Some tudo e divida por `2 + 3 + 5`. Use parênteses em volta da soma!"
+      ],
+      "solucao": {
+        "python": [
+          "n1 = float(input())",
+          "n2 = float(input())",
+          "n3 = float(input())",
+          "media = (n1 * 2 + n2 * 3 + n3 * 5) / (2 + 3 + 5)",
+          "print(f\"{media:.1f}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-sintaxe-05",
+      "titulo": "Número ao contrário",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia um inteiro de **exatamente três dígitos** e imprima o número com os dígitos invertidos,",
+        "como inteiro (sem zeros à esquerda).",
+        "",
+        "Resolva só com aritmética (`//` e `%`), sem transformar o número em texto.",
+        "",
+        "Exemplos: `123` → `321`; `120` → `21`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["n = int(input())", ""] },
+      "testes": [
+        { "entrada": "123", "saida": "321" },
+        { "entrada": "120", "saida": "21" },
+        { "entrada": "100", "saida": "1", "oculto": true },
+        { "entrada": "909", "saida": "909", "oculto": true },
+        { "entrada": "507", "saida": "705", "oculto": true }
+      ],
+      "dicas": [
+        "O último dígito de `n` é `n % 10`; o primeiro é `n // 100`.",
+        "O dígito do meio é `n // 10 % 10`.",
+        "Monte o novo número: unidade × 100 + dezena × 10 + centena. Como é um `int`, os zeros à esquerda somem sozinhos."
+      ],
+      "solucao": {
+        "python": [
+          "n = int(input())",
+          "centena = n // 100",
+          "dezena = n // 10 % 10",
+          "unidade = n % 10",
+          "print(unidade * 100 + dezena * 10 + centena)"
+        ]
+      }
+    }
+  ]
+}

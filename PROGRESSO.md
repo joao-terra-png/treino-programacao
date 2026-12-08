@@ -4,8 +4,30 @@
 
 ## Fase atual
 
-**Fase 0 concluída** (PR aberto em 2026-12-08). **Próxima: Fase 1** — trilhas, teoria interativa e
-exercícios de Python com correção automática.
+**Fase 1 em andamento** (branch `fase-1-python`, ainda sem PR) — trilhas, teoria interativa e
+exercícios de Python com correção automática. A sessão parou por limite de uso.
+
+### Feito na Fase 1 (até agora)
+- Schema zod (`src/conteudo/schema.ts`), parser da teoria em Markdown estendido (`teoria.ts`: blocos
+  `executar`, `preveja`, `quiz`, `lacuna`, `erro-comum`, `comparacao`, `nota`), validação entre arquivos
+  (`estrutura.ts`), comparador tolerante (`comparador.ts`) e correção (`correcao.ts`), todos com testes Vitest.
+- Validador `npm run validar-conteudo` (Pyodide 314.0.8 do npm no Node, mesmo harness do worker:
+  `src/runners/python-harness.ts`), já no CI.
+- Editor CodeMirror 6 (`src/editor/Editor.tsx`) com erros sublinhados, Ctrl+Enter / Ctrl+Shift+Enter.
+- Dexie (`src/dados/db.ts`): submissões, progresso, rascunhos, teoria vista, último lugar.
+- Páginas: Início (continuar / revisar), Trilha, Tópico (teoria + exercícios), Exercício (lado a lado no
+  desktop, abas no celular), dicas progressivas e solução liberada após acertar ou N envios.
+- Conteúdo: só o tópico 01 (sintaxe e tipos), com 5 exercícios. Testado no navegador (desktop):
+  teoria roda e sublinha erro; envio errado mostra a diferença por caso.
+
+### Falta na Fase 1
+- Conteúdo dos tópicos 02–13 (≥ 4 exercícios cada). A lista completa de tópicos (títulos e resumos)
+  estava em `trilha.json`; foi reduzida ao tópico 01 para os testes passarem. Restaurar: 02 entrada e
+  saída, 03 condicionais, 04 laços, 05 funções, 06 listas e tuplas, 07 dicionários e conjuntos,
+  08 strings, 09 compreensões, 10 recursão, 11 classes, 12 exceções, 13 biblioteca padrão.
+- Documentar o formato no README (exemplo completo) e `content/LEIAME.md`.
+- Testar no celular (abas) e o fluxo de acerto/solução; build de produção.
+- Atualizar CLAUDE.md (decisões: `.ts` nos imports de `src/conteudo`, fila no `WorkerHost`), PR.
 
 ## Fases concluídas
 

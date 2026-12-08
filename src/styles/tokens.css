@@ -16,6 +16,21 @@
   --cor-erro: #c2410c;
   --cor-aviso: #a16207;
   --cor-codigo-fundo: #f3f4f6;
+  --cor-sucesso-fundo: #ecfdf3;
+  --cor-erro-fundo: #fff4ed;
+  --cor-aviso-fundo: #fefce8;
+  --cor-nota-fundo: #eff4ff;
+
+  /* Realce de código (editor e blocos estáticos). */
+  --cod-palavra: #8b2fc9;
+  --cod-texto: #0a7a3f;
+  --cod-numero: #b45309;
+  --cod-comentario: #6b7280;
+  --cod-nome: #1d4ed8;
+  --cod-tipo: #0e7490;
+  --cod-operador: #9f1239;
+  --cod-linha-ativa: rgb(37 99 235 / 6%);
+  --cod-selecao: rgb(37 99 235 / 20%);
 
   --fonte-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fonte-codigo: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
@@ -39,6 +54,19 @@
     --cor-erro: #fb923c;
     --cor-aviso: #facc15;
     --cor-codigo-fundo: #161a1f;
+    --cor-sucesso-fundo: #10261a;
+    --cor-erro-fundo: #2b1a10;
+    --cor-aviso-fundo: #29240c;
+    --cor-nota-fundo: #142039;
+    --cod-palavra: #c792ea;
+    --cod-texto: #a5d6a7;
+    --cod-numero: #f78c6c;
+    --cod-comentario: #7f8a99;
+    --cod-nome: #82aaff;
+    --cod-tipo: #4dd0e1;
+    --cod-operador: #f48fb1;
+    --cod-linha-ativa: rgb(255 255 255 / 4%);
+    --cod-selecao: rgb(91 141 239 / 30%);
     --sombra: 0 1px 2px rgb(0 0 0 / 40%);
     color-scheme: dark;
   }
@@ -56,6 +84,19 @@
   --cor-erro: #fb923c;
   --cor-aviso: #facc15;
   --cor-codigo-fundo: #161a1f;
+  --cor-sucesso-fundo: #10261a;
+  --cor-erro-fundo: #2b1a10;
+  --cor-aviso-fundo: #29240c;
+  --cor-nota-fundo: #142039;
+  --cod-palavra: #c792ea;
+  --cod-texto: #a5d6a7;
+  --cod-numero: #f78c6c;
+  --cod-comentario: #7f8a99;
+  --cod-nome: #82aaff;
+  --cod-tipo: #4dd0e1;
+  --cod-operador: #f48fb1;
+  --cod-linha-ativa: rgb(255 255 255 / 4%);
+  --cod-selecao: rgb(91 141 239 / 30%);
   --sombra: 0 1px 2px rgb(0 0 0 / 40%);
   color-scheme: dark;
 }

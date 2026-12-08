@@ -1,0 +1,177 @@
+// Valida todo o conteúdo de content/:
+//  1. schema (zod) e regras entre arquivos (src/conteudo/estrutura.ts);
+//  2. roda cada solução de referência em todos os casos de teste e confere a saída;
+//  3. roda os blocos da teoria: "executar" (não pode dar erro, a não ser ":::executar erro"),
+//     "preveja" (a saída tem de bater) e "lacuna" com ```saida (preenchida com as respostas oficiais).
+// Também avisa se o código inicial de um exercício já passar em todos os testes.
+//
+// Uso: npm run validar-conteudo [-- filtro]   (filtro = trecho do caminho ou do id do exercício)
+//
+// O Node importa os .ts de src/ direto (remoção de tipos nativa do Node ≥ 22.18). Python roda no
+// pacote npm "pyodide", na mesma versão do runner do navegador e com o mesmo harness.
+// Sem limite de tempo real: uma solução com laço infinito trava o script (o CI tem timeout).
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validarEstrutura } from '../src/conteudo/estrutura.ts';
+import { corrigir, VEREDITO_TEXTO } from '../src/conteudo/correcao.ts';
+import { compararSaida } from '../src/conteudo/comparador.ts';
+import { preencherLacunas } from '../src/conteudo/teoria.ts';
+import { PYTHON_HARNESS } from '../src/runners/python-harness.ts';
+
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const filtro = process.argv[2] ?? '';
+const erros = [];
+const avisos = [];
+const cor = (c, s) => (process.stdout.isTTY ? `\x1b[${c}m${s}\x1b[0m` : s);
+
+// ---------- leitura dos arquivos ----------
+
+async function acharTrilhas(dir) {
+  const achadas = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) achadas.push(...(await acharTrilhas(p)));
+    else if (e.name === 'trilha.json') achadas.push(dir);
+  }
+  return achadas;
+}
+
+async function lerSeExistir(arquivo) {
+  try { return await readFile(arquivo, 'utf8'); } catch { return undefined; }
+}
+
+async function lerTrilha(dir) {
+  const caminho = path.relative(raiz, dir).replaceAll('\\', '/');
+  const pastas = {};
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const teoria = await lerSeExistir(path.join(dir, e.name, 'teoria.md'));
+    const json = await lerSeExistir(path.join(dir, e.name, 'exercicios.json'));
+    let exercicios;
+    if (json !== undefined) {
+      try { exercicios = JSON.parse(json); } catch (err) { erros.push(`${caminho}/${e.name}/exercicios.json: JSON inválido (${err.message})`); exercicios = {}; }
+    }
+    pastas[e.name] = { ...(teoria !== undefined ? { teoria } : {}), ...(exercicios !== undefined ? { exercicios } : {}) };
+  }
+  return { id: path.basename(dir), caminho, trilha: JSON.parse(await readFile(path.join(dir, 'trilha.json'), 'utf8')), pastas };
+}
+
+// ---------- runners ----------
+
+async function criarPython() {
+  const { loadPyodide } = await import('pyodide');
+  const py = await loadPyodide();
+  let out = '';
+  let err = '';
+  const dec = new TextDecoder();
+  py.setStdout({ write: (b) => { out += dec.decode(b, { stream: true }); return b.length; } });
+  py.setStderr({ write: (b) => { err += dec.decode(b, { stream: true }); return b.length; } });
+  py.runPython(PYTHON_HARNESS);
+  const executar = py.globals.get('__treino_run');
+  return async (_lang, code, stdin) => {
+    out = '';
+    err = '';
+    const t0 = performance.now();
+    const r = JSON.parse(executar(code, stdin));
+    const timeMs = Math.round(performance.now() - t0);
+    return { status: r.status, stdout: out, stderr: err, timeMs };
+  };
+}
+
+const runners = {};
+async function runnerPara(lang) {
+  if (lang === 'python') return (runners.python ??= criarPython());
+  return null; // C, C++ e C# entram no validador junto com o conteúdo deles.
+}
+
+// ---------- verificações ----------
+
+const recortar = (s, n = 400) => (s.length > n ? `${s.slice(0, n)}…` : s);
+
+function descreverFalha(caso) {
+  const linhas = [`caso ${caso.indice + 1}${caso.oculto ? ' (oculto)' : ''}: ${VEREDITO_TEXTO[caso.veredito]}`];
+  if (caso.diferenca) {
+    const d = caso.diferenca;
+    linhas.push(`linha ${d.linha}: esperado ${JSON.stringify(d.esperado)}, obtido ${JSON.stringify(d.obtido)}`);
+  }
+  if (caso.stderr) linhas.push(recortar(caso.stderr.trim()));
+  return linhas.map((l) => `      ${l}`).join('\n');
+}
+
+async function validarExercicio(ex, caminho, contagem) {
+  for (const lang of ex.linguagens) {
+    const executar = await runnerPara(lang);
+    if (!executar) { avisos.push(`${caminho} ${ex.id}: sem runner de ${lang} no validador`); continue; }
+    const r = await corrigir(ex.testes, ex.solucao[lang], lang, executar, ex.tempoLimiteMs);
+    contagem.solucoes++;
+    if (r.veredito !== 'aceito') {
+      const falhas = r.casos.filter((c) => c.veredito !== 'aceito').map(descreverFalha).join('\n');
+      erros.push(`${caminho} ${ex.id} (${lang}): a solução de referência falhou\n${falhas}`);
+    } else if (r.timeMs > ex.tempoLimiteMs / 2) {
+      avisos.push(`${caminho} ${ex.id}: a solução levou ${r.timeMs} ms (limite ${ex.tempoLimiteMs} ms)`);
+    }
+    const inicial = ex.codigoInicial[lang];
+    if (inicial !== undefined) {
+      const ri = await corrigir(ex.testes, inicial, lang, executar, ex.tempoLimiteMs);
+      if (ri.veredito === 'aceito') avisos.push(`${caminho} ${ex.id}: o código inicial já passa em todos os testes`);
+    }
+  }
+}
+
+async function validarBloco(b, caminho, contagem) {
+  if (b.tipo !== 'executar' && b.tipo !== 'preveja' && b.tipo !== 'lacuna') return;
+  if (b.tipo === 'lacuna' && b.saida === undefined) return;
+  const executar = await runnerPara(b.linguagem);
+  if (!executar) { avisos.push(`${caminho} linha ${b.linha}: sem runner de ${b.linguagem} no validador`); return; }
+  const codigo = b.tipo === 'lacuna' ? preencherLacunas(b.partes) : b.codigo;
+  const r = await executar(b.linguagem, codigo, b.entrada, 5000);
+  contagem.blocos++;
+  const onde = `${caminho} linha ${b.linha} (${b.tipo})`;
+  if (b.tipo === 'executar' && b.esperaErro) {
+    if (r.status === 'ok') erros.push(`${onde}: marcado como ":::executar erro", mas rodou sem erro`);
+    return;
+  }
+  if (r.status !== 'ok') { erros.push(`${onde}: ${r.status}\n      ${recortar(r.stderr.trim())}`); return; }
+  if (b.tipo !== 'executar') {
+    const c = compararSaida(b.saida, r.stdout);
+    if (!c.iguais) {
+      const d = c.diferenca;
+      erros.push(`${onde}: saída diferente na linha ${d.linha}: esperado ${JSON.stringify(d.esperado)}, obtido ${JSON.stringify(d.obtido)}`);
+    }
+  }
+}
+
+// ---------- principal ----------
+
+const t0 = performance.now();
+const brutas = await Promise.all((await acharTrilhas(path.join(raiz, 'content'))).map(lerTrilha));
+const { trilhas, erros: errosEstrutura } = validarEstrutura(brutas);
+erros.push(...errosEstrutura);
+
+const contagem = { topicos: 0, exercicios: 0, solucoes: 0, blocos: 0 };
+for (const t of trilhas) {
+  for (const tp of t.topicos) {
+    const doTopico = !filtro || tp.caminho.includes(filtro);
+    if (doTopico) {
+      contagem.topicos++;
+      for (const b of tp.blocos) await validarBloco(b, `${tp.caminho}/teoria.md`, contagem);
+    }
+    for (const ex of tp.exercicios) {
+      if (!doTopico && !ex.id.includes(filtro)) continue;
+      contagem.exercicios++;
+      await validarExercicio(ex, `${tp.caminho}/exercicios.json`, contagem);
+    }
+  }
+}
+
+const seg = ((performance.now() - t0) / 1000).toFixed(1);
+for (const a of avisos) console.log(cor(33, `aviso: ${a}`));
+for (const e of erros) console.log(cor(31, `erro: ${e}`));
+console.log(
+  `\n${contagem.topicos} tópicos, ${contagem.exercicios} exercícios, ${contagem.solucoes} soluções e ` +
+  `${contagem.blocos} blocos da teoria executados em ${seg} s — ` +
+  (erros.length ? cor(31, `${erros.length} erro(s)`) : cor(32, 'tudo certo')) +
+  (avisos.length ? `, ${avisos.length} aviso(s)` : ''),
+);
+process.exit(erros.length ? 1 : 0);

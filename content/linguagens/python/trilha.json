@@ -1,0 +1,12 @@
+{
+  "titulo": "Python",
+  "descricao": "Da sintaxe às classes, com exercícios corrigidos na hora.",
+  "linguagem": "python",
+  "topicos": [
+    {
+      "pasta": "01-sintaxe-e-tipos",
+      "titulo": "Sintaxe e tipos",
+      "resumo": "Variáveis, int, float, str, bool, operadores e conversões."
+    }
+  ]
+}
