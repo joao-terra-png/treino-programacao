@@ -1,0 +1,114 @@
+import type { Lang } from '../runners/types';
+
+export interface Exemplo {
+  nome: string;
+  codigo: string;
+  stdin: string;
+}
+
+// Programas de teste do laboratório: um normal (lê stdin) e um para cada tipo de erro.
+export const EXEMPLOS: Record<Lang, Exemplo[]> = {
+  python: [
+    {
+      nome: 'Soma da entrada',
+      codigo: `n = int(input())
+nums = list(map(int, input().split()))
+print(f"n = {n}")
+print("soma =", sum(nums))
+print("ordenados:", sorted(nums))
+`,
+      stdin: '5\n4 8 15 16 23\n',
+    },
+    { nome: 'Erro de sintaxe', codigo: 'x = 10\nif x > 5\n    print("grande")\n', stdin: '' },
+    { nome: 'Exceção', codigo: 'def media(v):\n    return sum(v) / len(v)\n\nprint(media([]))\n', stdin: '' },
+    { nome: 'Laço infinito', codigo: 'i = 0\nwhile True:\n    i += 1\n    if i % 10_000_000 == 0:\n        print(i)\n', stdin: '' },
+  ],
+  c: [
+    {
+      nome: 'Soma com malloc',
+      codigo: `#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int x, y;
+} Ponto;
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    int *v = malloc(n * sizeof(int));
+    long soma = 0;
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &v[i]);
+        soma += v[i];
+    }
+    Ponto p = { .x = 3, .y = 4 };
+    Ponto *pp = &p;
+    printf("n = %d, soma = %ld\\n", n, soma);
+    printf("ponto = (%d, %d)\\n", pp->x, pp->y);
+    free(v);
+    return 0;
+}
+`,
+      stdin: '5\n4 8 15 16 23\n',
+    },
+    { nome: 'Erro de compilação', codigo: '#include <stdio.h>\n\nint main(void) {\n    int x = 10\n    printf("%d\\n", x);\n    return 0;\n}\n', stdin: '' },
+    { nome: 'Ponteiro nulo', codigo: '#include <stdio.h>\n\nint main(void) {\n    int *p = NULL;\n    printf("antes\\n");\n    *p = 42;\n    printf("depois\\n");\n    return 0;\n}\n', stdin: '' },
+    { nome: 'Recursão infinita', codigo: 'int f(int n) {\n    return f(n + 1) + 1;\n}\n\nint main(void) {\n    return f(0);\n}\n', stdin: '' },
+    { nome: 'Laço infinito', codigo: '#include <stdio.h>\n\nint main(void) {\n    for (;;) { }\n}\n', stdin: '' },
+  ],
+  cpp: [
+    {
+      nome: 'STL',
+      codigo: `#include <algorithm>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> v(n);
+    for (auto &x : v) cin >> x;
+    sort(v.rbegin(), v.rend());
+    map<string, int> conta;
+    for (string s : {"a", "b", "a"}) conta[s]++;
+    for (int x : v) cout << x << ' ';
+    cout << "\\na aparece " << conta["a"] << " vezes" << endl;
+}
+`,
+      stdin: '5\n4 8 15 16 23\n',
+    },
+    { nome: 'Erro de compilação', codigo: '#include <iostream>\n\nint main() {\n    std::cout << y << std::endl;\n}\n', stdin: '' },
+    { nome: 'Índice fora do vetor', codigo: '#include <iostream>\n\nint main() {\n    int v[4] = {1, 2, 3, 4};\n    int i;\n    std::cin >> i;\n    std::cout << v[i] << std::endl;\n}\n', stdin: '10\n' },
+  ],
+  csharp: [
+    {
+      nome: 'Soma com LINQ',
+      codigo: `using System;
+using System.Linq;
+
+class Programa
+{
+    static void Main()
+    {
+        int n = int.Parse(Console.ReadLine()!);
+        var nums = Console.ReadLine()!.Split(' ').Select(int.Parse).ToList();
+        Console.WriteLine($"n = {n}");
+        Console.WriteLine($"soma = {nums.Sum()}");
+        Console.WriteLine("ordenados: " + string.Join(", ", nums.OrderBy(x => x)));
+        var pares = new Dictionary<string, int> { ["dois"] = 2 };
+        Console.WriteLine($"média = {nums.Average():F2}");
+    }
+}
+`,
+      stdin: '5\n4 8 15 16 23\n',
+    },
+    { nome: 'Top-level statements', codigo: 'var nome = Console.ReadLine();\nConsole.WriteLine($"Olá, {nome}!");\n', stdin: 'Ana\n' },
+    { nome: 'Erro de compilação', codigo: 'class P\n{\n    static void Main()\n    {\n        int x = "texto";\n        Console.WriteLine(y);\n    }\n}\n', stdin: '' },
+    { nome: 'Exceção', codigo: 'int[] v = new int[3];\nint i = 5;\nConsole.WriteLine(v[i]);\n', stdin: '' },
+    { nome: 'Laço infinito', codigo: 'while (true) { }\n', stdin: '' },
+  ],
+};

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+# runtime do C# gerado por "npm run build:csharp" (o CI gera de novo a cada deploy)
+public/runtimes/
+runners/csharp/bin/
+runners/csharp/obj/
+.DS_Store
+Thumbs.db

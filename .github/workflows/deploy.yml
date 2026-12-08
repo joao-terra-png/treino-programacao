@@ -1,0 +1,61 @@
+# Build, testes e deploy no GitHub Pages.
+# - Pull request: só build e testes.
+# - Push na main (ou manual): build, testes e publicação.
+# Pré-requisito (uma vez): Settings → Pages → Source: "GitHub Actions".
+name: Build e deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      # .NET SDK para gerar o runtime do runner de C# (Roslyn em WebAssembly).
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: runners/csharp/global.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:csharp
+      - run: npm run build
+
+      - name: Tamanho do site
+        run: du -sh dist dist/runtimes/csharp
+
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
