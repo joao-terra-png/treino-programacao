@@ -1,0 +1,500 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-intf-01",
+      "titulo": "Formas abstratas",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A classe abstrata `Forma` declara `abstract double Area()` e `abstract double Perimetro()`.",
+        "Implemente `Quadrado(lado)` e `Retangulo(largura, altura)`.",
+        "",
+        "Cada linha da entrada é `Q lado` ou `R largura altura`. O programa (pronto) imprime `area perimetro` de cada",
+        "forma, com 1 casa decimal."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    Forma f = p[0] == \"Q\"",
+          "        ? new Quadrado(double.Parse(p[1]))",
+          "        : new Retangulo(double.Parse(p[1]), double.Parse(p[2]));",
+          "    Console.WriteLine($\"{f.Area():F1} {f.Perimetro():F1}\");",
+          "}",
+          "",
+          "abstract class Forma",
+          "{",
+          "    public abstract double Area();",
+          "    public abstract double Perimetro();",
+          "}",
+          "",
+          "// Quadrado e Retangulo aqui"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "Q 3",
+            "R 2 5"
+          ],
+          "saida": [
+            "9.0 12.0",
+            "10.0 14.0"
+          ]
+        },
+        {
+          "entrada": [
+            "R 0.5 0.4",
+            "Q 10"
+          ],
+          "saida": [
+            "0.2 1.8",
+            "100.0 40.0"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Cada classe concreta precisa de `public override double Area()` e `public override double Perimetro()`.",
+        "Um quadrado é um retângulo com os lados iguais: `class Quadrado : Retangulo` com `: base(lado, lado)` também vale."
+      ],
+      "solucao": {
+        "csharp": [
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    Forma f = p[0] == \"Q\"",
+          "        ? new Quadrado(double.Parse(p[1]))",
+          "        : new Retangulo(double.Parse(p[1]), double.Parse(p[2]));",
+          "    Console.WriteLine($\"{f.Area():F1} {f.Perimetro():F1}\");",
+          "}",
+          "",
+          "abstract class Forma",
+          "{",
+          "    public abstract double Area();",
+          "    public abstract double Perimetro();",
+          "}",
+          "",
+          "class Retangulo : Forma",
+          "{",
+          "    private readonly double l, a;",
+          "    public Retangulo(double l, double a) { this.l = l; this.a = a; }",
+          "    public override double Area() => l * a;",
+          "    public override double Perimetro() => 2 * (l + a);",
+          "}",
+          "",
+          "class Quadrado : Retangulo",
+          "{",
+          "    public Quadrado(double lado) : base(lado, lado) { }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-intf-02",
+      "titulo": "Contrato de pagamento",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a interface `IPagavel` com `string Descricao()` e `decimal Valor()`, e as classes:",
+        "- `Fatura(peca, quantidade, precoUnitario)`: valor = quantidade × preço; descrição = `fatura peca`;",
+        "- `Funcionario(nome, salario)`: valor = salário; descrição = `salario nome`.",
+        "",
+        "A entrada tem linhas `F peca quantidade preco` ou `S nome salario`. Imprima cada item como",
+        "`descricao: valor` (2 casas) e, no fim, `total: valor`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "F parafuso 100 0.25",
+            "S Ana 3500",
+            "F porca 40 0.1"
+          ],
+          "saida": [
+            "fatura parafuso: 25.00",
+            "salario Ana: 3500.00",
+            "fatura porca: 4.00",
+            "total: 3529.00"
+          ]
+        },
+        {
+          "entrada": "S Bia 0.01",
+          "saida": [
+            "salario Bia: 0.01",
+            "total: 0.01"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Na interface vão só as assinaturas: `decimal Valor();`.",
+        "A classe implementa sem `override`: `class Fatura : IPagavel { public decimal Valor() => …; }`."
+      ],
+      "solucao": {
+        "csharp": [
+          "var itens = new List<IPagavel>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    if (p[0] == \"F\") itens.Add(new Fatura(p[1], int.Parse(p[2]), decimal.Parse(p[3])));",
+          "    else itens.Add(new Funcionario(p[1], decimal.Parse(p[2])));",
+          "}",
+          "decimal total = 0;",
+          "foreach (IPagavel i in itens)",
+          "{",
+          "    Console.WriteLine($\"{i.Descricao()}: {i.Valor():F2}\");",
+          "    total += i.Valor();",
+          "}",
+          "Console.WriteLine($\"total: {total:F2}\");",
+          "",
+          "interface IPagavel",
+          "{",
+          "    string Descricao();",
+          "    decimal Valor();",
+          "}",
+          "",
+          "class Fatura : IPagavel",
+          "{",
+          "    private readonly string peca;",
+          "    private readonly int qtd;",
+          "    private readonly decimal preco;",
+          "    public Fatura(string peca, int qtd, decimal preco) { this.peca = peca; this.qtd = qtd; this.preco = preco; }",
+          "    public string Descricao() => $\"fatura {peca}\";",
+          "    public decimal Valor() => qtd * preco;",
+          "}",
+          "",
+          "class Funcionario : IPagavel",
+          "{",
+          "    private readonly string nome;",
+          "    private readonly decimal salario;",
+          "    public Funcionario(string nome, decimal salario) { this.nome = nome; this.salario = salario; }",
+          "    public string Descricao() => $\"salario {nome}\";",
+          "    public decimal Valor() => salario;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-intf-03",
+      "titulo": "Ranking com IComparable",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Implemente `IComparable<Jogador>` na classe `Jogador` para que `List<Jogador>.Sort()` ordene por:",
+        "1. **pontos**, do maior para o menor;",
+        "2. em caso de empate, **menos partidas** primeiro;",
+        "3. ainda empatados, **nome** em ordem alfabética.",
+        "",
+        "Cada linha da entrada é `nome pontos partidas`. Imprima o ranking: `posicao. nome (pontos)`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "var jogadores = new List<Jogador>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    jogadores.Add(new Jogador(p[0], int.Parse(p[1]), int.Parse(p[2])));",
+          "}",
+          "jogadores.Sort();",
+          "for (int i = 0; i < jogadores.Count; i++)",
+          "    Console.WriteLine($\"{i + 1}. {jogadores[i].Nome} ({jogadores[i].Pontos})\");",
+          "",
+          "class Jogador",
+          "{",
+          "    public string Nome { get; }",
+          "    public int Pontos { get; }",
+          "    public int Partidas { get; }",
+          "    public Jogador(string nome, int pontos, int partidas) { Nome = nome; Pontos = pontos; Partidas = partidas; }",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "ana 10 5",
+            "bia 12 6",
+            "caio 10 4"
+          ],
+          "saida": [
+            "1. bia (12)",
+            "2. caio (10)",
+            "3. ana (10)"
+          ]
+        },
+        {
+          "entrada": [
+            "zeca 7 3",
+            "duda 7 3",
+            "beto 7 2",
+            "alice 0 0"
+          ],
+          "saida": [
+            "1. beto (7)",
+            "2. duda (7)",
+            "3. zeca (7)",
+            "4. alice (0)"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`class Jogador : IComparable<Jogador>` e o método `public int CompareTo(Jogador outro)`.",
+        "Para \"maior primeiro\", inverta a comparação: `outro.Pontos.CompareTo(Pontos)`."
+      ],
+      "solucao": {
+        "csharp": [
+          "var jogadores = new List<Jogador>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    jogadores.Add(new Jogador(p[0], int.Parse(p[1]), int.Parse(p[2])));",
+          "}",
+          "jogadores.Sort();",
+          "for (int i = 0; i < jogadores.Count; i++)",
+          "    Console.WriteLine($\"{i + 1}. {jogadores[i].Nome} ({jogadores[i].Pontos})\");",
+          "",
+          "class Jogador : IComparable<Jogador>",
+          "{",
+          "    public string Nome { get; }",
+          "    public int Pontos { get; }",
+          "    public int Partidas { get; }",
+          "    public Jogador(string nome, int pontos, int partidas) { Nome = nome; Pontos = pontos; Partidas = partidas; }",
+          "",
+          "    public int CompareTo(Jogador outro)",
+          "    {",
+          "        if (Pontos != outro.Pontos) return outro.Pontos.CompareTo(Pontos);",
+          "        if (Partidas != outro.Partidas) return Partidas.CompareTo(outro.Partidas);",
+          "        return string.CompareOrdinal(Nome, outro.Nome);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-intf-04",
+      "titulo": "Regras de senha",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a interface `IRegra` com `bool Valida(string senha)` e `string Mensagem { get; }`, e as regras:",
+        "- `TamanhoMinimo(n)`: pelo menos `n` caracteres — mensagem `minimo de n caracteres`;",
+        "- `TemDigito`: pelo menos um dígito — mensagem `precisa de um digito`;",
+        "- `TemMaiuscula`: pelo menos uma letra maiúscula — mensagem `precisa de uma maiuscula`;",
+        "- `SemEspaco`: nenhum espaço — mensagem `nao pode ter espacos`.",
+        "",
+        "Valide cada senha da entrada (uma por linha) com as regras **nesta ordem** e `n = 8`. Imprima `forte` se",
+        "passar em todas; senão, as mensagens das regras que falharam, separadas por `; `."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "Segura123",
+            "abc",
+            "minha senha 1"
+          ],
+          "saida": [
+            "forte",
+            "minimo de 8 caracteres; precisa de um digito; precisa de uma maiuscula",
+            "precisa de uma maiuscula; nao pode ter espacos"
+          ]
+        },
+        {
+          "entrada": [
+            "ABCDEFGH",
+            "1234567A",
+            "Ab1 Ab1"
+          ],
+          "saida": [
+            "precisa de um digito",
+            "forte",
+            "minimo de 8 caracteres; nao pode ter espacos"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Guarde as regras numa `List<IRegra>` e percorra todas para cada senha.",
+        "`char.IsDigit(c)` e `char.IsUpper(c)` ajudam nas regras de dígito e maiúscula."
+      ],
+      "solucao": {
+        "csharp": [
+          "var regras = new List<IRegra> { new TamanhoMinimo(8), new TemDigito(), new TemMaiuscula(), new SemEspaco() };",
+          "string senha;",
+          "while ((senha = Console.ReadLine()) != null)",
+          "{",
+          "    var falhas = new List<string>();",
+          "    foreach (IRegra r in regras)",
+          "    {",
+          "        if (!r.Valida(senha)) falhas.Add(r.Mensagem);",
+          "    }",
+          "    Console.WriteLine(falhas.Count == 0 ? \"forte\" : string.Join(\"; \", falhas));",
+          "}",
+          "",
+          "interface IRegra",
+          "{",
+          "    bool Valida(string senha);",
+          "    string Mensagem { get; }",
+          "}",
+          "",
+          "class TamanhoMinimo : IRegra",
+          "{",
+          "    private readonly int n;",
+          "    public TamanhoMinimo(int n) => this.n = n;",
+          "    public bool Valida(string senha) => senha.Length >= n;",
+          "    public string Mensagem => $\"minimo de {n} caracteres\";",
+          "}",
+          "",
+          "class TemDigito : IRegra",
+          "{",
+          "    public bool Valida(string senha)",
+          "    {",
+          "        foreach (char c in senha) if (char.IsDigit(c)) return true;",
+          "        return false;",
+          "    }",
+          "    public string Mensagem => \"precisa de um digito\";",
+          "}",
+          "",
+          "class TemMaiuscula : IRegra",
+          "{",
+          "    public bool Valida(string senha)",
+          "    {",
+          "        foreach (char c in senha) if (char.IsUpper(c)) return true;",
+          "        return false;",
+          "    }",
+          "    public string Mensagem => \"precisa de uma maiuscula\";",
+          "}",
+          "",
+          "class SemEspaco : IRegra",
+          "{",
+          "    public bool Valida(string senha) => !senha.Contains(' ');",
+          "    public string Mensagem => \"nao pode ter espacos\";",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-intf-05",
+      "titulo": "Calculadora polonesa",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Na **notação polonesa reversa** (RPN), o operador vem depois dos operandos: `3 4 + 2 *` significa",
+        "`(3 + 4) * 2 = 14`. Para avaliar, use uma pilha: números são empilhados; um operador desempilha dois valores",
+        "(`b`, depois `a`), calcula `a op b` e empilha o resultado.",
+        "",
+        "Modele os operadores com uma classe abstrata `Operador` (método `abstract double Aplicar(double a, double b)`)",
+        "e as derivadas `Soma`, `Subtracao`, `Multiplicacao`, `Divisao` e `Potencia` (`^`), guardadas num",
+        "`Dictionary<string, Operador>` ou escolhidas por um `switch`.",
+        "",
+        "Cada linha da entrada é uma expressão; imprima o resultado com 2 casas. Se a expressão for inválida",
+        "(faltam operandos ou sobram valores no fim), imprima `expressao invalida`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3 4 + 2 *",
+            "5 1 2 + 4 * + 3 -",
+            "2 3 ^"
+          ],
+          "saida": [
+            "14.00",
+            "14.00",
+            "8.00"
+          ]
+        },
+        {
+          "entrada": [
+            "1 +",
+            "1 2"
+          ],
+          "saida": [
+            "expressao invalida",
+            "expressao invalida"
+          ]
+        },
+        {
+          "entrada": [
+            "10 4 /",
+            "7 2 - 3 -",
+            "2 0.5 ^",
+            "42",
+            "1.5 2.5 * 4 + 4 /",
+            "2 3 4",
+            "- 3 4"
+          ],
+          "saida": [
+            "2.50",
+            "2.00",
+            "1.41",
+            "42.00",
+            "1.94",
+            "expressao invalida",
+            "expressao invalida"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Uma `List<double>` serve de pilha: `Add` empilha e o topo é o último elemento (`pilha[pilha.Count - 1]`, ou `pilha[^1]`).",
+        "A ordem importa: o primeiro valor desempilhado é o `b` (direita) e o segundo é o `a` (esquerda).",
+        "No fim, a expressão é válida se sobrou **exatamente um** valor na pilha."
+      ],
+      "solucao": {
+        "csharp": [
+          "var ops = new Dictionary<string, Operador>",
+          "{",
+          "    [\"+\"] = new Soma(), [\"-\"] = new Subtracao(), [\"*\"] = new Multiplicacao(), [\"/\"] = new Divisao(), [\"^\"] = new Potencia(),",
+          "};",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    var pilha = new List<double>();",
+          "    bool ok = true;",
+          "    foreach (string t in linha.Split(' ', StringSplitOptions.RemoveEmptyEntries))",
+          "    {",
+          "        if (ops.TryGetValue(t, out Operador op))",
+          "        {",
+          "            if (pilha.Count < 2) { ok = false; break; }",
+          "            double b = pilha[^1], a = pilha[^2];",
+          "            pilha.RemoveRange(pilha.Count - 2, 2);",
+          "            pilha.Add(op.Aplicar(a, b));",
+          "        }",
+          "        else",
+          "        {",
+          "            pilha.Add(double.Parse(t));",
+          "        }",
+          "    }",
+          "    Console.WriteLine(ok && pilha.Count == 1 ? pilha[0].ToString(\"F2\") : \"expressao invalida\");",
+          "}",
+          "",
+          "abstract class Operador",
+          "{",
+          "    public abstract double Aplicar(double a, double b);",
+          "}",
+          "",
+          "class Soma : Operador { public override double Aplicar(double a, double b) => a + b; }",
+          "class Subtracao : Operador { public override double Aplicar(double a, double b) => a - b; }",
+          "class Multiplicacao : Operador { public override double Aplicar(double a, double b) => a * b; }",
+          "class Divisao : Operador { public override double Aplicar(double a, double b) => a / b; }",
+          "class Potencia : Operador { public override double Aplicar(double a, double b) => Math.Pow(a, b); }"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-laco-01",
+      "titulo": "Tabuada",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um inteiro `n` e imprima a tabuada de `n` de 1 a 10, no formato:",
+        "",
+        "```",
+        "7 x 1 = 7",
+        "7 x 2 = 14",
+        "...",
+        "7 x 10 = 70",
+        "```"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": "int n = int.Parse(Console.ReadLine());"
+      },
+      "testes": [
+        {
+          "entrada": "7",
+          "saida": [
+            "7 x 1 = 7",
+            "7 x 2 = 14",
+            "7 x 3 = 21",
+            "7 x 4 = 28",
+            "7 x 5 = 35",
+            "7 x 6 = 42",
+            "7 x 7 = 49",
+            "7 x 8 = 56",
+            "7 x 9 = 63",
+            "7 x 10 = 70"
+          ]
+        },
+        {
+          "entrada": "1",
+          "saida": [
+            "1 x 1 = 1",
+            "1 x 2 = 2",
+            "1 x 3 = 3",
+            "1 x 4 = 4",
+            "1 x 5 = 5",
+            "1 x 6 = 6",
+            "1 x 7 = 7",
+            "1 x 8 = 8",
+            "1 x 9 = 9",
+            "1 x 10 = 10"
+          ],
+          "oculto": true
+        },
+        {
+          "entrada": "-3",
+          "saida": [
+            "-3 x 1 = -3",
+            "-3 x 2 = -6",
+            "-3 x 3 = -9",
+            "-3 x 4 = -12",
+            "-3 x 5 = -15",
+            "-3 x 6 = -18",
+            "-3 x 7 = -21",
+            "-3 x 8 = -24",
+            "-3 x 9 = -27",
+            "-3 x 10 = -30"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Um `for (int i = 1; i <= 10; i++)` com um `Console.WriteLine` dentro."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "for (int i = 1; i <= 10; i++)",
+          "{",
+          "    Console.WriteLine($\"{n} x {i} = {n * i}\");",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-laco-02",
+      "titulo": "Soma até o zero",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia inteiros, um por linha, até aparecer o `0` (que não conta). Imprima a soma e a quantidade de números",
+        "lidos, assim: `soma 15 em 3 numeros`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "int soma = 0, quantos = 0;",
+          "int x = int.Parse(Console.ReadLine());"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "4",
+            "5",
+            "6",
+            "0"
+          ],
+          "saida": "soma 15 em 3 numeros"
+        },
+        {
+          "entrada": "0",
+          "saida": "soma 0 em 0 numeros"
+        },
+        {
+          "entrada": [
+            "-5",
+            "10",
+            "-5",
+            "1",
+            "0",
+            "7"
+          ],
+          "saida": "soma 1 em 4 numeros",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Leia o primeiro antes do laço e o próximo no **fim** de cada volta: `while (x != 0) { …; x = int.Parse(Console.ReadLine()); }`."
+      ],
+      "solucao": {
+        "csharp": [
+          "int soma = 0, quantos = 0;",
+          "int x = int.Parse(Console.ReadLine());",
+          "while (x != 0)",
+          "{",
+          "    soma += x;",
+          "    quantos++;",
+          "    x = int.Parse(Console.ReadLine());",
+          "}",
+          "Console.WriteLine($\"soma {soma} em {quantos} numeros\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-laco-03",
+      "titulo": "É primo?",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um inteiro `n` (`n ≥ 1`) e imprima `primo` ou `nao primo`.",
+        "",
+        "Um número é primo se tem exatamente dois divisores: 1 e ele mesmo (o 1 **não** é primo).",
+        "Para ser rápido com números grandes, teste divisores só até a raiz quadrada de `n`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "7",
+          "saida": "primo"
+        },
+        {
+          "entrada": "12",
+          "saida": "nao primo"
+        },
+        {
+          "entrada": "1",
+          "saida": "nao primo"
+        },
+        {
+          "entrada": "2",
+          "saida": "primo",
+          "oculto": true
+        },
+        {
+          "entrada": "2147483647",
+          "saida": "primo",
+          "oculto": true
+        },
+        {
+          "entrada": "1000000007",
+          "saida": "primo",
+          "oculto": true
+        },
+        {
+          "entrada": "999999999",
+          "saida": "nao primo",
+          "oculto": true
+        },
+        {
+          "entrada": "49",
+          "saida": "nao primo",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Use uma variável `bool primo` e procure um divisor `d` entre 2 e √n; achou, `primo = false` e `break`.",
+        "A condição `d * d <= n` evita calcular a raiz. Com `n` perto de `int.MaxValue`, `d * d` estoura: use `(long)d * d <= n`."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "bool primo = n >= 2;",
+          "for (int d = 2; (long)d * d <= n; d++)",
+          "{",
+          "    if (n % d == 0)",
+          "    {",
+          "        primo = false;",
+          "        break;",
+          "    }",
+          "}",
+          "Console.WriteLine(primo ? \"primo\" : \"nao primo\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-laco-04",
+      "titulo": "Sequência de Collatz",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Comece com um inteiro positivo `n`. Se ele for par, divida por 2; se for ímpar, troque por `3n + 1`.",
+        "Repita até chegar em 1.",
+        "",
+        "Imprima a sequência inteira numa linha (números separados por espaço) e, na linha seguinte,",
+        "`passos: K`, em que `K` é quantas trocas foram feitas.",
+        "",
+        "Exemplo para `6`:",
+        "```",
+        "6 3 10 5 16 8 4 2 1",
+        "passos: 8",
+        "```"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "6",
+          "saida": [
+            "6 3 10 5 16 8 4 2 1",
+            "passos: 8"
+          ]
+        },
+        {
+          "entrada": "1",
+          "saida": [
+            "1",
+            "passos: 0"
+          ]
+        },
+        {
+          "entrada": "27",
+          "saida": [
+            "27 82 41 124 62 31 94 47 142 71 214 107 322 161 484 242 121 364 182 91 274 137 412 206 103 310 155 466 233 700 350 175 526 263 790 395 1186 593 1780 890 445 1336 668 334 167 502 251 754 377 1132 566 283 850 425 1276 638 319 958 479 1438 719 2158 1079 3238 1619 4858 2429 7288 3644 1822 911 2734 1367 4102 2051 6154 3077 9232 4616 2308 1154 577 1732 866 433 1300 650 325 976 488 244 122 61 184 92 46 23 70 35 106 53 160 80 40 20 10 5 16 8 4 2 1",
+            "passos: 111"
+          ],
+          "oculto": true
+        },
+        {
+          "entrada": "16",
+          "saida": [
+            "16 8 4 2 1",
+            "passos: 4"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`while (n != 1) { … }` com um `if` (ou ternário) para escolher a regra.",
+        "Para não sobrar espaço no começo, imprima o primeiro número antes do laço e, dentro dele, `\" \" + n`."
+      ],
+      "solucao": {
+        "csharp": [
+          "long n = long.Parse(Console.ReadLine());",
+          "int passos = 0;",
+          "Console.Write(n);",
+          "while (n != 1)",
+          "{",
+          "    n = n % 2 == 0 ? n / 2 : 3 * n + 1;",
+          "    passos++;",
+          "    Console.Write(\" \" + n);",
+          "}",
+          "Console.WriteLine();",
+          "Console.WriteLine($\"passos: {passos}\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-laco-05",
+      "titulo": "Pirâmide",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia `n` e desenhe uma pirâmide de `n` andares com `*`, centralizada assim (para `n = 4`):",
+        "",
+        "```",
+        "   *",
+        "  ***",
+        " *****",
+        "*******",
+        "```",
+        "",
+        "O andar `i` (de 1 a `n`) tem `n - i` espaços e depois `2i - 1` asteriscos. Não imprima espaços depois",
+        "dos asteriscos."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "4",
+          "saida": [
+            "   *",
+            "  ***",
+            " *****",
+            "*******"
+          ]
+        },
+        {
+          "entrada": "1",
+          "saida": "*"
+        },
+        {
+          "entrada": "7",
+          "saida": [
+            "      *",
+            "     ***",
+            "    *****",
+            "   *******",
+            "  *********",
+            " ***********",
+            "*************"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Dois laços dentro do laço dos andares: um para os espaços e outro para os asteriscos.",
+        "`new string(' ', k)` cria uma string com `k` espaços (atalho para o primeiro laço)."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "for (int i = 1; i <= n; i++)",
+          "{",
+          "    Console.Write(new string(' ', n - i));",
+          "    for (int j = 0; j < 2 * i - 1; j++)",
+          "    {",
+          "        Console.Write('*');",
+          "    }",
+          "    Console.WriteLine();",
+          "}"
+        ]
+      }
+    }
+  ]
+}

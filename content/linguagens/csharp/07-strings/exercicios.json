@@ -1,0 +1,303 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-str-01",
+      "titulo": "Contar vogais",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma linha de texto e imprima quantas **vogais** (`a e i o u`, maiúsculas ou minúsculas, sem acento)",
+        "ela tem."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "string s = Console.ReadLine();",
+          "int vogais = 0;"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "Programacao em CSharp",
+          "saida": "7"
+        },
+        {
+          "entrada": "xyz",
+          "saida": "0"
+        },
+        {
+          "entrada": "AEIOU aeiou",
+          "saida": "10",
+          "oculto": true
+        },
+        {
+          "entrada": "O rato roeu a roupa do Rei de Roma",
+          "saida": "16",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Percorra com `foreach (char c in s)` e converta para minúscula (`char.ToLower(c)` ou `s.ToLower()`).",
+        "`\"aeiou\".Contains(c)` diz se `c` é vogal."
+      ],
+      "solucao": {
+        "csharp": [
+          "string s = Console.ReadLine();",
+          "int vogais = 0;",
+          "foreach (char c in s.ToLower())",
+          "{",
+          "    if (\"aeiou\".Contains(c)) vogais++;",
+          "}",
+          "Console.WriteLine(vogais);"
+        ]
+      }
+    },
+    {
+      "id": "cs-str-02",
+      "titulo": "Palíndromo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma frase e diga se ela é um **palíndromo** (lê-se igual de trás para frente), **ignorando espaços e",
+        "maiúsculas**. Imprima `sim` ou `nao`.",
+        "",
+        "Exemplo: `Socorram me subi no onibus em Marrocos` é palíndromo."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "arara",
+          "saida": "sim"
+        },
+        {
+          "entrada": "Socorram me subi no onibus em Marrocos",
+          "saida": "sim"
+        },
+        {
+          "entrada": "programar",
+          "saida": "nao"
+        },
+        {
+          "entrada": "A",
+          "saida": "sim",
+          "oculto": true
+        },
+        {
+          "entrada": "Ab ba c",
+          "saida": "nao",
+          "oculto": true
+        },
+        {
+          "entrada": "Anotaram a data da maratona",
+          "saida": "sim",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Normalize primeiro: `s.ToLower().Replace(\" \", \"\")`.",
+        "Compare `s[i]` com `s[s.Length - 1 - i]` até a metade."
+      ],
+      "solucao": {
+        "csharp": [
+          "string s = Console.ReadLine().ToLower().Replace(\" \", \"\");",
+          "bool pal = true;",
+          "for (int i = 0, j = s.Length - 1; i < j; i++, j--)",
+          "{",
+          "    if (s[i] != s[j]) { pal = false; break; }",
+          "}",
+          "Console.WriteLine(pal ? \"sim\" : \"nao\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-str-03",
+      "titulo": "Cifra de César",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A primeira linha tem um deslocamento `k` (pode ser negativo ou maior que 26); a segunda, um texto.",
+        "Troque cada **letra** sem acento pela letra `k` posições adiante no alfabeto, dando a volta depois do `z`",
+        "(e mantendo maiúsculas como maiúsculas). Outros caracteres ficam iguais.",
+        "",
+        "Exemplo com `k = 3`: `Ataque ao amanhecer!` → `Dwdtxh dr dpdqkhfhu!`"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "Ataque ao amanhecer!"
+          ],
+          "saida": "Dwdtxh dr dpdqkhfhu!"
+        },
+        {
+          "entrada": [
+            "1",
+            "xyz XYZ"
+          ],
+          "saida": "yza YZA"
+        },
+        {
+          "entrada": [
+            "-3",
+            "Dwdtxh dr dpdqkhfhu!"
+          ],
+          "saida": "Ataque ao amanhecer!",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "29",
+            "Ola, Mundo 123"
+          ],
+          "saida": "Rod, Pxqgr 123",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "0",
+            "Nada muda."
+          ],
+          "saida": "Nada muda.",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "A posição de uma letra minúscula no alfabeto é `c - 'a'` (de 0 a 25).",
+        "Nova letra: `(char)('a' + (c - 'a' + k) % 26)`. Para `k` negativo, normalize antes: `k = ((k % 26) + 26) % 26`."
+      ],
+      "solucao": {
+        "csharp": [
+          "int k = int.Parse(Console.ReadLine());",
+          "string texto = Console.ReadLine();",
+          "k = ((k % 26) + 26) % 26;",
+          "var sb = new StringBuilder();",
+          "foreach (char c in texto)",
+          "{",
+          "    if (c >= 'a' && c <= 'z') sb.Append((char)('a' + (c - 'a' + k) % 26));",
+          "    else if (c >= 'A' && c <= 'Z') sb.Append((char)('A' + (c - 'A' + k) % 26));",
+          "    else sb.Append(c);",
+          "}",
+          "Console.WriteLine(sb.ToString());"
+        ]
+      }
+    },
+    {
+      "id": "cs-str-04",
+      "titulo": "Título",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia uma frase e imprima-a com a primeira letra de **cada palavra** maiúscula e as demais minúsculas.",
+        "As palavras estão separadas por **um ou mais** espaços; na saída, separe-as por exatamente um espaço.",
+        "",
+        "Exemplo: `  o   SENHOR dos aNéIs ` → `O Senhor Dos Anéis`"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "o senhor dos aneis",
+          "saida": "O Senhor Dos Aneis"
+        },
+        {
+          "entrada": "  o   SENHOR dos aNéIs",
+          "saida": "O Senhor Dos Anéis"
+        },
+        {
+          "entrada": "c",
+          "saida": "C",
+          "oculto": true
+        },
+        {
+          "entrada": "UFSCAR   sao carlos",
+          "saida": "Ufscar Sao Carlos",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`Split(' ', StringSplitOptions.RemoveEmptyEntries)` ignora os espaços repetidos.",
+        "Para cada palavra: `char.ToUpper(p[0]) + p.Substring(1).ToLower()`."
+      ],
+      "solucao": {
+        "csharp": [
+          "string[] palavras = Console.ReadLine().Split(' ', StringSplitOptions.RemoveEmptyEntries);",
+          "for (int i = 0; i < palavras.Length; i++)",
+          "{",
+          "    string p = palavras[i].ToLower();",
+          "    palavras[i] = char.ToUpper(p[0]) + p.Substring(1);",
+          "}",
+          "Console.WriteLine(string.Join(\" \", palavras));"
+        ]
+      }
+    },
+    {
+      "id": "cs-str-05",
+      "titulo": "Compressão de repetições",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia uma string (só letras) e comprima cada sequência de letras iguais consecutivas como a letra seguida",
+        "da quantidade — mas só quando a quantidade for **maior que 1**.",
+        "",
+        "Exemplos: `aaabccdddd` → `a3bc2d4`; `abc` → `abc`; `zzzzzzzzzzzz` → `z12`.",
+        "",
+        "Use um `StringBuilder`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "aaabccdddd",
+          "saida": "a3bc2d4"
+        },
+        {
+          "entrada": "abc",
+          "saida": "abc"
+        },
+        {
+          "entrada": "zzzzzzzzzzzz",
+          "saida": "z12"
+        },
+        {
+          "entrada": "aAaa",
+          "saida": "aAa2",
+          "oculto": true
+        },
+        {
+          "entrada": "x",
+          "saida": "x",
+          "oculto": true
+        },
+        {
+          "entrada": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcb",
+          "saida": "b103cb",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Use dois índices: `i` marca o começo de uma sequência e `j` avança enquanto `s[j] == s[i]`.",
+        "O tamanho da sequência é `j - i`; depois de tratá-la, continue de `i = j`."
+      ],
+      "solucao": {
+        "csharp": [
+          "string s = Console.ReadLine();",
+          "var sb = new StringBuilder();",
+          "int i = 0;",
+          "while (i < s.Length)",
+          "{",
+          "    int j = i;",
+          "    while (j < s.Length && s[j] == s[i]) j++;",
+          "    sb.Append(s[i]);",
+          "    if (j - i > 1) sb.Append(j - i);",
+          "    i = j;",
+          "}",
+          "Console.WriteLine(sb.ToString());"
+        ]
+      }
+    }
+  ]
+}

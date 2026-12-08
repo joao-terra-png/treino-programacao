@@ -1,0 +1,327 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-es-01",
+      "titulo": "Saudação",
+      "dificuldade": "facil",
+      "enunciado": "Leia um nome e imprima `Olá, NOME!`.",
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": "string nome = Console.ReadLine();"
+      },
+      "testes": [
+        {
+          "entrada": "Maria",
+          "saida": "Olá, Maria!"
+        },
+        {
+          "entrada": "João Gabriel",
+          "saida": "Olá, João Gabriel!",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`Console.WriteLine($\"Olá, {nome}!\");`"
+      ],
+      "solucao": {
+        "csharp": [
+          "string nome = Console.ReadLine();",
+          "Console.WriteLine($\"Olá, {nome}!\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-es-02",
+      "titulo": "Soma na mesma linha",
+      "dificuldade": "facil",
+      "enunciado": "A entrada tem **uma linha** com dois inteiros separados por espaço. Imprima a soma deles.",
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": "string linha = Console.ReadLine();"
+      },
+      "testes": [
+        {
+          "entrada": "3 4",
+          "saida": "7"
+        },
+        {
+          "entrada": "-10 25",
+          "saida": "15"
+        },
+        {
+          "entrada": "1000000 2000000",
+          "saida": "3000000",
+          "oculto": true
+        },
+        {
+          "entrada": "0 0",
+          "saida": "0",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`linha.Split(' ')` devolve um vetor de strings: `p[0]` e `p[1]`.",
+        "Converta cada pedaço com `int.Parse` antes de somar (somar strings junta o texto: `\"3\" + \"4\"` é `\"34\"`)."
+      ],
+      "solucao": {
+        "csharp": [
+          "string[] p = Console.ReadLine().Split(' ');",
+          "int a = int.Parse(p[0]);",
+          "int b = int.Parse(p[1]);",
+          "Console.WriteLine(a + b);"
+        ]
+      }
+    },
+    {
+      "id": "cs-es-03",
+      "titulo": "Conta do restaurante",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia o valor da conta (um número real, com ponto decimal) e, na linha seguinte, a porcentagem da",
+        "gorjeta (um inteiro). Imprima três linhas, sempre com duas casas decimais:",
+        "",
+        "```",
+        "Conta: 100.00",
+        "Gorjeta: 10.00",
+        "Total: 110.00",
+        "```"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "100",
+            "10"
+          ],
+          "saida": [
+            "Conta: 100.00",
+            "Gorjeta: 10.00",
+            "Total: 110.00"
+          ]
+        },
+        {
+          "entrada": [
+            "87.5",
+            "12"
+          ],
+          "saida": [
+            "Conta: 87.50",
+            "Gorjeta: 10.50",
+            "Total: 98.00"
+          ]
+        },
+        {
+          "entrada": [
+            "59.9",
+            "0"
+          ],
+          "saida": [
+            "Conta: 59.90",
+            "Gorjeta: 0.00",
+            "Total: 59.90"
+          ],
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "250.35",
+            "15"
+          ],
+          "saida": [
+            "Conta: 250.35",
+            "Gorjeta: 37.55",
+            "Total: 287.90"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Leia a conta com `double.Parse` e a porcentagem com `int.Parse`.",
+        "Gorjeta = `conta * pct / 100`. Para duas casas: `$\"{gorjeta:F2}\"`."
+      ],
+      "solucao": {
+        "csharp": [
+          "double conta = double.Parse(Console.ReadLine());",
+          "int pct = int.Parse(Console.ReadLine());",
+          "double gorjeta = conta * pct / 100;",
+          "Console.WriteLine($\"Conta: {conta:F2}\");",
+          "Console.WriteLine($\"Gorjeta: {gorjeta:F2}\");",
+          "Console.WriteLine($\"Total: {conta + gorjeta:F2}\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-es-04",
+      "titulo": "Só os números válidos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A entrada tem várias linhas, cada uma com um texto qualquer. Algumas são números inteiros; outras não",
+        "(`abc`, `3.5`, linha vazia…). Leia **até o fim da entrada** e imprima:",
+        "",
+        "```",
+        "validos: N",
+        "soma: S",
+        "```",
+        "",
+        "em que `N` é quantas linhas eram inteiros e `S` a soma deles."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "10",
+            "abc",
+            "-3",
+            "3.5",
+            "5"
+          ],
+          "saida": [
+            "validos: 3",
+            "soma: 12"
+          ]
+        },
+        {
+          "entrada": "oi",
+          "saida": [
+            "validos: 0",
+            "soma: 0"
+          ]
+        },
+        {
+          "entrada": [
+            "1",
+            "2",
+            "3",
+            "x1",
+            "1x",
+            "",
+            "100"
+          ],
+          "saida": [
+            "validos: 4",
+            "soma: 106"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`Console.ReadLine()` devolve `null` quando a entrada acaba: `while ((linha = Console.ReadLine()) != null)`.",
+        "`int.TryParse(linha, out int n)` devolve `true` só quando a linha é um inteiro válido."
+      ],
+      "solucao": {
+        "csharp": [
+          "string linha;",
+          "int validos = 0, soma = 0;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    if (int.TryParse(linha, out int n))",
+          "    {",
+          "        validos++;",
+          "        soma += n;",
+          "    }",
+          "}",
+          "Console.WriteLine($\"validos: {validos}\");",
+          "Console.WriteLine($\"soma: {soma}\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-es-05",
+      "titulo": "Nota fiscal alinhada",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "A primeira linha tem `N`, o número de itens. Cada uma das `N` linhas seguintes tem",
+        "`nome quantidade preço` (o nome não tem espaços; o preço usa ponto decimal).",
+        "",
+        "Imprima uma tabela com:",
+        "- o nome alinhado à **esquerda** em 10 colunas;",
+        "- a quantidade alinhada à **direita** em 4 colunas;",
+        "- o subtotal (quantidade × preço) alinhado à **direita** em 10 colunas, com 2 casas;",
+        "",
+        "e no fim uma linha `TOTAL` com o mesmo alinhamento (quantidade total em 4 colunas, valor total em 10).",
+        "",
+        "Exemplo:",
+        "",
+        "```",
+        "arroz        2     23.80",
+        "feijao       1      8.49",
+        "TOTAL        3     32.29",
+        "```"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "2",
+            "arroz 2 11.90",
+            "feijao 1 8.49"
+          ],
+          "saida": [
+            "arroz        2     23.80",
+            "feijao       1      8.49",
+            "TOTAL        3     32.29"
+          ]
+        },
+        {
+          "entrada": [
+            "1",
+            "cafe 10 15.5"
+          ],
+          "saida": [
+            "cafe        10    155.00",
+            "TOTAL       10    155.00"
+          ]
+        },
+        {
+          "entrada": [
+            "4",
+            "leite 12 4.79",
+            "pao 6 0.75",
+            "queijo 1 42.9",
+            "ovos 30 0.6"
+          ],
+          "saida": [
+            "leite       12     57.48",
+            "pao          6      4.50",
+            "queijo       1     42.90",
+            "ovos        30     18.00",
+            "TOTAL       49    122.88"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "A largura vem depois de uma vírgula: `{nome,-10}` (esquerda) e `{qtd,4}` (direita).",
+        "Largura e formato juntos: `{sub,10:F2}`.",
+        "Um `for (int i = 0; i < n; i++)` lê as `N` linhas (laços aparecem no tópico 4)."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "int qtdTotal = 0;",
+          "double total = 0;",
+          "for (int i = 0; i < n; i++)",
+          "{",
+          "    string[] p = Console.ReadLine().Split(' ');",
+          "    int qtd = int.Parse(p[1]);",
+          "    double sub = qtd * double.Parse(p[2]);",
+          "    qtdTotal += qtd;",
+          "    total += sub;",
+          "    Console.WriteLine($\"{p[0],-10}{qtd,4}{sub,10:F2}\");",
+          "}",
+          "Console.WriteLine($\"{\"TOTAL\",-10}{qtdTotal,4}{total,10:F2}\");"
+        ]
+      }
+    }
+  ]
+}

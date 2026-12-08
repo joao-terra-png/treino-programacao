@@ -1,0 +1,529 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-her-01",
+      "titulo": "Coral de animais",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A classe `Animal` tem o método `virtual string Som()`. Crie `Cachorro` (`Au`), `Gato` (`Miau`) e",
+        "`Vaca` (`Muu`) derivando de `Animal` e sobrescrevendo `Som()`.",
+        "",
+        "Cada linha da entrada tem um tipo (`cachorro`, `gato` ou `vaca`). O programa (já pronto) cria os animais",
+        "numa `List<Animal>` e imprime os sons separados por espaço."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "var animais = new List<Animal>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    animais.Add(linha switch",
+          "    {",
+          "        \"cachorro\" => new Cachorro(),",
+          "        \"gato\" => new Gato(),",
+          "        _ => new Vaca(),",
+          "    });",
+          "}",
+          "var sons = new List<string>();",
+          "foreach (Animal a in animais) sons.Add(a.Som());",
+          "Console.WriteLine(string.Join(\" \", sons));",
+          "",
+          "class Animal",
+          "{",
+          "    public virtual string Som() => \"?\";",
+          "}",
+          "",
+          "class Cachorro : Animal { }",
+          "class Gato : Animal { }",
+          "class Vaca : Animal { }"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "cachorro",
+            "gato",
+            "vaca"
+          ],
+          "saida": "Au Miau Muu"
+        },
+        {
+          "entrada": [
+            "gato",
+            "gato",
+            "cachorro"
+          ],
+          "saida": "Miau Miau Au",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Em cada classe derivada: `public override string Som() => \"Au\";`."
+      ],
+      "solucao": {
+        "csharp": [
+          "var animais = new List<Animal>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    animais.Add(linha switch",
+          "    {",
+          "        \"cachorro\" => new Cachorro(),",
+          "        \"gato\" => new Gato(),",
+          "        _ => new Vaca(),",
+          "    });",
+          "}",
+          "var sons = new List<string>();",
+          "foreach (Animal a in animais) sons.Add(a.Som());",
+          "Console.WriteLine(string.Join(\" \", sons));",
+          "",
+          "class Animal",
+          "{",
+          "    public virtual string Som() => \"?\";",
+          "}",
+          "",
+          "class Cachorro : Animal",
+          "{",
+          "    public override string Som() => \"Au\";",
+          "}",
+          "",
+          "class Gato : Animal",
+          "{",
+          "    public override string Som() => \"Miau\";",
+          "}",
+          "",
+          "class Vaca : Animal",
+          "{",
+          "    public override string Som() => \"Muu\";",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-her-02",
+      "titulo": "Pessoa e aluno",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Complete `Aluno`, derivada de `Pessoa`:",
+        "- o construtor recebe nome e curso e repassa o nome para a base com `: base(nome)`;",
+        "- `Apresentar()` sobrescreve o da base, chamando `base.Apresentar()` e acrescentando ` Curso: X.`",
+        "",
+        "Entrada: nome na primeira linha e curso na segunda. Saída: uma linha, como",
+        "`Eu sou Ana. Curso: Computação.`"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "string nome = Console.ReadLine();",
+          "string curso = Console.ReadLine();",
+          "Pessoa p = new Aluno(nome, curso);",
+          "Console.WriteLine(p.Apresentar());",
+          "",
+          "class Pessoa",
+          "{",
+          "    public string Nome { get; }",
+          "    public Pessoa(string nome) => Nome = nome;",
+          "    public virtual string Apresentar() => $\"Eu sou {Nome}.\";",
+          "}",
+          "",
+          "class Aluno : Pessoa",
+          "{",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "Ana",
+            "Computação"
+          ],
+          "saida": "Eu sou Ana. Curso: Computação."
+        },
+        {
+          "entrada": [
+            "João Gabriel",
+            "Engenharia Elétrica"
+          ],
+          "saida": "Eu sou João Gabriel. Curso: Engenharia Elétrica.",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`public Aluno(string nome, string curso) : base(nome) { Curso = curso; }`",
+        "`public override string Apresentar() => base.Apresentar() + $\" Curso: {Curso}.\";`"
+      ],
+      "solucao": {
+        "csharp": [
+          "string nome = Console.ReadLine();",
+          "string curso = Console.ReadLine();",
+          "Pessoa p = new Aluno(nome, curso);",
+          "Console.WriteLine(p.Apresentar());",
+          "",
+          "class Pessoa",
+          "{",
+          "    public string Nome { get; }",
+          "    public Pessoa(string nome) => Nome = nome;",
+          "    public virtual string Apresentar() => $\"Eu sou {Nome}.\";",
+          "}",
+          "",
+          "class Aluno : Pessoa",
+          "{",
+          "    public string Curso { get; }",
+          "",
+          "    public Aluno(string nome, string curso) : base(nome)",
+          "    {",
+          "        Curso = curso;",
+          "    }",
+          "",
+          "    public override string Apresentar() => base.Apresentar() + $\" Curso: {Curso}.\";",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-her-03",
+      "titulo": "Folha de pagamento",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Implemente a hierarquia:",
+        "- `Funcionario(nome, salario)`, com `virtual decimal Pagamento()` que devolve o salário;",
+        "- `Gerente : Funcionario`, que recebe também um bônus: pagamento = salário + bônus;",
+        "- `Estagiario : Funcionario`: pagamento = **metade** do salário.",
+        "",
+        "A primeira linha tem `N`; cada linha seguinte é `tipo nome salario [bonus]`, com `tipo` entre `F`, `G` e",
+        "`E` (o bônus só aparece para `G`). Imprima `nome: valor` para cada um (2 casas) e, no fim, `total: valor`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "F Ana 3000",
+            "G Bia 5000 1500.50",
+            "E Caio 2001"
+          ],
+          "saida": [
+            "Ana: 3000.00",
+            "Bia: 6500.50",
+            "Caio: 1000.50",
+            "total: 10501.00"
+          ]
+        },
+        {
+          "entrada": [
+            "2",
+            "E Davi 1",
+            "G Eva 10000 0"
+          ],
+          "saida": [
+            "Davi: 0.50",
+            "Eva: 10000.00",
+            "total: 10000.50"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Monte uma `List<Funcionario>`: ela aceita objetos de qualquer classe derivada.",
+        "No laço da saída, chame só `f.Pagamento()`: o polimorfismo escolhe a versão certa."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "var folha = new List<Funcionario>();",
+          "for (int i = 0; i < n; i++)",
+          "{",
+          "    string[] p = Console.ReadLine().Split(' ');",
+          "    decimal sal = decimal.Parse(p[2]);",
+          "    folha.Add(p[0] switch",
+          "    {",
+          "        \"G\" => new Gerente(p[1], sal, decimal.Parse(p[3])),",
+          "        \"E\" => new Estagiario(p[1], sal),",
+          "        _ => new Funcionario(p[1], sal),",
+          "    });",
+          "}",
+          "decimal total = 0;",
+          "foreach (var f in folha)",
+          "{",
+          "    Console.WriteLine($\"{f.Nome}: {f.Pagamento():F2}\");",
+          "    total += f.Pagamento();",
+          "}",
+          "Console.WriteLine($\"total: {total:F2}\");",
+          "",
+          "class Funcionario",
+          "{",
+          "    public string Nome { get; }",
+          "    protected decimal Salario { get; }",
+          "",
+          "    public Funcionario(string nome, decimal salario)",
+          "    {",
+          "        Nome = nome;",
+          "        Salario = salario;",
+          "    }",
+          "",
+          "    public virtual decimal Pagamento() => Salario;",
+          "}",
+          "",
+          "class Gerente : Funcionario",
+          "{",
+          "    private readonly decimal bonus;",
+          "    public Gerente(string nome, decimal salario, decimal bonus) : base(nome, salario) => this.bonus = bonus;",
+          "    public override decimal Pagamento() => base.Pagamento() + bonus;",
+          "}",
+          "",
+          "class Estagiario : Funcionario",
+          "{",
+          "    public Estagiario(string nome, decimal salario) : base(nome, salario) { }",
+          "    public override decimal Pagamento() => Salario / 2;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-her-04",
+      "titulo": "Áreas polimórficas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a classe base `Forma` com `virtual double Area()` e `virtual string Nome()`, e as derivadas",
+        "`Retangulo(l, a)`, `Circulo(r)` e `Triangulo(b, h)`.",
+        "",
+        "Cada linha da entrada é uma forma: `retangulo l a`, `circulo r` ou `triangulo b h`. Imprima uma linha por",
+        "forma, `Nome: area` (2 casas), e por fim a **maior** área no formato `maior: Nome`.",
+        "Em caso de empate, vale a primeira."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "retangulo 3 4",
+            "circulo 1",
+            "triangulo 6 5"
+          ],
+          "saida": [
+            "Retangulo: 12.00",
+            "Circulo: 3.14",
+            "Triangulo: 15.00",
+            "maior: Triangulo"
+          ]
+        },
+        {
+          "entrada": [
+            "circulo 2",
+            "retangulo 1 12.566"
+          ],
+          "saida": [
+            "Circulo: 12.57",
+            "Retangulo: 12.57",
+            "maior: Circulo"
+          ],
+          "oculto": true
+        },
+        {
+          "entrada": "triangulo 1 1",
+          "saida": [
+            "Triangulo: 0.50",
+            "maior: Triangulo"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Guarde as formas numa `List<Forma>` e procure a maior com uma variável `Forma maior`.",
+        "Use `>` (e não `>=`) na comparação para manter a primeira em caso de empate."
+      ],
+      "solucao": {
+        "csharp": [
+          "var formas = new List<Forma>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    formas.Add(p[0] switch",
+          "    {",
+          "        \"retangulo\" => new Retangulo(double.Parse(p[1]), double.Parse(p[2])),",
+          "        \"circulo\" => new Circulo(double.Parse(p[1])),",
+          "        _ => new Triangulo(double.Parse(p[1]), double.Parse(p[2])),",
+          "    });",
+          "}",
+          "Forma maior = formas[0];",
+          "foreach (var f in formas)",
+          "{",
+          "    Console.WriteLine($\"{f.Nome()}: {f.Area():F2}\");",
+          "    if (f.Area() > maior.Area()) maior = f;",
+          "}",
+          "Console.WriteLine($\"maior: {maior.Nome()}\");",
+          "",
+          "class Forma",
+          "{",
+          "    public virtual double Area() => 0;",
+          "    public virtual string Nome() => \"Forma\";",
+          "}",
+          "",
+          "class Retangulo : Forma",
+          "{",
+          "    private readonly double l, a;",
+          "    public Retangulo(double l, double a) { this.l = l; this.a = a; }",
+          "    public override double Area() => l * a;",
+          "    public override string Nome() => \"Retangulo\";",
+          "}",
+          "",
+          "class Circulo : Forma",
+          "{",
+          "    private readonly double r;",
+          "    public Circulo(double r) => this.r = r;",
+          "    public override double Area() => Math.PI * r * r;",
+          "    public override string Nome() => \"Circulo\";",
+          "}",
+          "",
+          "class Triangulo : Forma",
+          "{",
+          "    private readonly double b, h;",
+          "    public Triangulo(double b, double h) { this.b = b; this.h = h; }",
+          "    public override double Area() => b * h / 2;",
+          "    public override string Nome() => \"Triangulo\";",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-her-05",
+      "titulo": "Conta corrente e poupança",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Implemente:",
+        "- `Conta`: `Numero`, `Saldo` (só leitura por fora), `Depositar(v)` e `virtual bool Sacar(v)` (recusa se o",
+        "  saldo não for suficiente) e `virtual void FimDoMes()` (não faz nada);",
+        "- `ContaCorrente : Conta`: cada saque cobra uma **tarifa de 1.50**, que também precisa caber no saldo;",
+        "- `ContaPoupanca : Conta`: no `FimDoMes()`, rende **0.5%** sobre o saldo.",
+        "",
+        "Entrada: a primeira linha tem `N`, o número de contas; as `N` linhas seguintes são `C numero` ou",
+        "`P numero`. Depois vêm comandos até o fim da entrada:",
+        "- `dep numero valor`, `saq numero valor` — imprima `recusado` quando o saque for recusado;",
+        "- `mes` — aplica `FimDoMes()` em todas as contas.",
+        "",
+        "No fim, imprima `numero: saldo` de cada conta, na ordem em que foram criadas (2 casas).",
+        "Use `decimal`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "2",
+            "C 100",
+            "P 200",
+            "dep 100 50",
+            "dep 200 1000",
+            "saq 100 48.50",
+            "saq 100 1",
+            "mes"
+          ],
+          "saida": [
+            "recusado",
+            "100: 0.00",
+            "200: 1005.00"
+          ]
+        },
+        {
+          "entrada": [
+            "3",
+            "P 1",
+            "C 2",
+            "P 3",
+            "dep 1 100",
+            "dep 2 100",
+            "mes",
+            "mes",
+            "saq 1 101",
+            "saq 2 98.50",
+            "saq 2 0",
+            "dep 3 0.01",
+            "mes",
+            "saq 1 100.50"
+          ],
+          "saida": [
+            "recusado",
+            "recusado",
+            "1: 0.00",
+            "2: 0.00",
+            "3: 0.01"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Na `ContaCorrente`, o saque é o da base com a tarifa somada: `base.Sacar(v + 1.50m)`.",
+        "`Saldo` precisa de `protected set` para a `ContaPoupanca` conseguir render.",
+        "`contas.Find(c => c.Numero == numero)` acha a conta pelo número."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "var contas = new List<Conta>();",
+          "for (int i = 0; i < n; i++)",
+          "{",
+          "    string[] p = Console.ReadLine().Split(' ');",
+          "    contas.Add(p[0] == \"C\" ? new ContaCorrente(p[1]) : new ContaPoupanca(p[1]));",
+          "}",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    if (p[0] == \"mes\")",
+          "    {",
+          "        foreach (var c in contas) c.FimDoMes();",
+          "        continue;",
+          "    }",
+          "    Conta conta = contas.Find(c => c.Numero == p[1]);",
+          "    decimal v = decimal.Parse(p[2]);",
+          "    if (p[0] == \"dep\") conta.Depositar(v);",
+          "    else if (!conta.Sacar(v)) Console.WriteLine(\"recusado\");",
+          "}",
+          "foreach (var c in contas) Console.WriteLine($\"{c.Numero}: {c.Saldo:F2}\");",
+          "",
+          "class Conta",
+          "{",
+          "    public string Numero { get; }",
+          "    public decimal Saldo { get; protected set; }",
+          "",
+          "    public Conta(string numero) => Numero = numero;",
+          "",
+          "    public void Depositar(decimal v) => Saldo += v;",
+          "",
+          "    public virtual bool Sacar(decimal v)",
+          "    {",
+          "        if (v > Saldo) return false;",
+          "        Saldo -= v;",
+          "        return true;",
+          "    }",
+          "",
+          "    public virtual void FimDoMes() { }",
+          "}",
+          "",
+          "class ContaCorrente : Conta",
+          "{",
+          "    const decimal Tarifa = 1.50m;",
+          "    public ContaCorrente(string numero) : base(numero) { }",
+          "    public override bool Sacar(decimal v) => base.Sacar(v + Tarifa);",
+          "}",
+          "",
+          "class ContaPoupanca : Conta",
+          "{",
+          "    public ContaPoupanca(string numero) : base(numero) { }",
+          "    public override void FimDoMes() => Saldo += Saldo * 0.005m;",
+          "}"
+        ]
+      }
+    }
+  ]
+}

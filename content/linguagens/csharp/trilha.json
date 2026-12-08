@@ -1,0 +1,21 @@
+{
+  "titulo": "C#",
+  "descricao": "Tipos, coleções, orientação a objetos e LINQ, compilando de verdade no navegador.",
+  "linguagem": "csharp",
+  "topicos": [
+    { "pasta": "01-variaveis-e-tipos", "titulo": "Variáveis e tipos", "resumo": "int, double, decimal, bool, char, string, var, const e operadores." },
+    { "pasta": "02-entrada-e-saida", "titulo": "Entrada, saída e conversões", "resumo": "Console.ReadLine, Parse, TryParse, Split, interpolação e formatos." },
+    { "pasta": "03-condicionais", "titulo": "Condicionais", "resumo": "if/else, operadores lógicos, operador ternário e switch." },
+    { "pasta": "04-lacos", "titulo": "Laços", "resumo": "while, do-while, for, foreach, break e continue." },
+    { "pasta": "05-metodos", "titulo": "Métodos", "resumo": "static, parâmetros, retorno, sobrecarga, ref, out e valores padrão." },
+    { "pasta": "06-arrays-e-listas", "titulo": "Arrays e List<T>", "resumo": "Vetores, matrizes, List<T>, Add, Remove, Sort e percorrer." },
+    { "pasta": "07-strings", "titulo": "Strings", "resumo": "Imutabilidade, métodos de string, char e StringBuilder." },
+    { "pasta": "08-classes-e-objetos", "titulo": "Classes e objetos", "resumo": "Campos, construtores, métodos, this, ToString e referências." },
+    { "pasta": "09-propriedades-e-encapsulamento", "titulo": "Propriedades e encapsulamento", "resumo": "private, get/set, propriedades automáticas, validação e static." },
+    { "pasta": "10-heranca-e-polimorfismo", "titulo": "Herança e polimorfismo", "resumo": "Classe base, base(), virtual/override e listas polimórficas." },
+    { "pasta": "11-interfaces-e-classes-abstratas", "titulo": "Interfaces e classes abstratas", "resumo": "abstract, interface, IComparable e quando usar cada um." },
+    { "pasta": "12-excecoes", "titulo": "Exceções", "resumo": "try/catch/finally, throw, tipos de exceção e exceções próprias." },
+    { "pasta": "13-colecoes-genericas", "titulo": "Dictionary e coleções genéricas", "resumo": "Dictionary, HashSet, Queue, Stack, SortedDictionary e genéricos." },
+    { "pasta": "14-linq", "titulo": "LINQ básico", "resumo": "Where, Select, OrderBy, GroupBy, agregações e lambdas." }
+  ]
+}

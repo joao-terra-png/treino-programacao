@@ -25,7 +25,7 @@ Outros comandos:
 |---|---|
 | `npm test` | testes (Vitest) |
 | `npm run typecheck` | checagem de tipos |
-| `npm run validar-conteudo` | roda as soluções de referência e os blocos da teoria |
+| `npm run validar-conteudo` | roda as soluções de referência e os blocos da teoria (C# precisa do `build:csharp` antes) |
 | `npm run build` | build de produção em `dist/` |
 | `npm run preview` | serve o `dist/` (com service worker, para testar offline) |
 
@@ -47,7 +47,7 @@ Cada linguagem roda num Web Worker carregado só quando é usada (`src/runners/`
 |---|---|---|
 | Python | [Pyodide](https://pyodide.org) (CPython em WebAssembly), do jsDelivr | ≈ 6 MB |
 | C e C++ | [clang/LLD do YoWASP](https://yowasp.org) compilando para WASI, do jsDelivr | ≈ 20 MB |
-| C# | .NET 10 WebAssembly + Roslyn, gerado neste repositório (`runners/csharp`) | ≈ 13 MB |
+| C# | .NET 10 WebAssembly + Roslyn, gerado neste repositório (`runners/csharp`) | ≈ 9 MB |
 
 Interface comum: `run(lang, code, stdin, timeoutMs)` → `{ status, stdout, stderr, timeMs }`.
 Laço infinito: o worker é encerrado no tempo limite e recriado na próxima execução.
@@ -222,7 +222,9 @@ npm run validar-conteudo     # roda TODAS as soluções e os blocos executar/pre
 npm run validar-conteudo -- 03-condicionais   # só o que tiver esse trecho no caminho ou no id
 ```
 
-O validador usa o pacote npm `pyodide` (mesma versão e mesmo *harness* do runner do navegador). Ele falha
+O validador usa o pacote npm `pyodide` (mesma versão e mesmo *harness* do runner do navegador) para Python e,
+para C#, o próprio runtime WebAssembly do site (`public/runtimes/csharp/`, gerado por `npm run build:csharp`)
+num *worker thread* do Node. Ele falha
 se uma solução não passar em todos os casos, se a saída de um `preveja` ou `lacuna` não bater, ou se um
 `executar` der erro (ou não der, no caso de `executar erro`), e avisa quando o código inicial já passa em
 todos os testes. Roda no CI a cada push.
@@ -239,7 +241,7 @@ todos os testes. Roda no CI a cada push.
 | @yowasp/clang (LLVM/Clang/LLD, wasi-libc, libc++) | runner de C/C++ | ISC (empacotamento); Apache-2.0 com exceção LLVM |
 | @bjorn3/browser_wasi_shim | WASI para os programas em C/C++ | MIT ou Apache-2.0 |
 | .NET runtime (WebAssembly) | runner de C# | MIT |
-| CodeMirror 6, Lezer | editor e realce de código | MIT |
+| CodeMirror 6, Lezer, @codemirror/legacy-modes | editor e realce de código | MIT |
 | Dexie | IndexedDB (progresso e submissões) | Apache-2.0 |
 | zod | schema do conteúdo | MIT |
 | marked | Markdown da teoria e dos enunciados | MIT |

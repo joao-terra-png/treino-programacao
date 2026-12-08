@@ -8,9 +8,12 @@
 // Uso: npm run validar-conteudo [-- filtro]   (filtro = trecho do caminho ou do id do exercício)
 //
 // O Node importa os .ts de src/ direto (remoção de tipos nativa do Node ≥ 22.18). Python roda no
-// pacote npm "pyodide", na mesma versão do runner do navegador e com o mesmo harness.
-// Sem limite de tempo real: uma solução com laço infinito trava o script (o CI tem timeout).
+// pacote npm "pyodide", na mesma versão do runner do navegador e com o mesmo harness (sem limite de
+// tempo real: uma solução Python com laço infinito trava o script; o CI tem timeout).
+// C# roda no MESMO runtime .NET WebAssembly do site (public/runtimes/csharp, gerado por
+// "npm run build:csharp"), num worker_thread com timeout de verdade (scripts/csharp-worker.mjs).
 import { readdir, readFile } from 'node:fs/promises';
+import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validarEstrutura } from '../src/conteudo/estrutura.ts';
@@ -79,10 +82,67 @@ async function criarPython() {
   };
 }
 
+/**
+ * C#: um worker_thread com o runtime .NET. Timeout (laço infinito) ou pilha estourada => encerra o
+ * worker; a próxima execução cria outro (≈ 2 s para carregar e aquecer o Roslyn).
+ */
+async function criarCSharp() {
+  const dir = path.join(raiz, 'public', 'runtimes', 'csharp');
+  let versao;
+  try {
+    ({ version: versao } = JSON.parse(await readFile(path.join(dir, 'current.json'), 'utf8')));
+  } catch {
+    throw new Error('runtime de C# não encontrado: rode "npm run build:csharp" antes de validar o conteúdo de C#');
+  }
+  const dotnetJs = path.join(dir, versao, '_framework', 'dotnet.js');
+  let worker = null;
+  let pronto = null;
+  const iniciar = () => {
+    // stdout/stderr próprios: o .NET imprime a pilha inteira quando ela estoura; aqui isso é só ruído.
+    worker = new Worker(new URL('./csharp-worker.mjs', import.meta.url), { workerData: { dotnetJs }, stdout: true, stderr: true });
+    worker.stdout.resume();
+    worker.stderr.resume();
+    const w = worker;
+    pronto = new Promise((resolve, reject) => {
+      w.once('message', (m) => (m.pronto ? resolve() : reject(new Error('worker de C# não iniciou'))));
+      w.once('error', reject);
+    });
+  };
+  const encerrar = () => { worker?.terminate(); worker = null; };
+  let proximoId = 1;
+  return async (_lang, code, stdin, timeoutMs) => {
+    if (!worker) iniciar();
+    await pronto;
+    const w = worker;
+    const id = proximoId++;
+    return new Promise((resolve) => {
+      let timer;
+      const fim = (r) => { clearTimeout(timer); w.off('message', onMsg); w.off('exit', onExit); resolve(r); };
+      const onMsg = (m) => {
+        if (m.id !== id) return;
+        if (m.running) {
+          timer = setTimeout(() => {
+            encerrar();
+            fim({ status: 'timeout', stdout: '', stderr: `Tempo limite excedido (${timeoutMs} ms)`, timeMs: timeoutMs });
+          }, timeoutMs);
+        } else {
+          if (m.reiniciar) encerrar();
+          fim(m.result);
+        }
+      };
+      const onExit = () => { if (worker === w) worker = null; fim({ status: 'runtime_error', stdout: '', stderr: 'o runtime .NET encerrou', timeMs: 0 }); };
+      w.on('message', onMsg);
+      w.on('exit', onExit);
+      w.postMessage({ id, code, stdin });
+    });
+  };
+}
+
 const runners = {};
 async function runnerPara(lang) {
   if (lang === 'python') return (runners.python ??= criarPython());
-  return null; // C, C++ e C# entram no validador junto com o conteúdo deles.
+  if (lang === 'csharp') return (runners.csharp ??= criarCSharp());
+  return null; // C e C++ entram no validador junto com o conteúdo deles.
 }
 
 // ---------- verificações ----------

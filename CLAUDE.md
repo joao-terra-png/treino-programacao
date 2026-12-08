@@ -24,13 +24,14 @@ src/components/               → componentes pequenos e reutilizáveis (Markdow
 src/conteudo/                 → schema zod, parser da teoria, comparador, correção, carregamento
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna)
 src/exercicio/                → painel de resultado, dicas e solução
-src/editor/                   → CodeMirror 6 (Editor.tsx) e realce estático com Lezer (realce.ts)
+src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts) e linguagens (linguagens.ts)
 src/dados/                    → Dexie (db.ts) e regras puras do progresso (progresso.ts)
 src/styles/tokens.css         → design tokens (CSS variables) dos temas claro/escuro (aero na Fase 7)
 src/runners/                  → execução de código (ver abaixo)
 runners/csharp/               → projeto .NET (Roslyn em WebAssembly) do runner de C#
 scripts/build-csharp.mjs      → gera public/runtimes/csharp/<hash>/ (não versionado)
-scripts/validar-conteudo.mjs  → roda as soluções de referência e os blocos da teoria (Pyodide no Node)
+scripts/validar-conteudo.mjs  → roda as soluções de referência e os blocos da teoria (Pyodide e .NET WASM no Node)
+scripts/csharp-worker.mjs     → worker_thread do validador que carrega o runtime de C# do site
 content/                      → conteúdo (formato documentado no README, "Adicionar conteúdo")
 .github/workflows/deploy.yml  → CI: typecheck, testes, build do .NET e do site, deploy no Pages
 ```
@@ -53,7 +54,10 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
   roda no mesmo worker com `@bjorn3/browser_wasi_shim` (stdin, stdout, stderr e um diretório `/`
   em memória para arquivos).
 - `csharp.worker.ts` — .NET 10 WebAssembly com Roslyn (`runners/csharp/Runner.cs`, métodos
-  `[JSExport] Compile/Execute/Warmup` e `[JSImport] output`).
+  `[JSExport] Compile/Execute/Warmup` e `[JSImport] output`). A conversão do JSON do .NET para o
+  resultado comum fica em `csharp-nucleo.ts` (sem DOM: usada também pelo validador e testada).
+  Se o runtime morre (pilha estourada é fatal no .NET WASM), o worker responde com `reiniciar: true`
+  e o host recria o worker.
 - `diagnostics.ts` — leitura das mensagens do clang e tradução dos traps do WebAssembly.
 - `globalThis.__treinoRun` — gancho de depuração/testes no navegador (mesma assinatura de `run`).
 
@@ -79,10 +83,23 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
    reconhece (recursão infinita → `StackOverflowException`). Rever quando o runtime for atualizado.
    - Referências de metadados: *reference assemblies* do targeting pack embutidas como recursos
      (o Roslyn não lê webcil).
-   - **Sem PDB**: o Roslyn calcula o checksum do PDB com `Task.Run` + espera bloqueante, o que é
-     impossível no WASM de thread única ("Cannot wait on monitors"). Exceções saem sem número de linha.
-   - Sem trimming (o código do aluno pode usar qualquer API), cultura invariante,
-     `UseSystemResourceKeys=false` (mensagens de exceção reais).
+   - **PDB com a árvore sem caminho**: para árvores *com* caminho o Roslyn calcula o checksum do
+     documento com `Task.Run` + espera bloqueante, impossível no WASM de thread única ("Cannot wait on
+     monitors"). Com `path: ""` isso não acontece; lemos o PDB portátil e mapeamos *IL offset* →
+     linha pelos *sequence points* de cada método (`StackFrame.GetILOffset` + `MetadataToken`).
+     Limitação: o interpretador omite o quadro quando a exceção é na última instrução do método.
+   - **Mensagens do compilador em pt-BR**: as satélites `Microsoft.CodeAnalysis[.CSharp].resources.dll`
+     (pt-BR) vão como recurso embutido e o `AssemblyLoadContext.Default.Resolving` as entrega
+     (com `<Reference>` o publish não as copia). `CurrentUICulture` = pt-BR; a cultura de formatação
+     continua invariante (`InvariantGlobalization`, ponto decimal). `UseSystemResourceKeys=false`
+     (mensagens de exceção reais, em inglês; o runner acrescenta uma explicação em português).
+   - **Trimming parcial** (`TrimMode=partial`) com `TrimmerRootAssembly` para tudo que o código do aluno
+     pode usar (CoreLib, Runtime, Console, Collections, Linq, Memory, Numerics, Regex…): 24 MB em vez de 34 MB.
+     Se o aluno precisar de uma API de um assembly cortado, acrescente-o à lista (e às `RefAsm`).
+   - Compilação em cache (mesmo código → mesma imagem); cada execução faz um `Assembly.Load` novo,
+     então campos `static` voltam ao valor inicial a cada caso de teste.
+   - Em *top-level statements* os métodos são funções locais: **não aceitam sobrecarga** (o conteúdo
+     usa uma `static class` quando precisa).
    - Os arquivos ficam em `runtimes/csharp/<hash do código do runner>/` (cache primeiro é seguro)
      e `current.json` aponta a versão (rede primeiro). O build limpa `bin/obj` porque o cache
      incremental de webcil não percebe troca de DLL por uma mais antiga.
@@ -101,14 +118,20 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 9. **Validador no Node** importa `src/conteudo/*.ts` direto (remoção de tipos nativa do Node), por isso
    os imports *entre* esses arquivos levam `.ts` (`allowImportingTsExtensions`). Python roda no pacote
    npm `pyodide` (versão fixa) com o **mesmo harness** do worker (`src/runners/python-harness.ts`).
-   Não há timeout real no Node: o passo do CI tem `timeout-minutes`.
+   Não há timeout real para Python no Node: o passo do CI tem `timeout-minutes`.
+   **C# roda o mesmo runtime WebAssembly do site** (`public/runtimes/csharp/`, o `dotnet.js` funciona no
+   Node sem mudanças) num `worker_thread`, com timeout de verdade e recriação depois de timeout ou
+   `reiniciar`. Preferido ao SDK `dotnet` por fidelidade (mesmas mensagens, cultura e limites do aluno).
+   Por isso o CI faz `build:csharp` antes de `validar-conteudo`.
 10. **Correção** (`corrigir`) recebe a função de execução: o navegador passa o `run` dos runners e o
     validador passa o Pyodide do Node. Para no primeiro erro de compilação ou tempo esgotado.
     Comparação tolerante só a espaços no fim das linhas, `\r\n` e quebras de linha finais.
 11. **`WorkerHost.run` enfileira** as execuções (vários blocos da teoria podem pedir ao mesmo tempo).
 12. **Editor**: `basicSetup` do CodeMirror + Tab indenta (4 espaços em Python) + Ctrl+Enter / Ctrl+Shift+Enter
     com `Prec.highest`. Cores pelas classes `tok-*` do `classHighlighter`, estilizadas por tokens CSS, iguais
-    no editor e no código estático. Editor e páginas com código são `lazy`; a tela inicial usa só
+    no editor e no código estático. Python usa o pacote Lezer; C#, C e C++ usam o modo `clike` do
+    `@codemirror/legacy-modes` (`src/editor/linguagens.ts`, palavras-chave e tipos do C# moderno), que
+    também funciona com `highlightCode`. Editor e páginas com código são `lazy`; a tela inicial usa só
     `src/conteudo/indice.ts` (sem zod) para manter o pedaço principal leve.
 13. **Errar não revela a resposta**: nos blocos da teoria (preveja, quiz, lacuna) o aluno só fica sabendo
     que errou e pode tentar de novo; a resposta e a explicação aparecem ao acertar ou quando ele pede

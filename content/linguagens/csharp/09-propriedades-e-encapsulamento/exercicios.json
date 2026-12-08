@@ -1,0 +1,454 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-prop-01",
+      "titulo": "Temperatura",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Complete a classe `Temperatura`: a propriedade automática `Celsius` e as propriedades **calculadas**",
+        "(só leitura) `Fahrenheit` (C × 9/5 + 32) e `Kelvin` (C + 273.15).",
+        "",
+        "O programa lê uma temperatura em Celsius e imprime `F K`, ambos com duas casas."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "var t = new Temperatura();",
+          "t.Celsius = double.Parse(Console.ReadLine());",
+          "Console.WriteLine($\"{t.Fahrenheit:F2} {t.Kelvin:F2}\");",
+          "",
+          "class Temperatura",
+          "{",
+          "    // propriedades aqui",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "25",
+          "saida": "77.00 298.15"
+        },
+        {
+          "entrada": "-273.15",
+          "saida": "-459.67 0.00"
+        },
+        {
+          "entrada": "100",
+          "saida": "212.00 373.15",
+          "oculto": true
+        },
+        {
+          "entrada": "36.6",
+          "saida": "97.88 309.75",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Propriedade automática: `public double Celsius { get; set; }`.",
+        "Calculada: `public double Kelvin => Celsius + 273.15;`."
+      ],
+      "solucao": {
+        "csharp": [
+          "var t = new Temperatura();",
+          "t.Celsius = double.Parse(Console.ReadLine());",
+          "Console.WriteLine($\"{t.Fahrenheit:F2} {t.Kelvin:F2}\");",
+          "",
+          "class Temperatura",
+          "{",
+          "    public double Celsius { get; set; }",
+          "    public double Fahrenheit => Celsius * 9 / 5 + 32;",
+          "    public double Kelvin => Celsius + 273.15;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-prop-02",
+      "titulo": "Preço protegido",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A classe `Produto` tem a propriedade `Preco` (`decimal`), com um campo privado por trás. O `set` deve",
+        "**ignorar** valores negativos (o preço continua o anterior). O preço começa em 0.",
+        "",
+        "A entrada tem vários valores, um por linha. O programa tenta atribuir cada um a `Preco` e imprime o preço",
+        "depois de cada tentativa (com 2 casas)."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "var p = new Produto();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    p.Preco = decimal.Parse(linha);",
+          "    Console.WriteLine($\"{p.Preco:F2}\");",
+          "}",
+          "",
+          "class Produto",
+          "{",
+          "    public decimal Preco { get; set; }",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "10",
+            "-5",
+            "7.5"
+          ],
+          "saida": [
+            "10.00",
+            "10.00",
+            "7.50"
+          ]
+        },
+        {
+          "entrada": "-1",
+          "saida": "0.00"
+        },
+        {
+          "entrada": [
+            "0",
+            "3.333",
+            "-0.01",
+            "1000"
+          ],
+          "saida": [
+            "0.00",
+            "3.33",
+            "3.33",
+            "1000.00"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Troque a propriedade automática por uma com campo privado: `private decimal preco;`.",
+        "No `set`, o valor que está chegando se chama `value`: `if (value >= 0) preco = value;`."
+      ],
+      "solucao": {
+        "csharp": [
+          "var p = new Produto();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    p.Preco = decimal.Parse(linha);",
+          "    Console.WriteLine($\"{p.Preco:F2}\");",
+          "}",
+          "",
+          "class Produto",
+          "{",
+          "    private decimal preco;",
+          "",
+          "    public decimal Preco",
+          "    {",
+          "        get => preco;",
+          "        set",
+          "        {",
+          "            if (value >= 0) preco = value;",
+          "        }",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-prop-03",
+      "titulo": "Senhas da fila",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a classe `Senha` com:",
+        "- uma propriedade `static` `Emitidas` (quantas senhas já foram criadas), que só a classe pode alterar;",
+        "- a propriedade `Codigo` (só leitura), gerada no construtor: `P` + número com 3 dígitos para senhas",
+        "  **preferenciais** e `N` + número com 3 dígitos para as **normais**. A numeração é **única para as duas filas**",
+        "  (1, 2, 3…).",
+        "",
+        "Cada linha da entrada é `P` ou `N`. Imprima o código de cada senha criada e, no fim, `emitidas: X`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "N",
+            "N",
+            "P",
+            "N"
+          ],
+          "saida": [
+            "N001",
+            "N002",
+            "P003",
+            "N004",
+            "emitidas: 4"
+          ]
+        },
+        {
+          "entrada": "P",
+          "saida": [
+            "P001",
+            "emitidas: 1"
+          ]
+        },
+        {
+          "entrada": [
+            "P",
+            "P",
+            "N",
+            "P",
+            "N",
+            "N",
+            "N",
+            "P",
+            "N",
+            "N",
+            "N",
+            "P"
+          ],
+          "saida": [
+            "P001",
+            "P002",
+            "N003",
+            "P004",
+            "N005",
+            "N006",
+            "N007",
+            "P008",
+            "N009",
+            "N010",
+            "N011",
+            "P012",
+            "emitidas: 12"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`public static int Emitidas { get; private set; }` é uma só para todas as senhas.",
+        "No construtor: incremente `Emitidas` e monte o código com `Emitidas.ToString(\"D3\")`."
+      ],
+      "solucao": {
+        "csharp": [
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    var s = new Senha(linha == \"P\");",
+          "    Console.WriteLine(s.Codigo);",
+          "}",
+          "Console.WriteLine($\"emitidas: {Senha.Emitidas}\");",
+          "",
+          "class Senha",
+          "{",
+          "    public static int Emitidas { get; private set; }",
+          "    public string Codigo { get; }",
+          "",
+          "    public Senha(bool preferencial)",
+          "    {",
+          "        Emitidas++;",
+          "        Codigo = (preferencial ? \"P\" : \"N\") + Emitidas.ToString(\"D3\");",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-prop-04",
+      "titulo": "Controle de volume",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a classe `Volume` com a propriedade `Nivel` (`int`, começa em 50) que **nunca** sai do intervalo",
+        "0 a 100: valores menores viram 0 e maiores viram 100. Crie também a propriedade calculada `Mudo`",
+        "(verdadeira quando o nível é 0).",
+        "",
+        "Cada linha da entrada é um comando:",
+        "- `+ n`: aumenta `n`;",
+        "- `- n`: diminui `n`;",
+        "- `= n`: define o nível como `n`.",
+        "",
+        "Depois de cada comando, imprima o nível — ou `mudo` se estiver em 0."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "+ 30",
+            "+ 30",
+            "- 120",
+            "= 7"
+          ],
+          "saida": [
+            "80",
+            "100",
+            "mudo",
+            "7"
+          ]
+        },
+        {
+          "entrada": [
+            "= -5",
+            "+ 1"
+          ],
+          "saida": [
+            "mudo",
+            "1"
+          ]
+        },
+        {
+          "entrada": [
+            "- 49",
+            "- 1",
+            "+ 200",
+            "= 101",
+            "- 100"
+          ],
+          "saida": [
+            "1",
+            "mudo",
+            "100",
+            "100",
+            "mudo"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`vol.Nivel += n` chama o `get`, soma e depois chama o `set` com o resultado: basta limitar no `set`.",
+        "`Math.Clamp(value, 0, 100)` devolve `value` limitado ao intervalo."
+      ],
+      "solucao": {
+        "csharp": [
+          "var vol = new Volume();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ');",
+          "    int n = int.Parse(p[1]);",
+          "    if (p[0] == \"+\") vol.Nivel += n;",
+          "    else if (p[0] == \"-\") vol.Nivel -= n;",
+          "    else vol.Nivel = n;",
+          "    Console.WriteLine(vol.Mudo ? \"mudo\" : vol.Nivel.ToString());",
+          "}",
+          "",
+          "class Volume",
+          "{",
+          "    private int nivel = 50;",
+          "",
+          "    public int Nivel",
+          "    {",
+          "        get => nivel;",
+          "        set => nivel = Math.Clamp(value, 0, 100);",
+          "    }",
+          "",
+          "    public bool Mudo => nivel == 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-prop-05",
+      "titulo": "Relógio",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Crie a classe `Relogio` com as propriedades `Hora`, `Minuto` e `Segundo`, **só leitura por fora**, um",
+        "construtor que recebe os três (valores válidos), o método `void Avancar(int segundos)` — que pode receber",
+        "valores enormes ou **negativos** (voltar no tempo) e dá a volta no dia — e `ToString()` no formato",
+        "`HH:MM:SS`.",
+        "",
+        "A primeira linha da entrada tem o horário inicial (`HH:MM:SS`); cada linha seguinte tem um número de",
+        "segundos para avançar. Imprima o horário depois de cada avanço."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "23:59:30",
+            "45",
+            "3600"
+          ],
+          "saida": [
+            "00:00:15",
+            "01:00:15"
+          ]
+        },
+        {
+          "entrada": [
+            "00:00:00",
+            "-1"
+          ],
+          "saida": "23:59:59"
+        },
+        {
+          "entrada": [
+            "12:34:56",
+            "86400",
+            "0",
+            "1",
+            "-43200",
+            "100000000000"
+          ],
+          "saida": [
+            "12:34:56",
+            "12:34:56",
+            "12:34:57",
+            "00:34:57",
+            "10:21:37"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Converta tudo para segundos desde a meia-noite, some e depois volte para horas/minutos/segundos.",
+        "Para dar a volta no dia mesmo com valores negativos: `((total % 86400) + 86400) % 86400`.",
+        "O avanço pode ser enorme: use `long`."
+      ],
+      "solucao": {
+        "csharp": [
+          "string[] h = Console.ReadLine().Split(':');",
+          "var r = new Relogio(int.Parse(h[0]), int.Parse(h[1]), int.Parse(h[2]));",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    r.Avancar(long.Parse(linha));",
+          "    Console.WriteLine(r);",
+          "}",
+          "",
+          "class Relogio",
+          "{",
+          "    const int Dia = 24 * 3600;",
+          "    public int Hora { get; private set; }",
+          "    public int Minuto { get; private set; }",
+          "    public int Segundo { get; private set; }",
+          "",
+          "    public Relogio(int h, int m, int s)",
+          "    {",
+          "        Hora = h;",
+          "        Minuto = m;",
+          "        Segundo = s;",
+          "    }",
+          "",
+          "    public void Avancar(long segundos)",
+          "    {",
+          "        long total = Hora * 3600 + Minuto * 60 + Segundo + segundos;",
+          "        total = ((total % Dia) + Dia) % Dia;",
+          "        Hora = (int)(total / 3600);",
+          "        Minuto = (int)(total % 3600 / 60);",
+          "        Segundo = (int)(total % 60);",
+          "    }",
+          "",
+          "    public override string ToString() => $\"{Hora:D2}:{Minuto:D2}:{Segundo:D2}\";",
+          "}"
+        ]
+      }
+    }
+  ]
+}

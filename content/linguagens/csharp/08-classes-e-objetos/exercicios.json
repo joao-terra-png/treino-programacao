@@ -1,0 +1,438 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-cls-01",
+      "titulo": "Classe Retângulo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Complete a classe `Retangulo` com o construtor e os métodos `Area()` e `Perimetro()`.",
+        "",
+        "A entrada tem a largura e a altura (inteiros) na mesma linha; o programa já imprime",
+        "`area A perimetro P`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "string[] p = Console.ReadLine().Split(' ');",
+          "var r = new Retangulo(int.Parse(p[0]), int.Parse(p[1]));",
+          "Console.WriteLine($\"area {r.Area()} perimetro {r.Perimetro()}\");",
+          "",
+          "class Retangulo",
+          "{",
+          "    public int Largura;",
+          "    public int Altura;",
+          "",
+          "    // construtor aqui",
+          "",
+          "    // métodos Area() e Perimetro() aqui",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "3 4",
+          "saida": "area 12 perimetro 14"
+        },
+        {
+          "entrada": "1 1",
+          "saida": "area 1 perimetro 4",
+          "oculto": true
+        },
+        {
+          "entrada": "10 25",
+          "saida": "area 250 perimetro 70",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O construtor se chama `Retangulo`, não tem tipo de retorno e copia os parâmetros para os campos.",
+        "`public int Area() => Largura * Altura;`"
+      ],
+      "solucao": {
+        "csharp": [
+          "string[] p = Console.ReadLine().Split(' ');",
+          "var r = new Retangulo(int.Parse(p[0]), int.Parse(p[1]));",
+          "Console.WriteLine($\"area {r.Area()} perimetro {r.Perimetro()}\");",
+          "",
+          "class Retangulo",
+          "{",
+          "    public int Largura;",
+          "    public int Altura;",
+          "",
+          "    public Retangulo(int largura, int altura)",
+          "    {",
+          "        Largura = largura;",
+          "        Altura = altura;",
+          "    }",
+          "",
+          "    public int Area() => Largura * Altura;",
+          "",
+          "    public int Perimetro() => 2 * (Largura + Altura);",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-cls-02",
+      "titulo": "Pontos e distância",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie a classe `Ponto` com campos `X` e `Y` (`double`), um construtor e o método",
+        "`double Distancia(Ponto outro)`.",
+        "",
+        "A entrada tem duas linhas, cada uma com as coordenadas de um ponto. Imprima a distância entre eles com",
+        "duas casas decimais."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "0 0",
+            "3 4"
+          ],
+          "saida": "5.00"
+        },
+        {
+          "entrada": [
+            "1 1",
+            "1 1"
+          ],
+          "saida": "0.00"
+        },
+        {
+          "entrada": [
+            "-1.5 2",
+            "4 -3.5"
+          ],
+          "saida": "7.78",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "100 200",
+            "101 201"
+          ],
+          "saida": "1.41",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Distância = √((x₁ − x₂)² + (y₁ − y₂)²); a raiz é `Math.Sqrt`.",
+        "`Array.ConvertAll(linha.Split(' '), double.Parse)` converte todos os pedaços de uma vez."
+      ],
+      "solucao": {
+        "csharp": [
+          "double[] a = Array.ConvertAll(Console.ReadLine().Split(' '), double.Parse);",
+          "double[] b = Array.ConvertAll(Console.ReadLine().Split(' '), double.Parse);",
+          "var p1 = new Ponto(a[0], a[1]);",
+          "var p2 = new Ponto(b[0], b[1]);",
+          "Console.WriteLine($\"{p1.Distancia(p2):F2}\");",
+          "",
+          "class Ponto",
+          "{",
+          "    public double X, Y;",
+          "",
+          "    public Ponto(double x, double y)",
+          "    {",
+          "        X = x;",
+          "        Y = y;",
+          "    }",
+          "",
+          "    public double Distancia(Ponto outro)",
+          "    {",
+          "        double dx = X - outro.X, dy = Y - outro.Y;",
+          "        return Math.Sqrt(dx * dx + dy * dy);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-cls-03",
+      "titulo": "Conta bancária",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a classe `Conta` com o campo `Saldo` (`decimal`, começa em 0) e os métodos:",
+        "- `void Depositar(decimal valor)`;",
+        "- `bool Sacar(decimal valor)`: só saca se houver saldo suficiente; devolve se conseguiu.",
+        "",
+        "A primeira linha tem `N`; cada uma das `N` linhas seguintes é `D valor` (depósito) ou `S valor` (saque).",
+        "Para cada saque **recusado**, imprima `saque de V recusado` (V com 2 casas). No fim, imprima `saldo X`",
+        "(com 2 casas)."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "D 100",
+            "S 30.50",
+            "S 80"
+          ],
+          "saida": [
+            "saque de 80.00 recusado",
+            "saldo 69.50"
+          ]
+        },
+        {
+          "entrada": [
+            "1",
+            "S 1"
+          ],
+          "saida": [
+            "saque de 1.00 recusado",
+            "saldo 0.00"
+          ]
+        },
+        {
+          "entrada": [
+            "5",
+            "D 0.10",
+            "D 0.20",
+            "S 0.30",
+            "S 0.01",
+            "D 1000"
+          ],
+          "saida": [
+            "saque de 0.01 recusado",
+            "saldo 1000.00"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`decimal` evita os erros de arredondamento do `double` com dinheiro (`0.1 + 0.2` é exatamente `0.3`).",
+        "Em `Sacar`, compare `valor > Saldo` antes de descontar."
+      ],
+      "solucao": {
+        "csharp": [
+          "var conta = new Conta();",
+          "int n = int.Parse(Console.ReadLine());",
+          "for (int i = 0; i < n; i++)",
+          "{",
+          "    string[] p = Console.ReadLine().Split(' ');",
+          "    decimal v = decimal.Parse(p[1]);",
+          "    if (p[0] == \"D\") conta.Depositar(v);",
+          "    else if (!conta.Sacar(v)) Console.WriteLine($\"saque de {v:F2} recusado\");",
+          "}",
+          "Console.WriteLine($\"saldo {conta.Saldo:F2}\");",
+          "",
+          "class Conta",
+          "{",
+          "    public decimal Saldo;",
+          "",
+          "    public void Depositar(decimal valor) => Saldo += valor;",
+          "",
+          "    public bool Sacar(decimal valor)",
+          "    {",
+          "        if (valor > Saldo) return false;",
+          "        Saldo -= valor;",
+          "        return true;",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-cls-04",
+      "titulo": "Boletim",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a classe `Aluno` com `Nome`, um array `Notas` e os métodos `double Media()` e `string Situacao()`",
+        "(`aprovado` com média ≥ 6, `recuperacao` com média ≥ 4 e `reprovado` abaixo disso).",
+        "Sobrescreva `ToString()` para devolver `Nome: media M (situacao)` com a média em 1 casa.",
+        "",
+        "A primeira linha tem `N`; cada linha seguinte tem um nome e as notas desse aluno (quantidade variável).",
+        "Imprima uma linha por aluno, usando o `ToString()`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "Ana 8 7 9",
+            "Bruno 5 4",
+            "Caio 2 3 1 4"
+          ],
+          "saida": [
+            "Ana: media 8.0 (aprovado)",
+            "Bruno: media 4.5 (recuperacao)",
+            "Caio: media 2.5 (reprovado)"
+          ]
+        },
+        {
+          "entrada": [
+            "2",
+            "Duda 6",
+            "Eva 3.9 4.0"
+          ],
+          "saida": [
+            "Duda: media 6.0 (aprovado)",
+            "Eva: media 4.0 (reprovado)"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O primeiro pedaço da linha é o nome; os demais (`p[1]` em diante) são notas.",
+        "`public override string ToString() => $\"{Nome}: media {Media():F1} ({Situacao()})\";`",
+        "Cuidado no caso da Eva: a média é 3.95, que **aparece** como 4.0 com uma casa, mas é menor que 4."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "for (int i = 0; i < n; i++)",
+          "{",
+          "    string[] p = Console.ReadLine().Split(' ');",
+          "    double[] notas = new double[p.Length - 1];",
+          "    for (int j = 1; j < p.Length; j++) notas[j - 1] = double.Parse(p[j]);",
+          "    Console.WriteLine(new Aluno(p[0], notas));",
+          "}",
+          "",
+          "class Aluno",
+          "{",
+          "    public string Nome;",
+          "    public double[] Notas;",
+          "",
+          "    public Aluno(string nome, double[] notas)",
+          "    {",
+          "        Nome = nome;",
+          "        Notas = notas;",
+          "    }",
+          "",
+          "    public double Media()",
+          "    {",
+          "        double soma = 0;",
+          "        foreach (double x in Notas) soma += x;",
+          "        return soma / Notas.Length;",
+          "    }",
+          "",
+          "    public string Situacao()",
+          "    {",
+          "        double m = Media();",
+          "        if (m >= 6) return \"aprovado\";",
+          "        if (m >= 4) return \"recuperacao\";",
+          "        return \"reprovado\";",
+          "    }",
+          "",
+          "    public override string ToString() => $\"{Nome}: media {Media():F1} ({Situacao()})\";",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "cs-cls-05",
+      "titulo": "Frações",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Crie a classe `Fracao` com numerador e denominador **sempre simplificados** (e o sinal no numerador),",
+        "os métodos `Fracao Somar(Fracao o)`, `Subtrair`, `Multiplicar`, `Dividir` (que devolvem frações **novas**)",
+        "e `ToString()` no formato `a/b` (ou só `a` quando o denominador for 1).",
+        "",
+        "A entrada é uma linha `a/b op c/d` com `op` entre `+ - * /`. Imprima o resultado.",
+        "Os denominadores (e o divisor, na divisão) nunca são zero."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "1/2 + 1/3",
+          "saida": "5/6"
+        },
+        {
+          "entrada": "3/4 * 2/3",
+          "saida": "1/2"
+        },
+        {
+          "entrada": "1/2 - 3/4",
+          "saida": "-1/4"
+        },
+        {
+          "entrada": "2/3 / 4/9",
+          "saida": "3/2",
+          "oculto": true
+        },
+        {
+          "entrada": "5/10 + 1/2",
+          "saida": "1",
+          "oculto": true
+        },
+        {
+          "entrada": "1/3 - 1/3",
+          "saida": "0",
+          "oculto": true
+        },
+        {
+          "entrada": "-2/5 / -4/7",
+          "saida": "7/10",
+          "oculto": true
+        },
+        {
+          "entrada": "1/-3 + 0/5",
+          "saida": "-1/3",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Simplifique no construtor: divida numerador e denominador pelo MDC deles.",
+        "a/b + c/d = (a·d + c·b) / (b·d); a/b ÷ c/d = (a·d) / (b·c).",
+        "Se o denominador ficar negativo, troque o sinal dos dois. E cuidado com o MDC quando o numerador é 0."
+      ],
+      "solucao": {
+        "csharp": [
+          "string[] p = Console.ReadLine().Split(' ');",
+          "Fracao f1 = Fracao.Ler(p[0]), f2 = Fracao.Ler(p[2]);",
+          "Fracao r = p[1] switch",
+          "{",
+          "    \"+\" => f1.Somar(f2),",
+          "    \"-\" => f1.Subtrair(f2),",
+          "    \"*\" => f1.Multiplicar(f2),",
+          "    _ => f1.Dividir(f2),",
+          "};",
+          "Console.WriteLine(r);",
+          "",
+          "class Fracao",
+          "{",
+          "    public long Num, Den;",
+          "",
+          "    public Fracao(long num, long den)",
+          "    {",
+          "        if (den < 0) { num = -num; den = -den; }",
+          "        long g = Mdc(Math.Abs(num), den);",
+          "        Num = num / g;",
+          "        Den = den / g;",
+          "    }",
+          "",
+          "    static long Mdc(long a, long b)",
+          "    {",
+          "        while (b != 0) { long r = a % b; a = b; b = r; }",
+          "        return a == 0 ? 1 : a;",
+          "    }",
+          "",
+          "    public static Fracao Ler(string s)",
+          "    {",
+          "        string[] p = s.Split('/');",
+          "        return new Fracao(long.Parse(p[0]), long.Parse(p[1]));",
+          "    }",
+          "",
+          "    public Fracao Somar(Fracao o) => new Fracao(Num * o.Den + o.Num * Den, Den * o.Den);",
+          "    public Fracao Subtrair(Fracao o) => new Fracao(Num * o.Den - o.Num * Den, Den * o.Den);",
+          "    public Fracao Multiplicar(Fracao o) => new Fracao(Num * o.Num, Den * o.Den);",
+          "    public Fracao Dividir(Fracao o) => new Fracao(Num * o.Den, Den * o.Num);",
+          "",
+          "    public override string ToString() => Den == 1 ? $\"{Num}\" : $\"{Num}/{Den}\";",
+          "}"
+        ]
+      }
+    }
+  ]
+}

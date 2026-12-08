@@ -1,0 +1,336 @@
+{
+  "exercicios": [
+    {
+      "id": "cs-cond-01",
+      "titulo": "Par ou ímpar",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um inteiro e imprima `par` ou `impar`.",
+        "",
+        "Atenção: o número pode ser negativo."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": "int n = int.Parse(Console.ReadLine());"
+      },
+      "testes": [
+        {
+          "entrada": "4",
+          "saida": "par"
+        },
+        {
+          "entrada": "7",
+          "saida": "impar"
+        },
+        {
+          "entrada": "-3",
+          "saida": "impar",
+          "oculto": true
+        },
+        {
+          "entrada": "0",
+          "saida": "par",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Um número é par quando o resto da divisão por 2 é zero.",
+        "Em C#, `-3 % 2` vale `-1`, não `1`: teste `n % 2 == 0`, e não `n % 2 == 1`."
+      ],
+      "solucao": {
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine());",
+          "Console.WriteLine(n % 2 == 0 ? \"par\" : \"impar\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-cond-02",
+      "titulo": "Maior de três",
+      "dificuldade": "facil",
+      "enunciado": "Leia três inteiros, um por linha, e imprima o maior deles.",
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "int a = int.Parse(Console.ReadLine());",
+          "int b = int.Parse(Console.ReadLine());",
+          "int c = int.Parse(Console.ReadLine());"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "9",
+            "5"
+          ],
+          "saida": "9"
+        },
+        {
+          "entrada": [
+            "-1",
+            "-8",
+            "-3"
+          ],
+          "saida": "-1"
+        },
+        {
+          "entrada": [
+            "4",
+            "4",
+            "2"
+          ],
+          "saida": "4",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "1",
+            "2",
+            "3"
+          ],
+          "saida": "3",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Guarde o primeiro em `maior` e compare com cada um dos outros.",
+        "Também existe `Math.Max(a, Math.Max(b, c))`."
+      ],
+      "solucao": {
+        "csharp": [
+          "int a = int.Parse(Console.ReadLine());",
+          "int b = int.Parse(Console.ReadLine());",
+          "int c = int.Parse(Console.ReadLine());",
+          "int maior = a;",
+          "if (b > maior) maior = b;",
+          "if (c > maior) maior = c;",
+          "Console.WriteLine(maior);"
+        ]
+      }
+    },
+    {
+      "id": "cs-cond-03",
+      "titulo": "Ano bissexto",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um ano e imprima `bissexto` ou `comum`.",
+        "",
+        "Um ano é bissexto se for divisível por 4, **exceto** os divisíveis por 100 — que só são bissextos se",
+        "também forem divisíveis por 400. Assim, 2024 e 2000 são bissextos; 1900 e 2023 não."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "2024",
+          "saida": "bissexto"
+        },
+        {
+          "entrada": "1900",
+          "saida": "comum"
+        },
+        {
+          "entrada": "2000",
+          "saida": "bissexto",
+          "oculto": true
+        },
+        {
+          "entrada": "2023",
+          "saida": "comum",
+          "oculto": true
+        },
+        {
+          "entrada": "2400",
+          "saida": "bissexto",
+          "oculto": true
+        },
+        {
+          "entrada": "2100",
+          "saida": "comum",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Escreva a regra como uma única expressão `bool` com `&&` e `||`.",
+        "`(ano % 4 == 0 && ano % 100 != 0) || ano % 400 == 0`"
+      ],
+      "solucao": {
+        "csharp": [
+          "int ano = int.Parse(Console.ReadLine());",
+          "bool bissexto = (ano % 4 == 0 && ano % 100 != 0) || ano % 400 == 0;",
+          "Console.WriteLine(bissexto ? \"bissexto\" : \"comum\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-cond-04",
+      "titulo": "Classificação do IMC",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia o peso (kg) e a altura (m), em linhas separadas, ambos reais com ponto decimal. Calcule o",
+        "IMC = peso / altura² e imprima o valor com **uma casa decimal** e a classificação, assim: `22.9 normal`.",
+        "",
+        "| IMC | Classificação |",
+        "|---|---|",
+        "| menor que 18.5 | `abaixo` |",
+        "| de 18.5 até menos de 25 | `normal` |",
+        "| de 25 até menos de 30 | `sobrepeso` |",
+        "| 30 ou mais | `obesidade` |"
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "70",
+            "1.75"
+          ],
+          "saida": "22.9 normal"
+        },
+        {
+          "entrada": [
+            "50",
+            "1.80"
+          ],
+          "saida": "15.4 abaixo"
+        },
+        {
+          "entrada": [
+            "90",
+            "1.70"
+          ],
+          "saida": "31.1 obesidade",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "80",
+            "1.75"
+          ],
+          "saida": "26.1 sobrepeso",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "100",
+            "2.00"
+          ],
+          "saida": "25.0 sobrepeso",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`altura * altura` (ou `Math.Pow(altura, 2)`).",
+        "Teste as faixas em ordem crescente: se não é `< 18.5` e é `< 25`, então é normal."
+      ],
+      "solucao": {
+        "csharp": [
+          "double peso = double.Parse(Console.ReadLine());",
+          "double altura = double.Parse(Console.ReadLine());",
+          "double imc = peso / (altura * altura);",
+          "string classe = imc switch",
+          "{",
+          "    < 18.5 => \"abaixo\",",
+          "    < 25 => \"normal\",",
+          "    < 30 => \"sobrepeso\",",
+          "    _ => \"obesidade\",",
+          "};",
+          "Console.WriteLine($\"{imc:F1} {classe}\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-cond-05",
+      "titulo": "Calculadora",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "A entrada é uma linha `a op b`, com dois inteiros e um operador entre `+ - * / %`, separados por espaço.",
+        "Imprima o resultado da operação (com `/` e `%` inteiros, como em C#).",
+        "",
+        "Casos especiais:",
+        "- divisão ou resto por zero → `erro: divisao por zero`;",
+        "- operador desconhecido → `erro: operador invalido`.",
+        "",
+        "Use um `switch`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "8 / 3",
+          "saida": "2"
+        },
+        {
+          "entrada": "7 * -6",
+          "saida": "-42"
+        },
+        {
+          "entrada": "5 / 0",
+          "saida": "erro: divisao por zero"
+        },
+        {
+          "entrada": "5 ^ 2",
+          "saida": "erro: operador invalido",
+          "oculto": true
+        },
+        {
+          "entrada": "17 % 5",
+          "saida": "2",
+          "oculto": true
+        },
+        {
+          "entrada": "3 - 10",
+          "saida": "-7",
+          "oculto": true
+        },
+        {
+          "entrada": "9 % 0",
+          "saida": "erro: divisao por zero",
+          "oculto": true
+        },
+        {
+          "entrada": "40 + 2",
+          "saida": "42",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Separe com `Split(' ')`: `p[0]` é `a`, `p[1]` é o operador (uma `string`) e `p[2]` é `b`.",
+        "`switch (op) { case \"+\": … break; … default: … break; }`",
+        "Trate a divisão por zero antes de fazer a conta: dividir um `int` por zero lança `DivideByZeroException`."
+      ],
+      "solucao": {
+        "csharp": [
+          "string[] p = Console.ReadLine().Split(' ');",
+          "int a = int.Parse(p[0]);",
+          "string op = p[1];",
+          "int b = int.Parse(p[2]);",
+          "if ((op == \"/\" || op == \"%\") && b == 0)",
+          "{",
+          "    Console.WriteLine(\"erro: divisao por zero\");",
+          "}",
+          "else",
+          "{",
+          "    switch (op)",
+          "    {",
+          "        case \"+\": Console.WriteLine(a + b); break;",
+          "        case \"-\": Console.WriteLine(a - b); break;",
+          "        case \"*\": Console.WriteLine(a * b); break;",
+          "        case \"/\": Console.WriteLine(a / b); break;",
+          "        case \"%\": Console.WriteLine(a % b); break;",
+          "        default: Console.WriteLine(\"erro: operador invalido\"); break;",
+          "    }",
+          "}"
+        ]
+      }
+    }
+  ]
+}
