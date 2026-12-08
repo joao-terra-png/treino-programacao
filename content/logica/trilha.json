@@ -1,0 +1,19 @@
+{
+  "titulo": "Lógica de Programação",
+  "descricao": "Algoritmos em pseudocódigo, fluxogramas, teste de mesa e lógica booleana com tabelas-verdade.",
+  "linguagem": "pseudocodigo",
+  "topicos": [
+    { "pasta": "01-algoritmos-e-pseudocodigo", "titulo": "Algoritmos e pseudocódigo", "resumo": "O que é um algoritmo, a estrutura de um programa, escreva e leia." },
+    { "pasta": "02-fluxogramas", "titulo": "Fluxogramas", "resumo": "Os símbolos, o caminho do fluxo, desvios e laços desenhados." },
+    { "pasta": "03-variaveis-e-tipos", "titulo": "Variáveis e tipos", "resumo": "Declaração, inteiro, real, caractere, lógico e atribuição." },
+    { "pasta": "04-operadores-e-expressoes", "titulo": "Operadores e expressões", "resumo": "Aritméticos, div e mod, relacionais, lógicos e precedência." },
+    { "pasta": "05-condicionais", "titulo": "Condicionais", "resumo": "se/entao/senao, condições aninhadas e escolha/caso." },
+    { "pasta": "06-lacos", "titulo": "Laços", "resumo": "enquanto, para, repita, contadores e acumuladores." },
+    { "pasta": "07-teste-de-mesa", "titulo": "Teste de mesa", "resumo": "Executar o algoritmo no papel, linha a linha, anotando cada variável." },
+    { "pasta": "08-modularizacao", "titulo": "Modularização", "resumo": "Funções e procedimentos, parâmetros, retorno e variáveis locais." },
+    { "pasta": "09-proposicoes-e-conectivos", "titulo": "Proposições e conectivos", "resumo": "Proposições, e, ou, não, ou exclusivo, condicional e bicondicional." },
+    { "pasta": "10-tabelas-verdade", "titulo": "Tabelas-verdade", "resumo": "Montar a tabela de qualquer expressão; tautologia, contradição e contingência." },
+    { "pasta": "11-equivalencias-e-de-morgan", "titulo": "Equivalências e De Morgan", "resumo": "Expressões equivalentes, leis de De Morgan e a contrapositiva." },
+    { "pasta": "12-logica-nas-condicionais", "titulo": "Lógica nas condicionais", "resumo": "Condições compostas no código: simplificar, negar e testar todos os casos." }
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "exercicios": [
+    {
+      "id": "log-mod-01",
+      "titulo": "Função quadrado",
+      "dificuldade": "facil",
+      "enunciado": "Complete a função `quadrado`, que devolve o quadrado de um inteiro. O programa principal lê `n` e escreve `quadrado(n)`.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "codigoInicial": {
+        "pseudocodigo": [
+          "algoritmo \"quadrado\"",
+          "var",
+          "   n: inteiro",
+          "",
+          "funcao quadrado(x: inteiro): inteiro",
+          "inicio",
+          "   ",
+          "fimfuncao",
+          "",
+          "inicio",
+          "   leia(n)",
+          "   escreval(quadrado(n))",
+          "fimalgoritmo"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "3",
+          "saida": "9"
+        },
+        {
+          "entrada": "-4",
+          "saida": "16"
+        },
+        {
+          "entrada": "0",
+          "saida": "0",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Dentro da função, `retorne x * x`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"quadrado\"",
+          "var",
+          "   n: inteiro",
+          "",
+          "funcao quadrado(x: inteiro): inteiro",
+          "inicio",
+          "   retorne x * x",
+          "fimfuncao",
+          "",
+          "inicio",
+          "   leia(n)",
+          "   escreval(quadrado(n))",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "def quadrado(x):",
+          "    return x * x",
+          "",
+          "n = int(input())",
+          "print(quadrado(n))"
+        ]
+      }
+    },
+    {
+      "id": "log-mod-02",
+      "titulo": "Escada de asteriscos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Escreva um procedimento `linha(k)` que escreve `k` asteriscos e pula de linha. Use-o para desenhar uma escada de `n` degraus:",
+        "",
+        "```",
+        "*",
+        "**",
+        "***",
+        "```"
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "3",
+          "saida": [
+            "*",
+            "**",
+            "***"
+          ]
+        },
+        {
+          "entrada": "1",
+          "saida": "*"
+        },
+        {
+          "entrada": "5",
+          "saida": [
+            "*",
+            "**",
+            "***",
+            "****",
+            "*****"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Um procedimento não devolve valor: ele só faz alguma coisa (aqui, escrever).",
+        "`escreva` não pula linha; `escreval()` sem nada só pula."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"escada\"",
+          "var",
+          "   i, n: inteiro",
+          "",
+          "procedimento linha(k: inteiro)",
+          "var j: inteiro",
+          "inicio",
+          "   para j de 1 ate k faca",
+          "      escreva(\"*\")",
+          "   fimpara",
+          "   escreval()",
+          "fimprocedimento",
+          "",
+          "inicio",
+          "   leia(n)",
+          "   para i de 1 ate n faca",
+          "      linha(i)",
+          "   fimpara",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "def linha(k):",
+          "    print(\"*\" * k)",
+          "",
+          "n = int(input())",
+          "for i in range(1, n + 1):",
+          "    linha(i)"
+        ]
+      }
+    },
+    {
+      "id": "log-mod-03",
+      "titulo": "Primos num intervalo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva uma função `ehPrimo(n): logico` e use-a para escrever, um por linha, os primos de `a` até `b` (lidos nessa ordem). Se não houver nenhum, escreva `nenhum`."
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "1",
+            "10"
+          ],
+          "saida": [
+            "2",
+            "3",
+            "5",
+            "7"
+          ]
+        },
+        {
+          "entrada": [
+            "20",
+            "30"
+          ],
+          "saida": [
+            "23",
+            "29"
+          ]
+        },
+        {
+          "entrada": [
+            "24",
+            "28"
+          ],
+          "saida": "nenhum",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "97",
+            "101"
+          ],
+          "saida": [
+            "97",
+            "101"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`retorne` sai da função na hora: achou um divisor, `retorne falso`.",
+        "Conte quantos primos escreveu para saber se precisa do \"nenhum\"."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"primos\"",
+          "var",
+          "   a, b, i, c: inteiro",
+          "",
+          "funcao ehPrimo(n: inteiro): logico",
+          "var d: inteiro",
+          "inicio",
+          "   se n < 2 entao",
+          "      retorne falso",
+          "   fimse",
+          "   d <- 2",
+          "   enquanto d * d <= n faca",
+          "      se n mod d = 0 entao",
+          "         retorne falso",
+          "      fimse",
+          "      d <- d + 1",
+          "   fimenquanto",
+          "   retorne verdadeiro",
+          "fimfuncao",
+          "",
+          "inicio",
+          "   leia(a)",
+          "   leia(b)",
+          "   c <- 0",
+          "   para i de a ate b faca",
+          "      se ehPrimo(i) entao",
+          "         escreval(i)",
+          "         c <- c + 1",
+          "      fimse",
+          "   fimpara",
+          "   se c = 0 entao",
+          "      escreval(\"nenhum\")",
+          "   fimse",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "def eh_primo(n):",
+          "    return n >= 2 and all(n % d for d in range(2, int(n ** 0.5) + 1))",
+          "",
+          "a = int(input())",
+          "b = int(input())",
+          "ps = [i for i in range(a, b + 1) if eh_primo(i)]",
+          "print(\"\\n\".join(map(str, ps)) if ps else \"nenhum\")"
+        ]
+      }
+    },
+    {
+      "id": "log-mod-04",
+      "titulo": "MDC e MMC",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva a função `mdc(a, b)` (algoritmo de Euclides) e use-a para escrever `mdc = X, mmc = Y`. Lembre que mmc(a, b) = a × b / mdc(a, b)."
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "12",
+            "18"
+          ],
+          "saida": "mdc = 6, mmc = 36"
+        },
+        {
+          "entrada": [
+            "7",
+            "5"
+          ],
+          "saida": "mdc = 1, mmc = 35"
+        },
+        {
+          "entrada": [
+            "100",
+            "75"
+          ],
+          "saida": "mdc = 25, mmc = 300",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "9",
+            "9"
+          ],
+          "saida": "mdc = 9, mmc = 9",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Euclides: enquanto `y <> 0`, troque `(x, y)` por `(y, x mod y)`.",
+        "Divida antes de multiplicar (`a div m * b`) para os números ficarem pequenos."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"mdcmmc\"",
+          "var",
+          "   a, b, m: inteiro",
+          "",
+          "funcao mdc(x, y: inteiro): inteiro",
+          "var r: inteiro",
+          "inicio",
+          "   enquanto y <> 0 faca",
+          "      r <- x mod y",
+          "      x <- y",
+          "      y <- r",
+          "   fimenquanto",
+          "   retorne x",
+          "fimfuncao",
+          "",
+          "inicio",
+          "   leia(a)",
+          "   leia(b)",
+          "   m <- mdc(a, b)",
+          "   escreval(\"mdc = \", m, \", mmc = \", a div m * b)",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "import math",
+          "a = int(input())",
+          "b = int(input())",
+          "m = math.gcd(a, b)",
+          "print(f\"mdc = {m}, mmc = {a // m * b}\")"
+        ]
+      }
+    },
+    {
+      "id": "log-mod-05",
+      "titulo": "Chamando uma função",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Faça o teste de mesa do programa principal (as variáveis da função não entram na tabela: só o valor que ela devolve)."
+      ],
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"chamadas\"",
+        "var",
+        "   a, b: inteiro",
+        "",
+        "funcao dobroMaisUm(x: inteiro): inteiro",
+        "inicio",
+        "   retorne 2 * x + 1",
+        "fimfuncao",
+        "",
+        "inicio",
+        "   a <- 3",
+        "   b <- dobroMaisUm(a)",
+        "   a <- dobroMaisUm(b) - a",
+        "   escreval(a, \" \", b)",
+        "fimalgoritmo"
+      ],
+      "dicas": [
+        "`dobroMaisUm(3)` devolve 7.",
+        "Na terceira linha, `a` ainda vale 3 quando a subtração é feita."
+      ]
+    }
+  ]
+}

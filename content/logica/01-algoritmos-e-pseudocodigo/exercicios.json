@@ -1,0 +1,205 @@
+{
+  "exercicios": [
+    {
+      "id": "log-alg-01",
+      "titulo": "Olá, algoritmo",
+      "dificuldade": "facil",
+      "enunciado": "Escreva um algoritmo que mostre a mensagem `Olá, mundo!` na tela.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "",
+          "saida": "Olá, mundo!"
+        }
+      ],
+      "dicas": [
+        "Use `escreval(\"...\")`: ele escreve o texto e pula de linha."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"ola\"",
+          "var",
+          "",
+          "inicio",
+          "   escreval(\"Olá, mundo!\")",
+          "fimalgoritmo"
+        ],
+        "python": "print(\"Olá, mundo!\")"
+      }
+    },
+    {
+      "id": "log-alg-02",
+      "titulo": "Soma de dois números",
+      "dificuldade": "facil",
+      "enunciado": "Leia dois números inteiros, um por linha, e escreva a soma deles.",
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "codigoInicial": {
+        "pseudocodigo": [
+          "algoritmo \"soma\"",
+          "var",
+          "   a, b: inteiro",
+          "inicio",
+          "",
+          "fimalgoritmo"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "4"
+          ],
+          "saida": "7"
+        },
+        {
+          "entrada": [
+            "-5",
+            "5"
+          ],
+          "saida": "0"
+        },
+        {
+          "entrada": [
+            "100",
+            "250"
+          ],
+          "saida": "350",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Declare duas variáveis inteiras na seção `var`.",
+        "Depois de `leia(a)` e `leia(b)`, escreva `a + b`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"soma\"",
+          "var",
+          "   a, b: inteiro",
+          "inicio",
+          "   leia(a)",
+          "   leia(b)",
+          "   escreval(a + b)",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "a = int(input())",
+          "b = int(input())",
+          "print(a + b)"
+        ]
+      }
+    },
+    {
+      "id": "log-alg-03",
+      "titulo": "Média de três notas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia três notas (números reais, uma por linha) e escreva a média com **duas casas decimais**.",
+        "",
+        "Em pseudocódigo, `escreval(x:0:2)` escreve `x` com 2 casas."
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "7",
+            "8",
+            "9"
+          ],
+          "saida": "8.00"
+        },
+        {
+          "entrada": [
+            "5.5",
+            "6",
+            "7"
+          ],
+          "saida": "6.17"
+        },
+        {
+          "entrada": [
+            "10",
+            "10",
+            "9.5"
+          ],
+          "saida": "9.83",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "0",
+            "0",
+            "1"
+          ],
+          "saida": "0.33",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "As notas são reais: declare as variáveis como `real`.",
+        "Cuidado com a precedência: `(n1 + n2 + n3) / 3`, com parênteses."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"media\"",
+          "var",
+          "   n1, n2, n3, m: real",
+          "inicio",
+          "   leia(n1)",
+          "   leia(n2)",
+          "   leia(n3)",
+          "   m <- (n1 + n2 + n3) / 3",
+          "   escreval(m:0:2)",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "n1 = float(input())",
+          "n2 = float(input())",
+          "n3 = float(input())",
+          "print(f\"{(n1 + n2 + n3) / 3:.2f}\")"
+        ]
+      }
+    },
+    {
+      "id": "log-alg-04",
+      "titulo": "Trocando dois valores",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Faça o teste de mesa do algoritmo abaixo com a entrada `3` e `8`.",
+        "",
+        "Por que é preciso a variável `aux`? Tente imaginar a troca sem ela."
+      ],
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"troca\"",
+        "var",
+        "   a, b, aux: inteiro",
+        "inicio",
+        "   leia(a)",
+        "   leia(b)",
+        "   aux <- a",
+        "   a <- b",
+        "   b <- aux",
+        "   escreval(a, \" \", b)",
+        "fimalgoritmo"
+      ],
+      "entrada": [
+        "3",
+        "8"
+      ],
+      "dicas": [
+        "Cada linha da tabela é um comando que muda uma variável: siga na ordem.",
+        "`aux <- a` guarda o valor **antigo** de `a`."
+      ]
+    }
+  ]
+}

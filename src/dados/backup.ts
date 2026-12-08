@@ -100,7 +100,7 @@ export function mesclar(local: Tabelas, importado: Tabelas): Tabelas {
 
 // ---------- soluções aceitas em .zip ----------
 
-export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs' };
+export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs', pseudocodigo: 'alg' };
 
 function cabecalho(s: Submissao): string {
   const d = new Date(s.criadoEm);

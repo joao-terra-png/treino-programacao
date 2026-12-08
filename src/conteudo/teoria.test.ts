@@ -129,3 +129,28 @@ describe('lacunas', () => {
     expect(preencherLacunas(dividirLacunas('[[a]] e [[b]]'), ['1', '2'])).toBe('1 e 2');
   });
 });
+
+describe('blocos da lógica (Fase 4)', () => {
+  it('visualizar com e sem entrada', () => {
+    const b = lerTeoria(md([':::visualizar bubble-sort', 'Veja:', '```entrada', '5 3 1', '```', ':::', ':::visualizar tabuada', ':::']), 'pseudocodigo');
+    expect(b[0]).toMatchObject({ tipo: 'visualizar', id: 'bubble-sort', texto: 'Veja:', entrada: '5 3 1' });
+    expect(b[1]).toEqual({ tipo: 'visualizar', linha: 7, id: 'tabuada', texto: '' });
+    expect(() => lerTeoria(':::visualizar\n:::', 'python')).toThrow(/id da visualização/);
+  });
+  it('passo a passo, fluxograma e teste de mesa só com pseudocódigo', () => {
+    const cod = ['```', 'inicio', 'fimalgoritmo', '```'];
+    const b = lerTeoria(md([':::passo-a-passo', ...cod, ':::', ':::fluxograma', ...cod, '```entrada', '3', '```', ':::', ':::teste-de-mesa n, s', ...cod, ':::']), 'pseudocodigo');
+    expect(b.map((x) => x.tipo)).toEqual(['passo-a-passo', 'passo-a-passo', 'teste-de-mesa']);
+    expect(b[0]).toMatchObject({ fluxograma: false, codigo: 'inicio\nfimalgoritmo' });
+    expect(b[1]).toMatchObject({ fluxograma: true, entrada: '3' });
+    expect(b[2]).toMatchObject({ colunas: ['n', 's'] });
+    expect(() => lerTeoria(md([':::passo-a-passo', '```python', 'x', '```', ':::']), 'python')).toThrow(/só aceita pseudocódigo/);
+  });
+  it('tabela-verdade: modos e expressão', () => {
+    const b = lerTeoria(md([':::tabela-verdade', '```expressao', 'p e q', '```', ':::', ':::tabela-verdade livre', ':::']), 'pseudocodigo');
+    expect(b[0]).toMatchObject({ tipo: 'tabela-verdade', modo: 'preencher', expressao: 'p e q' });
+    expect(b[1]).toMatchObject({ modo: 'livre', expressao: '' });
+    expect(() => lerTeoria(':::tabela-verdade mostrar\n:::', 'python')).toThrow(/precisa de uma cerca/);
+    expect(() => lerTeoria(':::tabela-verdade x\n:::', 'python')).toThrow(/modo "x"/);
+  });
+});

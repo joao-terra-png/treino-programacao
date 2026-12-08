@@ -1,0 +1,140 @@
+{
+  "exercicios": [
+    {
+      "id": "log-mesa-01",
+      "titulo": "Acumulador com enquanto",
+      "dificuldade": "facil",
+      "enunciado": "Faça o teste de mesa com a entrada `7`.",
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"acumula\"",
+        "var",
+        "   n, s: inteiro",
+        "inicio",
+        "   leia(n)",
+        "   s <- 0",
+        "   enquanto n > 0 faca",
+        "      s <- s + n",
+        "      n <- n - 2",
+        "   fimenquanto",
+        "   escreval(s)",
+        "fimalgoritmo"
+      ],
+      "entrada": "7",
+      "dicas": [
+        "A cada volta: primeiro soma, depois diminui `n`."
+      ]
+    },
+    {
+      "id": "log-mesa-02",
+      "titulo": "MDC de Euclides",
+      "dificuldade": "medio",
+      "enunciado": "Faça o teste de mesa do algoritmo de Euclides com a entrada `48` e `18`. O que ele calcula?",
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"euclides\"",
+        "var",
+        "   a, b, r: inteiro",
+        "inicio",
+        "   leia(a)",
+        "   leia(b)",
+        "   enquanto b <> 0 faca",
+        "      r <- a mod b",
+        "      a <- b",
+        "      b <- r",
+        "   fimenquanto",
+        "   escreval(a)",
+        "fimalgoritmo"
+      ],
+      "entrada": [
+        "48",
+        "18"
+      ],
+      "dicas": [
+        "`48 mod 18` é 12.",
+        "Quando `b` chega a 0, `a` tem o máximo divisor comum."
+      ]
+    },
+    {
+      "id": "log-mesa-03",
+      "titulo": "Invertendo um número",
+      "dificuldade": "medio",
+      "enunciado": "Faça o teste de mesa com a entrada `352`.",
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"inverte\"",
+        "var",
+        "   n, inv: inteiro",
+        "inicio",
+        "   leia(n)",
+        "   inv <- 0",
+        "   enquanto n > 0 faca",
+        "      inv <- inv * 10 + n mod 10",
+        "      n <- n div 10",
+        "   fimenquanto",
+        "   escreval(inv)",
+        "fimalgoritmo"
+      ],
+      "entrada": "352",
+      "dicas": [
+        "`n mod 10` é o último dígito; `n div 10` tira esse dígito."
+      ]
+    },
+    {
+      "id": "log-mesa-04",
+      "titulo": "Para com passo negativo",
+      "dificuldade": "dificil",
+      "enunciado": "Faça o teste de mesa. Com `passo -3`, o `i` desce de 3 em 3 e a condição passa a ser `i >= 1`.",
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"descendo\"",
+        "var",
+        "   i, p: inteiro",
+        "inicio",
+        "   p <- 1",
+        "   para i de 10 ate 1 passo -3 faca",
+        "      p <- p * 2",
+        "      escreval(i)",
+        "   fimpara",
+        "   escreval(\"p = \", p)",
+        "fimalgoritmo"
+      ],
+      "dicas": [
+        "Valores de `i`: 10, 7, 4, 1 e depois −2 (aí a condição dá F)."
+      ]
+    },
+    {
+      "id": "log-mesa-05",
+      "titulo": "Só algumas colunas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Às vezes o teste de mesa acompanha só as variáveis que interessam. Aqui, siga só `maior` e a saída, com a entrada `4 3 9 2 9` (o primeiro número é a quantidade)."
+      ],
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"maior\"",
+        "var",
+        "   n, i, x, maior: inteiro",
+        "inicio",
+        "   leia(n)",
+        "   leia(maior)",
+        "   para i de 2 ate n faca",
+        "      leia(x)",
+        "      se x > maior entao",
+        "         maior <- x",
+        "      fimse",
+        "   fimpara",
+        "   escreval(maior)",
+        "fimalgoritmo"
+      ],
+      "entrada": "4 3 9 2 9",
+      "colunas": [
+        "maior",
+        "saída"
+      ],
+      "dicas": [
+        "`maior` só muda quando aparece um número **estritamente** maior."
+      ]
+    }
+  ]
+}

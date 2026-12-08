@@ -48,10 +48,63 @@ Cada linguagem roda num Web Worker carregado só quando é usada (`src/runners/`
 | Python | [Pyodide](https://pyodide.org) (CPython em WebAssembly), do jsDelivr | ≈ 6 MB |
 | C e C++ | [clang/LLD do YoWASP](https://yowasp.org) compilando para WASI, do jsDelivr | ≈ 20 MB |
 | C# | .NET 10 WebAssembly + Roslyn, gerado neste repositório (`runners/csharp`) | ≈ 9 MB |
+| Pseudocódigo | interpretador próprio em TypeScript (`src/pseudo/`) | — (vem com o site) |
 
 Interface comum: `run(lang, code, stdin, timeoutMs)` → `{ status, stdout, stderr, timeMs }`.
 Laço infinito: o worker é encerrado no tempo limite e recriado na próxima execução.
 A página `#/laboratorio` testa e mede os runners. Detalhes e decisões em [`CLAUDE.md`](CLAUDE.md).
+
+### Pseudocódigo
+
+A trilha de Lógica usa um pseudocódigo no estilo do VisuAlg (maiúsculas e acentos nas palavras-chave não importam):
+
+```
+algoritmo "exemplo"
+var
+   n, i, s: inteiro          // tipos: inteiro, real, caractere, logico
+funcao dobro(x: inteiro): inteiro
+inicio
+   retorne 2 * x
+fimfuncao
+inicio
+   leia(n)
+   para i de 1 ate n faca    // também: enquanto/faca/fimenquanto, repita/ate, passo -1
+      se i mod 2 = 0 entao   // se/entao/senao/fimse; escolha/caso/outrocaso/fimescolha
+         s <- s + dobro(i)
+      fimse
+   fimpara
+   escreval("soma: ", s, " média: ", s / n:0:2)
+fimalgoritmo
+```
+
+- Atribuição `<-`; comparação `= <> < > <= >=`; `/` dá real, `div` e `mod` são inteiros (truncando, como em C);
+  lógicos `nao e ou xou -> <->` (com curto-circuito em `e`/`ou`); `procedimento … fimprocedimento`; `interrompa`.
+- Funções prontas: `abs raizq quad exp int arredonda compr maiusc minusc copia pos numpcarac caracpnum`.
+- `escreva`/`escreval` juntam os valores sem espaço; `x:w:d` formata com largura e casas.
+- Erros de sintaxe e de tipo saem antes de rodar, com a linha e uma explicação (ex.: `=` usado como atribuição);
+  laço infinito vira `timeout` por um limite de passos; a pilha de chamadas é limitada.
+- O interpretador é um gerador de eventos (`src/pseudo/execucao.ts`): o mesmo código alimenta o runner, o passo a
+  passo, o fluxograma e o teste de mesa.
+
+## Visualizações
+
+Motor em `src/visualizacao/`: um algoritmo é um **gerador** que emite passos (desenhos + linha do código +
+explicação + variáveis + contadores). O player tem tocar/pausar, passo a frente/atrás, reiniciar, velocidade e uma
+barra de posição; o código aparece em pseudocódigo, C, Python e C# com a linha atual marcada. A entrada pode ser
+digitada ou gerada (aleatória, ordenada, invertida, quase ordenada). Galeria em `#/visualizacoes`.
+
+Renderizadores genéricos prontos: **vetor** (barras ou caixas, com ponteiros), **pilha**, **fila** e **tabela**.
+Memória, lista ligada, árvore, grafo, tabela de PD e árvore de recursão chegam nas Fases 5–6; diagramas de tempo e
+formas de onda, com os simuladores.
+
+### Adicionar uma visualização
+
+1. Crie `src/visualizacao/algoritmos/<id>.ts` exportando um objeto `Visualizacao` (`tipos.ts`): `id`, `titulo`,
+   `resumo`, `entrada` (`vetor`, `texto` ou `numeros`), `codigos` nas quatro linguagens e o gerador `passos`.
+2. Em cada código, marque as linhas com rótulos `⟦nome⟧` no fim (vários: `⟦a,b⟧`); o passo diz `linha: 'nome'` e o
+   player acende essa linha na linguagem escolhida. Os rótulos saem do texto mostrado.
+3. Registre em `src/visualizacao/registro.ts`. O teste `algoritmos.test.ts` confere que todo rótulo usado existe nas
+   quatro linguagens; escreva também um teste do estado final (ex.: o vetor ficou ordenado).
 
 ## Estatísticas e seus dados
 
@@ -164,6 +217,27 @@ Um único arquivo `{ "exercicios": [ … ] }` com o mesmo formato acima, mais o 
 
 As URLs ficam `#/problemas/<id>`.
 
+### Exercícios de teste de mesa e tabela-verdade
+
+Com `"correcao": "teste-de-mesa"` ou `"correcao": "tabela-verdade"` o exercício não tem editor: o aluno preenche
+uma tabela e a resposta é **calculada** (pelo interpretador ou pela expressão), então não há `testes` nem `solucao`.
+
+```json
+{ "id": "log-mesa-02", "titulo": "MDC de Euclides", "dificuldade": "medio", "enunciado": "…",
+  "correcao": "teste-de-mesa", "algoritmo": ["algoritmo \"euclides\"", "…"], "entrada": ["48", "18"],
+  "colunas": ["a", "b", "condição"] }
+
+{ "id": "log-tab-02", "titulo": "Três variáveis", "dificuldade": "medio", "enunciado": "…",
+  "correcao": "tabela-verdade", "expressao": "(p ou q) e nao r" }
+```
+
+- Teste de mesa: uma linha por passo que muda uma variável acompanhada, testa uma condição (`condição`, V/F) ou
+  escreve algo (`saída`). `colunas` é opcional (padrão: todas as variáveis do programa principal + `condição` +
+  `saída`); no máximo 80 linhas. Respostas aceitam `3`/`3.0`/`3,0`, texto com ou sem aspas e V/F/verdadeiro/falso.
+- Tabela-verdade: colunas para cada subexpressão, até 5 variáveis.
+- Cada "Enviar" vira uma submissão (linguagem `pseudocodigo`, com a tabela como texto); as células erradas são
+  marcadas sem mostrar o valor certo, que libera como a solução (ao acertar ou depois de `tentativasParaSolucao`).
+
 ### `teoria.md`: Markdown estendido
 
 Markdown comum (GitHub Flavored, com tabelas) mais blocos interativos entre `:::tipo` e `:::`.
@@ -228,6 +302,37 @@ int x = 1;
 :::nota Título opcional
 Texto.
 :::
+
+:::visualizar bubble-sort
+Texto opcional. A cerca `entrada` é opcional (vetor numa linha; o valor procurado na linha seguinte).
+```entrada
+5 1 4 2 8
+```
+:::
+
+:::passo-a-passo
+```
+algoritmo "x"
+...
+```
+```entrada
+3
+```
+:::
+
+:::fluxograma
+(o mesmo formato do passo-a-passo; também `:::passo-a-passo fluxograma`)
+:::
+
+:::teste-de-mesa n, s, condição
+(programa em pseudocódigo e entrada opcional; as colunas são opcionais)
+:::
+
+:::tabela-verdade
+```expressao
+p e (q ou nao r)
+```
+:::
 ````
 
 | Bloco | O que faz |
@@ -238,6 +343,10 @@ Texto.
 | `lacuna` | `[[resposta]]` no código vira um campo; alternativas com `\|`; cerca `saida` opcional |
 | `erro-comum`, `nota` | caixas de destaque; o argumento é o título |
 | `comparacao` | caixa "Comparando com X"; o argumento é a linguagem |
+| `visualizar <id>` | uma visualização do registro (`src/visualizacao/registro.ts`) com o player completo |
+| `passo-a-passo`, `fluxograma` | executa um programa em pseudocódigo passo a passo (linha atual, variáveis de cada chamada, saída); o fluxograma é gerado do código e tem o modo "Eu sigo o fluxo" (o aluno diz V/F antes de cada decisão) |
+| `teste-de-mesa` | tabela para preencher, gerada da execução; conferir marca as células erradas |
+| `tabela-verdade` | sem argumento: o aluno completa; `mostrar`: tabela pronta; `livre`: o aluno digita a expressão |
 
 ### Validação
 
@@ -250,9 +359,11 @@ npm run validar-conteudo -- 03-condicionais   # só o que tiver esse trecho no c
 O validador usa o pacote npm `pyodide` (mesma versão e mesmo *harness* do runner do navegador) para Python,
 o pacote npm `@yowasp/clang` (mesma versão da URL do navegador e as mesmas flags) para C e C++ e,
 para C#, o próprio runtime WebAssembly do site (`public/runtimes/csharp/`, gerado por `npm run build:csharp`)
-num *worker thread* do Node. Ele falha
+num *worker thread* do Node; pseudocódigo roda no próprio interpretador. Ele falha
 se uma solução não passar em todos os casos, se a saída de um `preveja` ou `lacuna` não bater, ou se um
-`executar` der erro (ou não der, no caso de `executar erro`), e avisa quando o código inicial já passa em
+`executar` der erro (ou não der, no caso de `executar erro`), se um bloco `visualizar`/`passo-a-passo`/
+`teste-de-mesa`/`tabela-verdade` ou um exercício especial não montar (id inexistente, erro no programa, tabela
+grande demais), e avisa quando o código inicial já passa em
 todos os testes. Roda no CI a cada push.
 
 ## Licenças das bibliotecas

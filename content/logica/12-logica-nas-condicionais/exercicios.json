@@ -1,0 +1,239 @@
+{
+  "exercicios": [
+    {
+      "id": "log-lc-01",
+      "titulo": "Obrigado a votar?",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia uma idade e escreva `não vota` (menos de 16), `facultativo` (16 ou 17, ou mais de 70) ou `obrigatório` (de 18 a 70)."
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "15",
+          "saida": "não vota"
+        },
+        {
+          "entrada": "16",
+          "saida": "facultativo"
+        },
+        {
+          "entrada": "18",
+          "saida": "obrigatório"
+        },
+        {
+          "entrada": "70",
+          "saida": "obrigatório",
+          "oculto": true
+        },
+        {
+          "entrada": "71",
+          "saida": "facultativo",
+          "oculto": true
+        },
+        {
+          "entrada": "17",
+          "saida": "facultativo",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Trate primeiro o caso \"não vota\"; no `senao`, a idade já é pelo menos 16."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"voto\"",
+          "var",
+          "   idade: inteiro",
+          "inicio",
+          "   leia(idade)",
+          "   se idade < 16 entao",
+          "      escreval(\"não vota\")",
+          "   senao",
+          "      se idade <= 17 ou idade > 70 entao",
+          "         escreval(\"facultativo\")",
+          "      senao",
+          "         escreval(\"obrigatório\")",
+          "      fimse",
+          "   fimse",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "i = int(input())",
+          "print(\"não vota\" if i < 16 else \"facultativo\" if i <= 17 or i > 70 else \"obrigatório\")"
+        ]
+      }
+    },
+    {
+      "id": "log-lc-02",
+      "titulo": "Ano bissexto",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um ano e escreva `bissexto` ou `comum`. Um ano é bissexto se é divisível por 4 e não por 100, **ou** se é divisível por 400."
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "2024",
+          "saida": "bissexto"
+        },
+        {
+          "entrada": "2023",
+          "saida": "comum"
+        },
+        {
+          "entrada": "1900",
+          "saida": "comum"
+        },
+        {
+          "entrada": "2000",
+          "saida": "bissexto",
+          "oculto": true
+        },
+        {
+          "entrada": "2100",
+          "saida": "comum",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Traduza a frase direto: `(a mod 4 = 0 e a mod 100 <> 0) ou a mod 400 = 0`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"bissexto\"",
+          "var",
+          "   a: inteiro",
+          "inicio",
+          "   leia(a)",
+          "   se (a mod 4 = 0 e a mod 100 <> 0) ou a mod 400 = 0 entao",
+          "      escreval(\"bissexto\")",
+          "   senao",
+          "      escreval(\"comum\")",
+          "   fimse",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "a = int(input())",
+          "print(\"bissexto\" if (a % 4 == 0 and a % 100 != 0) or a % 400 == 0 else \"comum\")"
+        ]
+      }
+    },
+    {
+      "id": "log-lc-03",
+      "titulo": "A regra do bissexto",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Na regra do bissexto, chame `p` = \"divisível por 4\", `q` = \"divisível por 100\" e `r` = \"divisível por 400\". Complete a tabela de `(p e nao q) ou r`. Algumas linhas são impossíveis na prática (ex.: r V e p F); a tabela inclui todas mesmo assim."
+      ],
+      "correcao": "tabela-verdade",
+      "expressao": "(p e nao q) ou r",
+      "dicas": [
+        "Faça `nao q`, depois `p e nao q`, depois o `ou` com `r`."
+      ]
+    },
+    {
+      "id": "log-lc-04",
+      "titulo": "Condição composta no laço",
+      "dificuldade": "medio",
+      "enunciado": "Faça o teste de mesa. O laço para assim que **qualquer** parte do `e` ficar falsa.",
+      "correcao": "teste-de-mesa",
+      "algoritmo": [
+        "algoritmo \"composta\"",
+        "var",
+        "   i, c: inteiro",
+        "inicio",
+        "   c <- 0",
+        "   i <- 1",
+        "   enquanto i <= 6 e c < 2 faca",
+        "      se i mod 2 = 0 ou i = 5 entao",
+        "         c <- c + 1",
+        "      fimse",
+        "      i <- i + 1",
+        "   fimenquanto",
+        "   escreval(i, \" \", c)",
+        "fimalgoritmo"
+      ],
+      "dicas": [
+        "Cada volta tem duas condições: a do `enquanto` e a do `se`.",
+        "Quando `c` chega a 2, a condição do `enquanto` dá F mesmo com `i <= 6`."
+      ]
+    },
+    {
+      "id": "log-lc-05",
+      "titulo": "Frete grátis",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia o valor da compra (real) e se o cliente é assinante (`s` ou `n`). O frete é grátis se a compra for de pelo menos 100 **ou** se o cliente for assinante. Escreva `frete grátis` ou `frete pago`."
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "150",
+            "n"
+          ],
+          "saida": "frete grátis"
+        },
+        {
+          "entrada": [
+            "50",
+            "s"
+          ],
+          "saida": "frete grátis"
+        },
+        {
+          "entrada": [
+            "99.9",
+            "n"
+          ],
+          "saida": "frete pago",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "100",
+            "n"
+          ],
+          "saida": "frete grátis",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`leia` de um `caractere` lê a linha.",
+        "Compare textos com `=`: `assinante = \"s\"`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"frete\"",
+          "var",
+          "   valor: real",
+          "   assinante: caractere",
+          "inicio",
+          "   leia(valor)",
+          "   leia(assinante)",
+          "   se valor >= 100 ou assinante = \"s\" entao",
+          "      escreval(\"frete grátis\")",
+          "   senao",
+          "      escreval(\"frete pago\")",
+          "   fimse",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "v = float(input())",
+          "a = input().strip()",
+          "print(\"frete grátis\" if v >= 100 or a == \"s\" else \"frete pago\")"
+        ]
+      }
+    }
+  ]
+}

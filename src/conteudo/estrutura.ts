@@ -10,6 +10,8 @@ import { lerTeoria, type BlocoTeoria } from './teoria.ts';
 export const MIN_EXERCICIOS = 4;
 /** Mínimo de problemas gerais (mesma seção da especificação). */
 export const MIN_PROBLEMAS = 15;
+/** Linguagens que todo problema geral precisa aceitar. */
+export const LINGUAGENS_PROBLEMAS = LINGUAGENS.filter((l) => l !== 'pseudocodigo');
 /** Onde ficam os problemas gerais. */
 export const CAMINHO_PROBLEMAS = 'content/problemas/problemas.json';
 
@@ -120,8 +122,10 @@ export function validarEstrutura(brutas: TrilhaBruta[], problemasBrutos?: unknow
         if (outro) erros.push(`${CAMINHO_PROBLEMAS}: id "${p.id}" repetido (já usado em ${outro})`);
         idsExercicios.set(p.id, CAMINHO_PROBLEMAS);
         if (!p.tags.length) erros.push(`${CAMINHO_PROBLEMAS}: "${p.id}" precisa de pelo menos uma tag`);
-        // "Resolvidos na linguagem que eu escolher": todo problema aceita todas as linguagens com runner.
-        const faltam = LINGUAGENS.filter((l) => !p.linguagens.includes(l));
+        // "Resolvidos na linguagem que eu escolher": todo problema aceita as linguagens de programação
+        // (o pseudocódigo é opcional) e é corrigido pela saída.
+        if (p.correcao !== 'saida') erros.push(`${CAMINHO_PROBLEMAS}: "${p.id}" precisa ter correção pela saída`);
+        const faltam = LINGUAGENS_PROBLEMAS.filter((l) => !p.linguagens.includes(l));
         if (faltam.length) erros.push(`${CAMINHO_PROBLEMAS}: "${p.id}" precisa aceitar todas as linguagens (faltam ${faltam.join(', ')})`);
       }
     }

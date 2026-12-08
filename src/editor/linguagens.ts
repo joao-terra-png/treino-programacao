@@ -74,3 +74,43 @@ export const LINGUAGENS_REALCE: Record<string, Language> = {
   cpp: cppLanguage,
   'c++': cppLanguage,
 };
+
+// Pseudocódigo (src/pseudo): palavras-chave sem diferenciar maiúsculas nem acentos.
+const semAcento = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const PSEUDO_CHAVES = new Set((
+  'algoritmo var inicio fimalgoritmo fim se entao senao fimse enquanto faca fimenquanto para de ate passo fimpara ' +
+  'repita escolha caso outrocaso fimescolha leia escreva escreval e ou nao xou div mod funcao fimfuncao procedimento ' +
+  'fimprocedimento retorne interrompa'
+).split(' '));
+const PSEUDO_TIPOS = new Set(['inteiro', 'real', 'caractere', 'caracter', 'literal', 'logico']);
+const PSEUDO_PRONTAS = new Set(['abs', 'raizq', 'quad', 'exp', 'int', 'arredonda', 'compr', 'maiusc', 'minusc', 'copia', 'pos', 'numpcarac', 'caracpnum']);
+
+interface FluxoPseudo { match(r: RegExp): RegExpMatchArray | null | boolean; skipToEnd(): void; next(): string | void; eatSpace(): boolean }
+
+export const pseudoLanguage = StreamLanguage.define<Record<string, never>>({
+  name: 'pseudocodigo',
+  startState: () => ({}),
+  token(stream: FluxoPseudo) {
+    if (stream.eatSpace()) return null;
+    if (stream.match(/^\/\//)) { stream.skipToEnd(); return 'comment'; }
+    if (stream.match(/^"[^"]*"?/) || stream.match(/^'[^']*'?/)) return 'string';
+    if (stream.match(/^\d+(\.\d+)?/)) return 'number';
+    const m = stream.match(/^[\p{L}_][\p{L}\p{M}\p{N}_]*/u);
+    if (m && typeof m !== 'boolean') {
+      const p = semAcento(m[0]);
+      if (p === 'verdadeiro' || p === 'falso') return 'atom';
+      if (PSEUDO_TIPOS.has(p)) return 'type';
+      if (PSEUDO_CHAVES.has(p)) return 'keyword';
+      if (PSEUDO_PRONTAS.has(p)) return 'builtin';
+      return 'variable';
+    }
+    if (stream.match(/^(<-|←|<->|->|<=|>=|<>|[-+*/^%=<>])/)) return 'operator';
+    stream.next();
+    return null;
+  },
+  languageData: { commentTokens: { line: '//' } },
+});
+
+LINGUAGENS_REALCE.pseudocodigo = pseudoLanguage;
+LINGUAGENS_REALCE.pseudo = pseudoLanguage;
+LINGUAGENS_REALCE.portugol = pseudoLanguage;

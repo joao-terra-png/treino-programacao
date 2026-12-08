@@ -1,0 +1,51 @@
+{
+  "exercicios": [
+    {
+      "id": "log-tab-01",
+      "titulo": "Ou exclusivo",
+      "dificuldade": "facil",
+      "enunciado": "Complete a tabela de `p xou q` (um ou outro, mas não os dois).",
+      "correcao": "tabela-verdade",
+      "expressao": "p xou q",
+      "dicas": [
+        "`xou` é V quando `p` e `q` são diferentes."
+      ]
+    },
+    {
+      "id": "log-tab-02",
+      "titulo": "Três variáveis",
+      "dificuldade": "medio",
+      "enunciado": "Complete a tabela. Com três variáveis são 2³ = 8 linhas. Faça uma coluna de cada vez, da esquerda para a direita.",
+      "correcao": "tabela-verdade",
+      "expressao": "(p ou q) e nao r",
+      "dicas": [
+        "A coluna `nao r` é o contrário de `r`.",
+        "O `e` final só dá V se as duas colunas anteriores forem V."
+      ]
+    },
+    {
+      "id": "log-tab-03",
+      "titulo": "Bicondicional",
+      "dificuldade": "medio",
+      "enunciado": "Complete a tabela de `p <-> q` (\"p se e somente se q\").",
+      "correcao": "tabela-verdade",
+      "expressao": "p <-> q",
+      "dicas": [
+        "`<->` é V quando `p` e `q` têm o **mesmo** valor."
+      ]
+    },
+    {
+      "id": "log-tab-04",
+      "titulo": "Uma tautologia",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Complete a tabela. A última coluna deve sair toda V: essa forma de raciocínio (\"se p então q; p; logo q\") se chama *modus ponens* e é sempre válida."
+      ],
+      "correcao": "tabela-verdade",
+      "expressao": "(p e (p -> q)) -> q",
+      "dicas": [
+        "Faça primeiro `p -> q`, depois o `e` com `p`, por fim o `->` com `q`."
+      ]
+    }
+  ]
+}

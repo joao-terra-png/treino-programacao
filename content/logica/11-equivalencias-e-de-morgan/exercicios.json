@@ -1,0 +1,101 @@
+{
+  "exercicios": [
+    {
+      "id": "log-eq-01",
+      "titulo": "Negando um \"e\"",
+      "dificuldade": "facil",
+      "enunciado": "Complete a tabela de `nao (p e q)`. Compare a última coluna com a de `nao p ou nao q` (a teoria mostra): são iguais?",
+      "correcao": "tabela-verdade",
+      "expressao": "nao (p e q)",
+      "dicas": [
+        "Faça primeiro `p e q` e depois inverta."
+      ]
+    },
+    {
+      "id": "log-eq-02",
+      "titulo": "Primeira lei de De Morgan",
+      "dificuldade": "medio",
+      "enunciado": "Complete a tabela. Como `<->` só dá V quando os dois lados são iguais, a última coluna toda V prova que os lados são equivalentes.",
+      "correcao": "tabela-verdade",
+      "expressao": "nao (p ou q) <-> nao p e nao q",
+      "dicas": [
+        "O lado direito é `(nao p) e (nao q)`: o `nao` tem precedência maior que o `e`.",
+        "Os dois lados devem coincidir em todas as linhas."
+      ]
+    },
+    {
+      "id": "log-eq-03",
+      "titulo": "Contrapositiva",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Mostre com a tabela que `p -> q` é equivalente a `nao q -> nao p` (a contrapositiva). \"Se chove, a rua molha\" equivale a \"se a rua não está molhada, não choveu\"."
+      ],
+      "correcao": "tabela-verdade",
+      "expressao": "(p -> q) <-> (nao q -> nao p)",
+      "dicas": [
+        "`nao q -> nao p` só é F quando `nao q` é V e `nao p` é F."
+      ]
+    },
+    {
+      "id": "log-eq-04",
+      "titulo": "Fora do intervalo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um inteiro `x` e escreva `fora` se ele **não** estiver entre 10 e 20 (inclusive) e `dentro` caso contrário.",
+        "",
+        "Desafio: escreva a condição do `fora` **sem** usar `nao`, aplicando De Morgan em `nao (x >= 10 e x <= 20)`."
+      ],
+      "linguagens": [
+        "pseudocodigo",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "5",
+          "saida": "fora"
+        },
+        {
+          "entrada": "15",
+          "saida": "dentro"
+        },
+        {
+          "entrada": "20",
+          "saida": "dentro"
+        },
+        {
+          "entrada": "21",
+          "saida": "fora",
+          "oculto": true
+        },
+        {
+          "entrada": "10",
+          "saida": "dentro",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "De Morgan: `nao (A e B)` = `nao A ou nao B`.",
+        "`nao (x >= 10)` é `x < 10`."
+      ],
+      "solucao": {
+        "pseudocodigo": [
+          "algoritmo \"fora\"",
+          "var",
+          "   x: inteiro",
+          "inicio",
+          "   leia(x)",
+          "   se x < 10 ou x > 20 entao",
+          "      escreval(\"fora\")",
+          "   senao",
+          "      escreval(\"dentro\")",
+          "   fimse",
+          "fimalgoritmo"
+        ],
+        "python": [
+          "x = int(input())",
+          "print(\"fora\" if x < 10 or x > 20 else \"dentro\")"
+        ]
+      }
+    }
+  ]
+}

@@ -2,7 +2,8 @@ import { Link, useParams } from 'react-router-dom';
 import { acharTopico, carregarExercicios } from '../conteudo/carregar';
 import type { Exercicio as ExercicioT } from '../conteudo/schema';
 import { useCarregar } from '../components/useCarregar';
-import { prepararExercicio, TelaExercicio } from '../exercicio/TelaExercicio';
+import { prepararExercicio, TelaExercicio, type ContextoExercicio } from '../exercicio/TelaExercicio';
+import { TelaTabela } from '../exercicio/TelaTabela';
 
 /** Exercício de uma trilha: #/trilha/:trilha/:topico/:exercicio */
 export function Exercicio() {
@@ -20,20 +21,22 @@ export function Exercicio() {
   const { trilha: t, topico: tp, exercicios, indice, lang, rascunho } = carga.valor;
   const ex = exercicios[indice]!;
   const rotaDe = (e: ExercicioT) => `/trilha/${t.id}/${tp.id}/${e.id}`;
-  return (
-    <TelaExercicio key={ex.id} ex={ex} lang={lang} rascunho={rascunho} contexto={{
-      local: { trilha: t.id, topico: tp.id, exercicioId: ex.id, titulo: ex.titulo },
-      migalhas: (
-        <>
-          <Link to={`/trilha/${t.id}`}>{t.titulo}</Link> › <Link to={`/trilha/${t.id}/${tp.id}`}>{tp.titulo}</Link>
-          › <span>Exercício {indice + 1} de {exercicios.length}</span>
-        </>
-      ),
-      rotaDe,
-      anterior: exercicios[indice - 1],
-      proximo: exercicios[indice + 1],
-      descricao: `${t.titulo} · ${tp.titulo}`,
-      voltar: { rota: `/trilha/${t.id}`, texto: 'Voltar à trilha' },
-    }} />
-  );
+  const contexto: ContextoExercicio = {
+    local: { trilha: t.id, topico: tp.id, exercicioId: ex.id, titulo: ex.titulo },
+    migalhas: (
+      <>
+        <Link to={`/trilha/${t.id}`}>{t.titulo}</Link> › <Link to={`/trilha/${t.id}/${tp.id}`}>{tp.titulo}</Link>
+        › <span>Exercício {indice + 1} de {exercicios.length}</span>
+      </>
+    ),
+    rotaDe,
+    anterior: exercicios[indice - 1],
+    proximo: exercicios[indice + 1],
+    descricao: `${t.titulo} · ${tp.titulo}`,
+    voltar: { rota: `/trilha/${t.id}`, texto: 'Voltar à trilha' },
+  };
+  // Teste de mesa e tabela-verdade não têm editor: outra tela.
+  return ex.correcao === 'saida'
+    ? <TelaExercicio key={ex.id} ex={ex} lang={lang} rascunho={rascunho} contexto={contexto} />
+    : <TelaTabela key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
 }
