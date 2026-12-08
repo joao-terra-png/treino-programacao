@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!--
+    Runner de C# do site: Roslyn compilando e executando o código do aluno
+    dentro do .NET WebAssembly. O site carrega _framework/dotnet.js num Web Worker.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- CA1416: Console.SetIn é marcado como "não suportado no browser", mas funciona com um TextReader próprio. -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <!-- Cultura invariante: double.Parse("3.5") funciona igual em qualquer máquina e evita baixar dados de ICU. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Permite criar a cultura pt-BR (só para as mensagens do compilador em português). -->
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <!-- Só recursos em português (os satélites do Roslyn ainda não chegam ao publish: ver PROGRESSO.md). -->
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <!-- Sem trimming: o código do aluno pode chamar qualquer API da BCL, e o Roslyn usa reflexão. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <!-- Sem fingerprint nos nomes: o worker importa _framework/dotnet.js por um caminho fixo. -->
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <CompressionEnabled>false</CompressionEnabled>
+    <!-- Mensagens reais nas exceções ("Index was outside the bounds...") em vez de só a chave do recurso. -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RoslynVersion>5.12.0</RoslynVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)" />
+    <!--
+      O build net10.0 de Microsoft.CodeAnalysis.dll chama Volatile.ReadBarrier(), um intrínseco novo do
+      .NET 10 que o interpretador do Mono WASM (10.0.11) não reconhece: o corpo do método chama a si
+      mesmo e o runtime morre com StackOverflowException. Usamos o build netstandard2.0 da MESMA versão
+      (mesma API pública). O de C# precisa ser o mesmo build (as assinaturas diferem entre os dois).
+      Rever quando o runtime WASM for atualizado.
+    -->
+    <PackageReference Update="Microsoft.CodeAnalysis.CSharp" ExcludeAssets="compile;runtime" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="$(RoslynVersion)" ExcludeAssets="compile;runtime" />
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(NuGetPackageRoot)microsoft.codeanalysis.common/$(RoslynVersion)/lib/netstandard2.0/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(NuGetPackageRoot)microsoft.codeanalysis.csharp/$(RoslynVersion)/lib/netstandard2.0/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+
+  <!--
+    Assemblies de referência (metadados) usados pelo Roslyn para compilar o código do aluno.
+    O runtime WASM guarda as DLLs reais no formato webcil, que o Roslyn não lê; por isso
+    embutimos as reference assemblies do targeting pack (PE normais, ~1,4 MB no total).
+  -->
+  <PropertyGroup>
+    <RefPackDir>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Ref/$(BundledNETCoreAppPackageVersion)/ref/$(TargetFramework)</RefPackDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <RefAsm Include="System.Runtime;System.Console;System.Collections;System.Collections.Concurrent;System.Linq;System.Linq.Expressions;System.Memory;System.Runtime.Numerics;System.Text.RegularExpressions;System.Threading;netstandard;mscorlib" />
+    <EmbeddedResource Include="@(RefAsm->'$(RefPackDir)/%(Identity).dll')" LogicalName="refs/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="ChecarRefPack" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(RefPackDir)/System.Runtime.dll')" Text="Targeting pack não encontrado em $(RefPackDir)" />
+  </Target>
+</Project>

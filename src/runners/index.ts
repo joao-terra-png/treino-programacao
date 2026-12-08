@@ -1,0 +1,36 @@
+import { WorkerHost } from './host';
+import type { Lang, RunResult } from './types';
+
+// Um worker por runtime. C e C++ compartilham o mesmo clang.
+const hosts = {
+  python: new WorkerHost(() => new Worker(new URL('./python.worker.ts', import.meta.url), { type: 'module', name: 'python' })),
+  clang: new WorkerHost(() => new Worker(new URL('./clang.worker.ts', import.meta.url), { type: 'module', name: 'clang' })),
+  csharp: new WorkerHost(() => new Worker(new URL('./csharp.worker.ts', import.meta.url), { type: 'module', name: 'csharp' })),
+};
+
+export type RuntimeId = keyof typeof hosts;
+
+export function runtimeOf(lang: Lang): RuntimeId {
+  return lang === 'c' || lang === 'cpp' ? 'clang' : lang;
+}
+
+export function hostFor(lang: Lang): WorkerHost {
+  return hosts[runtimeOf(lang)];
+}
+
+/** run(lang, code, stdin, timeoutMs) -> { status, stdout, stderr, timeMs } */
+export function run(lang: Lang, code: string, stdin: string, timeoutMs: number): Promise<RunResult> {
+  return hostFor(lang).run(lang, code, stdin, timeoutMs);
+}
+
+export const LANG_LABEL: Record<Lang, string> = {
+  python: 'Python',
+  c: 'C',
+  cpp: 'C++',
+  csharp: 'C#',
+};
+
+export type { Lang, RunResult } from './types';
+
+// Gancho de depuração/testes no navegador: await __treinoRun('python', 'print(1)', '', 5000)
+(globalThis as unknown as { __treinoRun: typeof run }).__treinoRun = run;
