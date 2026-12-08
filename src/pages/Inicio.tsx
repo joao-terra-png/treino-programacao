@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { TRILHAS } from '../trilhas';
-import { trilhaDisponivel } from '../conteudo/carregar';
+import { trilhaDisponivel } from '../conteudo/indice';
 import { db, lerUltimoLugar, useConsulta } from '../dados/db';
 
 export function Inicio() {

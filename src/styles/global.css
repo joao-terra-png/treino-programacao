@@ -26,7 +26,9 @@ code, pre, textarea.codigo { font-family: var(--fonte-codigo); }
 .topo nav a.active { color: var(--cor-texto); background: var(--cor-superficie-2); }
 @media (max-width: 600px) {
   .topo .marca-texto { display: none; }
-  .topo nav select { max-width: 130px; }
+  .topo nav { gap: 0; }
+  .topo nav a { padding: 6px 7px; }
+  .topo nav select { max-width: 104px; }
 }
 
 .cartao {

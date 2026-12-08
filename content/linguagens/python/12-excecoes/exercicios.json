@@ -1,0 +1,296 @@
+{
+  "exercicios": [
+    {
+      "id": "py-exc-01",
+      "titulo": "Divisão segura",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia dois valores, um por linha, e imprima a divisão inteira do primeiro pelo segundo.",
+        "",
+        "- Se algum não for um inteiro, imprima `Entrada invalida`.",
+        "- Se o segundo for zero, imprima `Divisao por zero`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["a = int(input())", "b = int(input())", "print(a // b)"] },
+      "testes": [
+        { "entrada": ["17", "5"], "saida": "3" },
+        { "entrada": ["10", "0"], "saida": "Divisao por zero" },
+        { "entrada": ["dez", "2"], "saida": "Entrada invalida" },
+        { "entrada": ["9", "2.5"], "saida": "Entrada invalida", "oculto": true },
+        { "entrada": ["-7", "2"], "saida": "-4", "oculto": true }
+      ],
+      "dicas": [
+        "Ponha as três linhas dentro de um `try:`.",
+        "Use `except ValueError:` e `except ZeroDivisionError:` com as mensagens pedidas."
+      ],
+      "solucao": {
+        "python": [
+          "try:",
+          "    a = int(input())",
+          "    b = int(input())",
+          "    print(a // b)",
+          "except ValueError:",
+          "    print(\"Entrada invalida\")",
+          "except ZeroDivisionError:",
+          "    print(\"Divisao por zero\")"
+        ]
+      }
+    },
+    {
+      "id": "py-exc-02",
+      "titulo": "Somar só os números",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma linha com vários \"pedaços\" separados por espaço. Some os que são números reais válidos",
+        "e conte quantos foram ignorados. Imprima a soma (uma casa decimal) e a quantidade de ignorados.",
+        "",
+        "Use `float()` com `try/except` para descobrir se cada pedaço é um número."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["pedacos = input().split()", ""] },
+      "testes": [
+        { "entrada": "1 2 abc 3.5", "saida": "6.5 1" },
+        { "entrada": "x y z", "saida": "0.0 3" },
+        { "entrada": "-1 1e2 1,5 .5", "saida": "99.5 1", "oculto": true }
+      ],
+      "dicas": ["Para cada pedaço: `try: soma += float(p)` e `except ValueError: ignorados += 1`."],
+      "solucao": {
+        "python": [
+          "soma = 0.0",
+          "ignorados = 0",
+          "for p in input().split():",
+          "    try:",
+          "        soma += float(p)",
+          "    except ValueError:",
+          "        ignorados += 1",
+          "print(f\"{soma:.1f} {ignorados}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-exc-03",
+      "titulo": "Validação de idade",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva `ler_idade(texto)` que converte o texto em idade e **lança** `ValueError` com a mensagem",
+        "certa quando ela for inválida:",
+        "",
+        "- não é inteiro → `nao e um numero`",
+        "- menor que 0 → `idade negativa`",
+        "- maior que 150 → `idade improvavel`",
+        "",
+        "Leia `n` e depois `n` linhas. Para cada uma, imprima `ok: IDADE` ou `erro: MENSAGEM`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": [
+          "def ler_idade(texto):",
+          "    pass",
+          "",
+          "",
+          "for _ in range(int(input())):",
+          "    linha = input()",
+          ""
+        ]
+      },
+      "testes": [
+        { "entrada": ["4", "20", "-3", "abc", "200"], "saida": ["ok: 20", "erro: idade negativa", "erro: nao e um numero", "erro: idade improvavel"] },
+        { "entrada": ["2", "0", "150"], "saida": ["ok: 0", "ok: 150"] },
+        { "entrada": ["3", "19.5", "151", " 42 "], "saida": ["erro: nao e um numero", "erro: idade improvavel", "ok: 42"], "oculto": true }
+      ],
+      "dicas": [
+        "Dentro de `ler_idade`: tente `int(texto)` e, se der `ValueError`, lance outro com `raise ValueError(\"nao e um numero\")`.",
+        "Depois teste as faixas com `if` e `raise`.",
+        "No laço: `try: print(f\"ok: {ler_idade(linha)}\")` e `except ValueError as e: print(f\"erro: {e}\")`."
+      ],
+      "solucao": {
+        "python": [
+          "def ler_idade(texto):",
+          "    try:",
+          "        idade = int(texto)",
+          "    except ValueError:",
+          "        raise ValueError(\"nao e um numero\") from None",
+          "    if idade < 0:",
+          "        raise ValueError(\"idade negativa\")",
+          "    if idade > 150:",
+          "        raise ValueError(\"idade improvavel\")",
+          "    return idade",
+          "",
+          "",
+          "for _ in range(int(input())):",
+          "    linha = input()",
+          "    try:",
+          "        print(f\"ok: {ler_idade(linha)}\")",
+          "    except ValueError as e:",
+          "        print(f\"erro: {e}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-exc-04",
+      "titulo": "Estoque com exceção própria",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a exceção `EstoqueInsuficiente` e a classe `Estoque`, com `adicionar(item, qtd)` e",
+        "`retirar(item, qtd)`. Retirar mais do que existe (ou um item que não existe) lança `EstoqueInsuficiente`",
+        "e **não altera** o estoque.",
+        "",
+        "Entrada: comandos `+ item qtd` e `- item qtd`, um por linha, até `FIM`. Para cada retirada que falhar,",
+        "imprima `falta ITEM (tem X, pediu Y)`. No fim, imprima os itens com quantidade > 0 em ordem alfabética,",
+        "no formato `item: qtd`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": [
+          "class EstoqueInsuficiente(Exception):",
+          "    pass",
+          "",
+          "",
+          "class Estoque:",
+          "    pass",
+          "",
+          "",
+          "est = Estoque()",
+          "linha = input()",
+          "while linha != \"FIM\":",
+          "    op, item, qtd = linha.split()",
+          "    linha = input()",
+          ""
+        ]
+      },
+      "testes": [
+        { "entrada": ["+ caneta 10", "- caneta 3", "- lapis 1", "+ borracha 2", "FIM"], "saida": ["falta lapis (tem 0, pediu 1)", "borracha: 2", "caneta: 7"] },
+        { "entrada": ["+ a 1", "- a 2", "- a 1", "FIM"], "saida": ["falta a (tem 1, pediu 2)"] },
+        { "entrada": ["+ x 5", "+ x 5", "- x 10", "+ y 1", "- y 1", "- y 1", "+ z 3", "FIM"], "saida": ["falta y (tem 0, pediu 1)", "z: 3"], "oculto": true }
+      ],
+      "dicas": [
+        "Guarde as quantidades num dicionário `self.itens`.",
+        "Em `retirar`, compare com `self.itens.get(item, 0)` e lance `EstoqueInsuficiente(f\"falta {item} (tem {tem}, pediu {qtd})\")`.",
+        "No laço principal, `except EstoqueInsuficiente as e: print(e)`."
+      ],
+      "solucao": {
+        "python": [
+          "class EstoqueInsuficiente(Exception):",
+          "    pass",
+          "",
+          "",
+          "class Estoque:",
+          "    def __init__(self):",
+          "        self.itens = {}",
+          "",
+          "    def adicionar(self, item, qtd):",
+          "        self.itens[item] = self.itens.get(item, 0) + qtd",
+          "",
+          "    def retirar(self, item, qtd):",
+          "        tem = self.itens.get(item, 0)",
+          "        if qtd > tem:",
+          "            raise EstoqueInsuficiente(f\"falta {item} (tem {tem}, pediu {qtd})\")",
+          "        self.itens[item] = tem - qtd",
+          "",
+          "",
+          "est = Estoque()",
+          "linha = input()",
+          "while linha != \"FIM\":",
+          "    op, item, qtd = linha.split()",
+          "    try:",
+          "        if op == \"+\":",
+          "            est.adicionar(item, int(qtd))",
+          "        else:",
+          "            est.retirar(item, int(qtd))",
+          "    except EstoqueInsuficiente as e:",
+          "        print(e)",
+          "    linha = input()",
+          "for item in sorted(est.itens):",
+          "    if est.itens[item] > 0:",
+          "        print(f\"{item}: {est.itens[item]}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-exc-05",
+      "titulo": "Calculadora de expressões",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Cada linha tem uma conta no formato `A op B`, com `op` em `+ - * /` (números reais, separados por espaço).",
+        "Para cada linha, imprima o resultado com duas casas ou a mensagem de erro:",
+        "",
+        "| Situação | Saída |",
+        "|---|---|",
+        "| não tem exatamente 3 partes | `erro: formato` |",
+        "| A ou B não é número | `erro: numero invalido` |",
+        "| operador desconhecido | `erro: operador OP` |",
+        "| divisão por zero | `erro: divisao por zero` |",
+        "",
+        "A entrada vai até o fim (leia com `sys.stdin`), e linhas vazias são ignoradas. No fim, imprima",
+        "`ok: X, erros: Y`. Estruture com funções que **lançam** exceções e um único `try` no laço."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["import sys", "", "for linha in sys.stdin:", "    partes = linha.split()", ""] },
+      "testes": [
+        {
+          "entrada": ["2 + 3", "10 / 4", "1 / 0", "7 % 2", "x * 2", "1 +", ""],
+          "saida": ["5.00", "2.50", "erro: divisao por zero", "erro: operador %", "erro: numero invalido", "erro: formato", "ok: 2, erros: 4"]
+        },
+        { "entrada": ["-1.5 * 4"], "saida": ["-6.00", "ok: 1, erros: 0"] },
+        {
+          "entrada": ["", "3 - 10", "", "0 / 0", "1 2 3 4", "2.5 * 2.5", "1e3 / 8"],
+          "saida": ["-7.00", "erro: divisao por zero", "erro: formato", "6.25", "125.00", "ok: 3, erros: 2"],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Crie uma exceção própria `ErroConta(Exception)` e lance-a com a mensagem de cada situação.",
+        "Uma função `calcular(partes)` valida tudo, na ordem da tabela, e devolve o resultado.",
+        "Converta com `float` dentro de um `try` e transforme o `ValueError` em `ErroConta(\"numero invalido\")`."
+      ],
+      "solucao": {
+        "python": [
+          "import sys",
+          "",
+          "",
+          "class ErroConta(Exception):",
+          "    pass",
+          "",
+          "",
+          "def numero(texto):",
+          "    try:",
+          "        return float(texto)",
+          "    except ValueError:",
+          "        raise ErroConta(\"numero invalido\") from None",
+          "",
+          "",
+          "def calcular(partes):",
+          "    if len(partes) != 3:",
+          "        raise ErroConta(\"formato\")",
+          "    a, op, b = partes",
+          "    a, b = numero(a), numero(b)",
+          "    if op == \"+\":",
+          "        return a + b",
+          "    if op == \"-\":",
+          "        return a - b",
+          "    if op == \"*\":",
+          "        return a * b",
+          "    if op == \"/\":",
+          "        if b == 0:",
+          "            raise ErroConta(\"divisao por zero\")",
+          "        return a / b",
+          "    raise ErroConta(f\"operador {op}\")",
+          "",
+          "",
+          "ok = erros = 0",
+          "for linha in sys.stdin:",
+          "    partes = linha.split()",
+          "    if not partes:",
+          "        continue",
+          "    try:",
+          "        print(f\"{calcular(partes):.2f}\")",
+          "        ok += 1",
+          "    except ErroConta as e:",
+          "        print(f\"erro: {e}\")",
+          "        erros += 1",
+          "print(f\"ok: {ok}, erros: {erros}\")"
+        ]
+      }
+    }
+  ]
+}

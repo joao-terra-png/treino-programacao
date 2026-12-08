@@ -1,0 +1,167 @@
+{
+  "exercicios": [
+    {
+      "id": "py-dict-01",
+      "titulo": "Valores distintos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma linha de inteiros e imprima quantos valores **diferentes** existem e, na linha seguinte,",
+        "esses valores em ordem crescente."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["numeros = list(map(int, input().split()))", ""] },
+      "testes": [
+        { "entrada": "3 1 3 2 1", "saida": ["3", "1 2 3"] },
+        { "entrada": "5 5 5", "saida": ["1", "5"] },
+        { "entrada": "10 -2 7 -2 0", "saida": ["4", "-2 0 7 10"], "oculto": true }
+      ],
+      "dicas": ["Um `set` descarta as repetições.", "`sorted(conjunto)` devolve uma lista ordenada."],
+      "solucao": { "python": ["numeros = list(map(int, input().split()))", "distintos = sorted(set(numeros))", "print(len(distintos))", "print(*distintos)"] }
+    },
+    {
+      "id": "py-dict-02",
+      "titulo": "Frequência de palavras",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma frase (palavras separadas por espaço, tudo em minúsculas) e imprima cada palavra",
+        "e quantas vezes ela aparece, no formato `palavra: n`, na **ordem em que cada palavra aparece pela primeira vez**."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["palavras = input().split()", ""] },
+      "testes": [
+        { "entrada": "o rato roeu o queijo do rato", "saida": ["o: 2", "rato: 2", "roeu: 1", "queijo: 1", "do: 1"] },
+        { "entrada": "sim", "saida": ["sim: 1"] },
+        { "entrada": "a b a b a c", "saida": ["a: 3", "b: 2", "c: 1"], "oculto": true }
+      ],
+      "dicas": [
+        "`cont[p] = cont.get(p, 0) + 1` para cada palavra.",
+        "O dicionário guarda a ordem de inserção: basta percorrer `cont.items()`."
+      ],
+      "solucao": {
+        "python": ["cont = {}", "for p in input().split():", "    cont[p] = cont.get(p, 0) + 1", "for p, n in cont.items():", "    print(f\"{p}: {n}\")"]
+      }
+    },
+    {
+      "id": "py-dict-03",
+      "titulo": "Anagramas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Duas palavras são anagramas quando usam exatamente as mesmas letras, nas mesmas quantidades",
+        "(como `amor` e `roma`). Leia duas palavras em minúsculas, uma por linha, e imprima `SIM` ou `NAO`.",
+        "",
+        "Resolva contando as letras com um dicionário."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["a = input()", "b = input()", ""] },
+      "testes": [
+        { "entrada": ["amor", "roma"], "saida": "SIM" },
+        { "entrada": ["casa", "saca"], "saida": "SIM" },
+        { "entrada": ["arara", "arar"], "saida": "NAO", "oculto": true },
+        { "entrada": ["aab", "abb"], "saida": "NAO", "oculto": true },
+        { "entrada": ["listen", "silent"], "saida": "SIM", "oculto": true }
+      ],
+      "dicas": [
+        "Escreva uma função `contar(palavra)` que devolve o dicionário letra → quantidade.",
+        "Dois dicionários podem ser comparados direto com `==`."
+      ],
+      "solucao": {
+        "python": [
+          "def contar(palavra):",
+          "    cont = {}",
+          "    for letra in palavra:",
+          "        cont[letra] = cont.get(letra, 0) + 1",
+          "    return cont",
+          "",
+          "",
+          "a = input()",
+          "b = input()",
+          "print(\"SIM\" if contar(a) == contar(b) else \"NAO\")"
+        ]
+      }
+    },
+    {
+      "id": "py-dict-04",
+      "titulo": "Alunos em comum",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Duas turmas têm suas listas de alunos (nomes separados por espaço, uma turma por linha).",
+        "Imprima três linhas, com os nomes em ordem alfabética, separados por espaço:",
+        "",
+        "1. quem está nas **duas** turmas;",
+        "2. quem está **só na primeira**;",
+        "3. quantas pessoas diferentes há ao todo.",
+        "",
+        "Se alguma das duas primeiras linhas ficar vazia, imprima `-` no lugar."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["t1 = set(input().split())", "t2 = set(input().split())", ""] },
+      "testes": [
+        { "entrada": ["ana bia caio davi", "bia davi eva"], "saida": ["bia davi", "ana caio", "5"] },
+        { "entrada": ["ana", "bia"], "saida": ["-", "ana", "2"] },
+        { "entrada": ["joao maria", "maria joao"], "saida": ["joao maria", "-", "2"], "oculto": true },
+        { "entrada": ["zeca ana zeca", "ana"], "saida": ["ana", "zeca", "2"], "oculto": true }
+      ],
+      "dicas": [
+        "Interseção: `t1 & t2`; diferença: `t1 - t2`; união: `t1 | t2`.",
+        "`\" \".join(sorted(conjunto)) or \"-\"` resolve o caso vazio numa linha."
+      ],
+      "solucao": {
+        "python": [
+          "t1 = set(input().split())",
+          "t2 = set(input().split())",
+          "print(\" \".join(sorted(t1 & t2)) or \"-\")",
+          "print(\" \".join(sorted(t1 - t2)) or \"-\")",
+          "print(len(t1 | t2))"
+        ]
+      }
+    },
+    {
+      "id": "py-dict-05",
+      "titulo": "Boletim da turma",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia `n` e depois `n` linhas no formato `nome disciplina nota`. Um aluno pode ter várias notas,",
+        "em várias disciplinas.",
+        "",
+        "Para cada aluno, **em ordem alfabética**, imprima `nome: media` (média de todas as notas dele,",
+        "com uma casa). Depois imprima `Melhor: nome` com o aluno de maior média (em caso de empate,",
+        "o que vem primeiro em ordem alfabética)."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["n = int(input())", ""] },
+      "testes": [
+        {
+          "entrada": ["5", "bia calculo 8", "ana calculo 7", "bia fisica 6", "ana fisica 9", "caio calculo 5"],
+          "saida": ["ana: 8.0", "bia: 7.0", "caio: 5.0", "Melhor: ana"]
+        },
+        { "entrada": ["2", "zeca aed 10", "ana aed 10"], "saida": ["ana: 10.0", "zeca: 10.0", "Melhor: ana"] },
+        {
+          "entrada": ["4", "rui aed 3.5", "rui poo 4", "eva aed 7.25", "rui calculo 10"],
+          "saida": ["eva: 7.2", "rui: 5.8", "Melhor: eva"], "oculto": true
+        }
+      ],
+      "dicas": [
+        "Guarde um dicionário nome → lista de notas: `notas.setdefault(nome, []).append(nota)`.",
+        "Percorra `sorted(notas)` para a ordem alfabética.",
+        "Para o melhor: guarde o maior e só troque quando achar uma média **estritamente** maior (assim o empate fica com o primeiro em ordem alfabética)."
+      ],
+      "solucao": {
+        "python": [
+          "n = int(input())",
+          "notas = {}",
+          "for _ in range(n):",
+          "    nome, _disciplina, nota = input().split()",
+          "    notas.setdefault(nome, []).append(float(nota))",
+          "melhor = None",
+          "melhor_media = -1",
+          "for nome in sorted(notas):",
+          "    media = sum(notas[nome]) / len(notas[nome])",
+          "    print(f\"{nome}: {media:.1f}\")",
+          "    if media > melhor_media:",
+          "        melhor, melhor_media = nome, media",
+          "print(f\"Melhor: {melhor}\")"
+        ]
+      }
+    }
+  ]
+}

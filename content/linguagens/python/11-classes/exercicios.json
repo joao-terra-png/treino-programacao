@@ -1,0 +1,384 @@
+{
+  "exercicios": [
+    {
+      "id": "py-classes-01",
+      "titulo": "Classe Retângulo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Complete a classe `Retangulo` com o construtor (base e altura) e os métodos `area()` e `perimetro()`.",
+        "O programa já lê os dados e imprime os resultados."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": [
+          "class Retangulo:",
+          "    pass  # escreva __init__, area e perimetro",
+          "",
+          "",
+          "b, a = map(float, input().split())",
+          "r = Retangulo(b, a)",
+          "print(f\"{r.area():.1f} {r.perimetro():.1f}\")"
+        ]
+      },
+      "testes": [
+        { "entrada": "3 4", "saida": "12.0 14.0" },
+        { "entrada": "2.5 2", "saida": "5.0 9.0" },
+        { "entrada": "0 7", "saida": "0.0 14.0", "oculto": true }
+      ],
+      "dicas": [
+        "`def __init__(self, base, altura):` guarda os valores em `self.base` e `self.altura`.",
+        "`def area(self): return self.base * self.altura`"
+      ],
+      "solucao": {
+        "python": [
+          "class Retangulo:",
+          "    def __init__(self, base, altura):",
+          "        self.base = base",
+          "        self.altura = altura",
+          "",
+          "    def area(self):",
+          "        return self.base * self.altura",
+          "",
+          "    def perimetro(self):",
+          "        return 2 * (self.base + self.altura)",
+          "",
+          "",
+          "b, a = map(float, input().split())",
+          "r = Retangulo(b, a)",
+          "print(f\"{r.area():.1f} {r.perimetro():.1f}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-classes-02",
+      "titulo": "Conta bancária",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Implemente a classe `Conta` com `depositar(valor)` e `sacar(valor)`. Um saque maior que o saldo",
+        "não acontece e imprime `Saldo insuficiente`.",
+        "",
+        "A entrada tem uma operação por linha (`D valor` ou `S valor`) e termina com `FIM`.",
+        "No fim, imprima `Saldo: X.XX`. A conta começa com saldo zero."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": [
+          "class Conta:",
+          "    def __init__(self):",
+          "        self.saldo = 0.0",
+          "",
+          "",
+          "conta = Conta()",
+          "linha = input()",
+          "while linha != \"FIM\":",
+          "    op, valor = linha.split()",
+          "    # chame o método certo",
+          "    linha = input()",
+          "print(f\"Saldo: {conta.saldo:.2f}\")"
+        ]
+      },
+      "testes": [
+        { "entrada": ["D 100", "S 30", "FIM"], "saida": "Saldo: 70.00" },
+        { "entrada": ["S 10", "D 5.5", "FIM"], "saida": ["Saldo insuficiente", "Saldo: 5.50"] },
+        { "entrada": ["FIM"], "saida": "Saldo: 0.00", "oculto": true },
+        { "entrada": ["D 50", "S 50", "S 0.01", "D 0.25", "FIM"], "saida": ["Saldo insuficiente", "Saldo: 0.25"], "oculto": true }
+      ],
+      "dicas": [
+        "`def sacar(self, valor):` testa `if valor > self.saldo:` antes de descontar.",
+        "No laço: `if op == \"D\": conta.depositar(float(valor))`, senão `conta.sacar(float(valor))`."
+      ],
+      "solucao": {
+        "python": [
+          "class Conta:",
+          "    def __init__(self):",
+          "        self.saldo = 0.0",
+          "",
+          "    def depositar(self, valor):",
+          "        self.saldo += valor",
+          "",
+          "    def sacar(self, valor):",
+          "        if valor > self.saldo:",
+          "            print(\"Saldo insuficiente\")",
+          "        else:",
+          "            self.saldo -= valor",
+          "",
+          "",
+          "conta = Conta()",
+          "linha = input()",
+          "while linha != \"FIM\":",
+          "    op, valor = linha.split()",
+          "    if op == \"D\":",
+          "        conta.depositar(float(valor))",
+          "    else:",
+          "        conta.sacar(float(valor))",
+          "    linha = input()",
+          "print(f\"Saldo: {conta.saldo:.2f}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-classes-03",
+      "titulo": "Frações",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a classe `Fracao` que guarda numerador e denominador **sempre simplificados** e com o sinal no",
+        "numerador. Implemente `__add__`, `__mul__` e `__str__` (formato `n/d`, ou só `n` se o denominador for 1).",
+        "",
+        "A entrada tem duas frações, uma por linha, no formato `n/d` (d ≠ 0). Imprima a soma e o produto."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": [
+          "from math import gcd",
+          "",
+          "",
+          "class Fracao:",
+          "    pass",
+          "",
+          "",
+          "def ler():",
+          "    n, d = map(int, input().split(\"/\"))",
+          "    return Fracao(n, d)",
+          "",
+          "",
+          "a = ler()",
+          "b = ler()",
+          "print(a + b)",
+          "print(a * b)"
+        ]
+      },
+      "testes": [
+        { "entrada": ["1/2", "1/3"], "saida": ["5/6", "1/6"] },
+        { "entrada": ["1/2", "1/2"], "saida": ["1", "1/4"] },
+        { "entrada": ["3/-4", "1/4"], "saida": ["-1/2", "-3/16"], "oculto": true },
+        { "entrada": ["2/4", "0/5"], "saida": ["1/2", "0"], "oculto": true },
+        { "entrada": ["-6/-8", "5/12"], "saida": ["7/6", "5/16"], "oculto": true }
+      ],
+      "dicas": [
+        "No `__init__`, divida numerador e denominador por `gcd(n, d)`; se o denominador ficar negativo, troque o sinal dos dois.",
+        "Soma: `a/b + c/d = (a*d + c*b) / (b*d)`. Devolva `Fracao(...)` — o construtor já simplifica.",
+        "`__str__` devolve `str(self.n)` quando `self.d == 1`."
+      ],
+      "solucao": {
+        "python": [
+          "from math import gcd",
+          "",
+          "",
+          "class Fracao:",
+          "    def __init__(self, n, d):",
+          "        g = gcd(n, d)",
+          "        n, d = n // g, d // g",
+          "        if d < 0:",
+          "            n, d = -n, -d",
+          "        self.n = n",
+          "        self.d = d",
+          "",
+          "    def __add__(self, o):",
+          "        return Fracao(self.n * o.d + o.n * self.d, self.d * o.d)",
+          "",
+          "    def __mul__(self, o):",
+          "        return Fracao(self.n * o.n, self.d * o.d)",
+          "",
+          "    def __str__(self):",
+          "        return str(self.n) if self.d == 1 else f\"{self.n}/{self.d}\"",
+          "",
+          "",
+          "def ler():",
+          "    n, d = map(int, input().split(\"/\"))",
+          "    return Fracao(n, d)",
+          "",
+          "",
+          "a = ler()",
+          "b = ler()",
+          "print(a + b)",
+          "print(a * b)"
+        ]
+      }
+    },
+    {
+      "id": "py-classes-04",
+      "titulo": "Formas geométricas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie a classe base `Forma` (com `area()` e `nome()`) e as filhas `Circulo(r)`, `Retangulo(b, h)` e",
+        "`Triangulo(b, h)`. Leia `n` e depois `n` linhas como `circulo 2`, `retangulo 3 4` ou `triangulo 6 2`.",
+        "",
+        "Imprima cada forma como `nome: area` (duas casas), **ordenadas pela área** (da maior para a menor;",
+        "empates na ordem de entrada), e por fim `Total: X.XX`. Use `math.pi`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": [
+          "import math",
+          "",
+          "",
+          "class Forma:",
+          "    def area(self):",
+          "        return 0.0",
+          "",
+          "    def nome(self):",
+          "        return \"forma\"",
+          "",
+          "",
+          "n = int(input())",
+          ""
+        ]
+      },
+      "testes": [
+        { "entrada": ["3", "retangulo 3 4", "circulo 1", "triangulo 6 2"], "saida": ["retangulo: 12.00", "triangulo: 6.00", "circulo: 3.14", "Total: 21.14"] },
+        { "entrada": ["1", "circulo 2"], "saida": ["circulo: 12.57", "Total: 12.57"] },
+        { "entrada": ["3", "triangulo 4 3", "retangulo 2 3", "circulo 0.5"], "saida": ["triangulo: 6.00", "retangulo: 6.00", "circulo: 0.79", "Total: 12.79"], "oculto": true }
+      ],
+      "dicas": [
+        "Cada filha sobrescreve `area()` e `nome()`: `class Circulo(Forma):` …",
+        "Crie as formas numa lista e ordene com `sorted(formas, key=lambda f: f.area(), reverse=True)` (a ordenação do Python é estável).",
+        "Um dicionário `{\"circulo\": Circulo, ...}` ajuda a criar o objeto certo a partir do nome."
+      ],
+      "solucao": {
+        "python": [
+          "import math",
+          "",
+          "",
+          "class Forma:",
+          "    def area(self):",
+          "        return 0.0",
+          "",
+          "    def nome(self):",
+          "        return \"forma\"",
+          "",
+          "",
+          "class Circulo(Forma):",
+          "    def __init__(self, r):",
+          "        self.r = r",
+          "",
+          "    def area(self):",
+          "        return math.pi * self.r ** 2",
+          "",
+          "    def nome(self):",
+          "        return \"circulo\"",
+          "",
+          "",
+          "class Retangulo(Forma):",
+          "    def __init__(self, b, h):",
+          "        self.b, self.h = b, h",
+          "",
+          "    def area(self):",
+          "        return self.b * self.h",
+          "",
+          "    def nome(self):",
+          "        return \"retangulo\"",
+          "",
+          "",
+          "class Triangulo(Retangulo):",
+          "    def area(self):",
+          "        return super().area() / 2",
+          "",
+          "    def nome(self):",
+          "        return \"triangulo\"",
+          "",
+          "",
+          "TIPOS = {\"circulo\": Circulo, \"retangulo\": Retangulo, \"triangulo\": Triangulo}",
+          "n = int(input())",
+          "formas = []",
+          "for _ in range(n):",
+          "    tipo, *medidas = input().split()",
+          "    formas.append(TIPOS[tipo](*map(float, medidas)))",
+          "for f in sorted(formas, key=lambda f: f.area(), reverse=True):",
+          "    print(f\"{f.nome()}: {f.area():.2f}\")",
+          "print(f\"Total: {sum(f.area() for f in formas):.2f}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-classes-05",
+      "titulo": "Pilha com mínimo",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Implemente a classe `PilhaMin` com `empilhar(x)`, `desempilhar()`, `topo()` e `minimo()`, todas em",
+        "**tempo constante** (sem percorrer a pilha). Também implemente `__len__`.",
+        "",
+        "A entrada tem uma operação por linha até `FIM`: `push x`, `pop`, `top`, `min` ou `size`.",
+        "Para `pop`, `top` e `min` imprima o valor (o `pop` imprime o valor removido); se a pilha estiver vazia,",
+        "imprima `VAZIA`. Para `size`, imprima o tamanho. Pode haver até 100 mil operações."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": [
+          "import sys",
+          "",
+          "",
+          "class PilhaMin:",
+          "    pass",
+          "",
+          "",
+          "p = PilhaMin()",
+          "for linha in sys.stdin:",
+          "    partes = linha.split()",
+          "    if not partes or partes[0] == \"FIM\":",
+          "        break",
+          "    # trate cada operação",
+          ""
+        ]
+      },
+      "testes": [
+        { "entrada": ["push 5", "push 3", "push 7", "min", "pop", "min", "pop", "min", "size", "FIM"], "saida": ["3", "7", "3", "3", "5", "1"] },
+        { "entrada": ["pop", "min", "top", "size", "FIM"], "saida": ["VAZIA", "VAZIA", "VAZIA", "0"] },
+        { "entrada": ["push 2", "push 2", "push 1", "pop", "min", "pop", "min", "top", "FIM"], "saida": ["1", "2", "2", "2", "2"], "oculto": true },
+        { "entrada": ["push -1", "push 4", "push -5", "top", "min", "pop", "pop", "min", "size", "FIM"], "saida": ["-5", "-5", "-5", "4", "-1", "1"], "oculto": true }
+      ],
+      "dicas": [
+        "Guarde, junto com cada elemento, o mínimo da pilha **até ele**: empilhe a tupla `(x, min(x, minimo_anterior))`.",
+        "Assim, `minimo()` é só olhar o segundo valor do topo, e desempilhar já \"volta\" o mínimo anterior.",
+        "Use uma lista Python como pilha: `append` e `pop` no fim são de tempo constante."
+      ],
+      "solucao": {
+        "python": [
+          "import sys",
+          "",
+          "",
+          "class PilhaMin:",
+          "    def __init__(self):",
+          "        self._itens = []  # pares (valor, mínimo até aqui)",
+          "",
+          "    def empilhar(self, x):",
+          "        m = min(x, self._itens[-1][1]) if self._itens else x",
+          "        self._itens.append((x, m))",
+          "",
+          "    def desempilhar(self):",
+          "        return self._itens.pop()[0] if self._itens else None",
+          "",
+          "    def topo(self):",
+          "        return self._itens[-1][0] if self._itens else None",
+          "",
+          "    def minimo(self):",
+          "        return self._itens[-1][1] if self._itens else None",
+          "",
+          "    def __len__(self):",
+          "        return len(self._itens)",
+          "",
+          "",
+          "def mostrar(v):",
+          "    print(\"VAZIA\" if v is None else v)",
+          "",
+          "",
+          "p = PilhaMin()",
+          "for linha in sys.stdin:",
+          "    partes = linha.split()",
+          "    if not partes or partes[0] == \"FIM\":",
+          "        break",
+          "    op = partes[0]",
+          "    if op == \"push\":",
+          "        p.empilhar(int(partes[1]))",
+          "    elif op == \"pop\":",
+          "        mostrar(p.desempilhar())",
+          "    elif op == \"top\":",
+          "        mostrar(p.topo())",
+          "    elif op == \"min\":",
+          "        mostrar(p.minimo())",
+          "    elif op == \"size\":",
+          "        print(len(p))"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "exercicios": [
+    {
+      "id": "py-cond-01",
+      "titulo": "Par ou ímpar",
+      "dificuldade": "facil",
+      "enunciado": "Leia um inteiro e imprima `PAR` se ele for par ou `IMPAR` se for ímpar.",
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["n = int(input())", ""] },
+      "testes": [
+        { "entrada": "4", "saida": "PAR" },
+        { "entrada": "7", "saida": "IMPAR" },
+        { "entrada": "0", "saida": "PAR", "oculto": true },
+        { "entrada": "-3", "saida": "IMPAR", "oculto": true }
+      ],
+      "dicas": [
+        "Um número é par quando o resto da divisão por 2 é zero.",
+        "`if n % 2 == 0:` … `else:` …"
+      ],
+      "solucao": { "python": ["n = int(input())", "if n % 2 == 0:", "    print(\"PAR\")", "else:", "    print(\"IMPAR\")"] }
+    },
+    {
+      "id": "py-cond-02",
+      "titulo": "Maior de três",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia três inteiros, um por linha, e imprima o maior.",
+        "",
+        "Tente resolver **sem** a função `max`, só com `if`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["a = int(input())", "b = int(input())", "c = int(input())", ""] },
+      "testes": [
+        { "entrada": ["3", "9", "5"], "saida": "9" },
+        { "entrada": ["-1", "-7", "-2"], "saida": "-1" },
+        { "entrada": ["4", "4", "4"], "saida": "4", "oculto": true },
+        { "entrada": ["1", "2", "30"], "saida": "30", "oculto": true }
+      ],
+      "dicas": [
+        "Guarde o maior até agora numa variável: comece com `maior = a`.",
+        "Depois compare com `b` e com `c`, trocando quando achar um maior."
+      ],
+      "solucao": {
+        "python": ["a = int(input())", "b = int(input())", "c = int(input())", "maior = a", "if b > maior:", "    maior = b", "if c > maior:", "    maior = c", "print(maior)"]
+      }
+    },
+    {
+      "id": "py-cond-03",
+      "titulo": "Ano bissexto",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um ano e imprima `SIM` se ele for bissexto ou `NAO` caso contrário.",
+        "",
+        "Regra: é bissexto se for divisível por 4, **exceto** os divisíveis por 100 que não são divisíveis por 400.",
+        "Assim, 2024 e 2000 são bissextos; 1900 e 2023 não."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["ano = int(input())", ""] },
+      "testes": [
+        { "entrada": "2024", "saida": "SIM" },
+        { "entrada": "1900", "saida": "NAO" },
+        { "entrada": "2000", "saida": "SIM", "oculto": true },
+        { "entrada": "2023", "saida": "NAO", "oculto": true },
+        { "entrada": "2100", "saida": "NAO", "oculto": true }
+      ],
+      "dicas": [
+        "Escreva a regra com `and` e `or`. O operador `%` diz se é divisível.",
+        "`(ano % 4 == 0 and ano % 100 != 0) or ano % 400 == 0`"
+      ],
+      "solucao": {
+        "python": ["ano = int(input())", "if (ano % 4 == 0 and ano % 100 != 0) or ano % 400 == 0:", "    print(\"SIM\")", "else:", "    print(\"NAO\")"]
+      }
+    },
+    {
+      "id": "py-cond-04",
+      "titulo": "Classificação do IMC",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia o peso (kg) e a altura (m), números reais na mesma linha, calcule o IMC = peso / altura²",
+        "e imprima o valor com duas casas e a classificação, separados por espaço:",
+        "",
+        "| IMC | Classificação |",
+        "|---|---|",
+        "| menor que 18.5 | `Abaixo` |",
+        "| de 18.5 até menor que 25 | `Normal` |",
+        "| de 25 até menor que 30 | `Sobrepeso` |",
+        "| 30 ou mais | `Obesidade` |",
+        "",
+        "Exemplo: `70 1.75` → `22.86 Normal`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["peso, altura = map(float, input().split())", ""] },
+      "testes": [
+        { "entrada": "70 1.75", "saida": "22.86 Normal" },
+        { "entrada": "50 1.80", "saida": "15.43 Abaixo" },
+        { "entrada": "90 1.70", "saida": "31.14 Obesidade", "oculto": true },
+        { "entrada": "80 1.75", "saida": "26.12 Sobrepeso", "oculto": true },
+        { "entrada": "100 2", "saida": "25.00 Sobrepeso", "oculto": true }
+      ],
+      "dicas": [
+        "`imc = peso / altura ** 2`",
+        "Teste as faixas em ordem com `if/elif`: se já não é `< 18.5`, no `elif` basta testar `< 25`.",
+        "Cuidado com os limites: IMC exatamente 25 é `Sobrepeso`."
+      ],
+      "solucao": {
+        "python": [
+          "peso, altura = map(float, input().split())",
+          "imc = peso / altura ** 2",
+          "if imc < 18.5:",
+          "    classe = \"Abaixo\"",
+          "elif imc < 25:",
+          "    classe = \"Normal\"",
+          "elif imc < 30:",
+          "    classe = \"Sobrepeso\"",
+          "else:",
+          "    classe = \"Obesidade\"",
+          "print(f\"{imc:.2f} {classe}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-cond-05",
+      "titulo": "Tipo de triângulo",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia três inteiros positivos (os lados), na mesma linha. Imprima:",
+        "",
+        "- `INVALIDO` se não formam um triângulo (algum lado é maior ou igual à soma dos outros dois);",
+        "- senão, `EQUILATERO` (três lados iguais), `ISOSCELES` (exatamente dois iguais) ou `ESCALENO` (todos diferentes).",
+        "",
+        "Os lados podem vir em qualquer ordem."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["a, b, c = map(int, input().split())", ""] },
+      "testes": [
+        { "entrada": "3 4 5", "saida": "ESCALENO" },
+        { "entrada": "2 2 2", "saida": "EQUILATERO" },
+        { "entrada": "1 2 3", "saida": "INVALIDO" },
+        { "entrada": "5 5 8", "saida": "ISOSCELES", "oculto": true },
+        { "entrada": "8 5 5", "saida": "ISOSCELES", "oculto": true },
+        { "entrada": "10 1 1", "saida": "INVALIDO", "oculto": true },
+        { "entrada": "1 10 1", "saida": "INVALIDO", "oculto": true }
+      ],
+      "dicas": [
+        "Teste primeiro se é inválido: `a >= b + c or b >= a + c or c >= a + b`.",
+        "Depois: se `a == b == c` é equilátero.",
+        "Se não for equilátero, basta `a == b or b == c or a == c` para ser isósceles."
+      ],
+      "solucao": {
+        "python": [
+          "a, b, c = map(int, input().split())",
+          "if a >= b + c or b >= a + c or c >= a + b:",
+          "    print(\"INVALIDO\")",
+          "elif a == b == c:",
+          "    print(\"EQUILATERO\")",
+          "elif a == b or b == c or a == c:",
+          "    print(\"ISOSCELES\")",
+          "else:",
+          "    print(\"ESCALENO\")"
+        ]
+      }
+    }
+  ]
+}

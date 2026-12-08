@@ -25,6 +25,7 @@ Outros comandos:
 |---|---|
 | `npm test` | testes (Vitest) |
 | `npm run typecheck` | checagem de tipos |
+| `npm run validar-conteudo` | roda as soluções de referência e os blocos da teoria |
 | `npm run build` | build de produção em `dist/` |
 | `npm run preview` | serve o `dist/` (com service worker, para testar offline) |
 
@@ -54,8 +55,177 @@ A página `#/laboratorio` testa e mede os runners. Detalhes e decisões em [`CLA
 
 ## Adicionar conteúdo
 
-O conteúdo (teoria em Markdown estendido e exercícios em JSON validados por schema zod) fica em `content/`
-e chega na Fase 1. Esta seção vai trazer o schema documentado com um exemplo completo.
+Todo o conteúdo fica em `content/`, separado do código: para criar um tópico ou exercício não é preciso
+mexer em `src/`. O formato é validado por um schema zod (`src/conteudo/schema.ts`) e pelo parser da teoria
+(`src/conteudo/teoria.ts`).
+
+```
+content/linguagens/python/
+├── trilha.json                     título, linguagem e a lista (ordenada) de tópicos
+├── 01-sintaxe-e-tipos/
+│   ├── teoria.md                   Markdown estendido com blocos interativos
+│   └── exercicios.json             exercícios corrigidos pela saída
+└── 02-entrada-e-saida/ …
+```
+
+O id da trilha é o nome da pasta que tem o `trilha.json` (`python`); o id do tópico é o nome da pasta
+sem o número (`sintaxe-e-tipos`). As URLs ficam `#/trilha/python/sintaxe-e-tipos/py-sintaxe-01`.
+Uma trilha nova também precisa de uma entrada em `src/trilhas.ts` (título e descrição do cartão da tela inicial).
+
+### `trilha.json`
+
+```json
+{
+  "titulo": "Python",
+  "descricao": "Da sintaxe às classes, com exercícios corrigidos na hora.",
+  "linguagem": "python",
+  "topicos": [
+    { "pasta": "01-sintaxe-e-tipos", "titulo": "Sintaxe e tipos", "resumo": "Variáveis, tipos, operadores e conversões." }
+  ]
+}
+```
+
+`linguagem` é a linguagem padrão dos trechos de código da teoria (`python`, `c`, `cpp` ou `csharp`).
+Toda pasta de tópico precisa estar listada, com `teoria.md` e `exercicios.json`.
+
+### `exercicios.json` (exemplo completo)
+
+Campos com texto de várias linhas (enunciado, código, entrada, saída, dicas) aceitam uma string ou uma
+**lista de linhas**, que é juntada com `\n` — bem mais fácil de ler do que uma string cheia de `\n`.
+
+```json
+{
+  "exercicios": [
+    {
+      "id": "py-sintaxe-02",
+      "titulo": "Quociente e resto",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia dois inteiros positivos `a` e `b` (um por linha) e imprima, em linhas separadas,",
+        "o **quociente inteiro** e o **resto** da divisão de `a` por `b`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["a = int(input())", "b = int(input())", ""] },
+      "testes": [
+        { "entrada": ["17", "5"], "saida": ["3", "2"] },
+        { "entrada": ["3", "10"], "saida": ["0", "3"], "oculto": true }
+      ],
+      "dicas": [
+        "Python tem um operador para divisão inteira e outro para o resto.",
+        "Use `a // b` e `a % b`, cada um num `print`."
+      ],
+      "solucao": { "python": ["a = int(input())", "b = int(input())", "print(a // b)", "print(a % b)"] },
+      "tentativasParaSolucao": 3,
+      "tempoLimiteMs": 5000
+    }
+  ]
+}
+```
+
+| Campo | Obrigatório | Significado |
+|---|---|---|
+| `id` | sim | único em todo o site; letras minúsculas, números e hífens |
+| `titulo`, `enunciado` | sim | o enunciado é Markdown |
+| `dificuldade` | sim | `facil`, `medio` ou `dificil` |
+| `linguagens` | sim | linguagens aceitas; a primeira é a padrão |
+| `codigoInicial` | não | código que já vem no editor, por linguagem |
+| `testes` | sim | `entrada` (stdin, padrão vazio), `saida` (stdout esperado) e `oculto` (padrão `false`); pelo menos um visível |
+| `dicas` | não | mostradas uma por vez, na ordem |
+| `solucao` | sim | solução de referência para cada linguagem de `linguagens` |
+| `tentativasParaSolucao` | não | envios errados até liberar a solução (padrão 3; ela também libera ao acertar) |
+| `tempoLimiteMs` | não | tempo limite por caso de teste (padrão 5000, máximo 30000) |
+
+A saída é comparada sem ligar para espaços no fim das linhas, `\r\n` e quebras de linha no final;
+o resto (maiúsculas, espaços no meio, linhas vazias no meio) precisa bater. Cada tópico precisa de pelo
+menos **4 exercícios** com pelo menos duas dificuldades diferentes.
+
+### `teoria.md`: Markdown estendido
+
+Markdown comum (GitHub Flavored, com tabelas) mais blocos interativos entre `:::tipo` e `:::`.
+Trechos de código sem linguagem usam a `linguagem` da trilha.
+
+````markdown
+:::executar
+Texto opcional antes do código.
+```python
+nome = input()
+print("Olá,", nome)
+```
+```entrada
+Ana
+```
+:::
+
+:::executar erro
+```python
+print(1 / 0)
+```
+:::
+
+:::preveja
+O que este programa imprime?
+```python
+print(7 // 2)
+```
+```saida
+3
+```
+:::
+
+:::quiz
+Qual é o tipo de `10 / 5`?
+- [ ] `int`
+- [x] `float`
+---
+Explicação mostrada depois que o aluno acerta.
+:::
+
+:::lacuna
+```python
+total = 135
+print(total [[//]] 60, total [[%|% ]] 60)
+```
+```saida
+2 15
+```
+:::
+
+:::erro-comum Título da caixa
+Texto em Markdown (pode ter código).
+:::
+
+:::comparacao C
+```c
+int x = 1;
+```
+:::
+
+:::nota Título opcional
+Texto.
+:::
+````
+
+| Bloco | O que faz |
+|---|---|
+| `executar` | código editável e executável; cerca `entrada` opcional (stdin). Com `erro`, o código **deve** falhar (para mostrar uma mensagem de erro) |
+| `preveja` | o aluno escreve a saída antes de ver; cerca `saida` obrigatória |
+| `quiz` | opções `- [ ]` / `- [x]` (várias corretas viram "marque todas") e explicação depois de `---` |
+| `lacuna` | `[[resposta]]` no código vira um campo; alternativas com `\|`; cerca `saida` opcional |
+| `erro-comum`, `nota` | caixas de destaque; o argumento é o título |
+| `comparacao` | caixa "Comparando com X"; o argumento é a linguagem |
+
+### Validação
+
+```bash
+npm test                     # schema e regras entre arquivos (rápido, sem executar nada)
+npm run validar-conteudo     # roda TODAS as soluções e os blocos executar/preveja/lacuna
+npm run validar-conteudo -- 03-condicionais   # só o que tiver esse trecho no caminho ou no id
+```
+
+O validador usa o pacote npm `pyodide` (mesma versão e mesmo *harness* do runner do navegador). Ele falha
+se uma solução não passar em todos os casos, se a saída de um `preveja` ou `lacuna` não bater, ou se um
+`executar` der erro (ou não der, no caso de `executar erro`), e avisa quando o código inicial já passa em
+todos os testes. Roda no CI a cada push.
 
 ## Licenças das bibliotecas
 
@@ -69,4 +239,8 @@ e chega na Fase 1. Esta seção vai trazer o schema documentado com um exemplo c
 | @yowasp/clang (LLVM/Clang/LLD, wasi-libc, libc++) | runner de C/C++ | ISC (empacotamento); Apache-2.0 com exceção LLVM |
 | @bjorn3/browser_wasi_shim | WASI para os programas em C/C++ | MIT ou Apache-2.0 |
 | .NET runtime (WebAssembly) | runner de C# | MIT |
+| CodeMirror 6, Lezer | editor e realce de código | MIT |
+| Dexie | IndexedDB (progresso e submissões) | Apache-2.0 |
+| zod | schema do conteúdo | MIT |
+| marked | Markdown da teoria e dos enunciados | MIT |
 | Roslyn (Microsoft.CodeAnalysis.CSharp) | compilador de C# | MIT |

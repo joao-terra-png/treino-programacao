@@ -4,32 +4,49 @@
 
 ## Fase atual
 
-**Fase 1 em andamento** (branch `fase-1-python`, ainda sem PR) — trilhas, teoria interativa e
-exercícios de Python com correção automática. A sessão parou por limite de uso.
-
-### Feito na Fase 1 (até agora)
-- Schema zod (`src/conteudo/schema.ts`), parser da teoria em Markdown estendido (`teoria.ts`: blocos
-  `executar`, `preveja`, `quiz`, `lacuna`, `erro-comum`, `comparacao`, `nota`), validação entre arquivos
-  (`estrutura.ts`), comparador tolerante (`comparador.ts`) e correção (`correcao.ts`), todos com testes Vitest.
-- Validador `npm run validar-conteudo` (Pyodide 314.0.8 do npm no Node, mesmo harness do worker:
-  `src/runners/python-harness.ts`), já no CI.
-- Editor CodeMirror 6 (`src/editor/Editor.tsx`) com erros sublinhados, Ctrl+Enter / Ctrl+Shift+Enter.
-- Dexie (`src/dados/db.ts`): submissões, progresso, rascunhos, teoria vista, último lugar.
-- Páginas: Início (continuar / revisar), Trilha, Tópico (teoria + exercícios), Exercício (lado a lado no
-  desktop, abas no celular), dicas progressivas e solução liberada após acertar ou N envios.
-- Conteúdo: só o tópico 01 (sintaxe e tipos), com 5 exercícios. Testado no navegador (desktop):
-  teoria roda e sublinha erro; envio errado mostra a diferença por caso.
-
-### Falta na Fase 1
-- Conteúdo dos tópicos 02–13 (≥ 4 exercícios cada). A lista completa de tópicos (títulos e resumos)
-  estava em `trilha.json`; foi reduzida ao tópico 01 para os testes passarem. Restaurar: 02 entrada e
-  saída, 03 condicionais, 04 laços, 05 funções, 06 listas e tuplas, 07 dicionários e conjuntos,
-  08 strings, 09 compreensões, 10 recursão, 11 classes, 12 exceções, 13 biblioteca padrão.
-- Documentar o formato no README (exemplo completo) e `content/LEIAME.md`.
-- Testar no celular (abas) e o fluxo de acerto/solução; build de produção.
-- Atualizar CLAUDE.md (decisões: `.ts` nos imports de `src/conteudo`, fila no `WorkerHost`), PR.
+**Fase 1 concluída** (PR aberto em 2026-12-08). **Próxima: Fase 2** — runner de C# e conteúdo de C#.
 
 ## Fases concluídas
+
+### Fase 1 — Trilhas, teoria interativa e exercícios de Python (2026-12-08)
+
+- **Formato do conteúdo** (`content/`, documentado no README com exemplo completo): `trilha.json` e, por
+  tópico, `teoria.md` (Markdown estendido) e `exercicios.json`. Schema zod em `src/conteudo/schema.ts`;
+  regras entre arquivos (pastas listadas, ≥ 4 exercícios e ≥ 2 dificuldades por tópico, ids únicos) em
+  `estrutura.ts`.
+- **Blocos da teoria**: `executar` (editável, com entrada; `executar erro` para mostrar erros), `preveja`,
+  `quiz` (uma ou várias corretas, com explicação), `lacuna` (`[[resposta|alternativa]]`), `erro-comum`,
+  `comparacao` e `nota`.
+- **Exercícios**: casos visíveis e ocultos; "Rodar testes" (visíveis) e "Enviar" (todos, conta tentativa);
+  comparação tolerante (espaços no fim, `\r\n`, quebras finais) mostrando a primeira linha diferente, com
+  dicas ("só espaços", "maiúsculas", "separador decimal"); dicas progressivas; solução liberada ao acertar
+  ou após N envios, registrando se viu antes de acertar; "rodar com outra entrada"; rascunho salvo sozinho.
+- **Editor CodeMirror 6** (básico): realce de Python, erros sublinhados pelos `diagnostics` dos runners,
+  Ctrl+Enter roda e Ctrl+Shift+Enter envia (também com o foco fora do editor).
+- **Dexie**: submissões (código, tempos, tentativa, dicas, solução), progresso, rascunhos, teoria vista e
+  último lugar. Tela inicial com "Continuar de onde parei" e um "Revisar hoje" simples (tentados e não resolvidos).
+- **Navegação**: Início → trilha (que lista todos os exercícios) → exercício = 2 cliques. Desktop: enunciado
+  e editor lado a lado; celular: abas Enunciado/Código.
+- **Conteúdo de Python**: os 13 tópicos da especificação, 65 exercícios (5 por tópico, de fácil a difícil)
+  e 66 blocos executáveis/verificáveis na teoria.
+- **Validador** `npm run validar-conteudo` (≈ 3 s), no CI: todas as soluções passam em todos os casos;
+  saídas de `preveja`/`lacuna` conferidas; `executar` sem erro (ou com erro, se marcado); avisa se o código
+  inicial já passa. Pegou 4 saídas esperadas erradas enquanto o conteúdo era escrito.
+- Testes Vitest: comparador, correção, schema (inclusive todo o `content/` real), parser da teoria e progresso.
+- Testado no navegador (dev e build de produção): teoria (rodar, erro sublinhado, quiz, lacuna), exercício
+  no desktop e no celular (375 px), envio errado e aceito, dicas, liberação da solução após 3 envios,
+  rascunho restaurado, gravação no IndexedDB, tema claro e escuro.
+- **Decisões técnicas** (ainda não copiadas para o `CLAUDE.md`, cuja edição foi bloqueada nesta sessão):
+  - o validador no Node importa `src/conteudo/*.ts` direto (remoção de tipos nativa), por isso os imports
+    *entre* esses arquivos levam `.ts` (`allowImportingTsExtensions`); Python roda no pacote npm
+    `pyodide@314.0.8` com o mesmo harness do worker (`src/runners/python-harness.ts`);
+  - `corrigir` recebe a função de execução (navegador: runners; validador: Pyodide do Node) e para no
+    primeiro erro de compilação ou tempo esgotado;
+  - `WorkerHost.run` enfileira as execuções (vários blocos da teoria podem pedir ao mesmo tempo);
+  - `marked` sem sanitizar (o conteúdo é nosso e passa por PR); cores do código pelas classes `tok-*`
+    do `classHighlighter`, iguais no editor e no código estático;
+  - a tela inicial usa só `src/conteudo/indice.ts` (sem zod) para manter o pedaço principal leve;
+  - booleanos não viram índice no IndexedDB: o progresso filtra em memória.
 
 ### Fase 0 — Setup, deploy e protótipos dos runners (2026-12-08)
 
@@ -86,4 +103,11 @@ O que cada runner já trata:
 - O tamanho comprimido não é medido pela página (atrás do service worker o navegador só vê o corpo
   descomprimido); os números acima foram medidos direto no CDN e com gzip dos arquivos do .NET.
 - Ícone do PWA só em SVG (falta PNG para iOS).
-- O editor ainda é um `<textarea>`; CodeMirror 6 entra na Fase 1 (básico) e Fase 8 (completo).
+- Editor: CodeMirror básico (Fase 1). Temas, fontes, configurações e autocomplete na Fase 8; realce só de
+  Python por enquanto (os trechos de C/C# das caixas de comparação aparecem sem cores).
+- **Visualização embutida** na teoria (bloco previsto na especificação) fica para a Fase 4, com o motor de visualização.
+- "Revisar hoje" ainda é só "tentados e não resolvidos"; a repetição espaçada vem com as estatísticas (Fase 3).
+- O schema aceita exercícios com várias linguagens, mas a página usa só a primeira; o seletor entra quando
+  houver exercícios multilinguagem (Problemas gerais, Fase 3).
+- O validador só roda Python; C/C++/C# entram junto com o conteúdo delas (para C#: o runner .NET no Node ou `dotnet`).
+- O pedaço do editor tem ≈ 530 kB (175 kB gzip); dá para enxugar carregando só as linguagens usadas.

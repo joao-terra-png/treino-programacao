@@ -3,10 +3,18 @@
   "descricao": "Da sintaxe às classes, com exercícios corrigidos na hora.",
   "linguagem": "python",
   "topicos": [
-    {
-      "pasta": "01-sintaxe-e-tipos",
-      "titulo": "Sintaxe e tipos",
-      "resumo": "Variáveis, int, float, str, bool, operadores e conversões."
-    }
+    { "pasta": "01-sintaxe-e-tipos", "titulo": "Sintaxe e tipos", "resumo": "Variáveis, int, float, str, bool, operadores e conversões." },
+    { "pasta": "02-entrada-e-saida", "titulo": "Entrada e saída", "resumo": "input(), print(), split() e f-strings com casas decimais." },
+    { "pasta": "03-condicionais", "titulo": "Condicionais", "resumo": "if, elif, else, operadores lógicos e comparações encadeadas." },
+    { "pasta": "04-lacos", "titulo": "Laços", "resumo": "while, for com range, break, continue e acumuladores." },
+    { "pasta": "05-funcoes", "titulo": "Funções", "resumo": "def, parâmetros, retorno, valores padrão e escopo." },
+    { "pasta": "06-listas-e-tuplas", "titulo": "Listas e tuplas", "resumo": "Índices, fatias, métodos de lista, tuplas e desempacotamento." },
+    { "pasta": "07-dicionarios-e-conjuntos", "titulo": "Dicionários e conjuntos", "resumo": "Chave → valor, contagem, set e operações de conjuntos." },
+    { "pasta": "08-strings", "titulo": "Strings", "resumo": "Imutabilidade, métodos, fatias, join e formatação." },
+    { "pasta": "09-compreensoes", "titulo": "Compreensões", "resumo": "Compreensões de lista, dicionário e conjunto; expressões geradoras." },
+    { "pasta": "10-recursao", "titulo": "Recursão", "resumo": "Caso base, chamada recursiva, pilha de chamadas e memoização." },
+    { "pasta": "11-classes", "titulo": "Classes", "resumo": "class, __init__, métodos, __str__, herança e @property." },
+    { "pasta": "12-excecoes", "titulo": "Exceções", "resumo": "try/except/else/finally, raise e exceções próprias." },
+    { "pasta": "13-biblioteca-padrao", "titulo": "Módulos úteis da biblioteca padrão", "resumo": "math, collections, itertools, datetime, random e mais." }
   ]
 }

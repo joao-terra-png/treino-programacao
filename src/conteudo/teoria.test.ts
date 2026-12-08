@@ -119,6 +119,12 @@ describe('lacunas', () => {
     expect(lacunaCorreta(lac, 'b + a')).toBe(true);
     expect(lacunaCorreta(lac, 'a+b')).toBe(false);
   });
+  it('colchetes do código junto da lacuna ficam na resposta', () => {
+    expect(dividirLacunas('soma(v[[[1:]]])')).toEqual(['soma(v', { respostas: ['[1:]'] }, ')']);
+    expect(dividirLacunas('[p[[[0]]] for p in s.[[split()]]]')).toEqual([
+      '[p', { respostas: ['[0]'] }, ' for p in s.', { respostas: ['split()'] }, ']',
+    ]);
+  });
   it('preenche com as respostas dadas', () => {
     expect(preencherLacunas(dividirLacunas('[[a]] e [[b]]'), ['1', '2'])).toBe('1 e 2');
   });

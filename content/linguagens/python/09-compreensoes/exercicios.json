@@ -1,0 +1,156 @@
+{
+  "exercicios": [
+    {
+      "id": "py-compr-01",
+      "titulo": "Quadrados dos pares",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma linha de inteiros e imprima, numa linha, o quadrado de cada número **par**, na ordem",
+        "em que aparecem. Se não houver pares, imprima uma linha vazia.",
+        "",
+        "Use uma compreensão de lista."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["v = list(map(int, input().split()))", ""] },
+      "testes": [
+        { "entrada": "1 2 3 4", "saida": "4 16" },
+        { "entrada": "-2 0 5", "saida": "4 0" },
+        { "entrada": "1 3 5", "saida": "", "oculto": true },
+        { "entrada": "10 7 6", "saida": "100 36", "oculto": true }
+      ],
+      "dicas": ["`[x * x for x in v if x % 2 == 0]`", "`print(*lista)` imprime separado por espaço (e uma linha vazia se a lista for vazia)."],
+      "solucao": { "python": ["v = list(map(int, input().split()))", "print(*[x * x for x in v if x % 2 == 0])"] }
+    },
+    {
+      "id": "py-compr-02",
+      "titulo": "Palavras longas",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um inteiro `n` e, na linha seguinte, uma frase. Imprima as palavras com **mais de** `n` letras,",
+        "em maiúsculas, separadas por vírgula e espaço. Se nenhuma servir, imprima `NENHUMA`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["n = int(input())", "palavras = input().split()", ""] },
+      "testes": [
+        { "entrada": ["4", "o rato roeu a roupa do rei de roma"], "saida": "ROUPA" },
+        { "entrada": ["2", "eu gosto de python"], "saida": "GOSTO, PYTHON" },
+        { "entrada": ["10", "nada longo aqui"], "saida": "NENHUMA", "oculto": true },
+        { "entrada": ["0", "a bb"], "saida": "A, BB", "oculto": true }
+      ],
+      "dicas": ["Filtre com `if len(p) > n` e transforme com `p.upper()` na mesma compreensão.", "`\", \".join(lista) or \"NENHUMA\"`"],
+      "solucao": {
+        "python": ["n = int(input())", "longas = [p.upper() for p in input().split() if len(p) > n]", "print(\", \".join(longas) or \"NENHUMA\")"]
+      }
+    },
+    {
+      "id": "py-compr-03",
+      "titulo": "Índice invertido",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia uma frase. Para cada **letra** que aparece nela (ignorando espaços), imprima a letra e as",
+        "posições (a partir de 0, contando os espaços) onde ela aparece, no formato `letra: p1 p2 ...`,",
+        "com as letras em ordem alfabética.",
+        "",
+        "Tente usar uma compreensão de dicionário com uma de lista dentro."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["frase = input()", ""] },
+      "testes": [
+        { "entrada": "banana", "saida": ["a: 1 3 5", "b: 0", "n: 2 4"] },
+        { "entrada": "o ovo", "saida": ["o: 0 2 4", "v: 3"] },
+        { "entrada": "abc cba", "saida": ["a: 0 6", "b: 1 5", "c: 2 4"], "oculto": true }
+      ],
+      "dicas": [
+        "As letras distintas são `set(frase) - {\" \"}`.",
+        "`{c: [i for i, x in enumerate(frase) if x == c] for c in letras}`",
+        "Percorra `sorted(indice)` para imprimir em ordem."
+      ],
+      "solucao": {
+        "python": [
+          "frase = input()",
+          "letras = set(frase) - {\" \"}",
+          "indice = {c: [i for i, x in enumerate(frase) if x == c] for c in letras}",
+          "for c in sorted(indice):",
+          "    print(f\"{c}:\", *indice[c])"
+        ]
+      }
+    },
+    {
+      "id": "py-compr-04",
+      "titulo": "Matriz identidade e tabuada",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `n`. Imprima a matriz identidade `n × n` (1 na diagonal, 0 no resto) e, depois de uma linha",
+        "com `---`, a tabuada `n × n` (o elemento da linha `i` e coluna `j`, começando em 1, é `i * j`).",
+        "",
+        "Gere cada matriz com uma compreensão aninhada."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["n = int(input())", ""] },
+      "testes": [
+        { "entrada": "3", "saida": ["1 0 0", "0 1 0", "0 0 1", "---", "1 2 3", "2 4 6", "3 6 9"] },
+        { "entrada": "1", "saida": ["1", "---", "1"] },
+        { "entrada": "4", "saida": ["1 0 0 0", "0 1 0 0", "0 0 1 0", "0 0 0 1", "---", "1 2 3 4", "2 4 6 8", "3 6 9 12", "4 8 12 16"], "oculto": true }
+      ],
+      "dicas": [
+        "Identidade: `[[1 if i == j else 0 for j in range(n)] for i in range(n)]`.",
+        "Tabuada: `[[i * j for j in range(1, n + 1)] for i in range(1, n + 1)]`."
+      ],
+      "solucao": {
+        "python": [
+          "n = int(input())",
+          "identidade = [[1 if i == j else 0 for j in range(n)] for i in range(n)]",
+          "tabuada = [[i * j for j in range(1, n + 1)] for i in range(1, n + 1)]",
+          "for linha in identidade:",
+          "    print(*linha)",
+          "print(\"---\")",
+          "for linha in tabuada:",
+          "    print(*linha)"
+        ]
+      }
+    },
+    {
+      "id": "py-compr-05",
+      "titulo": "Ternas pitagóricas",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia `n` e imprima todas as ternas `a b c` com `1 ≤ a < b < c ≤ n` e `a² + b² = c²`,",
+        "uma por linha, em ordem crescente de `a` e depois de `b`. Por fim, imprima `Total: k`.",
+        "",
+        "Gere as ternas com **uma** compreensão de lista (três `for` e um `if`). O tempo limite é curto:",
+        "não percorra valores de `c` desnecessários."
+      ],
+      "linguagens": ["python"],
+      "tempoLimiteMs": 3000,
+      "codigoInicial": { "python": ["n = int(input())", ""] },
+      "testes": [
+        { "entrada": "15", "saida": ["3 4 5", "5 12 13", "6 8 10", "9 12 15", "Total: 4"] },
+        { "entrada": "4", "saida": ["Total: 0"] },
+        { "entrada": "30", "saida": ["3 4 5", "5 12 13", "6 8 10", "7 24 25", "8 15 17", "9 12 15", "10 24 26", "12 16 20", "15 20 25", "18 24 30", "20 21 29", "Total: 11"], "oculto": true },
+        { "entrada": "5", "saida": ["3 4 5", "Total: 1"], "oculto": true }
+      ],
+      "dicas": [
+        "A forma é `[(a, b, c) for a in ... for b in ... for c in ... if a*a + b*b == c*c]`.",
+        "Faça `b` começar em `a + 1` e `c` em `b + 1`.",
+        "Mais rápido: em vez de percorrer `c`, calcule `c = isqrt(a*a + b*b)` (de `math`) e confira."
+      ],
+      "solucao": {
+        "python": [
+          "from math import isqrt",
+          "",
+          "n = int(input())",
+          "ternas = [",
+          "    (a, b, c)",
+          "    for a in range(1, n + 1)",
+          "    for b in range(a + 1, n + 1)",
+          "    for c in [isqrt(a * a + b * b)]",
+          "    if c <= n and c * c == a * a + b * b",
+          "]",
+          "for t in ternas:",
+          "    print(*t)",
+          "print(f\"Total: {len(ternas)}\")"
+        ]
+      }
+    }
+  ]
+}

@@ -53,6 +53,7 @@ export default defineConfig({
     }),
   ],
   worker: { format: 'es' },
-  build: { target: 'es2022' },
+  // O pedaço do editor (CodeMirror + Lezer) passa de 500 kB; ele só carrega nas páginas com código.
+  build: { target: 'es2022', chunkSizeWarningLimit: 600 },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });

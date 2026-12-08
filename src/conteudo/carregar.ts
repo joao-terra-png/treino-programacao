@@ -6,22 +6,11 @@ import {
 } from './schema';
 import { lerTeoria, type BlocoTeoria } from './teoria';
 import type { z } from 'zod';
+import { pastaDaTrilha, trilhasJson } from './indice';
 
-const trilhasJson = import.meta.glob<unknown>('/content/**/trilha.json', { import: 'default' });
 const exerciciosJson = import.meta.glob<unknown>('/content/**/exercicios.json', { import: 'default' });
 const teorias = import.meta.glob<string>('/content/**/teoria.md', { query: '?raw', import: 'default' });
 
-/** id da trilha = nome da pasta que tem o trilha.json (ex.: content/linguagens/python -> "python"). */
-const pastaDaTrilha = new Map<string, string>();
-for (const caminho of Object.keys(trilhasJson)) {
-  const pasta = caminho.slice(0, -'/trilha.json'.length);
-  pastaDaTrilha.set(pasta.slice(pasta.lastIndexOf('/') + 1), pasta);
-}
-
-/** Trilhas que já têm conteúdo (sem baixar nada). */
-export function trilhaDisponivel(id: string): boolean {
-  return pastaDaTrilha.has(id);
-}
 
 export interface Topico extends TopicoInfo {
   id: string;

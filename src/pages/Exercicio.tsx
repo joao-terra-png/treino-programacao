@@ -189,10 +189,10 @@ function TelaExercicio({ trilha, topico, exercicios, indice, rascunho }: Props) 
             diagnosticos={resultado?.tipo === 'correcao' ? resultado.r.diagnostics : resultado?.r.diagnostics}
             alturaMin="260px" alturaMax="60vh" />
           <div className="linha" style={{ marginTop: 8 }}>
-            <button className="botao" onClick={() => void corrigirCasos(false)} disabled={!!ocupado} title="Ctrl+Enter">
+            <button className="botao" onClick={() => void corrigirCasos(false)} disabled={!!ocupado} aria-keyshortcuts="Control+Enter">
               {ocupado === 'teste' ? 'Testando…' : 'Rodar testes'}
             </button>
-            <button className="botao primario" onClick={() => void corrigirCasos(true)} disabled={!!ocupado} title="Ctrl+Shift+Enter">
+            <button className="botao primario" onClick={() => void corrigirCasos(true)} disabled={!!ocupado} aria-keyshortcuts="Control+Shift+Enter">
               {ocupado === 'envio' ? 'Enviando…' : 'Enviar'}
             </button>
             <span className="muted so-desktop" style={{ fontSize: 13 }}>

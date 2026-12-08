@@ -1,0 +1,183 @@
+{
+  "exercicios": [
+    {
+      "id": "py-rec-01",
+      "titulo": "Potência recursiva",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Escreva a função **recursiva** `potencia(b, e)` que calcula `b` elevado a `e` (`e ≥ 0`),",
+        "sem usar `**` nem `pow`. Leia `b` e `e` na mesma linha e imprima o resultado."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["def potencia(b, e):", "    pass", "", "", "b, e = map(int, input().split())", "print(potencia(b, e))"] },
+      "testes": [
+        { "entrada": "2 10", "saida": "1024" },
+        { "entrada": "5 0", "saida": "1" },
+        { "entrada": "-3 3", "saida": "-27", "oculto": true },
+        { "entrada": "7 20", "saida": "79792266297612001", "oculto": true }
+      ],
+      "dicas": ["Caso base: `e == 0` devolve 1.", "Passo: `b * potencia(b, e - 1)`."],
+      "solucao": {
+        "python": ["def potencia(b, e):", "    if e == 0:", "        return 1", "    return b * potencia(b, e - 1)", "", "", "b, e = map(int, input().split())", "print(potencia(b, e))"]
+      }
+    },
+    {
+      "id": "py-rec-02",
+      "titulo": "Soma dos dígitos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Escreva uma função recursiva que devolve a soma dos dígitos de um inteiro não negativo.",
+        "Leia o número e imprima a soma."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["def soma_digitos(n):", "    pass", "", "", "print(soma_digitos(int(input())))"] },
+      "testes": [
+        { "entrada": "1234", "saida": "10" },
+        { "entrada": "0", "saida": "0" },
+        { "entrada": "999999999999", "saida": "108", "oculto": true },
+        { "entrada": "7", "saida": "7", "oculto": true }
+      ],
+      "dicas": ["O último dígito é `n % 10`; o resto do número é `n // 10`.", "Caso base: `n < 10` devolve o próprio `n`."],
+      "solucao": {
+        "python": ["def soma_digitos(n):", "    if n < 10:", "        return n", "    return n % 10 + soma_digitos(n // 10)", "", "", "print(soma_digitos(int(input())))"]
+      }
+    },
+    {
+      "id": "py-rec-03",
+      "titulo": "Torre de Hanói",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Mova `n` discos da haste `A` para a haste `C`, usando `B` como auxiliar. Só um disco se move",
+        "por vez e nunca um disco maior fica sobre um menor.",
+        "",
+        "Imprima cada movimento no formato `A -> C` e, no fim, `Movimentos: k`.",
+        "",
+        "Ideia: para mover `n` discos de X para Z, mova `n − 1` de X para Y, mova o maior de X para Z",
+        "e mova os `n − 1` de Y para Z."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["def hanoi(n, origem, destino, auxiliar):", "    pass", "", "", "n = int(input())", ""] },
+      "testes": [
+        { "entrada": "2", "saida": ["A -> B", "A -> C", "B -> C", "Movimentos: 3"] },
+        { "entrada": "1", "saida": ["A -> C", "Movimentos: 1"] },
+        { "entrada": "3", "saida": ["A -> C", "A -> B", "C -> B", "A -> C", "B -> A", "B -> C", "A -> C", "Movimentos: 7"], "oculto": true }
+      ],
+      "dicas": [
+        "Caso base: `n == 0` não faz nada.",
+        "`hanoi(n - 1, origem, auxiliar, destino)`, depois `print(f\"{origem} -> {destino}\")`, depois `hanoi(n - 1, auxiliar, destino, origem)`.",
+        "Para contar, a função pode devolver quantos movimentos fez, ou você usa `2**n - 1`."
+      ],
+      "solucao": {
+        "python": [
+          "def hanoi(n, origem, destino, auxiliar):",
+          "    if n == 0:",
+          "        return 0",
+          "    k = hanoi(n - 1, origem, auxiliar, destino)",
+          "    print(f\"{origem} -> {destino}\")",
+          "    return k + 1 + hanoi(n - 1, auxiliar, destino, origem)",
+          "",
+          "",
+          "n = int(input())",
+          "print(f\"Movimentos: {hanoi(n, 'A', 'C', 'B')}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-rec-04",
+      "titulo": "Permutações",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia uma palavra com letras **distintas** e imprima todas as suas permutações, uma por linha,",
+        "em ordem alfabética, e depois `Total: k`.",
+        "",
+        "Resolva com recursão (sem `itertools`): as permutações de uma palavra são, para cada letra,",
+        "essa letra seguida das permutações das letras restantes."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["def permutacoes(s):", "    pass", "", "", "palavra = input()", ""] },
+      "testes": [
+        { "entrada": "abc", "saida": ["abc", "acb", "bac", "bca", "cab", "cba", "Total: 6"] },
+        { "entrada": "x", "saida": ["x", "Total: 1"] },
+        { "entrada": "ba", "saida": ["ab", "ba", "Total: 2"], "oculto": true },
+        {
+          "entrada": "dcab",
+          "saida": ["abcd", "abdc", "acbd", "acdb", "adbc", "adcb", "bacd", "badc", "bcad", "bcda", "bdac", "bdca", "cabd", "cadb", "cbad", "cbda", "cdab", "cdba", "dabc", "dacb", "dbac", "dbca", "dcab", "dcba", "Total: 24"],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Caso base: uma palavra de uma letra só tem uma permutação: ela mesma.",
+        "Para cada posição `i`: `resto = s[:i] + s[i+1:]` e junte `s[i]` a cada permutação de `resto`.",
+        "Ordene a palavra antes (`\"\".join(sorted(palavra))`) para as permutações saírem em ordem."
+      ],
+      "solucao": {
+        "python": [
+          "def permutacoes(s):",
+          "    if len(s) <= 1:",
+          "        return [s]",
+          "    resultado = []",
+          "    for i in range(len(s)):",
+          "        for p in permutacoes(s[:i] + s[i + 1:]):",
+          "            resultado.append(s[i] + p)",
+          "    return resultado",
+          "",
+          "",
+          "palavra = \"\".join(sorted(input()))",
+          "todas = permutacoes(palavra)",
+          "print(*todas, sep=\"\\n\")",
+          "print(f\"Total: {len(todas)}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-rec-05",
+      "titulo": "Caminhos na grade",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Uma grade tem `l` linhas e `c` colunas; algumas casas são bloqueadas (`#`), as outras livres (`.`).",
+        "Saindo do canto superior esquerdo e andando só para a **direita** ou para **baixo**, de quantas",
+        "maneiras se chega ao canto inferior direito? Se a partida ou a chegada estiver bloqueada, a resposta é 0.",
+        "",
+        "Entrada: `l c` e depois as `l` linhas da grade. A grade pode ter até 60 × 60 casas: sem memoização,",
+        "a recursão não termina a tempo."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["from functools import cache", "", "l, c = map(int, input().split())", "grade = [input() for _ in range(l)]", ""] },
+      "testes": [
+        { "entrada": ["2 2", "..", ".."], "saida": "2" },
+        { "entrada": ["3 3", "...", ".#.", "..."], "saida": "2" },
+        { "entrada": ["3 3", "#..", "...", "..."], "saida": "0", "oculto": true },
+        { "entrada": ["1 5", "....."], "saida": "1", "oculto": true },
+        {
+          "entrada": ["17 17", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", ".................", "................."],
+          "saida": "601080390", "oculto": true
+        }
+      ],
+      "dicas": [
+        "Seja `caminhos(i, j)` o número de maneiras de ir da casa `(i, j)` até a chegada.",
+        "Se `(i, j)` está fora da grade ou bloqueada: 0. Se é a chegada: 1. Senão: `caminhos(i + 1, j) + caminhos(i, j + 1)`.",
+        "Ponha `@cache` em cima do `def` para não recalcular as mesmas casas."
+      ],
+      "solucao": {
+        "python": [
+          "from functools import cache",
+          "",
+          "l, c = map(int, input().split())",
+          "grade = [input() for _ in range(l)]",
+          "",
+          "",
+          "@cache",
+          "def caminhos(i, j):",
+          "    if i >= l or j >= c or grade[i][j] == \"#\":",
+          "        return 0",
+          "    if (i, j) == (l - 1, c - 1):",
+          "        return 1",
+          "    return caminhos(i + 1, j) + caminhos(i, j + 1)",
+          "",
+          "",
+          "print(caminhos(0, 0))"
+        ]
+      }
+    }
+  ]
+}

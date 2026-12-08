@@ -91,16 +91,29 @@ function lerQuiz(linhas: string[], linha: number): BlocoTeoria {
   return { tipo: 'quiz', linha, pergunta: pergunta.join('\n').trim(), opcoes, explicacao };
 }
 
-const MARCA_LACUNA = /\[\[(.+?)\]\]/g;
-
-/** Divide o código nas partes fixas e nas lacunas "[[resposta|alternativa]]". */
+/**
+ * Divide o código nas partes fixas e nas lacunas "[[resposta|alternativa]]".
+ * A lacuna fecha no primeiro "]]" com os colchetes da resposta balanceados, então colchetes do
+ * próprio código funcionam dos dois lados: `v[[[1:]]]` tem a resposta "[1:]" e
+ * `[x for x in s.[[split()]]]` tem "split()" (o último "]" é do código).
+ */
 export function dividirLacunas(codigo: string): (string | Lacuna)[] {
   const partes: (string | Lacuna)[] = [];
   let ultimo = 0;
-  for (const m of codigo.matchAll(MARCA_LACUNA)) {
-    if (m.index > ultimo) partes.push(codigo.slice(ultimo, m.index));
-    partes.push({ respostas: m[1]!.split('|').map((r) => r.trim()).filter(Boolean) });
-    ultimo = m.index + m[0].length;
+  let inicio = codigo.indexOf('[[');
+  while (inicio >= 0) {
+    let fim = -1;
+    let profundidade = 0;
+    for (let j = inicio + 2; j < codigo.length; j++) {
+      if (profundidade === 0 && j > inicio + 2 && codigo.startsWith(']]', j)) { fim = j; break; }
+      if (codigo[j] === '[') profundidade++;
+      else if (codigo[j] === ']') profundidade = Math.max(0, profundidade - 1);
+    }
+    if (fim < 0) break;
+    if (inicio > ultimo) partes.push(codigo.slice(ultimo, inicio));
+    partes.push({ respostas: codigo.slice(inicio + 2, fim).split('|').map((r) => r.trim()).filter(Boolean) });
+    ultimo = fim + 2;
+    inicio = codigo.indexOf('[[', ultimo);
   }
   if (ultimo < codigo.length) partes.push(codigo.slice(ultimo));
   return partes;
