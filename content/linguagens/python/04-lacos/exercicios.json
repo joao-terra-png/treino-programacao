@@ -1,0 +1,169 @@
+{
+  "exercicios": [
+    {
+      "id": "py-lacos-01",
+      "titulo": "Tabuada",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um inteiro `n` e imprima a tabuada de multiplicação de 1 a 10 no formato `n x i = resultado`.",
+        "",
+        "Exemplo para 3: `3 x 1 = 3`, `3 x 2 = 6`, …, `3 x 10 = 30`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["n = int(input())", ""] },
+      "testes": [
+        { "entrada": "3", "saida": ["3 x 1 = 3", "3 x 2 = 6", "3 x 3 = 9", "3 x 4 = 12", "3 x 5 = 15", "3 x 6 = 18", "3 x 7 = 21", "3 x 8 = 24", "3 x 9 = 27", "3 x 10 = 30"] },
+        { "entrada": "0", "saida": ["0 x 1 = 0", "0 x 2 = 0", "0 x 3 = 0", "0 x 4 = 0", "0 x 5 = 0", "0 x 6 = 0", "0 x 7 = 0", "0 x 8 = 0", "0 x 9 = 0", "0 x 10 = 0"], "oculto": true },
+        { "entrada": "-2", "saida": ["-2 x 1 = -2", "-2 x 2 = -4", "-2 x 3 = -6", "-2 x 4 = -8", "-2 x 5 = -10", "-2 x 6 = -12", "-2 x 7 = -14", "-2 x 8 = -16", "-2 x 9 = -18", "-2 x 10 = -20"], "oculto": true }
+      ],
+      "dicas": [
+        "`for i in range(1, 11):` passa por 1, 2, …, 10.",
+        "Dentro do laço: `print(f\"{n} x {i} = {n * i}\")`."
+      ],
+      "solucao": { "python": ["n = int(input())", "for i in range(1, 11):", "    print(f\"{n} x {i} = {n * i}\")"] }
+    },
+    {
+      "id": "py-lacos-02",
+      "titulo": "Soma até zero",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia inteiros, um por linha, até aparecer um `0` (que não entra na conta).",
+        "Imprima a soma e a média dos números lidos com duas casas, separadas por espaço.",
+        "Se o primeiro número já for 0, imprima `0 0.00`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["soma = 0", "quantidade = 0", "x = int(input())", ""] },
+      "testes": [
+        { "entrada": ["4", "6", "5", "0"], "saida": "15 5.00" },
+        { "entrada": ["0"], "saida": "0 0.00" },
+        { "entrada": ["-3", "10", "0"], "saida": "7 3.50", "oculto": true },
+        { "entrada": ["1", "1", "2", "0", "99"], "saida": "4 1.33", "oculto": true }
+      ],
+      "dicas": [
+        "Use `while x != 0:` e leia o próximo número no fim do laço.",
+        "Conte quantos números entraram para poder fazer a média.",
+        "Antes de dividir, teste se `quantidade > 0` (divisão por zero!)."
+      ],
+      "solucao": {
+        "python": [
+          "soma = 0",
+          "quantidade = 0",
+          "x = int(input())",
+          "while x != 0:",
+          "    soma += x",
+          "    quantidade += 1",
+          "    x = int(input())",
+          "media = soma / quantidade if quantidade > 0 else 0",
+          "print(f\"{soma} {media:.2f}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-lacos-03",
+      "titulo": "Número primo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um inteiro `n` (1 ≤ n ≤ 10⁹) e imprima `PRIMO` ou `NAO PRIMO`.",
+        "",
+        "Um número é primo se tem exatamente dois divisores: 1 e ele mesmo. O 1 **não** é primo.",
+        "Atenção: números grandes precisam de um teste eficiente."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["n = int(input())", ""] },
+      "testes": [
+        { "entrada": "7", "saida": "PRIMO" },
+        { "entrada": "12", "saida": "NAO PRIMO" },
+        { "entrada": "1", "saida": "NAO PRIMO", "oculto": true },
+        { "entrada": "2", "saida": "PRIMO", "oculto": true },
+        { "entrada": "49", "saida": "NAO PRIMO", "oculto": true },
+        { "entrada": "999999937", "saida": "PRIMO", "oculto": true },
+        { "entrada": "999999999", "saida": "NAO PRIMO", "oculto": true }
+      ],
+      "dicas": [
+        "Procure um divisor `d` entre 2 e n-1; se achar, não é primo.",
+        "Se `n` tem um divisor maior que √n, ele também tem um menor que √n. Basta testar enquanto `d * d <= n`.",
+        "Trate o caso `n < 2` separadamente."
+      ],
+      "solucao": {
+        "python": [
+          "n = int(input())",
+          "primo = n >= 2",
+          "d = 2",
+          "while d * d <= n:",
+          "    if n % d == 0:",
+          "        primo = False",
+          "        break",
+          "    d += 1",
+          "print(\"PRIMO\" if primo else \"NAO PRIMO\")"
+        ]
+      }
+    },
+    {
+      "id": "py-lacos-04",
+      "titulo": "Sequência de Collatz",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Comece com um inteiro `n ≥ 1`. Enquanto `n` não for 1: se for par, divida por 2; se for ímpar,",
+        "troque por `3n + 1`. Imprima todos os valores da sequência numa linha, separados por espaço,",
+        "e na linha seguinte quantos passos foram dados.",
+        "",
+        "Exemplo para 6: `6 3 10 5 16 8 4 2 1` e `8`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["n = int(input())", ""] },
+      "testes": [
+        { "entrada": "6", "saida": ["6 3 10 5 16 8 4 2 1", "8"] },
+        { "entrada": "1", "saida": ["1", "0"] },
+        { "entrada": "7", "saida": ["7 22 11 34 17 52 26 13 40 20 10 5 16 8 4 2 1", "16"], "oculto": true },
+        { "entrada": "16", "saida": ["16 8 4 2 1", "4"], "oculto": true }
+      ],
+      "dicas": [
+        "Imprima `n` antes do laço com `end=\" \"` e cada novo valor dentro dele.",
+        "Use `//` para dividir por 2 e continuar com um `int`.",
+        "Conte os passos numa variável que aumenta a cada volta do `while`."
+      ],
+      "solucao": {
+        "python": [
+          "n = int(input())",
+          "valores = [n]",
+          "while n != 1:",
+          "    n = n // 2 if n % 2 == 0 else 3 * n + 1",
+          "    valores.append(n)",
+          "print(*valores)",
+          "print(len(valores) - 1)"
+        ]
+      }
+    },
+    {
+      "id": "py-lacos-05",
+      "titulo": "Triângulo de asteriscos",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia `n` e desenhe uma pirâmide centralizada de altura `n` com asteriscos.",
+        "A linha `i` (começando em 1) tem `n - i` espaços e `2i - 1` asteriscos.",
+        "",
+        "Exemplo para 3:",
+        "",
+        "```",
+        "  *",
+        " ***",
+        "*****",
+        "```"
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["n = int(input())", ""] },
+      "testes": [
+        { "entrada": "3", "saida": ["  *", " ***", "*****"] },
+        { "entrada": "1", "saida": ["*"] },
+        { "entrada": "5", "saida": ["    *", "   ***", "  *****", " *******", "*********"], "oculto": true }
+      ],
+      "dicas": [
+        "Em Python, `\" \" * 3` dá três espaços e `\"*\" * 5` dá cinco asteriscos.",
+        "Para cada `i` de 1 até `n`: `print(\" \" * (n - i) + \"*\" * (2 * i - 1))`."
+      ],
+      "solucao": {
+        "python": ["n = int(input())", "for i in range(1, n + 1):", "    print(\" \" * (n - i) + \"*\" * (2 * i - 1))"]
+      }
+    }
+  ]
+}

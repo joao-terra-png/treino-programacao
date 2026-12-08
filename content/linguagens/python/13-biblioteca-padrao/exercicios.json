@@ -1,0 +1,198 @@
+{
+  "exercicios": [
+    {
+      "id": "py-stdlib-01",
+      "titulo": "Hipotenusa e ângulo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia os catetos `a` e `b` de um triângulo retângulo (reais, na mesma linha). Imprima a hipotenusa",
+        "e o ângulo oposto ao cateto `a`, **em graus**, ambos com duas casas.",
+        "",
+        "Use `math.hypot`, `math.atan2` e `math.degrees`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["import math", "", "a, b = map(float, input().split())", ""] },
+      "testes": [
+        { "entrada": "3 4", "saida": ["5.00", "36.87"] },
+        { "entrada": "1 1", "saida": ["1.41", "45.00"] },
+        { "entrada": "5 12", "saida": ["13.00", "22.62"], "oculto": true }
+      ],
+      "dicas": ["`math.hypot(a, b)` é √(a² + b²).", "O ângulo oposto a `a` é `atan2(a, b)`, em radianos; converta com `math.degrees`."],
+      "solucao": {
+        "python": [
+          "import math",
+          "",
+          "a, b = map(float, input().split())",
+          "print(f\"{math.hypot(a, b):.2f}\")",
+          "print(f\"{math.degrees(math.atan2(a, b)):.2f}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-stdlib-02",
+      "titulo": "Palavras mais comuns",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia `k` e, na linha seguinte, um texto em minúsculas. Imprima as `k` palavras mais frequentes,",
+        "uma por linha, no formato `palavra n`. Empates: a palavra que aparece **primeiro** no texto vem antes.",
+        "",
+        "Use `collections.Counter`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["from collections import Counter", "", "k = int(input())", "palavras = input().split()", ""] },
+      "testes": [
+        { "entrada": ["2", "o gato e o rato e o cao"], "saida": ["o 3", "e 2"] },
+        { "entrada": ["3", "a b c"], "saida": ["a 1", "b 1", "c 1"] },
+        { "entrada": ["1", "um dois dois um tres"], "saida": ["um 2"], "oculto": true }
+      ],
+      "dicas": ["`Counter(palavras).most_common(k)` devolve pares `(palavra, n)`.", "O `Counter` mantém a ordem de primeira aparição nos empates."],
+      "solucao": {
+        "python": [
+          "from collections import Counter",
+          "",
+          "k = int(input())",
+          "palavras = input().split()",
+          "for palavra, n in Counter(palavras).most_common(k):",
+          "    print(palavra, n)"
+        ]
+      }
+    },
+    {
+      "id": "py-stdlib-03",
+      "titulo": "Dias até a prova",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia duas datas no formato `dd/mm/aaaa` (hoje e a data da prova), uma por linha. Imprima:",
+        "",
+        "1. quantos dias faltam (negativo se a prova já passou);",
+        "2. o dia da semana da prova, em português: `segunda`, `terca`, `quarta`, `quinta`, `sexta`, `sabado` ou `domingo`;",
+        "3. a data da revisão, **7 dias antes** da prova, no mesmo formato `dd/mm/aaaa`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["from datetime import datetime, timedelta", "", "DIAS = [\"segunda\", \"terca\", \"quarta\", \"quinta\", \"sexta\", \"sabado\", \"domingo\"]", ""] },
+      "testes": [
+        { "entrada": ["08/12/2026", "15/12/2026"], "saida": ["7", "terca", "08/12/2026"] },
+        { "entrada": ["28/02/2028", "01/03/2028"], "saida": ["2", "quarta", "23/02/2028"] },
+        { "entrada": ["10/01/2027", "05/01/2027"], "saida": ["-5", "terca", "29/12/2026"], "oculto": true },
+        { "entrada": ["01/01/2026", "01/01/2027"], "saida": ["365", "sexta", "25/12/2026"], "oculto": true }
+      ],
+      "dicas": [
+        "`datetime.strptime(texto, \"%d/%m/%Y\").date()` lê a data.",
+        "A diferença entre duas datas é um `timedelta`: use `.days`.",
+        "`data.weekday()` vale 0 na segunda; `data.strftime(\"%d/%m/%Y\")` formata."
+      ],
+      "solucao": {
+        "python": [
+          "from datetime import datetime, timedelta",
+          "",
+          "DIAS = [\"segunda\", \"terca\", \"quarta\", \"quinta\", \"sexta\", \"sabado\", \"domingo\"]",
+          "",
+          "",
+          "def ler():",
+          "    return datetime.strptime(input().strip(), \"%d/%m/%Y\").date()",
+          "",
+          "",
+          "hoje = ler()",
+          "prova = ler()",
+          "print((prova - hoje).days)",
+          "print(DIAS[prova.weekday()])",
+          "print((prova - timedelta(days=7)).strftime(\"%d/%m/%Y\"))"
+        ]
+      }
+    },
+    {
+      "id": "py-stdlib-04",
+      "titulo": "Times equilibrados",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia as notas de habilidade de **6** jogadores (inteiros, na mesma linha). Divida-os em dois times",
+        "de 3 de forma que a diferença entre as somas dos times seja a **menor possível**.",
+        "",
+        "Imprima essa menor diferença e, na linha seguinte, as notas do time que contém o **primeiro** jogador,",
+        "em ordem crescente. Se houver mais de uma divisão ótima, use a primeira gerada por",
+        "`itertools.combinations` sobre os índices `0..5` (fixando o jogador 0 no time)."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["from itertools import combinations", "", "notas = list(map(int, input().split()))", ""] },
+      "testes": [
+        { "entrada": "1 2 3 4 5 6", "saida": ["1", "1 3 6"] },
+        { "entrada": "10 10 10 10 10 10", "saida": ["0", "10 10 10"] },
+        { "entrada": "9 1 1 1 1 1", "saida": ["8", "1 1 9"], "oculto": true },
+        { "entrada": "5 8 3 7 6 1", "saida": ["0", "3 5 7"], "oculto": true }
+      ],
+      "dicas": [
+        "Percorra `combinations(range(6), 3)` e só considere as que têm o índice 0.",
+        "A soma do outro time é `sum(notas) - soma_do_time`.",
+        "Troque a melhor resposta só quando a diferença for **estritamente** menor."
+      ],
+      "solucao": {
+        "python": [
+          "from itertools import combinations",
+          "",
+          "notas = list(map(int, input().split()))",
+          "total = sum(notas)",
+          "melhor = None",
+          "for time in combinations(range(6), 3):",
+          "    if 0 not in time:",
+          "        continue",
+          "    soma = sum(notas[i] for i in time)",
+          "    dif = abs(total - 2 * soma)",
+          "    if melhor is None or dif < melhor[0]:",
+          "        melhor = (dif, time)",
+          "print(melhor[0])",
+          "print(*sorted(notas[i] for i in melhor[1]))"
+        ]
+      }
+    },
+    {
+      "id": "py-stdlib-05",
+      "titulo": "Menor caminho no labirinto",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Um labirinto tem `l` linhas e `c` colunas: `#` é parede, `.` é livre, `S` é a saída do jogador e `E` o destino.",
+        "Em cada passo, o jogador anda para cima, baixo, esquerda ou direita. Imprima o **menor número de passos**",
+        "de `S` até `E`, ou `-1` se for impossível.",
+        "",
+        "Use uma busca em largura (BFS) com `collections.deque` como fila. O labirinto pode ter até 200 × 200 casas."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["from collections import deque", "", "l, c = map(int, input().split())", "grade = [input() for _ in range(l)]", ""] },
+      "testes": [
+        { "entrada": ["3 4", "S..#", ".#..", "...E"], "saida": "5" },
+        { "entrada": ["3 3", "S#.", "##.", "..E"], "saida": "-1" },
+        { "entrada": ["1 2", "SE"], "saida": "1", "oculto": true },
+        { "entrada": ["5 5", "S....", "####.", ".....", ".####", "....E"], "saida": "16", "oculto": true }
+      ],
+      "dicas": [
+        "Ache a posição de `S` e de `E` percorrendo a grade.",
+        "A BFS visita as casas em ordem de distância: comece com `fila = deque([(si, sj)])` e `dist = {(si, sj): 0}`.",
+        "Para cada casa tirada com `popleft()`, coloque na fila os vizinhos livres que ainda não estão em `dist`."
+      ],
+      "solucao": {
+        "python": [
+          "from collections import deque",
+          "",
+          "l, c = map(int, input().split())",
+          "grade = [input() for _ in range(l)]",
+          "inicio = fim = None",
+          "for i in range(l):",
+          "    for j in range(c):",
+          "        if grade[i][j] == \"S\":",
+          "            inicio = (i, j)",
+          "        elif grade[i][j] == \"E\":",
+          "            fim = (i, j)",
+          "dist = {inicio: 0}",
+          "fila = deque([inicio])",
+          "while fila:",
+          "    i, j = fila.popleft()",
+          "    for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):",
+          "        ni, nj = i + di, j + dj",
+          "        if 0 <= ni < l and 0 <= nj < c and grade[ni][nj] != \"#\" and (ni, nj) not in dist:",
+          "            dist[(ni, nj)] = dist[(i, j)] + 1",
+          "            fila.append((ni, nj))",
+          "print(dist.get(fim, -1))"
+        ]
+      }
+    }
+  ]
+}

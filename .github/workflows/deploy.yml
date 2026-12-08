@@ -32,6 +32,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Roda todas as soluções de referência e os blocos da teoria (Pyodide no Node).
+      - run: npm run validar-conteudo
+        timeout-minutes: 10
       - run: npm run build:csharp
       - run: npm run build
 

@@ -1,0 +1,229 @@
+{
+  "exercicios": [
+    {
+      "id": "py-func-01",
+      "titulo": "Função dobro",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Complete a função `dobro(x)` para que ela **devolva** o dobro de `x`.",
+        "O resto do programa já lê a entrada e imprime o resultado de `dobro(n) + 1`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": ["def dobro(x):", "    pass  # troque pelo seu código", "", "", "n = int(input())", "print(dobro(n) + 1)"]
+      },
+      "testes": [
+        { "entrada": "5", "saida": "11" },
+        { "entrada": "0", "saida": "1" },
+        { "entrada": "-7", "saida": "-13", "oculto": true }
+      ],
+      "dicas": ["A função precisa de `return`, não de `print`.", "`return 2 * x`"],
+      "solucao": { "python": ["def dobro(x):", "    return 2 * x", "", "", "n = int(input())", "print(dobro(n) + 1)"] }
+    },
+    {
+      "id": "py-func-02",
+      "titulo": "Conversor de temperatura",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Escreva as funções `c_para_f(c)` e `f_para_c(f)`.",
+        "",
+        "A entrada tem uma temperatura e uma unidade, como `100 C` ou `32 F`. Converta para a outra unidade",
+        "e imprima com uma casa decimal e a nova unidade: `212.0 F`.",
+        "",
+        "Fórmulas: F = C × 9/5 + 32 e C = (F − 32) × 5/9."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["def c_para_f(c):", "    pass", "", "", "def f_para_c(f):", "    pass", "", "", "valor, unidade = input().split()", ""] },
+      "testes": [
+        { "entrada": "100 C", "saida": "212.0 F" },
+        { "entrada": "32 F", "saida": "0.0 C" },
+        { "entrada": "-40 C", "saida": "-40.0 F", "oculto": true },
+        { "entrada": "98.6 F", "saida": "37.0 C", "oculto": true },
+        { "entrada": "36.6 C", "saida": "97.9 F", "oculto": true }
+      ],
+      "dicas": [
+        "Converta `valor` para `float` antes de chamar as funções.",
+        "Use `if unidade == \"C\":` para escolher qual função chamar.",
+        "Formate com `f\"{resultado:.1f} F\"`."
+      ],
+      "solucao": {
+        "python": [
+          "def c_para_f(c):",
+          "    return c * 9 / 5 + 32",
+          "",
+          "",
+          "def f_para_c(f):",
+          "    return (f - 32) * 5 / 9",
+          "",
+          "",
+          "valor, unidade = input().split()",
+          "valor = float(valor)",
+          "if unidade == \"C\":",
+          "    print(f\"{c_para_f(valor):.1f} F\")",
+          "else:",
+          "    print(f\"{f_para_c(valor):.1f} C\")"
+        ]
+      }
+    },
+    {
+      "id": "py-func-03",
+      "titulo": "MDC e MMC",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva `mdc(a, b)` usando o **algoritmo de Euclides** e `mmc(a, b)` usando o `mdc`.",
+        "Leia dois inteiros positivos na mesma linha e imprima o MDC e o MMC, separados por espaço.",
+        "",
+        "Euclides: enquanto `b` não for zero, troque `(a, b)` por `(b, a % b)`; no fim, o MDC é `a`.",
+        "Use a relação `mmc(a, b) = a * b // mdc(a, b)`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["def mdc(a, b):", "    pass", "", "", "def mmc(a, b):", "    pass", "", "", "a, b = map(int, input().split())", "print(mdc(a, b), mmc(a, b))"] },
+      "testes": [
+        { "entrada": "12 18", "saida": "6 36" },
+        { "entrada": "7 5", "saida": "1 35" },
+        { "entrada": "100 10", "saida": "10 100", "oculto": true },
+        { "entrada": "1071 462", "saida": "21 23562", "oculto": true },
+        { "entrada": "9 9", "saida": "9 9", "oculto": true }
+      ],
+      "dicas": [
+        "No `while b != 0:` use atribuição simultânea: `a, b = b, a % b`.",
+        "O `mmc` é uma linha só, chamando `mdc`."
+      ],
+      "solucao": {
+        "python": [
+          "def mdc(a, b):",
+          "    while b != 0:",
+          "        a, b = b, a % b",
+          "    return a",
+          "",
+          "",
+          "def mmc(a, b):",
+          "    return a * b // mdc(a, b)",
+          "",
+          "",
+          "a, b = map(int, input().split())",
+          "print(mdc(a, b), mmc(a, b))"
+        ]
+      }
+    },
+    {
+      "id": "py-func-04",
+      "titulo": "Primos num intervalo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva a função `eh_primo(n)` que devolve `True` ou `False`.",
+        "Depois leia `a` e `b` (na mesma linha) e imprima todos os primos de `a` até `b` (inclusive),",
+        "separados por espaço. Se não houver nenhum, imprima `NENHUM`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["def eh_primo(n):", "    pass", "", "", "a, b = map(int, input().split())", ""] },
+      "testes": [
+        { "entrada": "1 20", "saida": "2 3 5 7 11 13 17 19" },
+        { "entrada": "24 28", "saida": "NENHUM" },
+        { "entrada": "2 2", "saida": "2", "oculto": true },
+        { "entrada": "90 110", "saida": "97 101 103 107 109", "oculto": true }
+      ],
+      "dicas": [
+        "Reaproveite a ideia do exercício de primo do tópico de laços, agora dentro de uma função com `return`.",
+        "Guarde os primos achados numa lista e, no fim, imprima com `print(*lista)` ou `\" \".join(...)`."
+      ],
+      "solucao": {
+        "python": [
+          "def eh_primo(n):",
+          "    if n < 2:",
+          "        return False",
+          "    d = 2",
+          "    while d * d <= n:",
+          "        if n % d == 0:",
+          "            return False",
+          "        d += 1",
+          "    return True",
+          "",
+          "",
+          "a, b = map(int, input().split())",
+          "primos = [str(n) for n in range(a, b + 1) if eh_primo(n)]",
+          "print(\" \".join(primos) if primos else \"NENHUM\")"
+        ]
+      }
+    },
+    {
+      "id": "py-func-05",
+      "titulo": "Número por extenso",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Escreva `extenso(n)` que devolve o número `n` (0 a 999) por extenso, em português, sem acentos.",
+        "Leia vários números, um por linha (primeiro a quantidade), e imprima cada um por extenso.",
+        "",
+        "Regras: as partes se ligam com ` e ` (`cento e vinte e tres`); `100` é `cem`; de 10 a 19 há nomes",
+        "próprios (`dez`, `onze`, …, `dezenove`).",
+        "",
+        "Nomes: unidades `zero um dois tres quatro cinco seis sete oito nove`;",
+        "de 10 a 19 `dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove`;",
+        "dezenas `vinte trinta quarenta cinquenta sessenta setenta oitenta noventa`;",
+        "centenas `cento duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": {
+        "python": [
+          "UNIDADES = \"zero um dois tres quatro cinco seis sete oito nove\".split()",
+          "DEZ_A_19 = \"dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove\".split()",
+          "DEZENAS = \"_ _ vinte trinta quarenta cinquenta sessenta setenta oitenta noventa\".split()",
+          "CENTENAS = \"_ cento duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos\".split()",
+          "",
+          "",
+          "def extenso(n):",
+          "    pass",
+          "",
+          "",
+          "for _ in range(int(input())):",
+          "    print(extenso(int(input())))"
+        ]
+      },
+      "testes": [
+        { "entrada": ["4", "0", "15", "42", "123"], "saida": ["zero", "quinze", "quarenta e dois", "cento e vinte e tres"] },
+        { "entrada": ["3", "100", "200", "999"], "saida": ["cem", "duzentos", "novecentos e noventa e nove"] },
+        { "entrada": ["5", "7", "10", "20", "101", "310"], "saida": ["sete", "dez", "vinte", "cento e um", "trezentos e dez"], "oculto": true },
+        { "entrada": ["3", "519", "860", "70"], "saida": ["quinhentos e dezenove", "oitocentos e sessenta", "setenta"], "oculto": true }
+      ],
+      "dicas": [
+        "Separe o problema: uma função auxiliar para 1 a 99 e outra para as centenas.",
+        "Para 1 a 99: se `n < 10`, use `UNIDADES`; se `n < 20`, `DEZ_A_19[n - 10]`; senão a dezena e, se sobrar unidade, ` e ` + unidade.",
+        "Para as centenas: `100` é caso especial; senão `CENTENAS[n // 100]` e, se `n % 100 != 0`, ` e ` + o resto."
+      ],
+      "solucao": {
+        "python": [
+          "UNIDADES = \"zero um dois tres quatro cinco seis sete oito nove\".split()",
+          "DEZ_A_19 = \"dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove\".split()",
+          "DEZENAS = \"_ _ vinte trinta quarenta cinquenta sessenta setenta oitenta noventa\".split()",
+          "CENTENAS = \"_ cento duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos\".split()",
+          "",
+          "",
+          "def ate_99(n):",
+          "    if n < 10:",
+          "        return UNIDADES[n]",
+          "    if n < 20:",
+          "        return DEZ_A_19[n - 10]",
+          "    texto = DEZENAS[n // 10]",
+          "    if n % 10:",
+          "        texto += \" e \" + UNIDADES[n % 10]",
+          "    return texto",
+          "",
+          "",
+          "def extenso(n):",
+          "    if n < 100:",
+          "        return ate_99(n)",
+          "    if n == 100:",
+          "        return \"cem\"",
+          "    texto = CENTENAS[n // 100]",
+          "    if n % 100:",
+          "        texto += \" e \" + ate_99(n % 100)",
+          "    return texto",
+          "",
+          "",
+          "for _ in range(int(input())):",
+          "    print(extenso(int(input())))"
+        ]
+      }
+    }
+  ]
+}

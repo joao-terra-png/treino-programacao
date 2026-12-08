@@ -10,7 +10,8 @@ export class WorkerHost {
   private ready: Promise<LoadInfo> | null = null;
   private nextId = 1;
   private progressListeners = new Set<(p: LoadProgress) => void>();
-  private busy = false;
+  /** Execuções entram numa fila: vários blocos da teoria podem pedir ao mesmo tempo. */
+  private fila: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly create: () => Worker) {}
 
@@ -42,15 +43,13 @@ export class WorkerHost {
     return this.ready;
   }
 
-  async run(lang: Lang, code: string, stdin: string, timeoutMs: number): Promise<RunResult> {
-    if (this.busy) throw new Error('Já existe uma execução em andamento.');
-    this.busy = true;
-    try {
+  run(lang: Lang, code: string, stdin: string, timeoutMs: number): Promise<RunResult> {
+    const r = this.fila.then(async () => {
       await this.load();
-      return await this.exec(lang, code, stdin, timeoutMs);
-    } finally {
-      this.busy = false;
-    }
+      return this.exec(lang, code, stdin, timeoutMs);
+    });
+    this.fila = r.catch(() => {});
+    return r;
   }
 
   private exec(lang: Lang, code: string, stdin: string, timeoutMs: number): Promise<RunResult> {

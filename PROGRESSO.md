@@ -4,10 +4,40 @@
 
 ## Fase atual
 
-**Fase 0 concluída** (PR aberto em 2026-12-08). **Próxima: Fase 1** — trilhas, teoria interativa e
-exercícios de Python com correção automática.
+**Fase 1 concluída** (PR aberto em 2026-12-08). **Próxima: Fase 2** — runner de C# e conteúdo de C#.
 
 ## Fases concluídas
+
+### Fase 1 — Trilhas, teoria interativa e exercícios de Python (2026-12-08)
+
+- **Formato do conteúdo** (`content/`, documentado no README com exemplo completo): `trilha.json` e, por
+  tópico, `teoria.md` (Markdown estendido) e `exercicios.json`. Schema zod em `src/conteudo/schema.ts`;
+  regras entre arquivos (pastas listadas, ≥ 4 exercícios e ≥ 2 dificuldades por tópico, ids únicos) em
+  `estrutura.ts`.
+- **Blocos da teoria**: `executar` (editável, com entrada; `executar erro` para mostrar erros), `preveja`,
+  `quiz` (uma ou várias corretas, com explicação), `lacuna` (`[[resposta|alternativa]]`), `erro-comum`,
+  `comparacao` e `nota`. Errar um `preveja`/`quiz`/`lacuna` só avisa "Ainda não" (sem dizer o que está
+  errado); a resposta aparece ao acertar ou com "Revelar resposta", liberado depois da primeira tentativa.
+- **Exercícios**: casos visíveis e ocultos; "Rodar testes" (visíveis) e "Enviar" (todos, conta tentativa);
+  comparação tolerante (espaços no fim, `\r\n`, quebras finais) mostrando a primeira linha diferente, com
+  dicas ("só espaços", "maiúsculas", "separador decimal"); dicas progressivas; solução liberada ao acertar
+  ou após N envios, registrando se viu antes de acertar; "rodar com outra entrada"; rascunho salvo sozinho.
+- **Editor CodeMirror 6** (básico): realce de Python, erros sublinhados pelos `diagnostics` dos runners,
+  Ctrl+Enter roda e Ctrl+Shift+Enter envia (também com o foco fora do editor).
+- **Dexie**: submissões (código, tempos, tentativa, dicas, solução), progresso, rascunhos, teoria vista e
+  último lugar. Tela inicial com "Continuar de onde parei" e um "Revisar hoje" simples (tentados e não resolvidos).
+- **Navegação**: Início → trilha (que lista todos os exercícios) → exercício = 2 cliques. Desktop: enunciado
+  e editor lado a lado; celular: abas Enunciado/Código.
+- **Conteúdo de Python**: os 13 tópicos da especificação, 65 exercícios (5 por tópico, de fácil a difícil)
+  e 66 blocos executáveis/verificáveis na teoria.
+- **Validador** `npm run validar-conteudo` (≈ 3 s), no CI: todas as soluções passam em todos os casos;
+  saídas de `preveja`/`lacuna` conferidas; `executar` sem erro (ou com erro, se marcado); avisa se o código
+  inicial já passa. Pegou 4 saídas esperadas erradas enquanto o conteúdo era escrito.
+- Testes Vitest: comparador, correção, schema (inclusive todo o `content/` real), parser da teoria e progresso.
+- Testado no navegador (dev e build de produção): teoria (rodar, erro sublinhado, quiz, lacuna), exercício
+  no desktop e no celular (375 px), envio errado e aceito, dicas, liberação da solução após 3 envios,
+  rascunho restaurado, gravação no IndexedDB, tema claro e escuro.
+- Decisões técnicas registradas no `CLAUDE.md` (itens 7 a 13).
 
 ### Fase 0 — Setup, deploy e protótipos dos runners (2026-12-08)
 
@@ -64,4 +94,11 @@ O que cada runner já trata:
 - O tamanho comprimido não é medido pela página (atrás do service worker o navegador só vê o corpo
   descomprimido); os números acima foram medidos direto no CDN e com gzip dos arquivos do .NET.
 - Ícone do PWA só em SVG (falta PNG para iOS).
-- O editor ainda é um `<textarea>`; CodeMirror 6 entra na Fase 1 (básico) e Fase 8 (completo).
+- Editor: CodeMirror básico (Fase 1). Temas, fontes, configurações e autocomplete na Fase 8; realce só de
+  Python por enquanto (os trechos de C/C# das caixas de comparação aparecem sem cores).
+- **Visualização embutida** na teoria (bloco previsto na especificação) fica para a Fase 4, com o motor de visualização.
+- "Revisar hoje" ainda é só "tentados e não resolvidos"; a repetição espaçada vem com as estatísticas (Fase 3).
+- O schema aceita exercícios com várias linguagens, mas a página usa só a primeira; o seletor entra quando
+  houver exercícios multilinguagem (Problemas gerais, Fase 3).
+- O validador só roda Python; C/C++/C# entram junto com o conteúdo delas (para C#: o runner .NET no Node ou `dotnet`).
+- O pedaço do editor tem ≈ 530 kB (175 kB gzip); dá para enxugar carregando só as linguagens usadas.

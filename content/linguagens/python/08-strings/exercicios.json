@@ -1,0 +1,173 @@
+{
+  "exercicios": [
+    {
+      "id": "py-str-01",
+      "titulo": "Contar vogais",
+      "dificuldade": "facil",
+      "enunciado": "Leia uma frase e imprima quantas vogais (`a e i o u`, maiúsculas ou minúsculas, sem acento) ela tem.",
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["frase = input()", ""] },
+      "testes": [
+        { "entrada": "Universidade Federal", "saida": "9" },
+        { "entrada": "xyz", "saida": "0" },
+        { "entrada": "AEIOU aeiou", "saida": "10", "oculto": true },
+        { "entrada": "Python e legal!", "saida": "4", "oculto": true }
+      ],
+      "dicas": ["Converta para minúsculas com `lower()`.", "`if c in \"aeiou\":` testa se o caractere é vogal."],
+      "solucao": { "python": ["frase = input().lower()", "print(sum(1 for c in frase if c in \"aeiou\"))"] }
+    },
+    {
+      "id": "py-str-02",
+      "titulo": "Palíndromo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma frase e imprima `SIM` se ela for um palíndromo ignorando espaços e maiúsculas, ou `NAO`.",
+        "",
+        "Exemplo: `Socorram me subi no onibus em Marrocos` é palíndromo."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["frase = input()", ""] },
+      "testes": [
+        { "entrada": "Socorram me subi no onibus em Marrocos", "saida": "SIM" },
+        { "entrada": "Python", "saida": "NAO" },
+        { "entrada": "Ame a ema", "saida": "SIM", "oculto": true },
+        { "entrada": "a", "saida": "SIM", "oculto": true },
+        { "entrada": "ab ca", "saida": "NAO", "oculto": true }
+      ],
+      "dicas": ["Tire os espaços com `replace(\" \", \"\")` e use `lower()`.", "Compare com a fatia invertida `[::-1]`."],
+      "solucao": { "python": ["s = input().replace(\" \", \"\").lower()", "print(\"SIM\" if s == s[::-1] else \"NAO\")"] }
+    },
+    {
+      "id": "py-str-03",
+      "titulo": "Cifra de César",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um deslocamento `k` (pode ser negativo) e, na linha seguinte, uma mensagem.",
+        "Troque cada **letra** pela letra `k` posições à frente no alfabeto, dando a volta (`z` + 1 = `a`),",
+        "mantendo maiúsculas como maiúsculas. Outros caracteres (espaços, números, pontuação) ficam iguais.",
+        "",
+        "Exemplo: `k = 3`, `Ola, Mundo!` → `Rod, Pxqgr!`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["k = int(input())", "msg = input()", ""] },
+      "testes": [
+        { "entrada": ["3", "Ola, Mundo!"], "saida": "Rod, Pxqgr!" },
+        { "entrada": ["1", "xyz XYZ"], "saida": "yza YZA" },
+        { "entrada": ["-3", "Rod, Pxqgr!"], "saida": "Ola, Mundo!", "oculto": true },
+        { "entrada": ["29", "abc 123"], "saida": "def 123", "oculto": true }
+      ],
+      "dicas": [
+        "Para uma minúscula `c`: `chr((ord(c) - ord(\"a\") + k) % 26 + ord(\"a\"))`. O `%` cuida da volta e dos negativos.",
+        "Faça o mesmo com `\"A\"` para as maiúsculas; use `c.islower()` e `c.isupper()` para decidir.",
+        "Junte os caracteres numa lista e imprima com `\"\".join(...)`."
+      ],
+      "solucao": {
+        "python": [
+          "k = int(input())",
+          "msg = input()",
+          "saida = []",
+          "for c in msg:",
+          "    if c.islower() and c.isascii():",
+          "        c = chr((ord(c) - ord(\"a\") + k) % 26 + ord(\"a\"))",
+          "    elif c.isupper() and c.isascii():",
+          "        c = chr((ord(c) - ord(\"A\") + k) % 26 + ord(\"A\"))",
+          "    saida.append(c)",
+          "print(\"\".join(saida))"
+        ]
+      }
+    },
+    {
+      "id": "py-str-04",
+      "titulo": "Compressão de texto",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Comprima uma sequência de letras trocando cada grupo de letras iguais seguidas pela letra e pela",
+        "quantidade: `aaabccdddd` → `a3b1c2d4`.",
+        "",
+        "Se o texto comprimido não ficar **menor** que o original, imprima o original."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["s = input()", ""] },
+      "testes": [
+        { "entrada": "aaabccdddd", "saida": "a3b1c2d4" },
+        { "entrada": "abc", "saida": "abc" },
+        { "entrada": "zzzzzzzzzzzz", "saida": "z12", "oculto": true },
+        { "entrada": "aabb", "saida": "aabb", "oculto": true },
+        { "entrada": "aaab", "saida": "aaab", "oculto": true }
+      ],
+      "dicas": [
+        "Percorra o texto guardando a letra atual e quantas vezes ela já apareceu seguida.",
+        "Quando a letra mudar, registre o grupo anterior e recomece a contagem. Não esqueça o último grupo!",
+        "Compare `len(comprimido) < len(s)` no fim."
+      ],
+      "solucao": {
+        "python": [
+          "s = input()",
+          "partes = []",
+          "i = 0",
+          "while i < len(s):",
+          "    j = i",
+          "    while j < len(s) and s[j] == s[i]:",
+          "        j += 1",
+          "    partes.append(f\"{s[i]}{j - i}\")",
+          "    i = j",
+          "comprimido = \"\".join(partes)",
+          "print(comprimido if len(comprimido) < len(s) else s)"
+        ]
+      }
+    },
+    {
+      "id": "py-str-05",
+      "titulo": "Validar CPF",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia um CPF no formato `XXX.XXX.XXX-XX` e imprima `VALIDO` ou `INVALIDO`.",
+        "",
+        "Um CPF é válido se o formato estiver certo, os 11 dígitos **não forem todos iguais** e os dois",
+        "dígitos verificadores baterem:",
+        "",
+        "1. Multiplique os 9 primeiros dígitos por 10, 9, …, 2 e some. Calcule `r = soma * 10 % 11`;",
+        "   se `r == 10`, use 0. Esse é o 1º dígito verificador.",
+        "2. Multiplique os 10 primeiros dígitos (incluindo o 1º verificador) por 11, 10, …, 2 e faça a mesma conta.",
+        "   Esse é o 2º dígito verificador."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["cpf = input().strip()", ""] },
+      "testes": [
+        { "entrada": "529.982.247-25", "saida": "VALIDO" },
+        { "entrada": "529.982.247-26", "saida": "INVALIDO" },
+        { "entrada": "111.111.111-11", "saida": "INVALIDO", "oculto": true },
+        { "entrada": "52998224725", "saida": "INVALIDO", "oculto": true },
+        { "entrada": "123.456.789-09", "saida": "VALIDO", "oculto": true },
+        { "entrada": "12a.456.789-09", "saida": "INVALIDO", "oculto": true }
+      ],
+      "dicas": [
+        "Confira o formato: tamanho 14, `.` nas posições 3 e 7, `-` na 11 e dígitos no resto.",
+        "Monte a lista dos 11 dígitos: `d = [int(c) for c in cpf if c.isdigit()]`.",
+        "Escreva uma função `digito(d, n)` que calcula o verificador usando os `n` primeiros dígitos, com pesos de `n + 1` até 2."
+      ],
+      "solucao": {
+        "python": [
+          "def formato_ok(cpf):",
+          "    if len(cpf) != 14 or cpf[3] != \".\" or cpf[7] != \".\" or cpf[11] != \"-\":",
+          "        return False",
+          "    return all(c.isdigit() for i, c in enumerate(cpf) if i not in (3, 7, 11))",
+          "",
+          "",
+          "def digito(d, n):",
+          "    soma = sum(d[i] * (n + 1 - i) for i in range(n))",
+          "    r = soma * 10 % 11",
+          "    return 0 if r == 10 else r",
+          "",
+          "",
+          "cpf = input().strip()",
+          "valido = False",
+          "if formato_ok(cpf):",
+          "    d = [int(c) for c in cpf if c.isdigit()]",
+          "    valido = len(set(d)) > 1 and digito(d, 9) == d[9] and digito(d, 10) == d[10]",
+          "print(\"VALIDO\" if valido else \"INVALIDO\")"
+        ]
+      }
+    }
+  ]
+}

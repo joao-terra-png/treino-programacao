@@ -1,0 +1,165 @@
+{
+  "exercicios": [
+    {
+      "id": "py-es-01",
+      "titulo": "Saudação",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um nome e imprima `Olá, NOME!` (com vírgula, espaço e exclamação).",
+        "",
+        "**Entrada:** uma linha com o nome.  ",
+        "**Saída:** a saudação."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["nome = input()", ""] },
+      "testes": [
+        { "entrada": "Ana", "saida": "Olá, Ana!" },
+        { "entrada": "Carlos Eduardo", "saida": "Olá, Carlos Eduardo!" },
+        { "entrada": "Zé", "saida": "Olá, Zé!", "oculto": true }
+      ],
+      "dicas": [
+        "Cuidado: `print(\"Olá,\", nome, \"!\")` põe um espaço antes da exclamação.",
+        "Use uma f-string: `print(f\"Olá, {nome}!\")`."
+      ],
+      "solucao": { "python": ["nome = input()", "print(f\"Olá, {nome}!\")"] }
+    },
+    {
+      "id": "py-es-02",
+      "titulo": "Soma de três",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia três inteiros **na mesma linha**, separados por espaço, e imprima a soma."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["linha = input()", ""] },
+      "testes": [
+        { "entrada": "1 2 3", "saida": "6" },
+        { "entrada": "10 -4 0", "saida": "6" },
+        { "entrada": "1000000 2000000 3000000", "saida": "6000000", "oculto": true },
+        { "entrada": "-1 -2 -3", "saida": "-6", "oculto": true }
+      ],
+      "dicas": [
+        "`input().split()` devolve uma lista com os três textos.",
+        "`a, b, c = map(int, input().split())` lê e converte os três de uma vez."
+      ],
+      "solucao": { "python": ["a, b, c = map(int, input().split())", "print(a + b + c)"] }
+    },
+    {
+      "id": "py-es-03",
+      "titulo": "Conta do restaurante",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia, na mesma linha, o valor da conta (real) e o número de pessoas (inteiro).",
+        "Acrescente **10%** de serviço, divida igualmente e imprima:",
+        "",
+        "```",
+        "Cada um paga R$ X.XX",
+        "```",
+        "",
+        "com duas casas decimais."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["valor_txt, pessoas_txt = input().split()", ""] },
+      "testes": [
+        { "entrada": "100 4", "saida": "Cada um paga R$ 27.50" },
+        { "entrada": "35.90 2", "saida": "Cada um paga R$ 19.75" },
+        { "entrada": "57.3 3", "saida": "Cada um paga R$ 21.01", "oculto": true },
+        { "entrada": "0.5 1", "saida": "Cada um paga R$ 0.55", "oculto": true },
+        { "entrada": "1234.56 7", "saida": "Cada um paga R$ 194.00", "oculto": true }
+      ],
+      "dicas": [
+        "Converta cada parte: `float(valor_txt)` e `int(pessoas_txt)`.",
+        "Com 10% a mais, o total é `valor * 1.1`.",
+        "Formate com `{:.2f}` dentro de uma f-string."
+      ],
+      "solucao": {
+        "python": [
+          "valor_txt, pessoas_txt = input().split()",
+          "valor = float(valor_txt)",
+          "pessoas = int(pessoas_txt)",
+          "print(f\"Cada um paga R$ {valor * 1.1 / pessoas:.2f}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-es-04",
+      "titulo": "Relógio digital",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia quantos minutos se passaram desde a meia-noite (inteiro ≥ 0, pode passar de um dia)",
+        "e imprima a hora no formato `HH:MM`, sempre com dois dígitos.",
+        "",
+        "Exemplo: `75` → `01:15`; `1440` (um dia inteiro) → `00:00`."
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["minutos = int(input())", ""] },
+      "testes": [
+        { "entrada": "75", "saida": "01:15" },
+        { "entrada": "1440", "saida": "00:00" },
+        { "entrada": "0", "saida": "00:00", "oculto": true },
+        { "entrada": "1439", "saida": "23:59", "oculto": true },
+        { "entrada": "3005", "saida": "02:05", "oculto": true }
+      ],
+      "dicas": [
+        "Um dia tem 1440 minutos: `minutos % 1440` descarta os dias completos.",
+        "Horas = `// 60`; minutos = `% 60`.",
+        "O formato `02d` completa com zero à esquerda: `f\"{h:02d}:{m:02d}\"`."
+      ],
+      "solucao": {
+        "python": [
+          "minutos = int(input()) % 1440",
+          "print(f\"{minutos // 60:02d}:{minutos % 60:02d}\")"
+        ]
+      }
+    },
+    {
+      "id": "py-es-05",
+      "titulo": "Notas do caixa eletrônico",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Um caixa eletrônico tem notas de 100, 50, 20, 10, 5 e 2 reais, e moedas de 1 real.",
+        "Leia um valor inteiro e imprima a quantidade de cada uma para pagar o valor com o",
+        "**menor número de peças**, uma por linha, no formato `NOTA: QUANTIDADE` (da maior para a menor),",
+        "e por fim o total de peças.",
+        "",
+        "Exemplo para 186:",
+        "",
+        "```",
+        "100: 1",
+        "50: 1",
+        "20: 1",
+        "10: 1",
+        "5: 1",
+        "2: 0",
+        "1: 1",
+        "Total de pecas: 6",
+        "```"
+      ],
+      "linguagens": ["python"],
+      "codigoInicial": { "python": ["valor = int(input())", ""] },
+      "testes": [
+        { "entrada": "186", "saida": ["100: 1", "50: 1", "20: 1", "10: 1", "5: 1", "2: 0", "1: 1", "Total de pecas: 6"] },
+        { "entrada": "0", "saida": ["100: 0", "50: 0", "20: 0", "10: 0", "5: 0", "2: 0", "1: 0", "Total de pecas: 0"] },
+        { "entrada": "999", "saida": ["100: 9", "50: 1", "20: 2", "10: 0", "5: 1", "2: 2", "1: 0", "Total de pecas: 15"], "oculto": true },
+        { "entrada": "8", "saida": ["100: 0", "50: 0", "20: 0", "10: 0", "5: 1", "2: 1", "1: 1", "Total de pecas: 3"], "oculto": true }
+      ],
+      "dicas": [
+        "Comece pela maior nota: `n100 = valor // 100` e o que sobra é `valor % 100`.",
+        "Repita o mesmo com o resto para 50, 20, 10, 5, 2 e 1. Vá atualizando a variável do resto.",
+        "Some todas as quantidades para o total. (Depois que aprender laços, refaça com uma lista de notas!)"
+      ],
+      "solucao": {
+        "python": [
+          "valor = int(input())",
+          "total = 0",
+          "for nota in (100, 50, 20, 10, 5, 2, 1):",
+          "    qtd = valor // nota",
+          "    valor %= nota",
+          "    total += qtd",
+          "    print(f\"{nota}: {qtd}\")",
+          "print(f\"Total de pecas: {total}\")"
+        ]
+      }
+    }
+  ]
+}

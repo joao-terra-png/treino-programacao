@@ -1,0 +1,140 @@
+// Banco local (IndexedDB via Dexie): submissões, progresso, rascunhos e onde o aluno parou.
+import Dexie, { liveQuery, type Table } from 'dexie';
+import { useEffect, useState } from 'react';
+import type { ResultadoCorrecao } from '../conteudo/correcao';
+import type { Lang } from '../runners/types';
+import {
+  comDicas, comSolucaoVista, comSubmissao, progressoVazio,
+  type Local, type ProgressoExercicio, type Submissao,
+} from './progresso';
+
+export interface Rascunho {
+  /** `${exercicioId}:${linguagem}` */
+  chave: string;
+  codigo: string;
+  atualizadoEm: number;
+}
+
+export interface TeoriaVista {
+  /** `${trilha}/${topico}` */
+  chave: string;
+  trilha: string;
+  topico: string;
+  vistaEm: number;
+}
+
+/** Último lugar visitado, para o "Continuar de onde parei". */
+export interface UltimoLugar {
+  rota: string;
+  titulo: string;
+  contexto: string;
+  em: number;
+}
+
+class BancoTreino extends Dexie {
+  submissoes!: Table<Submissao, number>;
+  progresso!: Table<ProgressoExercicio, string>;
+  rascunhos!: Table<Rascunho, string>;
+  teoria!: Table<TeoriaVista, string>;
+  estado!: Table<{ chave: string; valor: unknown }, string>;
+
+  constructor() {
+    super('treino-programacao');
+    this.version(1).stores({
+      submissoes: '++id, exercicioId, trilha, [trilha+topico], veredito, criadoEm',
+      progresso: 'exercicioId, trilha, [trilha+topico], atualizadoEm',
+      rascunhos: 'chave',
+      teoria: 'chave, trilha',
+      estado: 'chave',
+    });
+  }
+}
+
+export const db = new BancoTreino();
+
+async function lerProgresso(local: Local): Promise<ProgressoExercicio> {
+  return (await db.progresso.get(local.exercicioId)) ?? progressoVazio(local, Date.now());
+}
+
+export async function registrarSubmissao(
+  local: Local,
+  dados: { linguagem: Lang; codigo: string; resultado: ResultadoCorrecao; tempoGastoMs: number },
+): Promise<ProgressoExercicio> {
+  return db.transaction('rw', db.progresso, db.submissoes, async () => {
+    const agora = Date.now();
+    const anterior = await lerProgresso(local);
+    const { resultado } = dados;
+    const sub: Submissao = {
+      ...local,
+      linguagem: dados.linguagem,
+      veredito: resultado.veredito,
+      casosAprovados: resultado.casos.filter((c) => c.veredito === 'aceito').length,
+      casosTotal: resultado.casos.length + resultado.naoExecutados,
+      timeMs: resultado.timeMs,
+      tempoGastoMs: Math.round(dados.tempoGastoMs),
+      tentativa: anterior.tentativas + 1,
+      dicasVistas: anterior.dicasVistas,
+      viuSolucao: anterior.viuSolucao,
+      codigo: dados.codigo,
+      criadoEm: agora,
+    };
+    await db.submissoes.add(sub);
+    const novo = comSubmissao(anterior, resultado.veredito, agora);
+    await db.progresso.put(novo);
+    return novo;
+  });
+}
+
+export async function registrarDicas(local: Local, vistas: number): Promise<void> {
+  await db.transaction('rw', db.progresso, async () => {
+    const p = await lerProgresso(local);
+    const novo = comDicas(p, vistas, Date.now());
+    if (novo !== p) await db.progresso.put(novo);
+  });
+}
+
+export async function registrarSolucaoVista(local: Local): Promise<void> {
+  await db.transaction('rw', db.progresso, async () => {
+    const p = await lerProgresso(local);
+    const novo = comSolucaoVista(p, Date.now());
+    if (novo !== p) await db.progresso.put(novo);
+  });
+}
+
+export async function salvarRascunho(exercicioId: string, linguagem: Lang, codigo: string): Promise<void> {
+  await db.rascunhos.put({ chave: `${exercicioId}:${linguagem}`, codigo, atualizadoEm: Date.now() });
+}
+
+export async function lerRascunho(exercicioId: string, linguagem: Lang): Promise<string | undefined> {
+  return (await db.rascunhos.get(`${exercicioId}:${linguagem}`))?.codigo;
+}
+
+export async function apagarRascunho(exercicioId: string, linguagem: Lang): Promise<void> {
+  await db.rascunhos.delete(`${exercicioId}:${linguagem}`);
+}
+
+export async function registrarTeoriaVista(trilha: string, topico: string): Promise<void> {
+  await db.teoria.put({ chave: `${trilha}/${topico}`, trilha, topico, vistaEm: Date.now() });
+}
+
+export async function registrarLugar(lugar: Omit<UltimoLugar, 'em'>): Promise<void> {
+  await db.estado.put({ chave: 'ultimoLugar', valor: { ...lugar, em: Date.now() } satisfies UltimoLugar });
+}
+
+export async function lerUltimoLugar(): Promise<UltimoLugar | undefined> {
+  return (await db.estado.get('ultimoLugar'))?.valor as UltimoLugar | undefined;
+}
+
+/**
+ * Consulta reativa: refaz quando os dados mudam (liveQuery do Dexie).
+ * Devolve undefined enquanto carrega.
+ */
+export function useConsulta<T>(consulta: () => Promise<T>, deps: unknown[]): T | undefined {
+  const [valor, setValor] = useState<T>();
+  useEffect(() => {
+    const sub = liveQuery(consulta).subscribe({ next: setValor, error: (e: unknown) => console.error(e) });
+    return () => sub.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return valor;
+}

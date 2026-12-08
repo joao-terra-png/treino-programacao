@@ -1,0 +1,219 @@
+// Leitura da teoria em "Markdown estendido" (formato documentado no README).
+// Blocos interativos são cercas ":::tipo argumentos" ... ":::" no meio do Markdown comum.
+// Este arquivo não depende do navegador: o validador do CI usa o mesmo parser.
+import { LINGUAGENS, type Linguagem } from './schema.ts';
+
+export type VarianteCaixa = 'erro-comum' | 'comparacao' | 'nota';
+
+export interface Lacuna {
+  /** Respostas aceitas (a primeira é a "oficial", usada pelo validador). */
+  respostas: string[];
+}
+
+export type BlocoTeoria =
+  | { tipo: 'markdown'; texto: string }
+  | { tipo: 'executar'; linha: number; texto: string; linguagem: Linguagem; codigo: string; entrada: string; esperaErro: boolean }
+  | { tipo: 'preveja'; linha: number; texto: string; linguagem: Linguagem; codigo: string; entrada: string; saida: string }
+  | { tipo: 'quiz'; linha: number; pergunta: string; opcoes: { texto: string; correta: boolean }[]; explicacao: string }
+  | { tipo: 'lacuna'; linha: number; texto: string; linguagem: Linguagem; partes: (string | Lacuna)[]; entrada: string; saida?: string }
+  | { tipo: 'caixa'; linha: number; variante: VarianteCaixa; titulo: string; texto: string };
+
+export class ErroTeoria extends Error {
+  readonly linha: number;
+  constructor(linha: number, mensagem: string) {
+    super(`linha ${linha}: ${mensagem}`);
+    this.linha = linha;
+  }
+}
+
+const TIPOS = ['executar', 'preveja', 'quiz', 'lacuna', 'erro-comum', 'comparacao', 'nota'] as const;
+type TipoBloco = (typeof TIPOS)[number];
+
+const CERCA = /^(`{3,})\s*([\w#+-]*)\s*$/;
+
+interface Cerca { info: string; conteudo: string; linha: number }
+
+/** Separa as cercas de código (```info) do texto em volta. */
+function separarCercas(linhas: string[], linhaInicial: number): { texto: string; cercas: Cerca[] } {
+  const texto: string[] = [];
+  const cercas: Cerca[] = [];
+  for (let i = 0; i < linhas.length; i++) {
+    const m = CERCA.exec(linhas[i]!);
+    if (!m) { texto.push(linhas[i]!); continue; }
+    const fecho = m[1]!;
+    const corpo: string[] = [];
+    let j = i + 1;
+    while (j < linhas.length && linhas[j]!.trim() !== fecho) corpo.push(linhas[j++]!);
+    if (j >= linhas.length) throw new ErroTeoria(linhaInicial + i, 'bloco de código sem o ``` de fechamento');
+    cercas.push({ info: m[2]!, conteudo: corpo.join('\n'), linha: linhaInicial + i });
+    i = j;
+  }
+  return { texto: texto.join('\n').trim(), cercas };
+}
+
+/** Cerca com o código (info vazia ou nome de linguagem) + cercas "entrada"/"saida". */
+function lerCodigo(cercas: Cerca[], padrao: Linguagem, linha: number, tipo: string) {
+  let codigo: Cerca | undefined;
+  let entrada = '';
+  let saida: string | undefined;
+  for (const c of cercas) {
+    if (c.info === 'entrada') entrada = c.conteudo;
+    else if (c.info === 'saida') saida = c.conteudo;
+    else if (c.info === '' || (LINGUAGENS as readonly string[]).includes(c.info)) {
+      if (codigo) throw new ErroTeoria(c.linha, `o bloco "${tipo}" tem mais de um trecho de código`);
+      codigo = c;
+    } else {
+      throw new ErroTeoria(c.linha, `cerca "${c.info}" desconhecida (use uma linguagem, "entrada" ou "saida")`);
+    }
+  }
+  if (!codigo) throw new ErroTeoria(linha, `o bloco "${tipo}" precisa de um trecho de código`);
+  const linguagem = (codigo.info || padrao) as Linguagem;
+  return { codigo: codigo.conteudo, linguagem, entrada, saida };
+}
+
+const OPCAO = /^[-*]\s+\[( |x|X)\]\s+(.+)$/;
+
+function lerQuiz(linhas: string[], linha: number): BlocoTeoria {
+  const sep = linhas.findIndex((l) => l.trim() === '---');
+  const corpo = sep >= 0 ? linhas.slice(0, sep) : linhas;
+  const explicacao = sep >= 0 ? linhas.slice(sep + 1).join('\n').trim() : '';
+  const pergunta: string[] = [];
+  const opcoes: { texto: string; correta: boolean }[] = [];
+  for (const l of corpo) {
+    const m = OPCAO.exec(l.trim());
+    if (m) opcoes.push({ texto: m[2]!.trim(), correta: m[1] !== ' ' });
+    else if (opcoes.length === 0) pergunta.push(l);
+    else if (l.trim()) throw new ErroTeoria(linha, `texto depois das opções do quiz: "${l.trim()}" (a explicação vem depois de uma linha "---")`);
+  }
+  if (opcoes.length < 2) throw new ErroTeoria(linha, 'o quiz precisa de pelo menos 2 opções ("- [ ] ..." e "- [x] ...")');
+  if (!opcoes.some((o) => o.correta)) throw new ErroTeoria(linha, 'o quiz precisa de pelo menos uma opção correta ("- [x] ...")');
+  if (!explicacao) throw new ErroTeoria(linha, 'o quiz precisa de uma explicação depois de uma linha "---"');
+  return { tipo: 'quiz', linha, pergunta: pergunta.join('\n').trim(), opcoes, explicacao };
+}
+
+/**
+ * Divide o código nas partes fixas e nas lacunas "[[resposta|alternativa]]".
+ * A lacuna fecha no primeiro "]]" com os colchetes da resposta balanceados, então colchetes do
+ * próprio código funcionam dos dois lados: `v[[[1:]]]` tem a resposta "[1:]" e
+ * `[x for x in s.[[split()]]]` tem "split()" (o último "]" é do código).
+ */
+export function dividirLacunas(codigo: string): (string | Lacuna)[] {
+  const partes: (string | Lacuna)[] = [];
+  let ultimo = 0;
+  let inicio = codigo.indexOf('[[');
+  while (inicio >= 0) {
+    let fim = -1;
+    let profundidade = 0;
+    for (let j = inicio + 2; j < codigo.length; j++) {
+      if (profundidade === 0 && j > inicio + 2 && codigo.startsWith(']]', j)) { fim = j; break; }
+      if (codigo[j] === '[') profundidade++;
+      else if (codigo[j] === ']') profundidade = Math.max(0, profundidade - 1);
+    }
+    if (fim < 0) break;
+    if (inicio > ultimo) partes.push(codigo.slice(ultimo, inicio));
+    partes.push({ respostas: codigo.slice(inicio + 2, fim).split('|').map((r) => r.trim()).filter(Boolean) });
+    ultimo = fim + 2;
+    inicio = codigo.indexOf('[[', ultimo);
+  }
+  if (ultimo < codigo.length) partes.push(codigo.slice(ultimo));
+  return partes;
+}
+
+/** Monta o código com as respostas oficiais (ou as dadas) no lugar das lacunas. */
+export function preencherLacunas(partes: (string | Lacuna)[], respostas?: string[]): string {
+  let k = 0;
+  return partes.map((p) => (typeof p === 'string' ? p : (respostas?.[k++] ?? p.respostas[0]!))).join('');
+}
+
+/** Compara a resposta de uma lacuna ignorando espaços nas pontas e espaços repetidos. */
+export function lacunaCorreta(lacuna: Lacuna, resposta: string): boolean {
+  const norm = (s: string) => s.trim().replace(/\s+/g, ' ');
+  return lacuna.respostas.some((r) => norm(r) === norm(resposta));
+}
+
+function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number, padrao: Linguagem): BlocoTeoria {
+  switch (tipo) {
+    case 'quiz':
+      return lerQuiz(linhas, linha);
+    case 'erro-comum':
+    case 'comparacao':
+    case 'nota': {
+      const texto = linhas.join('\n').trim();
+      if (!texto) throw new ErroTeoria(linha, `o bloco "${tipo}" está vazio`);
+      if (tipo === 'comparacao' && !args) throw new ErroTeoria(linha, 'diga a linguagem: ":::comparacao C"');
+      const titulo = tipo === 'comparacao' ? `Comparando com ${args}` : args || (tipo === 'erro-comum' ? 'Erro comum' : 'Nota');
+      return { tipo: 'caixa', linha, variante: tipo, titulo, texto };
+    }
+    default: {
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      const c = lerCodigo(cercas, padrao, linha, tipo);
+      if (tipo === 'executar') {
+        if (args && args !== 'erro') throw new ErroTeoria(linha, `argumento "${args}" desconhecido (só "erro")`);
+        if (c.saida !== undefined) throw new ErroTeoria(linha, 'o bloco "executar" não tem "saida" (use "preveja")');
+        return { tipo, linha, texto, linguagem: c.linguagem, codigo: c.codigo, entrada: c.entrada, esperaErro: args === 'erro' };
+      }
+      if (tipo === 'preveja') {
+        if (c.saida === undefined) throw new ErroTeoria(linha, 'o bloco "preveja" precisa de uma cerca ```saida');
+        return { tipo, linha, texto, linguagem: c.linguagem, codigo: c.codigo, entrada: c.entrada, saida: c.saida };
+      }
+      const partes = dividirLacunas(c.codigo);
+      if (!partes.some((p) => typeof p !== 'string')) throw new ErroTeoria(linha, 'o bloco "lacuna" precisa de pelo menos uma [[resposta]] no código');
+      return { tipo: 'lacuna', linha, texto, linguagem: c.linguagem, partes, entrada: c.entrada, ...(c.saida !== undefined ? { saida: c.saida } : {}) };
+    }
+  }
+}
+
+/**
+ * Lê a teoria. Lança ErroTeoria (com a linha) se algum bloco estiver malformado.
+ * @param padrao linguagem dos trechos de código sem linguagem explícita.
+ */
+export function lerTeoria(md: string, padrao: Linguagem): BlocoTeoria[] {
+  const linhas = md.replace(/\r\n?/g, '\n').split('\n');
+  const blocos: BlocoTeoria[] = [];
+  let markdown: string[] = [];
+  let dentroDeCerca: string | null = null;
+  const soltarMarkdown = () => {
+    const texto = markdown.join('\n').trim();
+    if (texto) blocos.push({ tipo: 'markdown', texto });
+    markdown = [];
+  };
+
+  for (let i = 0; i < linhas.length; i++) {
+    const l = linhas[i]!;
+    // ":::" dentro de um bloco de código comum não abre bloco interativo.
+    if (dentroDeCerca) {
+      if (l.trim() === dentroDeCerca) dentroDeCerca = null;
+      markdown.push(l);
+      continue;
+    }
+    const cerca = CERCA.exec(l);
+    if (cerca) { dentroDeCerca = cerca[1]!; markdown.push(l); continue; }
+
+    const abre = /^:::([\w-]+)\s*(.*)$/.exec(l.trim());
+    if (!abre) {
+      if (l.trim() === ':::') throw new ErroTeoria(i + 1, '":::" de fechamento sem bloco aberto');
+      markdown.push(l);
+      continue;
+    }
+    const tipo = abre[1]!;
+    if (!(TIPOS as readonly string[]).includes(tipo)) throw new ErroTeoria(i + 1, `bloco ":::${tipo}" desconhecido (tipos: ${TIPOS.join(', ')})`);
+    soltarMarkdown();
+    // Procura o ":::" de fechamento, pulando os ":::" que estiverem dentro de cercas de código.
+    const corpo: string[] = [];
+    let j = i + 1;
+    let cercaInterna: string | null = null;
+    for (; j < linhas.length; j++) {
+      const lj = linhas[j]!;
+      if (cercaInterna) { if (lj.trim() === cercaInterna) cercaInterna = null; }
+      else if (lj.trim() === ':::') break;
+      else { const c = CERCA.exec(lj); if (c) cercaInterna = c[1]!; }
+      corpo.push(lj);
+    }
+    if (j >= linhas.length) throw new ErroTeoria(i + 1, `bloco ":::${tipo}" sem o ":::" de fechamento`);
+    blocos.push(lerBloco(tipo as TipoBloco, abre[2]!.trim(), corpo, i + 1, padrao));
+    i = j;
+  }
+  if (dentroDeCerca) throw new ErroTeoria(linhas.length, 'bloco de código sem o ``` de fechamento');
+  soltarMarkdown();
+  return blocos;
+}
