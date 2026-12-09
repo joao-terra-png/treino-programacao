@@ -7,6 +7,9 @@ import sys, io, json, traceback, linecache
 
 def __treino_run(src, stdin_text):
     sys.stdin = io.StringIO(stdin_text)
+    # O interpretador é reaproveitado: um sys.setrecursionlimit alto de uma execução anterior faria a próxima
+    # recursão infinita estourar a pilha do JavaScript (erro fatal do Pyodide) em vez de dar RecursionError.
+    sys.setrecursionlimit(1000)
     # Registra o código para o traceback mostrar as linhas de main.py.
     linecache.cache["main.py"] = (len(src), None, src.splitlines(True), "main.py")
     result = {"status": "ok"}

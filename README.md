@@ -93,14 +93,25 @@ explicação + variáveis + contadores). O player tem tocar/pausar, passo a fren
 barra de posição; o código aparece em pseudocódigo, C, Python e C# com a linha atual marcada. A entrada pode ser
 digitada ou gerada (aleatória, ordenada, invertida, quase ordenada). Galeria em `#/visualizacoes`.
 
-Renderizadores genéricos prontos: **vetor** (barras ou caixas, com ponteiros), **pilha**, **fila** e **tabela**.
-Memória, lista ligada, árvore, grafo, tabela de PD e árvore de recursão chegam nas Fases 5–6; diagramas de tempo e
-formas de onda, com os simuladores.
+Renderizadores genéricos prontos: **vetor** (barras ou caixas, com ponteiros), **pilha**, **fila**, **tabela**,
+**memória** (pilha de quadros, heap e dados globais com setas de ponteiros, inclusive penduradas depois do `free`),
+**lista ligada** (simples, dupla, circular, com sentinela) e **gráfico** (linhas/barras, escala log, legenda e dica ao
+passar o mouse). Árvore, grafo e tabela de PD chegam na Fase 6; diagramas de tempo e formas de onda, com os
+simuladores.
+
+Os programas de memória em C usam a máquina de `src/visualizacao/memoria.ts` (`quadro`, `variavel`, `vetor`,
+`struct`, `malloc`, `free`, `apontar`, `foto`…), que calcula endereços e setas; o gerador só descreve o programa.
+A galeria agrupa as visualizações por `grupo` e tem a **corrida de ordenação** (dois algoritmos lado a lado, mesma
+entrada e mesmo relógio).
+
+Um passo pode ter um `marco` (`"passada 2"`, `"partição 1"`, `"operação 3"`…): é por ele que os exercícios de estado
+perguntam "como fica depois de…?". Os marcos de uma execução não se repetem (há teste).
 
 ### Adicionar uma visualização
 
 1. Crie `src/visualizacao/algoritmos/<id>.ts` exportando um objeto `Visualizacao` (`tipos.ts`): `id`, `titulo`,
-   `resumo`, `entrada` (`vetor`, `texto` ou `numeros`), `codigos` nas quatro linguagens e o gerador `passos`.
+   `resumo`, `grupo`, `entrada` (`vetor` — com `extra` e `escolha` opcionais —, `texto`, `numeros` ou `nenhuma`),
+   `codigos` (as quatro linguagens, ou só C nas de memória) e o gerador `passos`.
 2. Em cada código, marque as linhas com rótulos `⟦nome⟧` no fim (vários: `⟦a,b⟧`); o passo diz `linha: 'nome'` e o
    player acende essa linha na linguagem escolhida. Os rótulos saem do texto mostrado.
 3. Registre em `src/visualizacao/registro.ts`. O teste `algoritmos.test.ts` confere que todo rótulo usado existe nas
@@ -238,6 +249,25 @@ uma tabela e a resposta é **calculada** (pelo interpretador ou pela expressão)
 - Cada "Enviar" vira uma submissão (linguagem `pseudocodigo`, com a tabela como texto); as células erradas são
   marcadas sem mostrar o valor certo, que libera como a solução (ao acertar ou depois de `tentativasParaSolucao`).
 
+### Exercícios "qual o estado depois do passo X?"
+
+Com `"correcao": "estado"` o aluno vê o código e o estado inicial de uma visualização e escreve o vetor, a lista
+(do início ao fim), a pilha (da base ao topo) ou a fila depois de cada **marco** pedido — ou o valor de uma variável
+(`campo`). A resposta sai do próprio gerador; não há `testes` nem `solucao`.
+
+```json
+{ "id": "aed-ord-e1", "titulo": "Bubble sort: passada a passada", "dificuldade": "facil", "enunciado": "…",
+  "linguagens": ["c"], "correcao": "estado", "visualizacao": "bubble-sort", "entrada": "6 3 8 1 5",
+  "perguntas": [{ "marco": "passada 1" }, { "marco": "passada 2" },
+                { "marco": "iteração 1", "campo": "meio", "texto": "Valor de meio na 1ª iteração" }] }
+```
+
+- `entrada` usa o formato da cerca ```` ```entrada ```` do bloco `visualizar`; `desenho` escolhe qual desenho do passo
+  (padrão: o primeiro vetor, lista, pilha ou fila).
+- A comparação aceita espaços, vírgulas, `;` e setas como separadores. O código mostrado é o da primeira linguagem de
+  `linguagens` que a visualização tem.
+- O validador confere que a visualização existe, que a entrada é válida e que cada marco acontece com ela.
+
 ### `teoria.md`: Markdown estendido
 
 Markdown comum (GitHub Flavored, com tabelas) mais blocos interativos entre `:::tipo` e `:::`.
@@ -333,6 +363,22 @@ algoritmo "x"
 p e (q ou nao r)
 ```
 :::
+
+:::complexidade n nlogn n2 2n
+(gráfico das funções de crescimento; sem argumentos: 1, log n, n, n log n, n², 2ⁿ. Também n3 e nfat)
+:::
+
+:::teorema-mestre 2 2 1
+(calculadora de T(n) = a·T(n/b) + Θ(n^k), passo a passo e com a árvore de recursão)
+:::
+
+:::medicao insertion merge quick
+(medição de tempo e comparações no navegador, com a curva teórica ajustada)
+:::
+
+:::corrida insertion-sort merge-sort
+(corrida de dois algoritmos de ordenação; argumentos opcionais)
+:::
 ````
 
 | Bloco | O que faz |
@@ -347,6 +393,10 @@ p e (q ou nao r)
 | `passo-a-passo`, `fluxograma` | executa um programa em pseudocódigo passo a passo (linha atual, variáveis de cada chamada, saída); o fluxograma é gerado do código e tem o modo "Eu sigo o fluxo" (o aluno diz V/F antes de cada decisão) |
 | `teste-de-mesa` | tabela para preencher, gerada da execução; conferir marca as células erradas |
 | `tabela-verdade` | sem argumento: o aluno completa; `mostrar`: tabela pronta; `livre`: o aluno digita a expressão |
+| `complexidade` | gráfico interativo das funções de crescimento (escala linear/log, n ajustável) e a tabela "quanto tempo isso dá?" |
+| `teorema-mestre a b k` | calculadora do Teorema Mestre com os passos e a árvore de recursão desenhada |
+| `medicao` | mede no navegador os algoritmos de `src/analise/medicao.ts` (busca-linear, busca-binaria, bubble, selection, insertion, merge, quick, heap) e compara com c·f(n) |
+| `corrida [a b]` | corrida de ordenações (ids de `CORREDORES` em `src/visualizacao/registro.ts`) |
 
 ### Validação
 

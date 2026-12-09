@@ -28,7 +28,70 @@ export type Desenho =
       linhas?: string[];
       celulas: string[][];
       destaques?: { l: number; c: number; d: Destaque }[];
-    };
+    }
+  | DesenhoMemoria
+  | DesenhoLista
+  | DesenhoGrafico;
+
+/** Uma caixa de memória (variável, posição de vetor ou célula de um bloco do heap). */
+export interface CelulaMem {
+  /** Identificador único no desenho: as setas ligam ids. */
+  id: string;
+  valor: string;
+  /** Nome mostrado (índice "[2]", campo ".idade"…). */
+  rotulo?: string;
+  destaque?: Destaque;
+}
+
+/** Variável de um quadro da pilha; vetores e structs têm várias células. */
+export interface VarMem {
+  /** Id da variável inteira (setas para um vetor ou struct como um todo). */
+  id?: string;
+  nome: string;
+  tipo: string;
+  endereco?: string;
+  /** Variável simples: uma célula com o próprio id; vetor/struct: uma por posição/campo. */
+  celulas: CelulaMem[];
+}
+
+export interface DesenhoMemoria {
+  tipo: 'memoria';
+  titulo?: string;
+  /** Quadros da pilha, do primeiro chamado (main) ao atual. */
+  pilha: { nome: string; vars: VarMem[] }[];
+  /** Blocos alocados com malloc; liberados continuam aparecendo (riscados) até o fim. */
+  heap: { id: string; endereco: string; rotulo?: string; celulas: CelulaMem[]; liberado?: boolean }[];
+  /** Setas de ponteiros: da célula `de` até a célula ou bloco `para`. */
+  setas: { de: string; para: string }[];
+  /** Textos fora da memória que também ganham caixas (ex.: literais "abc" em .rodata). */
+  estaticos?: { id: string; rotulo: string; celulas: CelulaMem[] }[];
+}
+
+/** Lista ligada: nós em ordem a partir da cabeça. */
+export interface DesenhoLista {
+  tipo: 'lista';
+  titulo?: string;
+  nos: { id: string; valor: string; destaque?: Destaque }[];
+  dupla?: boolean;
+  circular?: boolean;
+  /** O primeiro nó é o sentinela (desenhado diferente, sem valor). */
+  sentinela?: boolean;
+  /** Ponteiros com nome (inicio, fim, p…) apontando para um nó (id) ou para NULL. */
+  ponteiros?: { rotulo: string; no: string | null }[];
+  /** Nós ainda (ou já) fora da lista, desenhados abaixo, com a seta para o próximo deles. */
+  soltos?: { id: string; valor: string; proximo?: string | null; destaque?: Destaque }[];
+}
+
+/** Gráfico de linhas ou barras (valores × n, custo por operação…). */
+export interface DesenhoGrafico {
+  tipo: 'grafico';
+  titulo?: string;
+  eixoX: string;
+  eixoY: string;
+  /** `cor`: índice fixo da cor (0 a 5), para a mesma entidade manter a cor em séries diferentes. */
+  series: { nome: string; pontos: [number, number][]; estilo?: 'linha' | 'barras' | 'tracejada'; cor?: number }[];
+  logY?: boolean;
+}
 
 export interface Passo {
   desenhos: Desenho[];
@@ -37,6 +100,13 @@ export interface Passo {
   explicacao: string;
   variaveis?: Record<string, string | number | boolean>;
   contadores?: Record<string, number>;
+  /**
+   * Marco do algoritmo (ex.: "fim da passada 2"). Os exercícios "qual o estado depois de…?" pedem o
+   * estado do primeiro vetor/lista do desenho em cada passo com marco.
+   */
+  marco?: string;
+  /** Saída acumulada do programa até este passo (visualizações de programas em C). */
+  saida?: string;
 }
 
 /** Linguagens em que o código de uma visualização pode ser mostrado. */
@@ -45,12 +115,19 @@ export type LinguagemVis = (typeof LINGUAGENS_VIS)[number];
 export const ROTULO_VIS: Record<LinguagemVis, string> = { pseudocodigo: 'Pseudocódigo', c: 'C', python: 'Python', csharp: 'C#' };
 
 export type EntradaDef =
-  | { tipo: 'vetor'; padrao: number[]; min: number; max: number; tamanhoMin: number; tamanhoMax: number; extra?: { rotulo: string; padrao: number } }
+  | {
+      tipo: 'vetor'; padrao: number[]; min: number; max: number; tamanhoMin: number; tamanhoMax: number;
+      extra?: { rotulo: string; padrao: number };
+      /** Variante do algoritmo (ex.: escolha do pivô); vira `Entrada.escolha` (índice da opção). */
+      escolha?: { rotulo: string; opcoes: string[] };
+    }
+  /** Programa fixo (as visualizações de memória): só o player. */
+  | { tipo: 'nenhuma' }
   | { tipo: 'texto'; padrao: string; rotulo: string; ajuda: string; max: number }
   | { tipo: 'numeros'; campos: { rotulo: string; padrao: number; min: number; max: number }[] };
 
 /** Valor da entrada: o vetor (e o número extra), o texto ou os números dos campos. */
-export interface Entrada { vetor?: number[]; extra?: number; texto?: string; numeros?: number[] }
+export interface Entrada { vetor?: number[]; extra?: number; texto?: string; numeros?: number[]; escolha?: number }
 
 export interface Visualizacao {
   id: string;
@@ -58,8 +135,13 @@ export interface Visualizacao {
   /** Uma frase sobre o que o algoritmo faz. */
   resumo: string;
   entrada: EntradaDef;
-  /** Código em cada linguagem, com ⟦rótulo⟧ no fim das linhas que os passos destacam. */
-  codigos: Record<LinguagemVis, string>;
+  /**
+   * Código em cada linguagem, com ⟦rótulo⟧ no fim das linhas que os passos destacam. Os algoritmos têm as
+   * quatro; as visualizações de memória, só C.
+   */
+  codigos: Partial<Record<LinguagemVis, string>>;
+  /** Agrupa a galeria (ex.: "Ordenação", "Memória em C"). */
+  grupo?: string;
   passos(e: Entrada): Generator<Passo, void>;
 }
 
@@ -146,7 +228,8 @@ export function todosOsPassos(vis: Visualizacao, e: Entrada, limite = 5000): Pas
 
 export function entradaPadrao(vis: Visualizacao): Entrada {
   const e = vis.entrada;
-  if (e.tipo === 'vetor') return { vetor: e.padrao, ...(e.extra ? { extra: e.extra.padrao } : {}) };
+  if (e.tipo === 'nenhuma') return {};
+  if (e.tipo === 'vetor') return { vetor: e.padrao, ...(e.extra ? { extra: e.extra.padrao } : {}), ...(e.escolha ? { escolha: 0 } : {}) };
   if (e.tipo === 'texto') return { texto: e.padrao };
   return { numeros: e.campos.map((c) => c.padrao) };
 }
@@ -154,12 +237,21 @@ export function entradaPadrao(vis: Visualizacao): Entrada {
 /** Entrada inicial vinda da teoria (texto da cerca ```entrada), com a padrão como reserva. */
 export function lerEntradaTexto(vis: Visualizacao, texto: string | undefined): Entrada {
   const e = vis.entrada;
-  if (texto === undefined || !texto.trim()) return entradaPadrao(vis);
+  if (texto === undefined || !texto.trim() || e.tipo === 'nenhuma') return entradaPadrao(vis);
   const linhas = texto.trim().split('\n');
   if (e.tipo === 'vetor') {
     const v = lerVetor(linhas[0]!, e);
-    const extra = linhas[1] !== undefined ? Number(linhas[1].trim()) : e.extra?.padrao;
-    return { vetor: typeof v === 'string' ? e.padrao : v, ...(extra !== undefined && Number.isFinite(extra) ? { extra } : {}) };
+    let k = 1;
+    const extra = e.extra ? (linhas[k] !== undefined ? Number(linhas[k++]!.trim()) : e.extra.padrao) : undefined;
+    const r: Entrada = { vetor: typeof v === 'string' ? e.padrao : v };
+    if (extra !== undefined && Number.isFinite(extra)) r.extra = extra;
+    if (e.escolha) {
+      // A opção pode vir pelo nome ("meio") ou pelo número (1, 2…).
+      const t = linhas[k]?.trim().toLowerCase() ?? '';
+      const porNome = e.escolha.opcoes.findIndex((o) => o.toLowerCase() === t);
+      r.escolha = porNome >= 0 ? porNome : Math.max(0, Math.min(e.escolha.opcoes.length - 1, (Number(t) || 1) - 1));
+    }
+    return r;
   }
   if (e.tipo === 'texto') return { texto: texto.trim().slice(0, e.max) };
   const nums = texto.trim().split(/\s+/).map(Number);

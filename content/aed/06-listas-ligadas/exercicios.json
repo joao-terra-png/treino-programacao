@@ -1,0 +1,790 @@
+{
+  "exercicios": [
+    {
+      "id": "aed-lis-e1",
+      "titulo": "Lista simples: estado depois das operações",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A lista começa vazia e recebe as operações abaixo (`+x` insere no início, `>x` insere no fim, `-x` remove `x`).",
+        "Escreva a lista (do início ao fim) depois das operações pedidas.",
+        "",
+        "Operações: `+4 +1 >7 -4 +9 >2`"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "lista-simples",
+      "entrada": "+4 +1 >7 -4 +9 >2",
+      "perguntas": [
+        {
+          "marco": "operação 3"
+        },
+        {
+          "marco": "operação 4"
+        },
+        {
+          "marco": "operação 6"
+        }
+      ],
+      "dicas": [
+        "Depois de `+4 +1` a lista é `1 4` (o `+` põe na frente)."
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-lis-e2",
+      "titulo": "Josephus na lista circular",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Oito pessoas (1 a 8) estão em roda e, contando a partir da pessoa 1, cada **3ª** é eliminada (a contagem",
+        "recomeça na pessoa seguinte à eliminada). Quem ainda está na roda depois da 3ª eliminação, e em que ordem as",
+        "três primeiras saíram?"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "lista-circular",
+      "entrada": "8 3",
+      "perguntas": [
+        {
+          "marco": "eliminação 3",
+          "desenho": 0,
+          "texto": "A roda depois da 3ª eliminação (a partir da pessoa de menor número que sobrou)"
+        },
+        {
+          "marco": "eliminação 3",
+          "desenho": 1,
+          "texto": "A ordem de saída até ali"
+        }
+      ],
+      "dicas": [
+        "A primeira a sair é a 3; a contagem continua da 4: 4, 5, 6.",
+        "Na lista circular o \"próximo\" do último é o primeiro."
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-lis-01",
+      "titulo": "Inverter a lista",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `n` e `n` inteiros, monte uma **lista ligada** com eles (na ordem lida), **inverta-a mudando os ponteiros**",
+        "(sem criar nós novos nem usar vetor) e mostre a lista invertida (ou `vazia`). Libere os nós no fim (em C).",
+        "",
+        "Ande com três ponteiros: `ant`, `atual` e `prox`; a cada passo `atual->prox = ant`."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "4",
+            "1 2 3 4"
+          ],
+          "saida": "4 3 2 1"
+        },
+        {
+          "entrada": "0",
+          "saida": "vazia"
+        },
+        {
+          "entrada": [
+            "1",
+            "7"
+          ],
+          "saida": "7"
+        },
+        {
+          "entrada": [
+            "30",
+            "60 34 84 67 85 44 18 48 1 47 61 35 82 58 88 76 29 71 0 84 79 18 56 47 20 43 26 7 73 25"
+          ],
+          "saida": "25 73 7 26 43 20 47 56 18 79 84 0 71 29 76 88 58 82 35 61 47 1 48 18 44 85 67 84 34 60",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Antes de mudar `atual->prox`, guarde o próximo: senão você perde o resto da lista.",
+        "No fim, `ant` aponta para o novo primeiro nó."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "typedef struct No {",
+          "    int valor;",
+          "    struct No *prox;",
+          "} No;",
+          "",
+          "No *novo_no(int valor, No *prox) {",
+          "    No *n = malloc(sizeof(No));",
+          "    if (!n) exit(1);",
+          "    n->valor = valor;",
+          "    n->prox = prox;",
+          "    return n;",
+          "}",
+          "",
+          "No *le_lista(void) {",
+          "    int n, x;",
+          "    No *ini = NULL, *fim = NULL;",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) {",
+          "        scanf(\"%d\", &x);",
+          "        No *novo = novo_no(x, NULL);",
+          "        if (ini == NULL) ini = novo; else fim->prox = novo;",
+          "        fim = novo;",
+          "    }",
+          "    return ini;",
+          "}",
+          "",
+          "void mostra(No *p) {",
+          "    if (p == NULL) printf(\"vazia\");",
+          "    for (; p != NULL; p = p->prox) printf(\"%d%s\", p->valor, p->prox ? \" \" : \"\");",
+          "    printf(\"\\n\");",
+          "}",
+          "",
+          "void libera(No *p) {",
+          "    while (p) { No *t = p; p = p->prox; free(t); }",
+          "}",
+          "",
+          "No *inverte(No *ini) {",
+          "    No *ant = NULL, *atual = ini;",
+          "    while (atual != NULL) {",
+          "        No *prox = atual->prox;",
+          "        atual->prox = ant;",
+          "        ant = atual;",
+          "        atual = prox;",
+          "    }",
+          "    return ant;",
+          "}",
+          "",
+          "int main(void) {",
+          "    No *l = inverte(le_lista());",
+          "    mostra(l);",
+          "    libera(l);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "it = iter(sys.stdin.read().split())",
+          "def le():",
+          "    return int(next(it))",
+          "class No:",
+          "    def __init__(self, valor, prox=None):",
+          "        self.valor = valor",
+          "        self.prox = prox",
+          "def le_lista():",
+          "    n = le()",
+          "    ini = fim = None",
+          "    for _ in range(n):",
+          "        novo = No(le())",
+          "        if ini is None:",
+          "            ini = novo",
+          "        else:",
+          "            fim.prox = novo",
+          "        fim = novo",
+          "    return ini",
+          "",
+          "def mostra(p):",
+          "    vs = []",
+          "    while p:",
+          "        vs.append(str(p.valor))",
+          "        p = p.prox",
+          "    print(' '.join(vs) if vs else 'vazia')",
+          "ini = le_lista()",
+          "ant = None",
+          "atual = ini",
+          "while atual:",
+          "    prox = atual.prox",
+          "    atual.prox = ant",
+          "    ant = atual",
+          "    atual = prox",
+          "mostra(ant)"
+        ],
+        "csharp": [
+          "var t = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int k = 0;",
+          "int Le() => int.Parse(t[k++]);",
+          "No? LeLista()",
+          "{",
+          "    int n = Le();",
+          "    No? ini = null, fim = null;",
+          "    for (int i = 0; i < n; i++)",
+          "    {",
+          "        var novo = new No(Le(), null);",
+          "        if (ini == null) ini = novo; else fim!.Prox = novo;",
+          "        fim = novo;",
+          "    }",
+          "    return ini;",
+          "}",
+          "",
+          "void Mostra(No? p)",
+          "{",
+          "    var vs = new List<int>();",
+          "    for (; p != null; p = p.Prox) vs.Add(p.Valor);",
+          "    Console.WriteLine(vs.Count == 0 ? \"vazia\" : string.Join(\" \", vs));",
+          "}",
+          "",
+          "No? ant = null, atual = LeLista();",
+          "while (atual != null)",
+          "{",
+          "    var prox = atual.Prox;",
+          "    atual.Prox = ant;",
+          "    ant = atual;",
+          "    atual = prox;",
+          "}",
+          "Mostra(ant);",
+          "",
+          "class No",
+          "{",
+          "    public int Valor;",
+          "    public No? Prox;",
+          "    public No(int valor, No? prox) { Valor = valor; Prox = prox; }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-lis-02",
+      "titulo": "Tirar repetidos de uma lista ordenada",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma lista **ordenada** (`n` e os valores) e remova os nós repetidos, deixando uma cópia de cada valor.",
+        "Mostre a lista resultante. Como está ordenada, os repetidos estão lado a lado: O(n)."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "7",
+            "1 1 2 3 3 3 4"
+          ],
+          "saida": "1 2 3 4"
+        },
+        {
+          "entrada": [
+            "3",
+            "5 5 5"
+          ],
+          "saida": "5"
+        },
+        {
+          "entrada": "0",
+          "saida": "vazia"
+        },
+        {
+          "entrada": [
+            "40",
+            "0 0 2 2 3 4 4 4 4 4 4 5 5 5 6 6 7 7 7 8 8 8 8 8 9 9 9 10 11 11 11 13 13 13 13 14 14 14 14 15"
+          ],
+          "saida": "0 2 3 4 5 6 7 8 9 10 11 13 14 15",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Compare cada nó com o seguinte. Se forem iguais, pule o seguinte (sem avançar `p`: pode haver um terceiro igual)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "typedef struct No {",
+          "    int valor;",
+          "    struct No *prox;",
+          "} No;",
+          "",
+          "No *novo_no(int valor, No *prox) {",
+          "    No *n = malloc(sizeof(No));",
+          "    if (!n) exit(1);",
+          "    n->valor = valor;",
+          "    n->prox = prox;",
+          "    return n;",
+          "}",
+          "",
+          "No *le_lista(void) {",
+          "    int n, x;",
+          "    No *ini = NULL, *fim = NULL;",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) {",
+          "        scanf(\"%d\", &x);",
+          "        No *novo = novo_no(x, NULL);",
+          "        if (ini == NULL) ini = novo; else fim->prox = novo;",
+          "        fim = novo;",
+          "    }",
+          "    return ini;",
+          "}",
+          "",
+          "void mostra(No *p) {",
+          "    if (p == NULL) printf(\"vazia\");",
+          "    for (; p != NULL; p = p->prox) printf(\"%d%s\", p->valor, p->prox ? \" \" : \"\");",
+          "    printf(\"\\n\");",
+          "}",
+          "",
+          "void libera(No *p) {",
+          "    while (p) { No *t = p; p = p->prox; free(t); }",
+          "}",
+          "",
+          "int main(void) {",
+          "    No *ini = le_lista();",
+          "    No *p = ini;",
+          "    while (p != NULL && p->prox != NULL) {",
+          "        if (p->prox->valor == p->valor) {",
+          "            No *repetido = p->prox;",
+          "            p->prox = repetido->prox;",
+          "            free(repetido);",
+          "        } else {",
+          "            p = p->prox;",
+          "        }",
+          "    }",
+          "    mostra(ini);",
+          "    libera(ini);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "it = iter(sys.stdin.read().split())",
+          "def le():",
+          "    return int(next(it))",
+          "class No:",
+          "    def __init__(self, valor, prox=None):",
+          "        self.valor = valor",
+          "        self.prox = prox",
+          "def le_lista():",
+          "    n = le()",
+          "    ini = fim = None",
+          "    for _ in range(n):",
+          "        novo = No(le())",
+          "        if ini is None:",
+          "            ini = novo",
+          "        else:",
+          "            fim.prox = novo",
+          "        fim = novo",
+          "    return ini",
+          "",
+          "def mostra(p):",
+          "    vs = []",
+          "    while p:",
+          "        vs.append(str(p.valor))",
+          "        p = p.prox",
+          "    print(' '.join(vs) if vs else 'vazia')",
+          "ini = le_lista()",
+          "p = ini",
+          "while p and p.prox:",
+          "    if p.prox.valor == p.valor:",
+          "        p.prox = p.prox.prox",
+          "    else:",
+          "        p = p.prox",
+          "mostra(ini)"
+        ],
+        "csharp": [
+          "var t = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int k = 0;",
+          "int Le() => int.Parse(t[k++]);",
+          "No? LeLista()",
+          "{",
+          "    int n = Le();",
+          "    No? ini = null, fim = null;",
+          "    for (int i = 0; i < n; i++)",
+          "    {",
+          "        var novo = new No(Le(), null);",
+          "        if (ini == null) ini = novo; else fim!.Prox = novo;",
+          "        fim = novo;",
+          "    }",
+          "    return ini;",
+          "}",
+          "",
+          "void Mostra(No? p)",
+          "{",
+          "    var vs = new List<int>();",
+          "    for (; p != null; p = p.Prox) vs.Add(p.Valor);",
+          "    Console.WriteLine(vs.Count == 0 ? \"vazia\" : string.Join(\" \", vs));",
+          "}",
+          "",
+          "No? ini = LeLista();",
+          "No? p = ini;",
+          "while (p != null && p.Prox != null)",
+          "{",
+          "    if (p.Prox.Valor == p.Valor) p.Prox = p.Prox.Prox;",
+          "    else p = p.Prox;",
+          "}",
+          "Mostra(ini);",
+          "",
+          "class No",
+          "{",
+          "    public int Valor;",
+          "    public No? Prox;",
+          "    public No(int valor, No? prox) { Valor = valor; Prox = prox; }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-lis-03",
+      "titulo": "Intercalar duas listas ordenadas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia duas listas ordenadas (cada uma: `n` e os valores) e **intercale-as** numa lista ordenada só, religando os",
+        "nós existentes (sem criar nós). Mostre o resultado.",
+        "",
+        "Um **nó cabeça** (sentinela) facilita: comece com um nó falso e vá pendurando sempre o menor dos dois primeiros."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "1 4 9",
+            "4",
+            "2 3 10 12"
+          ],
+          "saida": "1 2 3 4 9 10 12"
+        },
+        {
+          "entrada": [
+            "0",
+            "",
+            "2",
+            "5 6"
+          ],
+          "saida": "5 6"
+        },
+        {
+          "entrada": [
+            "0",
+            "",
+            "0"
+          ],
+          "saida": "vazia"
+        },
+        {
+          "entrada": [
+            "3",
+            "1 1 1",
+            "2",
+            "1 2"
+          ],
+          "saida": "1 1 1 1 2"
+        },
+        {
+          "entrada": [
+            "20",
+            "9 13 31 32 34 37 38 50 50 57 59 67 78 83 84 87 89 93 94 96",
+            "25",
+            "1 2 4 7 14 18 20 26 26 29 30 30 33 35 43 44 45 47 50 59 66 87 88 90 94"
+          ],
+          "saida": "1 2 4 7 9 13 14 18 20 26 26 29 30 30 31 32 33 34 35 37 38 43 44 45 47 50 50 50 57 59 59 66 67 78 83 84 87 87 88 89 90 93 94 94 96",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Quando uma das listas acaba, pendure o resto da outra de uma vez.",
+        "O resultado começa em `cabeca.prox`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "typedef struct No {",
+          "    int valor;",
+          "    struct No *prox;",
+          "} No;",
+          "",
+          "No *novo_no(int valor, No *prox) {",
+          "    No *n = malloc(sizeof(No));",
+          "    if (!n) exit(1);",
+          "    n->valor = valor;",
+          "    n->prox = prox;",
+          "    return n;",
+          "}",
+          "",
+          "No *le_lista(void) {",
+          "    int n, x;",
+          "    No *ini = NULL, *fim = NULL;",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) {",
+          "        scanf(\"%d\", &x);",
+          "        No *novo = novo_no(x, NULL);",
+          "        if (ini == NULL) ini = novo; else fim->prox = novo;",
+          "        fim = novo;",
+          "    }",
+          "    return ini;",
+          "}",
+          "",
+          "void mostra(No *p) {",
+          "    if (p == NULL) printf(\"vazia\");",
+          "    for (; p != NULL; p = p->prox) printf(\"%d%s\", p->valor, p->prox ? \" \" : \"\");",
+          "    printf(\"\\n\");",
+          "}",
+          "",
+          "void libera(No *p) {",
+          "    while (p) { No *t = p; p = p->prox; free(t); }",
+          "}",
+          "",
+          "int main(void) {",
+          "    No *a = le_lista(), *b = le_lista();",
+          "    No cabeca = { 0, NULL };         /* sentinela na pilha */",
+          "    No *fim = &cabeca;",
+          "    while (a != NULL && b != NULL) {",
+          "        if (a->valor <= b->valor) { fim->prox = a; a = a->prox; }",
+          "        else { fim->prox = b; b = b->prox; }",
+          "        fim = fim->prox;",
+          "    }",
+          "    fim->prox = a != NULL ? a : b;",
+          "    mostra(cabeca.prox);",
+          "    libera(cabeca.prox);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "it = iter(sys.stdin.read().split())",
+          "def le():",
+          "    return int(next(it))",
+          "class No:",
+          "    def __init__(self, valor, prox=None):",
+          "        self.valor = valor",
+          "        self.prox = prox",
+          "def le_lista():",
+          "    n = le()",
+          "    ini = fim = None",
+          "    for _ in range(n):",
+          "        novo = No(le())",
+          "        if ini is None:",
+          "            ini = novo",
+          "        else:",
+          "            fim.prox = novo",
+          "        fim = novo",
+          "    return ini",
+          "",
+          "def mostra(p):",
+          "    vs = []",
+          "    while p:",
+          "        vs.append(str(p.valor))",
+          "        p = p.prox",
+          "    print(' '.join(vs) if vs else 'vazia')",
+          "a = le_lista()",
+          "b = le_lista()",
+          "cabeca = No(0)",
+          "fim = cabeca",
+          "while a and b:",
+          "    if a.valor <= b.valor:",
+          "        fim.prox, a = a, a.prox",
+          "    else:",
+          "        fim.prox, b = b, b.prox",
+          "    fim = fim.prox",
+          "fim.prox = a if a else b",
+          "mostra(cabeca.prox)"
+        ],
+        "csharp": [
+          "var t = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int k = 0;",
+          "int Le() => int.Parse(t[k++]);",
+          "No? LeLista()",
+          "{",
+          "    int n = Le();",
+          "    No? ini = null, fim = null;",
+          "    for (int i = 0; i < n; i++)",
+          "    {",
+          "        var novo = new No(Le(), null);",
+          "        if (ini == null) ini = novo; else fim!.Prox = novo;",
+          "        fim = novo;",
+          "    }",
+          "    return ini;",
+          "}",
+          "",
+          "void Mostra(No? p)",
+          "{",
+          "    var vs = new List<int>();",
+          "    for (; p != null; p = p.Prox) vs.Add(p.Valor);",
+          "    Console.WriteLine(vs.Count == 0 ? \"vazia\" : string.Join(\" \", vs));",
+          "}",
+          "",
+          "No? a = LeLista(), b = LeLista();",
+          "var cabeca = new No(0, null);",
+          "No fim = cabeca;",
+          "while (a != null && b != null)",
+          "{",
+          "    if (a.Valor <= b.Valor) { fim.Prox = a; a = a.Prox; }",
+          "    else { fim.Prox = b; b = b.Prox; }",
+          "    fim = fim.Prox;",
+          "}",
+          "fim.Prox = a ?? b;",
+          "Mostra(cabeca.Prox);",
+          "",
+          "class No",
+          "{",
+          "    public int Valor;",
+          "    public No? Prox;",
+          "    public No(int valor, No? prox) { Valor = valor; Prox = prox; }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-lis-04",
+      "titulo": "Josephus",
+      "dificuldade": "medio",
+      "enunciado": [
+        "`n` pessoas (1 a n) estão em roda. Contando a partir da pessoa 1, a `k`-ésima é eliminada; a contagem recomeça na",
+        "seguinte. Leia `n k` e mostre a ordem de eliminação e o sobrevivente:",
+        "",
+        "```",
+        "eliminados: 3 6 2 7 5 1",
+        "sobrevivente: 4",
+        "```",
+        "",
+        "Use uma **lista circular** (o último aponta para o primeiro): remover um nó é O(1)",
+        "quando se tem o anterior. Total O(n·k)."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "7 3",
+          "saida": [
+            "eliminados: 3 6 2 7 5 1",
+            "sobrevivente: 4"
+          ]
+        },
+        {
+          "entrada": "1 5",
+          "saida": [
+            "eliminados: ",
+            "sobrevivente: 1"
+          ]
+        },
+        {
+          "entrada": "5 1",
+          "saida": [
+            "eliminados: 1 2 3 4",
+            "sobrevivente: 5"
+          ]
+        },
+        {
+          "entrada": "10 2",
+          "saida": [
+            "eliminados: 2 4 6 8 10 3 7 1 9",
+            "sobrevivente: 5"
+          ]
+        },
+        {
+          "entrada": "41 3",
+          "saida": [
+            "eliminados: 3 6 9 12 15 18 21 24 27 30 33 36 39 1 5 10 14 19 23 28 32 37 41 7 13 20 26 34 40 8 17 29 38 11 25 2 22 4 35 16",
+            "sobrevivente: 31"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Comece com `ant` no último nó: o \"anterior\" da pessoa 1.",
+        "Ande k − 1 vezes, remova `ant->prox`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "typedef struct No {",
+          "    int valor;",
+          "    struct No *prox;",
+          "} No;",
+          "",
+          "No *novo_no(int valor, No *prox) {",
+          "    No *n = malloc(sizeof(No));",
+          "    if (!n) exit(1);",
+          "    n->valor = valor;",
+          "    n->prox = prox;",
+          "    return n;",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n, k;",
+          "    scanf(\"%d %d\", &n, &k);",
+          "    No *ultimo = novo_no(n, NULL);",
+          "    ultimo->prox = ultimo;",
+          "    for (int i = n - 1; i >= 1; i--) ultimo->prox = novo_no(i, ultimo->prox);   /* insere depois do último */",
+          "    No *ant = ultimo;",
+          "    printf(\"eliminados:\");",
+          "    for (int m = 0; m < n - 1; m++) {",
+          "        for (int c = 0; c < k - 1; c++) ant = ant->prox;",
+          "        No *morto = ant->prox;",
+          "        printf(\" %d\", morto->valor);",
+          "        ant->prox = morto->prox;",
+          "        free(morto);",
+          "    }",
+          "    printf(\"\\nsobrevivente: %d\\n\", ant->valor);",
+          "    free(ant);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "n, k = map(int, input().split())",
+          "class No:",
+          "    def __init__(self, v):",
+          "        self.v = v",
+          "        self.prox = None",
+          "nos = [No(i) for i in range(1, n + 1)]",
+          "for i in range(n):",
+          "    nos[i].prox = nos[(i + 1) % n]",
+          "ant = nos[-1]",
+          "saida = []",
+          "for _ in range(n - 1):",
+          "    for _ in range(k - 1):",
+          "        ant = ant.prox",
+          "    morto = ant.prox",
+          "    saida.append(str(morto.v))",
+          "    ant.prox = morto.prox",
+          "print('eliminados:', ' '.join(saida))",
+          "print('sobrevivente:', ant.v)"
+        ],
+        "csharp": [
+          "var p = Console.ReadLine()!.Split(' ');",
+          "int n = int.Parse(p[0]), k = int.Parse(p[1]);",
+          "var nos = new No[n];",
+          "for (int i = 0; i < n; i++) nos[i] = new No(i + 1, null);",
+          "for (int i = 0; i < n; i++) nos[i].Prox = nos[(i + 1) % n];",
+          "No ant = nos[n - 1];",
+          "var mortos = new List<int>();",
+          "for (int m = 0; m < n - 1; m++)",
+          "{",
+          "    for (int c = 0; c < k - 1; c++) ant = ant.Prox!;",
+          "    No morto = ant.Prox!;",
+          "    mortos.Add(morto.Valor);",
+          "    ant.Prox = morto.Prox;",
+          "}",
+          "Console.WriteLine((\"eliminados: \" + string.Join(\" \", mortos)).TrimEnd());",
+          "Console.WriteLine($\"sobrevivente: {ant.Valor}\");",
+          "",
+          "class No",
+          "{",
+          "    public int Valor;",
+          "    public No? Prox;",
+          "    public No(int valor, No? prox) { Valor = valor; Prox = prox; }",
+          "}"
+        ]
+      }
+    }
+  ]
+}

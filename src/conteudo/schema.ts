@@ -36,7 +36,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -76,17 +76,27 @@ export const ExercicioSchema = z
     /**
      * Tipo de correção: "saida" (roda o código e compara a saída), "teste-de-mesa" (o aluno preenche a
      * tabela de execução de `algoritmo` com `entrada`) ou "tabela-verdade" (o aluno completa a tabela de
-     * `expressao`). Os especiais não usam testes nem solução: a resposta é calculada.
+     * `expressao`) ou "estado" (qual o estado da `visualizacao` depois de cada marco das `perguntas`).
+     * Os especiais não usam testes nem solução: a resposta é calculada.
      */
     correcao: z.enum(CORRECOES).default('saida'),
     /** teste-de-mesa: o programa em pseudocódigo. */
     algoritmo: Texto.optional(),
-    /** teste-de-mesa: a entrada (stdin) do programa. */
+    /** teste-de-mesa: a entrada (stdin) do programa; estado: a entrada da visualização (como na cerca ```entrada). */
     entrada: Texto.optional(),
     /** teste-de-mesa: variáveis acompanhadas (e "condição"/"saída"); padrão: todas. */
     colunas: z.array(z.string().min(1)).optional(),
     /** tabela-verdade: a expressão (e, ou, nao, xou, ->, <->). */
     expressao: z.string().min(1).optional(),
+    /** estado: id da visualização (src/visualizacao/registro.ts). */
+    visualizacao: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    /** estado: as perguntas, uma por marco do gerador ("passada 2"); `campo` pergunta uma variável. */
+    perguntas: z.array(z.object({
+      marco: z.string().min(1),
+      campo: z.string().min(1).optional(),
+      desenho: z.number().int().min(0).optional(),
+      texto: z.string().min(1).optional(),
+    }).strict()).min(1).optional(),
   })
   .superRefine((ex, ctx) => {
     const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
@@ -95,13 +105,19 @@ export const ExercicioSchema = z
       if (Object.keys(ex.solucao).length) erro('solucao', `exercícios de ${ex.correcao} não têm solução (a resposta é calculada)`);
       if (ex.correcao === 'teste-de-mesa' && !ex.algoritmo) erro('algoritmo', 'falta o programa do teste de mesa');
       if (ex.correcao === 'tabela-verdade' && !ex.expressao) erro('expressao', 'falta a expressão');
-      for (const c of ['algoritmo', 'entrada', 'colunas'] as const) {
+      if (ex.correcao === 'estado' && !ex.visualizacao) erro('visualizacao', 'falta o id da visualização');
+      if (ex.correcao === 'estado' && !ex.perguntas) erro('perguntas', 'faltam as perguntas');
+      for (const c of ['algoritmo', 'colunas'] as const) {
         if (ex.correcao !== 'teste-de-mesa' && ex[c] !== undefined) erro(c, `"${c}" só vale no teste de mesa`);
       }
+      if (ex.entrada !== undefined && ex.correcao === 'tabela-verdade') erro('entrada', '"entrada" não vale na tabela-verdade');
       if (ex.correcao !== 'tabela-verdade' && ex.expressao !== undefined) erro('expressao', '"expressao" só vale na tabela-verdade');
+      for (const c of ['visualizacao', 'perguntas'] as const) {
+        if (ex.correcao !== 'estado' && ex[c] !== undefined) erro(c, `"${c}" só vale nos exercícios de estado`);
+      }
       return;
     }
-    for (const c of ['algoritmo', 'entrada', 'colunas', 'expressao'] as const) {
+    for (const c of ['algoritmo', 'entrada', 'colunas', 'expressao', 'visualizacao', 'perguntas'] as const) {
       if (ex[c] !== undefined) erro(c, `"${c}" só vale nas correções especiais`);
     }
     if (!ex.testes.some((t) => !t.oculto)) {

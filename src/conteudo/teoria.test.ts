@@ -154,3 +154,32 @@ describe('blocos da lógica (Fase 4)', () => {
     expect(() => lerTeoria(':::tabela-verdade x\n:::', 'python')).toThrow(/modo "x"/);
   });
 });
+
+describe('blocos de análise (Fase 5)', () => {
+  const md = (l: string[]) => l.join('\n');
+  it('complexidade, teorema-mestre, medicao e corrida', () => {
+    const blocos = lerTeoria(md([
+      ':::complexidade n nlogn n2', 'Compare.', ':::',
+      ':::teorema-mestre 3 2 1', ':::',
+      ':::medicao insertion merge', 'Meça.', ':::',
+      ':::corrida bubble-sort merge-sort', ':::',
+      ':::corrida', ':::',
+    ]), 'c');
+    expect(blocos).toMatchObject([
+      { tipo: 'complexidade', funcoes: ['n', 'nlogn', 'n2'], texto: 'Compare.' },
+      { tipo: 'teorema-mestre', a: 3, b: 2, k: 1 },
+      { tipo: 'medicao', algoritmos: ['insertion', 'merge'] },
+      { tipo: 'corrida', a: 'bubble-sort', b: 'merge-sort' },
+      { tipo: 'corrida' },
+    ]);
+    expect(lerTeoria(md([':::teorema-mestre', ':::']), 'c')[0]).toMatchObject({ a: 2, b: 2, k: 1 });
+  });
+
+  it('erros claros', () => {
+    expect(() => lerTeoria(md([':::complexidade n4', ':::']), 'c')).toThrow(/função "n4"/);
+    expect(() => lerTeoria(md([':::teorema-mestre 2 1 1', ':::']), 'c')).toThrow(/b > 1/);
+    expect(() => lerTeoria(md([':::medicao', ':::']), 'c')).toThrow(/diga os algoritmos/);
+    expect(() => lerTeoria(md([':::corrida bubble-sort', ':::']), 'c')).toThrow(/corrida/);
+    expect(() => lerTeoria(md([':::complexidade', '```c', 'x', '```', ':::']), 'c')).toThrow(/não aceita cercas/);
+  });
+});

@@ -57,7 +57,9 @@ export function Inicio() {
           <Link key={t.id} to={rotaDaTrilha(t.id)} className="cartao cartao-link">
             <h3 style={{ marginTop: 0, fontSize: 17 }}>{t.titulo}</h3>
             <p className="muted" style={{ marginBottom: 8 }}>{t.descricao}</p>
-            <span className="etiqueta ok">{resolvidosPorTrilha.get(t.id) ?? 0} {t.id === 'problemas' ? 'problemas' : 'exercícios'} resolvidos</span>
+            <span className="etiqueta ok">
+              {resolvidosPorTrilha.get(t.id) ?? 0} {t.id === 'problemas' ? 'problema' : 'exercício'}{resolvidosPorTrilha.get(t.id) === 1 ? ' resolvido' : 's resolvidos'}
+            </span>
           </Link>
         ))}
         {emBreve.map((t) => (

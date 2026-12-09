@@ -24,7 +24,15 @@ export type BlocoTeoria =
   /** Teste de mesa para preencher; colunas vazias = todas as variáveis + condição + saída. */
   | { tipo: 'teste-de-mesa'; linha: number; texto: string; codigo: string; entrada: string; colunas: string[] }
   /** Tabela-verdade: "preencher" (o aluno completa), "mostrar" (pronta) ou "livre" (o aluno digita a expressão). */
-  | { tipo: 'tabela-verdade'; linha: number; texto: string; modo: ModoTabelaVerdade; expressao: string };
+  | { tipo: 'tabela-verdade'; linha: number; texto: string; modo: ModoTabelaVerdade; expressao: string }
+  /** Gráfico interativo das funções de crescimento (ids de src/analise/complexidade.ts; vazio = as seis padrão). */
+  | { tipo: 'complexidade'; linha: number; texto: string; funcoes: string[] }
+  /** Calculadora do Teorema Mestre com a árvore de recursão: T(n) = a·T(n/b) + Θ(n^k). */
+  | { tipo: 'teorema-mestre'; linha: number; texto: string; a: number; b: number; k: number }
+  /** Medição empírica no navegador (ids de src/analise/medicao.ts). */
+  | { tipo: 'medicao'; linha: number; texto: string; algoritmos: string[] }
+  /** Corrida de dois algoritmos de ordenação (CORREDORES de src/visualizacao/registro.ts). */
+  | { tipo: 'corrida'; linha: number; texto: string; a?: string; b?: string };
 
 export type ModoTabelaVerdade = 'preencher' | 'mostrar' | 'livre';
 
@@ -39,7 +47,11 @@ export class ErroTeoria extends Error {
 const TIPOS = [
   'executar', 'preveja', 'quiz', 'lacuna', 'erro-comum', 'comparacao', 'nota',
   'visualizar', 'passo-a-passo', 'fluxograma', 'teste-de-mesa', 'tabela-verdade',
+  'complexidade', 'teorema-mestre', 'medicao', 'corrida',
 ] as const;
+
+/** Ids das funções de crescimento aceitas por ":::complexidade" (iguais aos de src/analise/complexidade.ts). */
+const FUNCOES_COMPLEXIDADE = ['1', 'logn', 'n', 'nlogn', 'n2', 'n3', '2n', 'nfat'];
 type TipoBloco = (typeof TIPOS)[number];
 
 const CERCA = /^(`{3,})\s*([\w#+-]*)\s*$/;
@@ -153,6 +165,13 @@ function lerPseudo(tipo: string, linhas: string[], linha: number) {
   return { texto, codigo: c.codigo, entrada: c.entrada };
 }
 
+/** Blocos que só têm texto (Markdown), sem cercas de código. */
+function soTexto(tipo: string, linhas: string[], linha: number): string {
+  const { texto, cercas } = separarCercas(linhas, linha + 1);
+  if (cercas.length) throw new ErroTeoria(cercas[0]!.linha, `o bloco "${tipo}" não aceita cercas de código`);
+  return texto;
+}
+
 function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number, padrao: Linguagem): BlocoTeoria {
   switch (tipo) {
     case 'visualizar': {
@@ -185,6 +204,27 @@ function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number
       }
       if (!expressao && modo !== 'livre') throw new ErroTeoria(linha, 'o bloco "tabela-verdade" precisa de uma cerca ```expressao');
       return { tipo, linha, texto, modo, expressao };
+    }
+    case 'complexidade': {
+      const funcoes = args ? args.split(/[\s,]+/).filter(Boolean) : [];
+      for (const f of funcoes) if (!FUNCOES_COMPLEXIDADE.includes(f)) throw new ErroTeoria(linha, `função "${f}" desconhecida (use ${FUNCOES_COMPLEXIDADE.join(', ')})`);
+      return { tipo, linha, texto: soTexto(tipo, linhas, linha), funcoes };
+    }
+    case 'teorema-mestre': {
+      const nums = (args || '2 2 1').split(/[\s,]+/).map(Number);
+      const [a, b, k] = nums;
+      if (nums.length !== 3 || !(a! >= 1) || !(b! > 1) || !(k! >= 0)) throw new ErroTeoria(linha, 'use ":::teorema-mestre a b k" com a ≥ 1, b > 1 e k ≥ 0');
+      return { tipo, linha, texto: soTexto(tipo, linhas, linha), a: a!, b: b!, k: k! };
+    }
+    case 'medicao': {
+      const algoritmos = args.split(/[\s,]+/).filter(Boolean);
+      if (!algoritmos.length) throw new ErroTeoria(linha, 'diga os algoritmos: ":::medicao insertion merge"');
+      return { tipo, linha, texto: soTexto(tipo, linhas, linha), algoritmos };
+    }
+    case 'corrida': {
+      const [a, b, ...resto] = args.split(/[\s,]+/).filter(Boolean);
+      if (resto.length || (a && !b)) throw new ErroTeoria(linha, 'use ":::corrida" ou ":::corrida algoritmo-a algoritmo-b"');
+      return { tipo, linha, texto: soTexto(tipo, linhas, linha), ...(a && b ? { a, b } : {}) };
     }
     case 'quiz':
       return lerQuiz(linhas, linha);

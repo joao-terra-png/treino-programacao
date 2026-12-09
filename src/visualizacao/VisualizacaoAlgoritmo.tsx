@@ -12,8 +12,8 @@ export { lerEntradaTexto } from './tipos';
 
 const TIPOS_VETOR: [TipoVetor, string][] = [['aleatoria', 'Aleatória'], ['ordenada', 'Ordenada'], ['invertida', 'Invertida'], ['quase', 'Quase ordenada']];
 
-function CamposEntrada({ vis, valor, aoAplicar }: { vis: Visualizacao; valor: Entrada; aoAplicar: (e: Entrada) => void }) {
-  const def = vis.entrada;
+export function CamposEntrada({ vis, valor, aoAplicar }: { vis: Visualizacao; valor: Entrada; aoAplicar: (e: Entrada) => void }) {
+  const def = vis.entrada as Exclude<Visualizacao['entrada'], { tipo: 'nenhuma' }>;
   const [texto, setTexto] = useState(def.tipo === 'vetor' ? (valor.vetor ?? []).join(' ') : def.tipo === 'texto' ? (valor.texto ?? '') : (valor.numeros ?? []).join(' '));
   const [extra, setExtra] = useState(String(valor.extra ?? ''));
   const [nums, setNums] = useState((valor.numeros ?? []).map(String));
@@ -27,7 +27,7 @@ function CamposEntrada({ vis, valor, aoAplicar }: { vis: Visualizacao; valor: En
       if (typeof v === 'string') { setErro(v); return; }
       const x = Number(extra);
       if (def.extra && (!/^-?\d+$/.test(extra.trim()))) { setErro(`${def.extra.rotulo}: digite um número inteiro`); return; }
-      aoAplicar({ vetor: v, ...(def.extra ? { extra: x } : {}) });
+      aoAplicar({ vetor: v, ...(def.extra ? { extra: x } : {}), ...(def.escolha ? { escolha: valor.escolha ?? 0 } : {}) });
     } else if (def.tipo === 'texto') {
       if (!texto.trim()) { setErro('digite alguma coisa'); return; }
       if (texto.length > def.max) { setErro(`no máximo ${def.max} caracteres`); return; }
@@ -50,7 +50,7 @@ function CamposEntrada({ vis, valor, aoAplicar }: { vis: Visualizacao; valor: En
     const v = gerarVetor(tipo, Number.isFinite(n) ? n : def.padrao.length, def.min, def.max);
     setTexto(v.join(' '));
     setErro(null);
-    aoAplicar({ vetor: v, ...(def.extra ? { extra: Number(extra) || def.extra.padrao } : {}) });
+    aoAplicar({ vetor: v, ...(def.extra ? { extra: Number(extra) || def.extra.padrao } : {}), ...(def.escolha ? { escolha: valor.escolha ?? 0 } : {}) });
   };
 
   return (
@@ -74,6 +74,14 @@ function CamposEntrada({ vis, valor, aoAplicar }: { vis: Visualizacao; valor: En
           <input value={extra} onChange={(e) => setExtra(e.target.value)} style={{ width: 70 }} inputMode="numeric" />
         </label>
       )}
+      {def.tipo === 'vetor' && def.escolha && (
+        <label className="vis-campo">
+          <span>{def.escolha.rotulo}</span>
+          <select value={valor.escolha ?? 0} onChange={(e) => aoAplicar({ ...valor, escolha: Number(e.target.value) })}>
+            {def.escolha.opcoes.map((o, k) => <option key={o} value={k}>{o}</option>)}
+          </select>
+        </label>
+      )}
       <button className="botao pequeno" type="submit">Usar esta entrada</button>
       {def.tipo === 'vetor' && (
         <span className="vis-geradores">
@@ -91,7 +99,10 @@ export function VisualizacaoAlgoritmo({ vis, entradaInicial }: { vis: Visualizac
   const passos = useMemo(() => todosOsPassos(vis, entrada), [vis, entrada]);
   const [i, setI] = useState(0);
   const [linguagem, setLinguagem] = useLinguagemVis('pseudocodigo');
-  const codigos = useMemo(() => LINGUAGENS_VIS.map((l) => ({ l, c: lerRotulos(vis.codigos[l]) })), [vis]);
+  const codigos = useMemo(() => LINGUAGENS_VIS.flatMap((l) => {
+    const c = vis.codigos[l];
+    return c === undefined ? [] : [{ l, c: lerRotulos(c) }];
+  }), [vis]);
   const opcoes: OpcaoCodigo[] = codigos.map(({ l, c }) => ({ id: l, rotulo: ROTULO_VIS[l], linhas: c.linhas, realce: l }));
   const atual = passos[Math.min(i, passos.length - 1)]!;
   const anterior = i > 0 ? passos[i - 1] : undefined;
@@ -101,7 +112,7 @@ export function VisualizacaoAlgoritmo({ vis, entradaInicial }: { vis: Visualizac
 
   return (
     <div className="vis" tabIndex={0} onKeyDown={teclas} aria-label={`Visualização: ${vis.titulo}`}>
-      <CamposEntrada vis={vis} valor={entrada} aoAplicar={(e) => { setEntrada(e); setI(0); }} />
+      {vis.entrada.tipo !== 'nenhuma' && <CamposEntrada vis={vis} valor={entrada} aoAplicar={(e) => { setEntrada(e); setI(0); }} />}
       <Controles i={i} total={passos.length} irPara={irPara} />
       <Explicacao>{atual.explicacao}</Explicacao>
       <div className="vis-principal">
@@ -112,6 +123,12 @@ export function VisualizacaoAlgoritmo({ vis, entradaInicial }: { vis: Visualizac
         <div className="vis-lado">
           <PainelCodigo opcoes={opcoes} destacadas={linhasDoPasso(cod.c, atual.linha)} linguagem={cod.l} aoEscolher={setLinguagem} />
           {atual.variaveis && <PainelVariaveis atual={atual.variaveis} anterior={anterior?.variaveis} />}
+          {passos.some((p) => p.saida !== undefined) && (
+            <div>
+              <div className="vis-subtitulo">Saída</div>
+              <pre className="saida vis-saida" aria-live="polite">{atual.saida ?? ''}</pre>
+            </div>
+          )}
         </div>
       </div>
     </div>

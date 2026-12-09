@@ -8,7 +8,17 @@ import { bubbleSort } from './algoritmos/bubble-sort.ts';
 import { inverterComPilha } from './algoritmos/inverter-com-pilha.ts';
 import { filaDeAtendimento } from './algoritmos/fila-de-atendimento.ts';
 import { tabuada } from './algoritmos/tabuada.ts';
+import { VISUALIZACOES_MEMORIA } from './algoritmos/memoria-c.ts';
+import { VISUALIZACOES_ORDENACAO } from './algoritmos/ordenacao.ts';
+import { VISUALIZACOES_LINEARES } from './algoritmos/lineares.ts';
+import { buscaBinaria } from './algoritmos/busca-binaria.ts';
 
-export const VISUALIZACOES: Visualizacao[] = [maiorElemento, buscaLinear, tabuada, inverterComPilha, filaDeAtendimento, bubbleSort];
+export const VISUALIZACOES: Visualizacao[] = [
+  maiorElemento, buscaLinear, tabuada, inverterComPilha, filaDeAtendimento,
+  buscaBinaria, bubbleSort, ...VISUALIZACOES_ORDENACAO, ...VISUALIZACOES_LINEARES, ...VISUALIZACOES_MEMORIA,
+];
 
 export const VISUALIZACAO = new Map(VISUALIZACOES.map((v) => [v.id, v]));
+
+/** Ordenações por comparação que podem correr lado a lado (mesma entrada: 1 a 99). */
+export const CORREDORES = ['bubble-sort', 'selection-sort', 'insertion-sort', 'shell-sort', 'merge-sort', 'quick-sort', 'heap-sort'];

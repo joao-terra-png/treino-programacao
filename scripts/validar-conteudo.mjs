@@ -4,7 +4,9 @@
 //  3. roda os blocos da teoria: "executar" (não pode dar erro, a não ser ":::executar erro"),
 //     "preveja" (a saída tem de bater) e "lacuna" com ```saida (preenchida com as respostas oficiais);
 //     "visualizar", "passo-a-passo", "teste-de-mesa" e "tabela-verdade" só precisam montar sem erro;
-//  4. exercícios de teste de mesa e tabela-verdade: o programa/expressão precisa montar a tabela.
+//     "complexidade", "teorema-mestre", "medicao" e "corrida" precisam citar funções/algoritmos que existem;
+//  4. exercícios de teste de mesa, tabela-verdade e estado: o programa/expressão precisa montar a tabela, e
+//     cada marco das perguntas de estado precisa acontecer com a entrada dada.
 // Também avisa se o código inicial de um exercício já passar em todos os testes.
 //
 // Uso: npm run validar-conteudo [-- filtro]   (filtro = trecho do caminho ou do id do exercício)
@@ -31,8 +33,11 @@ import { executarPseudo } from '../src/pseudo/index.ts';
 import { rastrear } from '../src/pseudo/execucao.ts';
 import { montarTesteDeMesa } from '../src/pseudo/teste-de-mesa.ts';
 import { montarTabelaVerdade } from '../src/pseudo/tabela-verdade.ts';
-import { VISUALIZACAO } from '../src/visualizacao/registro.ts';
-import { lerEntradaTexto, todosOsPassos } from '../src/visualizacao/tipos.ts';
+import { CORREDORES, VISUALIZACAO } from '../src/visualizacao/registro.ts';
+import { lerEntradaTexto, lerVetor, todosOsPassos } from '../src/visualizacao/tipos.ts';
+import { respostasEstado } from '../src/visualizacao/estado.ts';
+import { ALGORITMO_MEDIDO } from '../src/analise/medicao.ts';
+import { teoremaMestre } from '../src/analise/complexidade.ts';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filtro = process.argv[2] ?? '';
@@ -202,6 +207,19 @@ async function validarExercicio(ex, caminho, contagem) {
     if ('erro' in t) erros.push(`${caminho} ${ex.id}: tabela-verdade: ${t.erro}`);
     return;
   }
+  if (ex.correcao === 'estado') {
+    contagem.solucoes++;
+    const vis = VISUALIZACAO.get(ex.visualizacao);
+    if (!vis) { erros.push(`${caminho} ${ex.id}: visualização "${ex.visualizacao}" não existe`); return; }
+    if (!ex.linguagens.some((l) => vis.codigos[l])) erros.push(`${caminho} ${ex.id}: a visualização não tem código em ${ex.linguagens.join('/')}`);
+    // lerEntradaTexto troca um vetor inválido pelo padrão sem avisar: aqui isso é erro (a resposta não bateria com o enunciado).
+    const ruim = vis.entrada.tipo === 'vetor' && ex.entrada !== undefined && lerVetor(ex.entrada.trim().split('\n')[0], vis.entrada);
+    if (typeof ruim === 'string') erros.push(`${caminho} ${ex.id}: entrada da visualização: ${ruim}`);
+    const r = respostasEstado(vis, lerEntradaTexto(vis, ex.entrada), ex.perguntas);
+    if ('erro' in r) erros.push(`${caminho} ${ex.id}: ${r.erro}`);
+    else if (r.certas.some((c) => !c.length)) erros.push(`${caminho} ${ex.id}: alguma pergunta tem resposta vazia`);
+    return;
+  }
   for (const lang of ex.linguagens) {
     const executar = await runnerPara(lang);
     if (!executar) { avisos.push(`${caminho} ${ex.id}: sem runner de ${lang} no validador`); continue; }
@@ -237,11 +255,18 @@ function validarBlocoLogica(b, onde, contagem) {
   } else if (b.tipo === 'tabela-verdade' && b.expressao) {
     const t = montarTabelaVerdade(b.expressao);
     if ('erro' in t) erros.push(`${onde}: ${t.erro}`);
+  } else if (b.tipo === 'medicao') {
+    for (const a of b.algoritmos) if (!ALGORITMO_MEDIDO.has(a)) erros.push(`${onde}: algoritmo "${a}" desconhecido (use ${[...ALGORITMO_MEDIDO.keys()].join(', ')})`);
+  } else if (b.tipo === 'corrida') {
+    for (const a of [b.a, b.b].filter(Boolean)) if (!CORREDORES.includes(a)) erros.push(`${onde}: "${a}" não pode correr (use ${CORREDORES.join(', ')})`);
+    if (b.a && b.a === b.b) erros.push(`${onde}: os dois corredores são iguais`);
+  } else if (b.tipo === 'teorema-mestre') {
+    try { teoremaMestre(b.a, b.b, b.k); } catch (e) { erros.push(`${onde}: ${e.message}`); }
   }
 }
 
 async function validarBloco(b, caminho, contagem) {
-  if (['visualizar', 'passo-a-passo', 'teste-de-mesa', 'tabela-verdade'].includes(b.tipo)) {
+  if (['visualizar', 'passo-a-passo', 'teste-de-mesa', 'tabela-verdade', 'complexidade', 'teorema-mestre', 'medicao', 'corrida'].includes(b.tipo)) {
     validarBlocoLogica(b, `${caminho} linha ${b.linha} (${b.tipo})`, contagem);
     return;
   }

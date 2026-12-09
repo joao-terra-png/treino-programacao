@@ -1,0 +1,334 @@
+{
+  "exercicios": [
+    {
+      "id": "c-arq-01",
+      "titulo": "Gravar e reler",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia `n` e `n` inteiros do teclado. Grave-os no arquivo `numeros.txt`, um por linha, e feche. Depois **reabra** o arquivo para leitura, leia os números de lá e mostre a soma.",
+        "",
+        "(O site tem um sistema de arquivos em memória: o arquivo existe só durante a execução.)"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "1 2 3"
+          ],
+          "saida": "6"
+        },
+        {
+          "entrada": [
+            "1",
+            "-9"
+          ],
+          "saida": "-9"
+        },
+        {
+          "entrada": [
+            "4",
+            "10 20 30 40"
+          ],
+          "saida": "100",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`fopen(\"numeros.txt\", \"w\")` para gravar, `\"r\"` para ler. Sempre teste se voltou NULL.",
+        "`while (fscanf(f, \"%d\", &x) == 1)` lê até o fim do arquivo."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int n, x;",
+          "    scanf(\"%d\", &n);",
+          "    FILE *f = fopen(\"numeros.txt\", \"w\");",
+          "    if (!f) return 1;",
+          "    for (int i = 0; i < n; i++) {",
+          "        scanf(\"%d\", &x);",
+          "        fprintf(f, \"%d\\n\", x);",
+          "    }",
+          "    fclose(f);",
+          "    f = fopen(\"numeros.txt\", \"r\");",
+          "    if (!f) return 1;",
+          "    int soma = 0;",
+          "    while (fscanf(f, \"%d\", &x) == 1) soma += x;",
+          "    fclose(f);",
+          "    printf(\"%d\\n\", soma);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-arq-02",
+      "titulo": "Contar linhas e caracteres",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O teclado (`stdin`) também é um `FILE *`. Leia linhas com `fgets(linha, sizeof linha, stdin)` até ele devolver `NULL` e mostre quantas linhas e quantos caracteres (sem contar as quebras de linha) havia: `linhas caracteres`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "oi",
+            "mundo"
+          ],
+          "saida": "2 7"
+        },
+        {
+          "entrada": "uma linha so",
+          "saida": "1 12"
+        },
+        {
+          "entrada": [
+            "a",
+            "",
+            "b"
+          ],
+          "saida": "3 2",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`fgets` devolve NULL quando acaba a entrada.",
+        "Tire o `\\n` antes de contar: `linha[strcspn(linha, \"\\n\")] = '\\0';`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "int main(void) {",
+          "    char linha[256];",
+          "    int l = 0, c = 0;",
+          "    while (fgets(linha, sizeof linha, stdin)) {",
+          "        l++;",
+          "        linha[strcspn(linha, \"\\n\")] = '\\0';",
+          "        c += (int)strlen(linha);",
+          "    }",
+          "    printf(\"%d %d\\n\", l, c);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-arq-03",
+      "titulo": "Copiar em maiúsculas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia linhas do teclado até o fim e grave cada uma em maiúsculas no arquivo `saida.txt`. Feche, reabra para leitura e mostre o conteúdo do arquivo, numerando as linhas: `1: TEXTO`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "ola",
+            "mundo c"
+          ],
+          "saida": [
+            "1: OLA",
+            "2: MUNDO C"
+          ]
+        },
+        {
+          "entrada": "so uma",
+          "saida": "1: SO UMA"
+        },
+        {
+          "entrada": [
+            "a",
+            "b",
+            "c"
+          ],
+          "saida": [
+            "1: A",
+            "2: B",
+            "3: C"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`fputs(linha, f)` grava a string no arquivo.",
+        "Na leitura, a linha já vem com `\\n`: use `printf(\"%d: %s\", ...)` sem outro `\\n`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <ctype.h>",
+          "",
+          "int main(void) {",
+          "    char linha[256];",
+          "    FILE *f = fopen(\"saida.txt\", \"w\");",
+          "    if (!f) return 1;",
+          "    while (fgets(linha, sizeof linha, stdin)) {",
+          "        for (int i = 0; linha[i]; i++)",
+          "            linha[i] = (char)toupper((unsigned char)linha[i]);",
+          "        fputs(linha, f);",
+          "    }",
+          "    fclose(f);",
+          "    f = fopen(\"saida.txt\", \"r\");",
+          "    if (!f) return 1;",
+          "    int n = 0;",
+          "    while (fgets(linha, sizeof linha, f))",
+          "        printf(\"%d: %s\", ++n, linha);",
+          "    fclose(f);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-arq-04",
+      "titulo": "Notas em CSV",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A entrada tem linhas `nome;nota` (nota real). Leia todas (com `fgets` + `sscanf(linha, \"%[^;];%lf\", nome, &nota)`) e mostre a média (2 casas) e o nome da maior nota (a primeira, em caso de empate):",
+        "",
+        "```",
+        "media: 7.50",
+        "maior: Bia",
+        "```"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "Ana;7",
+            "Bia;9.5",
+            "Caio;6"
+          ],
+          "saida": [
+            "media: 7.50",
+            "maior: Bia"
+          ]
+        },
+        {
+          "entrada": "Um;10",
+          "saida": [
+            "media: 10.00",
+            "maior: Um"
+          ]
+        },
+        {
+          "entrada": [
+            "A;5",
+            "B;8",
+            "C;8",
+            "D;2"
+          ],
+          "saida": [
+            "media: 5.75",
+            "maior: B"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`%[^;]` lê tudo até o `;` (um \"conjunto\" no scanf).",
+        "Guarde o nome da maior com `strcpy`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "int main(void) {",
+          "    char linha[256], nome[100], melhor[100] = \"\";",
+          "    double nota, soma = 0, maior = -1;",
+          "    int n = 0;",
+          "    while (fgets(linha, sizeof linha, stdin)) {",
+          "        if (sscanf(linha, \"%99[^;];%lf\", nome, &nota) != 2) continue;",
+          "        soma += nota;",
+          "        n++;",
+          "        if (nota > maior) { maior = nota; strcpy(melhor, nome); }",
+          "    }",
+          "    if (n == 0) return 0;",
+          "    printf(\"media: %.2f\\nmaior: %s\\n\", soma / n, melhor);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-arq-05",
+      "titulo": "Acrescentando no fim",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Grave a primeira linha da entrada no arquivo `log.txt` (modo `\"w\"`), feche; depois abra de novo em modo `\"a\"` (append) e grave as demais linhas. Por fim mostre o arquivo inteiro e quantas linhas ele tem: `total: N`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "inicio",
+            "meio",
+            "fim"
+          ],
+          "saida": [
+            "inicio",
+            "meio",
+            "fim",
+            "total: 3"
+          ]
+        },
+        {
+          "entrada": "so",
+          "saida": [
+            "so",
+            "total: 1"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`\"a\"` abre para acrescentar: o que já existia fica.",
+        "Com `\"w\"` o arquivo seria apagado de novo."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "int main(void) {",
+          "    char linha[256];",
+          "    FILE *f = fopen(\"log.txt\", \"w\");",
+          "    if (!f) return 1;",
+          "    if (fgets(linha, sizeof linha, stdin)) fputs(linha, f);",
+          "    fclose(f);",
+          "    f = fopen(\"log.txt\", \"a\");",
+          "    if (!f) return 1;",
+          "    while (fgets(linha, sizeof linha, stdin)) fputs(linha, f);",
+          "    fclose(f);",
+          "    f = fopen(\"log.txt\", \"r\");",
+          "    if (!f) return 1;",
+          "    int n = 0;",
+          "    while (fgets(linha, sizeof linha, f)) {",
+          "        linha[strcspn(linha, \"\\n\")] = '\\0';  /* a última linha pode vir sem \\n */",
+          "        printf(\"%s\\n\", linha);",
+          "        n++;",
+          "    }",
+          "    fclose(f);",
+          "    printf(\"total: %d\\n\", n);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    }
+  ]
+}

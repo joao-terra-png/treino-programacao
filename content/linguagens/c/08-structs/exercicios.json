@@ -1,0 +1,350 @@
+{
+  "exercicios": [
+    {
+      "id": "c-reg-01",
+      "titulo": "Distância entre pontos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Declare `typedef struct { double x, y; } Ponto;`, leia dois pontos (`x1 y1 x2 y2`) e mostre a distância entre eles com 2 casas, usando uma função `double distancia(Ponto a, Ponto b)`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "0 0 3 4",
+          "saida": "5.00"
+        },
+        {
+          "entrada": "1 1 1 1",
+          "saida": "0.00"
+        },
+        {
+          "entrada": "-1 2 4 -3",
+          "saida": "7.07",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`sqrt` está em `<math.h>`.",
+        "Os campos são `a.x`, `a.y`; no scanf, `&a.x`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <math.h>",
+          "",
+          "typedef struct { double x, y; } Ponto;",
+          "",
+          "double distancia(Ponto a, Ponto b) {",
+          "    double dx = a.x - b.x, dy = a.y - b.y;",
+          "    return sqrt(dx * dx + dy * dy);",
+          "}",
+          "",
+          "int main(void) {",
+          "    Ponto a, b;",
+          "    scanf(\"%lf %lf %lf %lf\", &a.x, &a.y, &b.x, &b.y);",
+          "    printf(\"%.2f\\n\", distancia(a, b));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-reg-02",
+      "titulo": "Aprovados",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia `n` e depois `n` linhas `nome nota1 nota2` (nome sem espaços). Guarde num vetor de `struct Aluno` e mostre, para cada aluno, `nome media situacao`, com a média em 1 casa e situação `aprovado` (média ≥ 6) ou `reprovado`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "Ana 7 8",
+            "Beto 5 6.4",
+            "Caio 6 6"
+          ],
+          "saida": [
+            "Ana 7.5 aprovado",
+            "Beto 5.7 reprovado",
+            "Caio 6.0 aprovado"
+          ]
+        },
+        {
+          "entrada": [
+            "1",
+            "Ze 10 10"
+          ],
+          "saida": "Ze 10.0 aprovado",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`a[i].nome` já é um vetor de char: no scanf vai sem `&`.",
+        "`m >= 6 ? \"aprovado\" : \"reprovado\"`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "typedef struct {",
+          "    char nome[50];",
+          "    double n1, n2;",
+          "} Aluno;",
+          "",
+          "int main(void) {",
+          "    int n;",
+          "    Aluno a[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++)",
+          "        scanf(\"%49s %lf %lf\", a[i].nome, &a[i].n1, &a[i].n2);",
+          "    for (int i = 0; i < n; i++) {",
+          "        double m = (a[i].n1 + a[i].n2) / 2;",
+          "        printf(\"%s %.1f %s\\n\", a[i].nome, m, m >= 6 ? \"aprovado\" : \"reprovado\");",
+          "    }",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-reg-03",
+      "titulo": "Melhor aluno",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Mesma entrada do exercício anterior. Mostre o nome e a média (2 casas) do aluno com a maior média; em caso de empate, o primeiro que apareceu. Use uma função `double media(const Aluno *a)` que recebe um **ponteiro** para a struct (`a->n1`)."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "Ana 7 8",
+            "Beto 9 9.6",
+            "Caio 6 6"
+          ],
+          "saida": "Beto 9.30"
+        },
+        {
+          "entrada": [
+            "2",
+            "X 5 5",
+            "Y 5 5"
+          ],
+          "saida": "X 5.00"
+        },
+        {
+          "entrada": [
+            "1",
+            "So 3.3 4.1"
+          ],
+          "saida": "So 3.70",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`a->n1` é o mesmo que `(*a).n1`.",
+        "Passe `&a[i]` para a função."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "typedef struct {",
+          "    char nome[50];",
+          "    double n1, n2;",
+          "} Aluno;",
+          "",
+          "double media(const Aluno *a) {",
+          "    return (a->n1 + a->n2) / 2;",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n;",
+          "    Aluno a[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++)",
+          "        scanf(\"%49s %lf %lf\", a[i].nome, &a[i].n1, &a[i].n2);",
+          "    int m = 0;",
+          "    for (int i = 1; i < n; i++)",
+          "        if (media(&a[i]) > media(&a[m])) m = i;",
+          "    printf(\"%s %.2f\\n\", a[m].nome, media(&a[m]));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-reg-04",
+      "titulo": "Ordenar por idade",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `n` e `n` linhas `nome idade`. Mostre as pessoas da mais nova para a mais velha; idades iguais mantêm a ordem de entrada (use insertion sort, que é estável). Formato: `nome idade`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "4",
+            "Ana 30",
+            "Bia 25",
+            "Caio 30",
+            "Dani 18"
+          ],
+          "saida": [
+            "Dani 18",
+            "Bia 25",
+            "Ana 30",
+            "Caio 30"
+          ]
+        },
+        {
+          "entrada": [
+            "1",
+            "Eu 20"
+          ],
+          "saida": "Eu 20"
+        },
+        {
+          "entrada": [
+            "3",
+            "A 1",
+            "B 1",
+            "C 1"
+          ],
+          "saida": [
+            "A 1",
+            "B 1",
+            "C 1"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Structs podem ser copiadas com `=` (inteiras).",
+        "Compare com `>` (não `>=`) para manter os empates na ordem original."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "typedef struct {",
+          "    char nome[50];",
+          "    int idade;",
+          "} Pessoa;",
+          "",
+          "int main(void) {",
+          "    int n;",
+          "    Pessoa p[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%49s %d\", p[i].nome, &p[i].idade);",
+          "    for (int i = 1; i < n; i++) {",
+          "        Pessoa x = p[i];",
+          "        int j = i - 1;",
+          "        while (j >= 0 && p[j].idade > x.idade) {",
+          "            p[j + 1] = p[j];",
+          "            j--;",
+          "        }",
+          "        p[j + 1] = x;",
+          "    }",
+          "    for (int i = 0; i < n; i++) printf(\"%s %d\\n\", p[i].nome, p[i].idade);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-reg-05",
+      "titulo": "Lista ordenada",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia `n` e `n` inteiros e insira cada um numa **lista ligada** mantendo-a em ordem crescente (`typedef struct No { int valor; struct No *prox; } No;`). Mostre a lista com ` -> ` entre os valores e libere todos os nós.",
+        "",
+        "Exemplo: `3 1 2` → `1 -> 2 -> 3`"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "3 1 2"
+          ],
+          "saida": "1 -> 2 -> 3"
+        },
+        {
+          "entrada": [
+            "1",
+            "5"
+          ],
+          "saida": "5"
+        },
+        {
+          "entrada": [
+            "6",
+            "4 4 -1 10 0 4"
+          ],
+          "saida": "-1 -> 0 -> 4 -> 4 -> 4 -> 10",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Caso especial: o novo vem antes do primeiro (ou a lista está vazia).",
+        "Senão, ande com `p` enquanto `p->prox` for menor ou igual ao novo, e encaixe depois de `p`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "typedef struct No {",
+          "    int valor;",
+          "    struct No *prox;",
+          "} No;",
+          "",
+          "No *insere_ordenado(No *ini, int x) {",
+          "    No *novo = malloc(sizeof(No));",
+          "    novo->valor = x;",
+          "    if (ini == NULL || x < ini->valor) {",
+          "        novo->prox = ini;",
+          "        return novo;",
+          "    }",
+          "    No *p = ini;",
+          "    while (p->prox != NULL && p->prox->valor <= x)",
+          "        p = p->prox;",
+          "    novo->prox = p->prox;",
+          "    p->prox = novo;",
+          "    return ini;",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n, x;",
+          "    No *lista = NULL;",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) {",
+          "        scanf(\"%d\", &x);",
+          "        lista = insere_ordenado(lista, x);",
+          "    }",
+          "    for (No *p = lista; p; p = p->prox)",
+          "        printf(\"%d%s\", p->valor, p->prox ? \" -> \" : \"\\n\");",
+          "    while (lista) {",
+          "        No *t = lista;",
+          "        lista = lista->prox;",
+          "        free(t);",
+          "    }",
+          "    return 0;",
+          "}"
+        ]
+      }
+    }
+  ]
+}

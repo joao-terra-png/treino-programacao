@@ -33,7 +33,9 @@ export function App() {
             <NavLink to="/" end className="so-largo">Início</NavLink>
             <NavLink to="/trilha/python">Python</NavLink>
             <NavLink to="/trilha/csharp">C#</NavLink>
+            <NavLink to="/trilha/c" className="so-largo">C</NavLink>
             <NavLink to="/trilha/logica" className="so-largo">Lógica</NavLink>
+            <NavLink to="/trilha/aed" className="so-largo" title="Algoritmos e Estruturas de Dados">AED</NavLink>
             <NavLink to="/problemas">Problemas</NavLink>
             <NavLink to="/estatisticas" title="Estatísticas"><span className="so-largo">Estatísticas</span><span className="so-estreito" aria-label="Estatísticas">📊</span></NavLink>
             <SeletorTema />

@@ -1,0 +1,298 @@
+{
+  "exercicios": [
+    {
+      "id": "c-pon-01",
+      "titulo": "Soma andando com o ponteiro",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Complete `int soma(const int *v, int n)` **sem usar colchetes**: percorra o vetor com um ponteiro (`*p`, `p++`)."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "codigoInicial": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int soma(const int *v, int n) {",
+          "    // sem colchetes!",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    printf(\"%d\\n\", soma(v, n));",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "4",
+            "1 2 3 4"
+          ],
+          "saida": "10"
+        },
+        {
+          "entrada": [
+            "1",
+            "-5"
+          ],
+          "saida": "-5"
+        },
+        {
+          "entrada": [
+            "5",
+            "10 20 30 40 50"
+          ],
+          "saida": "150",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`v + n` é o endereço logo depois do último elemento.",
+        "`for (const int *p = v; p < v + n; p++) s += *p;`"
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int soma(const int *v, int n) {",
+          "    int s = 0;",
+          "    for (const int *p = v; p < v + n; p++)",
+          "        s += *p;",
+          "    return s;",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    printf(\"%d\\n\", soma(v, n));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-pon-02",
+      "titulo": "Inverter com dois ponteiros",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva `void inverte(int *ini, int *fim)` que inverte o trecho de `ini` até `fim` (inclusive) trocando as pontas e aproximando os ponteiros. Leia `n` e o vetor, inverta e mostre."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "5",
+            "1 2 3 4 5"
+          ],
+          "saida": "5 4 3 2 1"
+        },
+        {
+          "entrada": [
+            "4",
+            "9 8 7 6"
+          ],
+          "saida": "6 7 8 9"
+        },
+        {
+          "entrada": [
+            "1",
+            "3"
+          ],
+          "saida": "3",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Enquanto `ini < fim`: troque `*ini` e `*fim`, depois `ini++` e `fim--`.",
+        "Chame com `inverte(v, v + n - 1)`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "void inverte(int *ini, int *fim) {",
+          "    while (ini < fim) {",
+          "        int t = *ini;",
+          "        *ini++ = *fim;",
+          "        *fim-- = t;",
+          "    }",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    inverte(v, v + n - 1);",
+          "    for (int i = 0; i < n; i++) printf(\"%d%c\", v[i], i == n - 1 ? '\\n' : ' ');",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-pon-03",
+      "titulo": "strlen com subtração de ponteiros",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva `int meu_strlen(const char *s)`: ande com um ponteiro `p` até o `'\\0'` e devolva `p - s` (a distância entre os dois ponteiros). Leia uma palavra e mostre o tamanho."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "ponteiro",
+          "saida": "8"
+        },
+        {
+          "entrada": "x",
+          "saida": "1"
+        },
+        {
+          "entrada": "abcdefghijklmnopqrstuvwxyz",
+          "saida": "26",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`while (*p) p++;` para no `'\\0'` (que vale 0, falso).",
+        "Subtrair dois ponteiros do mesmo vetor dá quantos elementos há entre eles."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int meu_strlen(const char *s) {",
+          "    const char *p = s;",
+          "    while (*p) p++;",
+          "    return (int)(p - s);",
+          "}",
+          "",
+          "int main(void) {",
+          "    char s[100];",
+          "    scanf(\"%99s\", s);",
+          "    printf(\"%d\\n\", meu_strlen(s));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-pon-04",
+      "titulo": "Ponteiro para o maior",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva `int *maior(int *v, int n)` que devolve um **ponteiro** para o maior elemento (o primeiro, se houver empate). O `main` mostra o valor e a posição: `valor posicao`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "5",
+            "3 9 2 9 1"
+          ],
+          "saida": "9 1"
+        },
+        {
+          "entrada": [
+            "1",
+            "-4"
+          ],
+          "saida": "-4 0"
+        },
+        {
+          "entrada": [
+            "4",
+            "-1 -2 -3 -4"
+          ],
+          "saida": "-1 0",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Guarde um ponteiro para o maior até agora.",
+        "A posição é `m - v`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int *maior(int *v, int n) {",
+          "    int *m = v;",
+          "    for (int *p = v + 1; p < v + n; p++)",
+          "        if (*p > *m) m = p;",
+          "    return m;",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    int *m = maior(v, n);",
+          "    printf(\"%d %d\\n\", *m, (int)(m - v));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-pon-05",
+      "titulo": "Copiar string",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Escreva `void copia(char *dest, const char *orig)` usando só ponteiros (o clássico `while ((*dest++ = *orig++))`). Leia uma palavra, copie para outro vetor, troque a primeira letra da cópia por `'#'` e mostre as duas: `original copia`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "casa",
+          "saida": "casa #asa"
+        },
+        {
+          "entrada": "x",
+          "saida": "x #"
+        },
+        {
+          "entrada": "ponteiros",
+          "saida": "ponteiros #onteiros",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "A atribuição `*dest++ = *orig++` copia um caractere e anda os dois; o laço para depois de copiar o `'\\0'`.",
+        "Se mudar `b[0]` mudasse `a`, você teria copiado o ponteiro, não o texto."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "void copia(char *dest, const char *orig) {",
+          "    while ((*dest++ = *orig++))",
+          "        ;",
+          "}",
+          "",
+          "int main(void) {",
+          "    char a[100], b[100];",
+          "    scanf(\"%99s\", a);",
+          "    copia(b, a);",
+          "    b[0] = '#';",
+          "    printf(\"%s %s\\n\", a, b);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    }
+  ]
+}

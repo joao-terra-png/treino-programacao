@@ -1,0 +1,19 @@
+{
+  "titulo": "Algoritmos e Estruturas de Dados",
+  "descricao": "Análise de algoritmos, estruturas lineares, busca e ordenação, com visualizações e exercícios em C, Python e C#.",
+  "linguagem": "c",
+  "topicos": [
+    { "pasta": "01-analise-de-algoritmos", "titulo": "Análise de algoritmos", "resumo": "Contar operações, modelo de custo, melhor, pior e caso médio, medição empírica." },
+    { "pasta": "02-notacao-assintotica", "titulo": "Notação assintótica", "resumo": "O, Ω e Θ, as funções de crescimento e qual a complexidade deste código." },
+    { "pasta": "03-recorrencias", "titulo": "Recorrências", "resumo": "Substituição, árvore de recursão e Teorema Mestre." },
+    { "pasta": "04-invariantes-de-laco", "titulo": "Invariantes de laço", "resumo": "Inicialização, manutenção e término: provar que o laço está certo." },
+    { "pasta": "05-tad-e-vetor-dinamico", "titulo": "TAD e vetor dinâmico", "resumo": "Tipo abstrato de dados em C e análise amortizada do vetor que dobra." },
+    { "pasta": "06-listas-ligadas", "titulo": "Listas ligadas", "resumo": "Simples, dupla, circular e com sentinela; inserir, remover e percorrer." },
+    { "pasta": "07-pilhas", "titulo": "Pilhas", "resumo": "LIFO em vetor e em lista; parênteses e notação polonesa." },
+    { "pasta": "08-filas-e-deques", "titulo": "Filas e deques", "resumo": "FIFO, fila circular, deque e simulações." },
+    { "pasta": "09-busca", "titulo": "Busca", "resumo": "Linear, binária, primeira/última ocorrência e busca na resposta." },
+    { "pasta": "10-ordenacao-elementar", "titulo": "Ordenação elementar", "resumo": "Bubble, selection, insertion e shell sort." },
+    { "pasta": "11-ordenacao-eficiente", "titulo": "Ordenação eficiente", "resumo": "Merge, quick e heap sort; a corrida lado a lado." },
+    { "pasta": "12-ordenacao-linear", "titulo": "Ordenação linear e limites", "resumo": "Counting e radix sort, estabilidade, in-place e o limite Ω(n log n)." }
+  ]
+}

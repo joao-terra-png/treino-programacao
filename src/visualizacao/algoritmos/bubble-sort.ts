@@ -2,6 +2,7 @@ import type { Destaque, Passo, Visualizacao } from '../tipos.ts';
 
 export const bubbleSort: Visualizacao = {
   id: 'bubble-sort',
+  grupo: 'Ordenação',
   titulo: 'Ordenação por bolha (bubble sort)',
   resumo: 'Compara vizinhos e troca os que estão fora de ordem; a cada passada o maior "sobe" para o fim.',
   entrada: { tipo: 'vetor', padrao: [5, 1, 4, 2, 8, 3], min: 1, max: 99, tamanhoMin: 2, tamanhoMax: 14 },
@@ -59,12 +60,13 @@ fimpara                                    ⟦fim⟧`,
     const n = v.length;
     let comparacoes = 0, trocas = 0;
     let ordenadosDesde = n; // v[ordenadosDesde..] já está no lugar final
-    const passo = (linha: string, explicacao: string, vars: Record<string, number | boolean>, extra: Record<number, Destaque> = {}, j?: number): Passo => {
+    const passo = (linha: string, explicacao: string, vars: Record<string, number | boolean>, extra: Record<number, Destaque> = {}, j?: number, marco?: string): Passo => {
       const destaques: Record<number, Destaque> = {};
       for (let k = ordenadosDesde; k < n; k++) destaques[k] = 'ok';
       return {
         desenhos: [{ tipo: 'vetor', modo: 'barras', valores: [...v], destaques: { ...destaques, ...extra }, ponteiros: j !== undefined ? [{ indice: j, rotulo: 'j' }, { indice: j + 1, rotulo: 'j+1' }] : [] }],
         linha, explicacao, variaveis: { n, ...vars }, contadores: { comparações: comparacoes, trocas },
+        ...(marco ? { marco } : {}),
       };
     };
     let i = 0;
@@ -85,9 +87,10 @@ fimpara                                    ⟦fim⟧`,
       ordenadosDesde = n - 1 - i;
       if (!trocou) {
         ordenadosDesde = 0;
-        yield passo('parou', `Nenhuma troca nesta passada: o vetor já está ordenado e podemos parar antes.`, { i, trocou });
+        yield passo('parou', `Nenhuma troca nesta passada: o vetor já está ordenado e podemos parar antes.`, { i, trocou }, {}, undefined, `passada ${i + 1}`);
         break;
       }
+      yield passo('parou', `Fim da passada ${i + 1}: o ${v[n - 1 - i]} chegou ao seu lugar. Houve troca, então continua.`, { i, trocou }, {}, undefined, `passada ${i + 1}`);
     }
     ordenadosDesde = 0;
     yield passo('fim', `Ordenado com ${comparacoes} comparações e ${trocas} trocas.`, { i: Math.min(i, n - 1) });
