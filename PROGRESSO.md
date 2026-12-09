@@ -7,6 +7,25 @@
 **Fase 7 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 8 — Configurações completas do editor + autocomplete das
 camadas 1 e 2** (ver `docs/ESPECIFICACAO.md`).
 
+## Ideias pedidas depois da Fase 7 (onde cada uma entra)
+
+- **Fase 8** (junto com as configurações do editor):
+  - **Teoria sem o vão à direita**: em telas largas, uma coluna fixa com "Nesta página" (os títulos da teoria, acendendo
+    conforme a leitura) e **Minhas notas** do tópico (texto livre salvo no Dexie, incluído no backup e no zip). No celular,
+    as duas viram um botão no fim da página.
+  - **Sons no player das visualizações**: ao tocar o passo a passo inteiro, cada passo soa uma nota cuja altura segue o
+    valor destacado (comparar, trocar, visitar). Usa os sons sintetizados que já existem; liga junto com os sons nas
+    Configurações e tem um botão de mudo no próprio player.
+- **Fase 20 (nova, depois da 19): detalhes e curiosidades**, tudo desligável e sem atrapalhar o estudo:
+  - um **mascote original** (nada do Clippy, que é da Microsoft) que aparece no canto com frases prontas e dicas curtas;
+  - **curiosidade do dia** num gadget (história e manias das linguagens), de uma lista revisada no repositório;
+  - **bilhete de metrô carimbado** a cada tópico concluído e um cartão da linha ao terminar a trilha;
+  - **conquistas** (primeiro "Olá, mundo", 7 dias seguidos, resolver sem dicas, coruja depois da meia-noite…), calculadas
+    das submissões como as estatísticas;
+  - **"quilômetros de linha"**: as linhas de código enviadas viram distância percorrida;
+  - **protetor de tela** de bolhas e aurora depois de alguns minutos parado (respeita `prefers-reduced-motion`);
+  - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
+
 ## Fases concluídas
 
 ### Fase 7 — Tema Aero e redesign: "Linha de Código" (2026-12-09)
@@ -34,6 +53,8 @@ camadas 1 e 2** (ver `docs/ESPECIFICACAO.md`).
   ~140 KB no total). Ícone do app em PNG (192/512) para o PWA e o iOS. Fonte Selawik (OFL) como reserva da Segoe UI.
 - **Acessibilidade**: foco visível, "Pular para o conteúdo", contraste ≥ 4,5:1 nos textos, sigla sempre com o nome ao lado,
   `prefers-reduced-motion`, `prefers-reduced-transparency`, `forced-colors`, alvos de 40+ px no celular.
+- Depois do merge: o papel de parede "Do tema" voltou a ser a **aurora desenhada** do mockup (SVG de 4–7 KB, nítida em
+  qualquer tamanho); as fotos continuam como opção. O balão "Você parou aqui" abre para a direita perto da borda.
 - Corrigido: chave repetida do React no gráfico da medição ("c·n log n" em duas séries).
 - Testes novos: índice e busca, caminho da barra de endereço (359 no total). Pedaço principal: 425 KB (136 KB com gzip), sem zod
   nem CodeMirror.

@@ -50,8 +50,8 @@
   --linha-c: #ec6a24; --linha-aed: #00a88a; --linha-web: #8a5cd6; --linha-git: #e05038; --linha-aoc: #5a7088; --linha-eletronica: #b8860b;
 
   /* ---------- Moldura (janela de vidro, lateral, barra de tarefas) ---------- */
-  --papel: url('/fundos/aurora.webp');
-  --papel-celular: url('/fundos/aurora-celular.webp');
+  --papel: url('/fundos/aurora-desenhada.svg');
+  --papel-celular: url('/fundos/aurora-desenhada.svg');
   --papel-cor: linear-gradient(160deg, #04234f, #0a4f9a 40%, #1489cf 75%, #4fc4e8);
   --vidro-cor: rgb(96 160 210 / 36%);
   --vidro-brilho: linear-gradient(180deg, rgb(255 255 255 / 50%) 0, rgb(255 255 255 / 16%) 34px, rgb(255 255 255 / 6%) 60%, rgb(255 255 255 / 18%) 100%),
@@ -127,8 +127,8 @@
   --cod-selecao: #264f78;
   --serie-1: #338ced; --serie-2: #e76624; --serie-3: #00a888; --serie-4: #d28e05; --serie-5: #e24d8b; --serie-6: #0aac23;
   --no-preto: #050608; --no-preto-texto: #e8eaed; --no-preto-borda: #8b949e;
-  --papel: url('/fundos/aurora-noite.webp');
-  --papel-celular: url('/fundos/aurora-noite-celular.webp');
+  --papel: url('/fundos/aurora-desenhada-noite.svg');
+  --papel-celular: url('/fundos/aurora-desenhada-noite.svg');
   --papel-cor: linear-gradient(170deg, #01060f, #061a36 50%, #0a3a5c);
   --vidro-cor: rgb(8 20 38 / 64%);
   --vidro-brilho: linear-gradient(rgb(255 255 255 / 24%) 0, rgb(255 255 255 / 7%) 34px, rgb(255 255 255 / 3%) 60%, rgb(255 255 255 / 7%)),

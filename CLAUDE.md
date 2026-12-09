@@ -245,7 +245,8 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     exercícios e problemas. Busca, mapa, barra de tarefas, lateral e títulos usam isso sem baixar os `exercicios.json` (com os
     testes). `addWatchFile` precisa de caminho absoluto: com relativo o Vite tenta resolvê-lo como import.
 36. **Imagens geradas para o projeto** (ícones e papéis de parede, `docs/redesign/prompts-imagens.md`), em WebP: ícones e miniaturas
-    no precache; as fotos só quando escolhidas (cache primeiro em tempo de execução). Selawik (OFL) é só a reserva da Segoe UI.
+    no precache; as fotos só quando escolhidas (cache primeiro em tempo de execução). O padrão ("Do tema") é a aurora desenhada em
+    SVG (`public/fundos/aurora-desenhada*.svg`, a do mockup), que fica nítida em qualquer tela e entra no precache. Selawik (OFL) é só a reserva da Segoe UI.
     Nada de arte da Microsoft (logo, orbe, papéis de parede, sons).
 37. **Sons sintetizados** (Web Audio), **desligados por padrão**. `notificar` mostra o balão e toca o som do tipo; os três tipos de
     exercício chamam `avisarEnvio` depois do `registrarSubmissao` ("Tópico concluído" quando era o último que faltava).
