@@ -54,7 +54,7 @@ export function Trilha() {
               </div>
               <p className="muted">{t.resumo}</p>
               <Link className="botao pequeno" to={`/trilha/${trilha.id}/${t.id}`}>
-                <Icone nome="pasta" tamanho={16} />{teoriasVistas?.has(t.id) ? 'Rever a teoria' : 'Teoria'}
+                <Icone nome="teoria" tamanho={16} />{teoriasVistas?.has(t.id) ? 'Rever a teoria' : 'Teoria'}
               </Link>
               <ListaExercicios base={`/trilha/${trilha.id}/${t.id}`} exercicios={exs} progresso={mapa} />
             </li>
