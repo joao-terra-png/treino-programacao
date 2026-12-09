@@ -10,6 +10,7 @@ import { PassoAPasso } from '../visualizacao/PassoAPasso';
 import { VISUALIZACAO } from '../visualizacao/registro';
 import { lerEntradaTexto, VisualizacaoAlgoritmo } from '../visualizacao/VisualizacaoAlgoritmo';
 import { AvisoErro } from './AvisoErro';
+import { som } from '../moldura/notificacoes';
 
 type B<T extends BlocoTeoria['tipo']> = Extract<BlocoTeoria, { tipo: T }>;
 
@@ -73,7 +74,7 @@ function TesteDeMesaInterativo({ bloco, mesa }: { bloco: B<'teste-de-mesa'>; mes
       <GradeMesa mesa={mesa} respostas={c.respostas} marcas={c.marcas} aoMudar={c.mudar} travada={c.encerrado} />
       <div className="linha acoes">
         {!c.encerrado && <button className="botao primario" disabled={!c.preenchidas} onClick={() => setCertas(c.conferir())}>Conferir</button>}
-        {!c.encerrado && c.tentativas > 0 && <button className="botao" onClick={c.revelar}>Revelar resposta</button>}
+        {!c.encerrado && c.tentativas > 0 && <button className="botao" onClick={() => { som('dica'); c.revelar(); }}>Revelar resposta</button>}
         {c.encerrado && <button className="botao" onClick={() => setVerPassos((v) => !v)}>{verPassos ? 'Esconder' : 'Ver'} o passo a passo</button>}
       </div>
       <Retorno acertou={c.acertou} revelado={c.revelado} conferido={conferido} certas={certas} total={certos.length} />
@@ -142,7 +143,7 @@ function TabelaPreencherGrade({ expressao, t }: { expressao: string; t: Exclude<
       <GradeVerdade t={t} respostas={c.respostas} marcas={c.marcas} aoMudar={c.mudar} travada={c.encerrado} />
       <div className="linha acoes">
         {!c.encerrado && <button className="botao primario" disabled={!c.preenchidas} onClick={() => setCertas(c.conferir())}>Conferir</button>}
-        {!c.encerrado && c.tentativas > 0 && <button className="botao" onClick={c.revelar}>Revelar resposta</button>}
+        {!c.encerrado && c.tentativas > 0 && <button className="botao" onClick={() => { som('dica'); c.revelar(); }}>Revelar resposta</button>}
       </div>
       <Retorno acertou={c.acertou} revelado={c.revelado} conferido={c.marcas.length > 0} certas={certas} total={certos.length} />
     </>

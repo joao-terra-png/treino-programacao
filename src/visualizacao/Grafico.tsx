@@ -74,7 +74,7 @@ export function Grafico({ d, altura = A }: { d: DesenhoGrafico; altura?: number 
       {d.series.length >= 2 && (
         <ul className="grafico-legenda">
           {d.series.map((s, k) => (
-            <li key={s.nome}><span className={`grafico-amostra${s.estilo === 'tracejada' ? ' tracejada' : ''}`} style={{ ['--cor' as string]: `var(--serie-${((d.series[k]!.cor ?? k) % 6) + 1})` }} />{s.nome}</li>
+            <li key={k}><span className={`grafico-amostra${s.estilo === 'tracejada' ? ' tracejada' : ''}`} style={{ ['--cor' as string]: `var(--serie-${((d.series[k]!.cor ?? k) % 6) + 1})` }} />{s.nome}</li>
           ))}
         </ul>
       )}
@@ -99,7 +99,7 @@ export function Grafico({ d, altura = A }: { d: DesenhoGrafico; altura?: number 
           if (s.estilo === 'barras') {
             const ib = d.series.slice(0, k).filter((x) => x.estilo === 'barras').length;
             return (
-              <g key={s.nome} style={{ fill: cor }}>
+              <g key={k} style={{ fill: cor }}>
                 {s.pontos.map(([x, y]) => {
                   const x0 = px(x) - (larguraBarra * nBarras) / 2 + ib * larguraBarra;
                   const y0 = py(y);
@@ -111,7 +111,7 @@ export function Grafico({ d, altura = A }: { d: DesenhoGrafico; altura?: number 
           const validos = s.pontos.filter(([, y]) => Number.isFinite(y) && (!d.logY || y > 0));
           const caminho = validos.map(([x, y], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`).join(' ');
           return (
-            <g key={s.nome}>
+            <g key={k}>
               <path d={caminho} className={`grafico-linha${s.estilo === 'tracejada' ? ' tracejada' : ''}`} style={{ stroke: cor }} />
               {validos.length <= 24 && s.estilo !== 'tracejada' && validos.map(([x, y]) => <circle key={x} cx={px(x)} cy={py(y)} r={3.5} className="grafico-ponto" style={{ fill: cor }} />)}
             </g>
@@ -129,7 +129,7 @@ export function Grafico({ d, altura = A }: { d: DesenhoGrafico; altura?: number 
           <strong>{d.eixoX} = {formatarValor(foco)}</strong>
           {d.series.map((s, k) => {
             const p = s.pontos.find((q) => q[0] === foco);
-            return p ? <div key={s.nome}><span className="grafico-amostra" style={{ ['--cor' as string]: `var(--serie-${((d.series[k]!.cor ?? k) % 6) + 1})` }} />{s.nome}: {formatarValor(p[1])}</div> : null;
+            return p ? <div key={k}><span className="grafico-amostra" style={{ ['--cor' as string]: `var(--serie-${((d.series[k]!.cor ?? k) % 6) + 1})` }} />{s.nome}: {formatarValor(p[1])}</div> : null;
           })}
         </div>
       )}

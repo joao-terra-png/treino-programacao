@@ -3,13 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Trilhas, exercícios e simuladores para treinar Ciência da Computação." />
-    <meta name="theme-color" content="#2563eb" />
-    <link rel="icon" type="image/svg+xml" href="/icone.svg" />
-    <title>Treino de Programação</title>
+    <meta name="description" content="Linha de Código: trilhas, exercícios e simuladores para treinar Ciência da Computação." />
+    <meta name="theme-color" content="#1b5aa6" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/icone-192.png" />
+    <title>Linha de Código</title>
     <script>
-      // Aplica o tema salvo antes de desenhar a página (evita piscar).
-      try { var t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
+      // Aplica o tema salvo antes de desenhar a página (evita piscar). Mesma regra de src/config.ts.
+      try {
+        var c = JSON.parse(localStorage.getItem('config') || '{}'), t = c.tema, v = localStorage.getItem('tema');
+        if (!t && v) t = v === 'escuro' ? 'noite' : 'aero';
+        if (!t || t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'noite' : 'aero';
+        document.documentElement.dataset.tema = t;
+      } catch (e) { document.documentElement.dataset.tema = 'aero'; }
     </script>
   </head>
   <body>

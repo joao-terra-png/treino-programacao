@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CodigoEstatico, Markdown } from '../components/Markdown';
+import { som } from '../moldura/notificacoes';
 
 /** Dicas progressivas: uma por vez, na ordem. */
 export function Dicas({ dicas, vistas, aoVer }: { dicas: string[]; vistas: number; aoVer: (n: number) => void }) {
@@ -11,7 +12,7 @@ export function Dicas({ dicas, vistas, aoVer }: { dicas: string[]; vistas: numbe
         <div key={i} className="dica"><strong>Dica {i + 1}.</strong> <Markdown texto={d} inline /></div>
       ))}
       {vistas < dicas.length && (
-        <button className="botao pequeno" onClick={() => aoVer(vistas + 1)}>
+        <button className="botao pequeno" onClick={() => { som('dica'); aoVer(vistas + 1); }}>
           {vistas === 0 ? 'Mostrar uma dica' : 'Mostrar a próxima dica'} ({vistas + 1} de {dicas.length})
         </button>
       )}
@@ -45,7 +46,7 @@ export function Solucao({ codigo, linguagem, faltam, resolvido, vista, aoVer, ao
       {faltam === 0 && !mostrar && (
         <>
           {!resolvido && <p className="muted" style={{ fontSize: 14 }}>Já dá para ver a solução. Fica registrado que você viu antes de acertar.</p>}
-          <button className="botao pequeno" onClick={() => { setAberta(true); aoVer(); }}>
+          <button className="botao pequeno" onClick={() => { som('dica'); setAberta(true); aoVer(); }}>
             {resolvido ? 'Comparar com a solução de referência' : 'Ver a solução'}
           </button>
         </>

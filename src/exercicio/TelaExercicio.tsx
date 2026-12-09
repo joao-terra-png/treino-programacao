@@ -19,6 +19,7 @@ import {
 import { faltamParaSolucao, type Local } from '../dados/progresso';
 import { hostFor, LANG_LABEL, run } from '../runners';
 import type { Lang, RunResult } from '../runners/types';
+import { avisarEnvio } from '../moldura/notificacoes';
 
 export interface ContextoExercicio {
   /** Onde o exercício conta nas estatísticas (trilha/tópico). */
@@ -110,6 +111,7 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
       if (envio) {
         const agora = Date.now();
         await registrarSubmissao(local, { linguagem: lang, codigo: enviado, resultado: r, tempoGastoMs: agora - inicio.current });
+        void avisarEnvio(r, ex.titulo, local);
         inicio.current = agora;
       }
     } finally {

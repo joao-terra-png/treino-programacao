@@ -1,6 +1,6 @@
-# Treino de Programação
+# Linha de Código
 
-Site estático para treinar as linguagens e disciplinas de Ciência da Computação (UFSCar): trilhas de
+Treino de programação: site estático para treinar as linguagens e disciplinas de Ciência da Computação (UFSCar): trilhas de
 Python, C#, C, lógica, AED, Web, Git, AOC e eletrônica, com exercícios corrigidos na hora. Tudo roda no
 navegador — inclusive a compilação de C, C++ e C# — e funciona offline depois da primeira visita.
 
@@ -133,6 +133,13 @@ e o histórico de cada exercício com o código de cada tentativa.
 Não há servidor nem login: para levar o progresso a outro aparelho, use **Estatísticas → Seus dados →
 Exportar dados (JSON)** e importe lá (mesclando ou substituindo). O mesmo lugar baixa as soluções aceitas
 num `.zip`, em pastas por trilha e tópico.
+
+## Temas, sons e busca
+
+O visual é o **Aero** (estilo Windows Vista/7), com **Aero Noite** e **Aero Básico** (sem transparência). Em
+**Configurações** (`#/configuracoes`) dá para trocar o tema, o papel de parede e ligar os sons (desligados por padrão).
+**Ctrl+K** (ou `/`) abre a busca de trilhas, tópicos, exercícios e problemas. O índice da busca é gerado no build a partir de
+`content/` (`virtual:indice-conteudo` no `vite.config.ts`), então conteúdo novo aparece sozinho.
 
 ## Adicionar conteúdo
 
@@ -451,3 +458,7 @@ todos os testes. Roda no CI a cada push.
 | zod | schema do conteúdo | MIT |
 | marked | Markdown da teoria e dos enunciados | MIT |
 | Roslyn (Microsoft.CodeAnalysis.CSharp) | compilador de C# | MIT |
+| Selawik (fonte, `public/fontes/selawik/`) | reserva da Segoe UI na interface | SIL OFL 1.1 |
+
+Ícones e papéis de parede (`public/icones/`, `public/fundos/`) foram gerados para este projeto a partir dos prompts em
+[`docs/redesign/prompts-imagens.md`](docs/redesign/prompts-imagens.md). Os sons são sintetizados no navegador (`src/sons/`).
