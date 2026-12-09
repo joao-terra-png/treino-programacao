@@ -22,13 +22,18 @@ src/App.tsx                   → layout e rotas
 src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
 src/conteudo/                 → schema zod, parser da teoria, comparador, correção, carregamento
-src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna)
+src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna; BlocosLogica; BlocosAnalise:
+                                complexidade, teorema-mestre, medicao, corrida)
 src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaTabela (teste de mesa e tabela-verdade),
-                                modelos de código, resultado, dicas e solução
+                                TelaEstado ("qual o estado depois do passo X?"), modelos de código, resultado, dicas e solução
+src/analise/                  → complexidade.ts (funções de crescimento, Teorema Mestre, níveis da árvore de recursão) e
+                                medicao.ts (algoritmos instrumentados, ajuste da constante); puros e testados
 src/pseudo/                   → pseudocódigo: sintaxe.ts (tokens, AST, checagem), execucao.ts (interpretador-gerador de eventos),
                                 index.ts (RunResult), fluxograma.ts (layout), teste-de-mesa.ts, tabela-verdade.ts (puros, testados)
-src/visualizacao/             → motor de visualização: tipos.ts, registro.ts, algoritmos/ (geradores), Desenho.tsx (vetor, pilha,
-                                fila, tabela), Visualizador.tsx (controles, código, variáveis), Fluxograma.tsx, PassoAPasso.tsx, Grades.tsx
+src/visualizacao/             → motor de visualização: tipos.ts, registro.ts (+ CORREDORES), algoritmos/ (geradores: ordenacao,
+                                lineares, busca-binaria, memoria-c…), Desenho.tsx (vetor, pilha, fila, tabela), DesenhoMemoria.tsx
+                                (memória e lista ligada), Grafico.tsx, Corrida.tsx, memoria.ts (máquina de memória de C),
+                                estado.ts (respostas dos exercícios de estado), Visualizador.tsx, Fluxograma.tsx, PassoAPasso.tsx, Grades.tsx
 src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
 src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts) e linguagens (linguagens.ts)
 src/dados/                    → Dexie (db.ts); funções puras: progresso.ts, estatisticas.ts, backup.ts (mesclar, zip das
@@ -185,6 +190,23 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     Conferir marca as células erradas sem mostrar o valor certo (variação da decisão 13: numa tabela grande, só
     "está errado" seria frustrante). O V/F alterna com toques (bom no celular) e usa atualização funcional.
 23. **Sem ligaduras na fonte de código** (`font-variant-ligatures: none`): `>=` virando `≥` confunde quem aprende.
+24. **Memória de C simulada, não executada**: os programas de `memoria-c.ts` são descritos passo a passo para uma máquina
+    (`memoria.ts`) que calcula endereços (pilha descendo de 0x7ff0, heap de 0x5000, dados de 0x1000) e setas; o
+    desenho mede as caixas no DOM para traçar as setas. Executar o C de verdade não daria os quadros nem os nomes. Cada
+    programa foi conferido com um compilador (as saídas estão nos testes). `free` deixa as setas que chegam ao bloco,
+    desenhadas como penduradas.
+25. **Exercício de estado** (`correcao: "estado"`): a resposta sai do primeiro passo com o `marco` pedido, então o gerador
+    é a fonte da verdade (mesma ideia da decisão 22). A linguagem da submissão é a da trilha. Errar só marca a pergunta.
+26. **Medição empírica em JavaScript, não nos runners**: `medicao.ts` tem os algoritmos instrumentados (contam
+    comparações) e mede com `performance.now()` em fatias (`setTimeout`) para não travar a página. Pelos runners o tempo
+    seria dominado por compilação e mensagens. O gráfico mostra a curva teórica com a constante de mínimos quadrados.
+27. **Cores das séries por entidade** (`--serie-1..6`, claro e escuro): no gráfico a cor segue o `cor` da série (a mesma
+    função/algoritmo mantém a cor ao marcar e desmarcar), legenda sempre com 2+ séries e rótulo no fim com até 4.
+28. **AED: teoria em C, exercícios em C, Python e C#**. O `trilha.json` diz `c` (a linguagem dos blocos); cada exercício de
+    implementação lista as três linguagens e o validador roda as três soluções.
+29. **O harness do Python volta o limite de recursão a 1000 a cada execução**: o interpretador é reaproveitado, e um
+    `setrecursionlimit` alto deixado por uma execução fazia a próxima recursão infinita estourar a pilha do JavaScript
+    (erro fatal do Pyodide) em vez de dar `RecursionError`.
 
 ## Convenções
 

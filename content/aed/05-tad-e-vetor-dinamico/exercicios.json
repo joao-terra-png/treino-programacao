@@ -1,0 +1,485 @@
+{
+  "exercicios": [
+    {
+      "id": "aed-vd-e1",
+      "titulo": "Quando o vetor dobra",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O vetor dinâmico da visualização começa com capacidade 1 e **dobra** quando enche. Qual é a capacidade",
+        "depois de cada inserção abaixo? (Responda com um número.)"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "vetor-dinamico",
+      "entrada": "17",
+      "perguntas": [
+        {
+          "marco": "inserção 3",
+          "campo": "cap",
+          "texto": "Capacidade depois da 3ª inserção"
+        },
+        {
+          "marco": "inserção 5",
+          "campo": "cap",
+          "texto": "Capacidade depois da 5ª inserção"
+        },
+        {
+          "marco": "inserção 9",
+          "campo": "cap",
+          "texto": "Capacidade depois da 9ª inserção"
+        },
+        {
+          "marco": "inserção 17",
+          "campo": "cap",
+          "texto": "Capacidade depois da 17ª inserção"
+        }
+      ],
+      "dicas": [
+        "A capacidade só muda quando uma inserção encontra o vetor cheio (tam == cap).",
+        "Capacidades: 1, 2, 4, 8, 16, 32…"
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-vd-01",
+      "titulo": "Dobrar ou somar 10?",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Faça `n` inserções num vetor dinâmico com duas políticas de crescimento e conte quantos elementos são **copiados**",
+        "nas realocações (ao crescer, todos os `tam` elementos atuais são copiados para o bloco novo):",
+        "",
+        "- **dobrando**: começa com capacidade 1 e dobra quando enche;",
+        "- **somando 10**: começa com capacidade 10 e soma 10 quando enche.",
+        "",
+        "Leia `n` (1 ≤ n ≤ 10⁶) e mostre:",
+        "",
+        "```",
+        "dobrando: capacidade 32, copias 31",
+        "somando 10: capacidade 20, copias 10",
+        "```",
+        "",
+        "Dobrando, as cópias somam menos que 2n (custo **amortizado** O(1) por inserção); somando 10, ≈ n²/20 (O(n) por inserção)."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "17",
+          "saida": [
+            "dobrando: capacidade 32, copias 31",
+            "somando 10: capacidade 20, copias 10"
+          ]
+        },
+        {
+          "entrada": "1",
+          "saida": [
+            "dobrando: capacidade 1, copias 0",
+            "somando 10: capacidade 10, copias 0"
+          ]
+        },
+        {
+          "entrada": "10",
+          "saida": [
+            "dobrando: capacidade 16, copias 15",
+            "somando 10: capacidade 10, copias 0"
+          ]
+        },
+        {
+          "entrada": "1000",
+          "saida": [
+            "dobrando: capacidade 1024, copias 1023",
+            "somando 10: capacidade 1000, copias 49500"
+          ]
+        },
+        {
+          "entrada": "1000000",
+          "saida": [
+            "dobrando: capacidade 1048576, copias 1048575",
+            "somando 10: capacidade 1000000, copias 49999500000"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O vetor cresce quando está cheio e chega mais uma inserção: enquanto `cap < n`, houve um crescimento copiando `cap` elementos.",
+        "Não precisa simular as n inserções, só os crescimentos."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    long long n;",
+          "    scanf(\"%lld\", &n);",
+          "    long long cap = 1, copias = 0;",
+          "    while (cap < n) { copias += cap; cap *= 2; }   /* cresce quando tam == cap e ainda há inserção */",
+          "    printf(\"dobrando: capacidade %lld, copias %lld\\n\", cap, copias);",
+          "    cap = 10; copias = 0;",
+          "    while (cap < n) { copias += cap; cap += 10; }",
+          "    printf(\"somando 10: capacidade %lld, copias %lld\\n\", cap, copias);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "n = int(input())",
+          "for nome, cap, cresce in (('dobrando', 1, lambda c: 2 * c), ('somando 10', 10, lambda c: c + 10)):",
+          "    copias = 0",
+          "    while cap < n:",
+          "        copias += cap",
+          "        cap = cresce(cap)",
+          "    print(f\"{nome}: capacidade {cap}, copias {copias}\")"
+        ],
+        "csharp": [
+          "long n = long.Parse(Console.ReadLine()!);",
+          "long cap = 1, copias = 0;",
+          "while (cap < n) { copias += cap; cap *= 2; }",
+          "Console.WriteLine($\"dobrando: capacidade {cap}, copias {copias}\");",
+          "cap = 10; copias = 0;",
+          "while (cap < n) { copias += cap; cap += 10; }",
+          "Console.WriteLine($\"somando 10: capacidade {cap}, copias {copias}\");"
+        ]
+      }
+    },
+    {
+      "id": "aed-vd-02",
+      "titulo": "TAD vetor dinâmico",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Implemente um vetor dinâmico de inteiros (começa com capacidade 1) e processe os comandos da entrada (separados",
+        "por espaço ou linha):",
+        "",
+        "- `+x` — acrescenta `x` no fim (se estiver cheio, a capacidade **dobra**);",
+        "- `-` — remove o último e mostra o valor (ou `vazio`); depois, se `cap > 1` e `4·tam ≤ cap`, a capacidade **cai pela metade**;",
+        "- `?i` — mostra o elemento da posição `i` (ou `invalido`, se `i` não estiver entre 0 e tam − 1);",
+        "- `t` — mostra `tam cap`.",
+        "",
+        "Encolher só com 1/4 de ocupação (e não com 1/2) evita que alternar `+` e `-` na fronteira cause uma realocação a",
+        "cada operação."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "+5 +8 +1 t ?1 ?3 - t - t - - t",
+          "saida": [
+            "3 4",
+            "8",
+            "invalido",
+            "1",
+            "2 4",
+            "8",
+            "1 2",
+            "5",
+            "vazio",
+            "0 1"
+          ]
+        },
+        {
+          "entrada": "- t ?0",
+          "saida": [
+            "vazio",
+            "0 1",
+            "invalido"
+          ]
+        },
+        {
+          "entrada": "+1 +2 +3 +4 +5 t - - - t - t +9 t",
+          "saida": [
+            "5 8",
+            "5",
+            "4",
+            "3",
+            "2 4",
+            "2",
+            "1 2",
+            "2 2"
+          ]
+        },
+        {
+          "entrada": "+1 +2 +3 +4 +5 +6 +7 +8 +9 +10 +11 +12 +13 +14 +15 +16 +17 +18 +19 +20 +21 +22 +23 +24 +25 +26 +27 +28 +29 +30 +31 +32 +33 +34 +35 +36 +37 +38 +39 +40 t ?39 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - t",
+          "saida": [
+            "40 64",
+            "40",
+            "40",
+            "39",
+            "38",
+            "37",
+            "36",
+            "35",
+            "34",
+            "33",
+            "32",
+            "31",
+            "30",
+            "29",
+            "28",
+            "27",
+            "26",
+            "25",
+            "24",
+            "23",
+            "22",
+            "21",
+            "20",
+            "19",
+            "18",
+            "17",
+            "16",
+            "15",
+            "14",
+            "13",
+            "12",
+            "11",
+            "10",
+            "9",
+            "8",
+            "7",
+            "6",
+            "5 16"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Guarde `dados`, `tam` e `cap` juntos (uma struct em C).",
+        "Em C use `realloc` tanto para crescer quanto para encolher.",
+        "Depois de `-` com o vetor vazio também confira a regra de encolher (com tam = 0 e cap = 1 nada muda)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "typedef struct { int *dados; int tam, cap; } Vetor;",
+          "",
+          "void muda_cap(Vetor *v, int cap) {",
+          "    int *novo = realloc(v->dados, cap * sizeof(int));",
+          "    if (!novo) exit(1);",
+          "    v->dados = novo;",
+          "    v->cap = cap;",
+          "}",
+          "",
+          "int main(void) {",
+          "    Vetor v = { malloc(sizeof(int)), 0, 1 };",
+          "    char tok[32];",
+          "    while (scanf(\"%31s\", tok) == 1) {",
+          "        if (tok[0] == '+') {",
+          "            if (v.tam == v.cap) muda_cap(&v, 2 * v.cap);",
+          "            v.dados[v.tam++] = atoi(tok + 1);",
+          "        } else if (tok[0] == '-') {",
+          "            if (v.tam == 0) printf(\"vazio\\n\");",
+          "            else printf(\"%d\\n\", v.dados[--v.tam]);",
+          "            if (v.cap > 1 && 4 * v.tam <= v.cap) muda_cap(&v, v.cap / 2);",
+          "        } else if (tok[0] == '?') {",
+          "            int i = atoi(tok + 1);",
+          "            if (i >= 0 && i < v.tam) printf(\"%d\\n\", v.dados[i]);",
+          "            else printf(\"invalido\\n\");",
+          "        } else if (tok[0] == 't') {",
+          "            printf(\"%d %d\\n\", v.tam, v.cap);",
+          "        }",
+          "    }",
+          "    free(v.dados);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "cap, tam, v = 1, 0, [0]",
+          "saida = []",
+          "for tok in sys.stdin.read().split():",
+          "    if tok[0] == '+':",
+          "        if tam == cap:",
+          "            cap *= 2",
+          "            v = v + [0] * (cap - len(v))",
+          "        v[tam] = int(tok[1:])",
+          "        tam += 1",
+          "    elif tok == '-':",
+          "        if tam == 0:",
+          "            saida.append('vazio')",
+          "        else:",
+          "            tam -= 1",
+          "            saida.append(str(v[tam]))",
+          "        if cap > 1 and 4 * tam <= cap:",
+          "            cap //= 2",
+          "            v = v[:cap]",
+          "    elif tok[0] == '?':",
+          "        i = int(tok[1:])",
+          "        saida.append(str(v[i]) if 0 <= i < tam else 'invalido')",
+          "    elif tok == 't':",
+          "        saida.append(f\"{tam} {cap}\")",
+          "print('\\n'.join(saida))"
+        ],
+        "csharp": [
+          "var toks = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int[] dados = new int[1];",
+          "int tam = 0, cap = 1;",
+          "var sb = new System.Text.StringBuilder();",
+          "foreach (var tok in toks)",
+          "{",
+          "    if (tok[0] == '+')",
+          "    {",
+          "        if (tam == cap) { cap *= 2; Array.Resize(ref dados, cap); }",
+          "        dados[tam++] = int.Parse(tok.Substring(1));",
+          "    }",
+          "    else if (tok == \"-\")",
+          "    {",
+          "        sb.Append(tam == 0 ? \"vazio\" : dados[--tam].ToString()).Append('\\n');",
+          "        if (cap > 1 && 4 * tam <= cap) { cap /= 2; Array.Resize(ref dados, cap); }",
+          "    }",
+          "    else if (tok[0] == '?')",
+          "    {",
+          "        int i = int.Parse(tok.Substring(1));",
+          "        sb.Append(i >= 0 && i < tam ? dados[i].ToString() : \"invalido\").Append('\\n');",
+          "    }",
+          "    else if (tok == \"t\") sb.Append($\"{tam} {cap}\\n\");",
+          "}",
+          "Console.Write(sb);"
+        ]
+      }
+    },
+    {
+      "id": "aed-vd-03",
+      "titulo": "TAD conjunto ordenado",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Implemente um **conjunto** de inteiros (sem repetidos) guardado num vetor **ordenado**, com estas operações:",
+        "",
+        "- `+x` — insere `x` (se já existe, nada muda);",
+        "- `-x` — remove `x` (se não existe, nada muda);",
+        "- `?x` — mostra `sim` ou `nao`;",
+        "- `p` — mostra os elementos em ordem, separados por espaço (ou `vazio`).",
+        "",
+        "Busque com **busca binária** (O(log n)); inserir e remover deslocam elementos (O(n)). No máximo 1000 elementos."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "+5 +1 +9 +5 p ?9 ?4 -1 -7 p",
+          "saida": [
+            "1 5 9",
+            "sim",
+            "nao",
+            "5 9"
+          ]
+        },
+        {
+          "entrada": "p ?0 -3 p",
+          "saida": [
+            "vazio",
+            "nao",
+            "vazio"
+          ]
+        },
+        {
+          "entrada": "+3 +2 +1 -2 +2 +-4 p ?-4",
+          "saida": [
+            "-4 1 2 3",
+            "sim"
+          ]
+        },
+        {
+          "entrada": "+28 +35 +29 +28 +32 +37 +12 +11 +32 +30 +40 +39 +11 +6 +28 +19 +9 +5 +34 +40 +2 +38 +25 +28 +39 +10 +39 +0 +33 +4 +3 +2 +12 +15 +38 +1 +29 +20 +28 +37 +12 +33 +14 +40 +18 +31 +0 +5 +29 +17 +26 +35 +5 +16 +20 +14 +32 +18 +1 +4 p -0 -2 -4 -6 -8 -10 -12 -14 -16 -18 -20 -22 -24 -26 -28 -30 -32 -34 -36 -38 p ?7 ?8",
+          "saida": [
+            "0 1 2 3 4 5 6 9 10 11 12 14 15 16 17 18 19 20 25 26 28 29 30 31 32 33 34 35 37 38 39 40",
+            "1 3 5 9 11 15 17 19 25 29 31 33 35 37 39 40",
+            "nao",
+            "nao"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Uma função \"primeira posição com v[i] ≥ x\" serve para as três operações.",
+        "Para inserir na posição i, desloque `v[i..n−1]` uma casa para a direita, de trás para frente."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "int v[1000], n = 0;",
+          "",
+          "/* primeira posição com v[i] >= x */",
+          "int posicao(int x) {",
+          "    int ini = 0, fim = n;",
+          "    while (ini < fim) {",
+          "        int meio = (ini + fim) / 2;",
+          "        if (v[meio] < x) ini = meio + 1; else fim = meio;",
+          "    }",
+          "    return ini;",
+          "}",
+          "",
+          "int main(void) {",
+          "    char tok[32];",
+          "    while (scanf(\"%31s\", tok) == 1) {",
+          "        if (tok[0] == 'p') {",
+          "            if (n == 0) printf(\"vazio\\n\");",
+          "            for (int i = 0; i < n; i++) printf(\"%d%c\", v[i], i == n - 1 ? '\\n' : ' ');",
+          "            continue;",
+          "        }",
+          "        int x = atoi(tok + 1), i = posicao(x), achou = i < n && v[i] == x;",
+          "        if (tok[0] == '+' && !achou) {",
+          "            for (int j = n; j > i; j--) v[j] = v[j - 1];",
+          "            v[i] = x; n++;",
+          "        } else if (tok[0] == '-' && achou) {",
+          "            for (int j = i; j < n - 1; j++) v[j] = v[j + 1];",
+          "            n--;",
+          "        } else if (tok[0] == '?') {",
+          "            printf(achou ? \"sim\\n\" : \"nao\\n\");",
+          "        }",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "from bisect import bisect_left",
+          "s = []",
+          "saida = []",
+          "for tok in sys.stdin.read().split():",
+          "    if tok == 'p':",
+          "        saida.append(' '.join(map(str, s)) if s else 'vazio')",
+          "        continue",
+          "    x = int(tok[1:])",
+          "    i = bisect_left(s, x)",
+          "    achou = i < len(s) and s[i] == x",
+          "    if tok[0] == '+' and not achou:",
+          "        s.insert(i, x)",
+          "    elif tok[0] == '-' and achou:",
+          "        s.pop(i)",
+          "    elif tok[0] == '?':",
+          "        saida.append('sim' if achou else 'nao')",
+          "print('\\n'.join(saida))"
+        ],
+        "csharp": [
+          "var toks = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "var s = new List<int>();",
+          "var sb = new System.Text.StringBuilder();",
+          "foreach (var tok in toks)",
+          "{",
+          "    if (tok == \"p\") { sb.Append(s.Count == 0 ? \"vazio\" : string.Join(\" \", s)).Append('\\n'); continue; }",
+          "    int x = int.Parse(tok.Substring(1));",
+          "    int i = s.BinarySearch(x);",
+          "    bool achou = i >= 0;",
+          "    if (tok[0] == '+' && !achou) s.Insert(~i, x);",
+          "    else if (tok[0] == '-' && achou) s.RemoveAt(i);",
+          "    else if (tok[0] == '?') sb.Append(achou ? \"sim\" : \"nao\").Append('\\n');",
+          "}",
+          "Console.Write(sb);"
+        ]
+      }
+    }
+  ]
+}

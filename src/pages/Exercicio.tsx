@@ -4,6 +4,7 @@ import type { Exercicio as ExercicioT } from '../conteudo/schema';
 import { useCarregar } from '../components/useCarregar';
 import { prepararExercicio, TelaExercicio, type ContextoExercicio } from '../exercicio/TelaExercicio';
 import { TelaTabela } from '../exercicio/TelaTabela';
+import { TelaEstado } from '../exercicio/TelaEstado';
 
 /** Exercício de uma trilha: #/trilha/:trilha/:topico/:exercicio */
 export function Exercicio() {
@@ -35,7 +36,8 @@ export function Exercicio() {
     descricao: `${t.titulo} · ${tp.titulo}`,
     voltar: { rota: `/trilha/${t.id}`, texto: 'Voltar à trilha' },
   };
-  // Teste de mesa e tabela-verdade não têm editor: outra tela.
+  // Teste de mesa, tabela-verdade e "estado depois do passo" não têm editor: outras telas.
+  if (ex.correcao === 'estado') return <TelaEstado key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   return ex.correcao === 'saida'
     ? <TelaExercicio key={ex.id} ex={ex} lang={lang} rascunho={rascunho} contexto={contexto} />
     : <TelaTabela key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;

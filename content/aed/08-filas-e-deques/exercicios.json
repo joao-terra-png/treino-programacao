@@ -1,0 +1,470 @@
+{
+  "exercicios": [
+    {
+      "id": "aed-fil-e1",
+      "titulo": "Deque: estado depois das operações",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O deque começa vazio e recebe: `f5 i3 f8 rf i1 ri f2` (`ix` insere no início, `fx` no fim, `ri` remove do",
+        "início, `rf` remove do fim). Escreva o deque, do início ao fim, depois das operações pedidas."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "deque",
+      "entrada": "f5 i3 f8 rf i1 ri f2",
+      "perguntas": [
+        {
+          "marco": "operação 3",
+          "desenho": 1
+        },
+        {
+          "marco": "operação 5",
+          "desenho": 1
+        },
+        {
+          "marco": "operação 7",
+          "desenho": 1
+        }
+      ],
+      "dicas": [
+        "Depois de `f5 i3` o deque é `3 5`."
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-fil-e2",
+      "titulo": "Os índices da fila circular",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A fila circular tem capacidade 5 (`dados[0..4]`), começa com `ini = 0` e `tam = 0`. Recebe as operações",
+        "`+1 +2 +3 - - +4 +5 +6` (`+x` enfileira, `-` desenfileira). Quanto valem `ini` e `tam` depois das operações pedidas?"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "fila-circular",
+      "entrada": "+1 +2 +3 - - +4 +5 +6",
+      "perguntas": [
+        {
+          "marco": "operação 5",
+          "campo": "ini"
+        },
+        {
+          "marco": "operação 5",
+          "campo": "tam"
+        },
+        {
+          "marco": "operação 8",
+          "campo": "ini"
+        },
+        {
+          "marco": "operação 8",
+          "campo": "tam"
+        }
+      ],
+      "dicas": [
+        "Desenfileirar avança `ini` (módulo 5) e diminui `tam`.",
+        "O fim (onde entra o próximo) é `(ini + tam) % 5`."
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-fil-01",
+      "titulo": "Fila circular em vetor",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Implemente uma fila de inteiros num vetor **circular** de capacidade `N` (primeiro número da entrada). Depois vêm",
+        "as operações: `+x` enfileira (se estiver cheia, mostre `cheia` e ignore) e `-` desenfileira e mostra o valor (ou",
+        "`vazia`). No fim, mostre `fila: ` seguido dos elementos do início ao fim (ou `fila: vazia`).",
+        "",
+        "Use `ini` e `tam`: o fim é `(ini + tam) % N`. Nada de deslocar elementos: tudo O(1)."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "+1 +2 +3 +4 - +5 - -"
+          ],
+          "saida": [
+            "cheia",
+            "1",
+            "2",
+            "3",
+            "fila: 5"
+          ]
+        },
+        {
+          "entrada": [
+            "2",
+            "- +7 -"
+          ],
+          "saida": [
+            "vazia",
+            "7",
+            "fila: vazia"
+          ]
+        },
+        {
+          "entrada": [
+            "5",
+            "+10 +20 +30 - +40 +50 - +60 +70 +80"
+          ],
+          "saida": [
+            "10",
+            "20",
+            "cheia",
+            "fila: 30 40 50 60 70"
+          ]
+        },
+        {
+          "entrada": [
+            "1",
+            "+1 +2 - - +3"
+          ],
+          "saida": [
+            "cheia",
+            "1",
+            "vazia",
+            "fila: 3"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`tam == N` é cheia; `tam == 0` é vazia. Assim não há ambiguidade quando `ini` encontra o fim.",
+        "Para mostrar o que sobrou, percorra `i` de 0 a tam − 1 em `(ini + i) % N`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "int main(void) {",
+          "    int N, ini = 0, tam = 0;",
+          "    char tok[32];",
+          "    scanf(\"%d\", &N);",
+          "    int *d = malloc(N * sizeof(int));",
+          "    if (!d) return 1;",
+          "    while (scanf(\"%31s\", tok) == 1) {",
+          "        if (tok[0] == '+') {",
+          "            if (tam == N) printf(\"cheia\\n\");",
+          "            else d[(ini + tam++) % N] = atoi(tok + 1);",
+          "        } else if (tam == 0) {",
+          "            printf(\"vazia\\n\");",
+          "        } else {",
+          "            printf(\"%d\\n\", d[ini]);",
+          "            ini = (ini + 1) % N;",
+          "            tam--;",
+          "        }",
+          "    }",
+          "    printf(\"fila:\");",
+          "    if (tam == 0) printf(\" vazia\");",
+          "    for (int i = 0; i < tam; i++) printf(\" %d\", d[(ini + i) % N]);",
+          "    printf(\"\\n\");",
+          "    free(d);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "toks = sys.stdin.read().split()",
+          "N = int(toks[0])",
+          "d = [0] * N",
+          "ini = tam = 0",
+          "out = []",
+          "for t in toks[1:]:",
+          "    if t[0] == '+':",
+          "        if tam == N:",
+          "            out.append('cheia')",
+          "        else:",
+          "            d[(ini + tam) % N] = int(t[1:])",
+          "            tam += 1",
+          "    else:",
+          "        if tam == 0:",
+          "            out.append('vazia')",
+          "        else:",
+          "            out.append(str(d[ini]))",
+          "            ini = (ini + 1) % N",
+          "            tam -= 1",
+          "resto = [str(d[(ini + i) % N]) for i in range(tam)]",
+          "out.append('fila: ' + (' '.join(resto) if resto else 'vazia'))",
+          "print('\\n'.join(out))"
+        ],
+        "csharp": [
+          "var toks = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int N = int.Parse(toks[0]);",
+          "var d = new int[N];",
+          "int ini = 0, tam = 0;",
+          "var sb = new System.Text.StringBuilder();",
+          "foreach (var t in toks.Skip(1))",
+          "{",
+          "    if (t[0] == '+')",
+          "    {",
+          "        if (tam == N) sb.Append(\"cheia\\n\");",
+          "        else d[(ini + tam++) % N] = int.Parse(t.Substring(1));",
+          "    }",
+          "    else if (tam == 0) sb.Append(\"vazia\\n\");",
+          "    else { sb.Append(d[ini]).Append('\\n'); ini = (ini + 1) % N; tam--; }",
+          "}",
+          "var resto = Enumerable.Range(0, tam).Select(i => d[(ini + i) % N]);",
+          "sb.Append(\"fila: \").Append(tam == 0 ? \"vazia\" : string.Join(\" \", resto));",
+          "Console.WriteLine(sb);"
+        ]
+      }
+    },
+    {
+      "id": "aed-fil-02",
+      "titulo": "Escalonamento round-robin",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um processador atende `n` processos em **rodízio**: cada um usa no máximo `q` unidades de tempo por vez; se não",
+        "terminou, volta para o fim da fila. Todos chegam no instante 0, na ordem da entrada.",
+        "",
+        "Leia `n q` e `n` linhas `nome tempo`. Mostre, na ordem em que terminam, `nome instante_em_que_terminou`."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3 2",
+            "A 3",
+            "B 1",
+            "C 4"
+          ],
+          "saida": [
+            "B 3",
+            "A 6",
+            "C 8"
+          ]
+        },
+        {
+          "entrada": [
+            "1 5",
+            "unico 12"
+          ],
+          "saida": "unico 12"
+        },
+        {
+          "entrada": [
+            "4 3",
+            "p1 3",
+            "p2 6",
+            "p3 1",
+            "p4 7"
+          ],
+          "saida": [
+            "p1 3",
+            "p3 7",
+            "p2 13",
+            "p4 17"
+          ]
+        },
+        {
+          "entrada": [
+            "5 100",
+            "a 1",
+            "b 2",
+            "c 3",
+            "d 4",
+            "e 5"
+          ],
+          "saida": [
+            "a 1",
+            "b 3",
+            "c 6",
+            "d 10",
+            "e 15"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Uma fila de pares (nome, tempo que falta).",
+        "O relógio avança `min(q, falta)` a cada vez."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "typedef struct { char nome[32]; int resta; } Processo;",
+          "",
+          "int main(void) {",
+          "    int n, q, ini = 0, tam = 0, t = 0;",
+          "    Processo fila[1000];",
+          "    scanf(\"%d %d\", &n, &q);",
+          "    for (int i = 0; i < n; i++) { scanf(\"%31s %d\", fila[i].nome, &fila[i].resta); tam++; }",
+          "    while (tam > 0) {",
+          "        Processo p = fila[ini];",
+          "        ini = (ini + 1) % 1000; tam--;",
+          "        int usa = p.resta < q ? p.resta : q;",
+          "        t += usa;",
+          "        p.resta -= usa;",
+          "        if (p.resta > 0) { fila[(ini + tam) % 1000] = p; tam++; }",
+          "        else printf(\"%s %d\\n\", p.nome, t);",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "from collections import deque",
+          "d = sys.stdin.read().split()",
+          "n, q = int(d[0]), int(d[1])",
+          "fila = deque((d[2 + 2 * i], int(d[3 + 2 * i])) for i in range(n))",
+          "t = 0",
+          "while fila:",
+          "    nome, resta = fila.popleft()",
+          "    usa = min(q, resta)",
+          "    t += usa",
+          "    if resta > usa:",
+          "        fila.append((nome, resta - usa))",
+          "    else:",
+          "        print(nome, t)"
+        ],
+        "csharp": [
+          "var d = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int n = int.Parse(d[0]), q = int.Parse(d[1]);",
+          "var fila = new Queue<(string Nome, int Resta)>();",
+          "for (int i = 0; i < n; i++) fila.Enqueue((d[2 + 2 * i], int.Parse(d[3 + 2 * i])));",
+          "int t = 0;",
+          "while (fila.Count > 0)",
+          "{",
+          "    var (nome, resta) = fila.Dequeue();",
+          "    int usa = Math.Min(q, resta);",
+          "    t += usa;",
+          "    if (resta > usa) fila.Enqueue((nome, resta - usa));",
+          "    else Console.WriteLine($\"{nome} {t}\");",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-fil-03",
+      "titulo": "Máximo da janela deslizante",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia `n`, `k` (1 ≤ k ≤ n) e um vetor. Mostre o maior valor de cada janela de `k` elementos consecutivos (são",
+        "`n − k + 1` janelas), separados por espaço.",
+        "",
+        "Recalcular cada janela é O(n·k). Com um **deque** de índices",
+        "cujos valores são decrescentes, o máximo está sempre no início: cada índice entra e sai uma vez, O(n)."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "8 3",
+            "1 3 -1 -3 5 3 6 7"
+          ],
+          "saida": "3 3 5 5 6 7"
+        },
+        {
+          "entrada": [
+            "1 1",
+            "9"
+          ],
+          "saida": "9"
+        },
+        {
+          "entrada": [
+            "5 5",
+            "2 7 1 8 2"
+          ],
+          "saida": "8"
+        },
+        {
+          "entrada": [
+            "6 2",
+            "5 4 3 2 1 0"
+          ],
+          "saida": "5 4 3 2 1"
+        },
+        {
+          "entrada": [
+            "120 7",
+            "34 7 -22 -6 -25 -55 97 81 81 39 70 -28 -71 -93 -36 -1 92 8 -35 29 -18 64 76 86 3 -64 42 -84 -64 -49 -61 81 37 44 76 -46 -15 39 -68 84 64 -82 -20 5 -79 30 22 64 54 -63 75 5 30 -13 -95 11 -4 47 -86 93 90 -9 -87 23 -4 49 99 -98 4 -38 -70 43 -45 -36 35 -7 -85 -31 -83 -29 -50 92 55 43 37 42 -66 -35 69 -21 -10 -18 -56 -14 -75 48 49 -30 -14 -97 -87 93 -10 -95 20 91 -30 22 63 -86 87 -49 -20 -33 -80 92 84 25 -94 59"
+          ],
+          "saida": "97 97 97 97 97 97 97 81 81 70 92 92 92 92 92 92 92 86 86 86 86 86 86 86 42 81 81 81 81 81 81 81 76 84 84 84 84 84 84 84 64 64 64 64 75 75 75 75 75 75 75 47 47 93 93 93 93 93 93 93 99 99 99 99 99 99 99 43 43 43 43 43 35 35 35 92 92 92 92 92 92 92 69 69 69 69 69 69 69 48 49 49 49 49 49 93 93 93 93 93 93 93 91 91 91 91 87 87 87 92 92 92 92 92",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Antes de pôr `i` no fim, tire do fim quem é menor ou igual a `v[i]`: nunca mais será o máximo.",
+        "Tire do início o índice que saiu da janela (`<= i − k`)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int v[100000], q[100000];",
+          "",
+          "int main(void) {",
+          "    int n, k, ini = 0, fim = 0, primeiro = 1;   /* deque em q[ini..fim-1] */",
+          "    scanf(\"%d %d\", &n, &k);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    for (int i = 0; i < n; i++) {",
+          "        while (fim > ini && v[q[fim - 1]] <= v[i]) fim--;",
+          "        q[fim++] = i;",
+          "        if (q[ini] <= i - k) ini++;",
+          "        if (i >= k - 1) {",
+          "            printf(primeiro ? \"%d\" : \" %d\", v[q[ini]]);",
+          "            primeiro = 0;",
+          "        }",
+          "    }",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "from collections import deque",
+          "d = list(map(int, sys.stdin.read().split()))",
+          "n, k = d[0], d[1]",
+          "v = d[2:2 + n]",
+          "q = deque()",
+          "r = []",
+          "for i in range(n):",
+          "    while q and v[q[-1]] <= v[i]:",
+          "        q.pop()",
+          "    q.append(i)",
+          "    if q[0] <= i - k:",
+          "        q.popleft()",
+          "    if i >= k - 1:",
+          "        r.append(v[q[0]])",
+          "print(*r)"
+        ],
+        "csharp": [
+          "var d = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();",
+          "int n = d[0], k = d[1];",
+          "var v = d.Skip(2).Take(n).ToArray();",
+          "var q = new LinkedList<int>();",
+          "var r = new List<int>();",
+          "for (int i = 0; i < n; i++)",
+          "{",
+          "    while (q.Count > 0 && v[q.Last!.Value] <= v[i]) q.RemoveLast();",
+          "    q.AddLast(i);",
+          "    if (q.First!.Value <= i - k) q.RemoveFirst();",
+          "    if (i >= k - 1) r.Add(v[q.First.Value]);",
+          "}",
+          "Console.WriteLine(string.Join(\" \", r));"
+        ]
+      }
+    }
+  ]
+}

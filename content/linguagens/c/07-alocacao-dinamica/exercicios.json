@@ -1,0 +1,256 @@
+{
+  "exercicios": [
+    {
+      "id": "c-din-01",
+      "titulo": "Vetor do tamanho certo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia `n` (pode ser grande, até 100 000) e `n` inteiros. Guarde-os num vetor alocado com `malloc`, mostre a soma e libere a memória com `free`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "1 2 3"
+          ],
+          "saida": "6"
+        },
+        {
+          "entrada": [
+            "1",
+            "-7"
+          ],
+          "saida": "-7"
+        },
+        {
+          "entrada": [
+            "5",
+            "1000000000 1000000000 1000000000 1 2"
+          ],
+          "saida": "3000000003",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`int *v = malloc(n * sizeof(int));`",
+        "A soma pode passar de 2 bilhões: `long long`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "int main(void) {",
+          "    int n;",
+          "    scanf(\"%d\", &n);",
+          "    int *v = malloc(n * sizeof(int));",
+          "    if (v == NULL) return 1;",
+          "    long long soma = 0;",
+          "    for (int i = 0; i < n; i++) {",
+          "        scanf(\"%d\", &v[i]);",
+          "        soma += v[i];",
+          "    }",
+          "    printf(\"%lld\\n\", soma);",
+          "    free(v);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-din-02",
+      "titulo": "Juntar duas palavras",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia duas palavras (até 99 letras cada). Aloque com `malloc` **exatamente** o espaço para a junção das duas (mais o `'\\0'`), monte a palavra juntada com `strcpy` e `strcat`, mostre-a e mostre quantos bytes foram alocados.",
+        "",
+        "Formato: `guardachuva 12`"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "guarda chuva",
+          "saida": "guardachuva 12"
+        },
+        {
+          "entrada": "a b",
+          "saida": "ab 3"
+        },
+        {
+          "entrada": "para quedas",
+          "saida": "paraquedas 11",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Tamanho: `strlen(a) + strlen(b) + 1` (o +1 é do `'\\0'`).",
+        "`strcpy(s, a)` copia; `strcat(s, b)` acrescenta no fim."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "#include <string.h>",
+          "",
+          "int main(void) {",
+          "    char a[100], b[100];",
+          "    scanf(\"%99s %99s\", a, b);",
+          "    size_t n = strlen(a) + strlen(b) + 1;",
+          "    char *s = malloc(n);",
+          "    if (!s) return 1;",
+          "    strcpy(s, a);",
+          "    strcat(s, b);",
+          "    printf(\"%s %d\\n\", s, (int)n);",
+          "    free(s);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-din-03",
+      "titulo": "Crescendo com realloc",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia inteiros até acabar a entrada (`while (scanf(\"%d\", &x) == 1)`), sem saber quantos são. Guarde-os num vetor que começa com capacidade 2 e **dobra** com `realloc` quando enche. No fim mostre a quantidade, a capacidade final e os números em ordem inversa, assim:",
+        "",
+        "```",
+        "quantidade: 5",
+        "capacidade: 8",
+        "5 4 3 2 1",
+        "```"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "1 2 3 4 5",
+          "saida": [
+            "quantidade: 5",
+            "capacidade: 8",
+            "5 4 3 2 1"
+          ]
+        },
+        {
+          "entrada": "7",
+          "saida": [
+            "quantidade: 1",
+            "capacidade: 2",
+            "7"
+          ]
+        },
+        {
+          "entrada": "1 2 3 4 5 6 7 8 9",
+          "saida": [
+            "quantidade: 9",
+            "capacidade: 16",
+            "9 8 7 6 5 4 3 2 1"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`v = realloc(v, novaCap * sizeof(int))` devolve o novo endereço (o bloco pode ter mudado de lugar).",
+        "Guarde o retorno numa variável auxiliar: se o realloc falhar e devolver NULL, você não perde o vetor antigo."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "int main(void) {",
+          "    int cap = 2, n = 0, x;",
+          "    int *v = malloc(cap * sizeof(int));",
+          "    if (!v) return 1;",
+          "    while (scanf(\"%d\", &x) == 1) {",
+          "        if (n == cap) {",
+          "            cap *= 2;",
+          "            int *novo = realloc(v, cap * sizeof(int));",
+          "            if (!novo) { free(v); return 1; }",
+          "            v = novo;",
+          "        }",
+          "        v[n++] = x;",
+          "    }",
+          "    printf(\"quantidade: %d\\ncapacidade: %d\\n\", n, cap);",
+          "    for (int i = n - 1; i >= 0; i--)",
+          "        printf(\"%d%c\", v[i], i ? ' ' : '\\n');",
+          "    free(v);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-din-04",
+      "titulo": "Matriz dinâmica",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia `l` e `c` e uma matriz `l × c`. Aloque a matriz como um vetor de `l` ponteiros, cada um apontando para uma linha alocada com `malloc` (`int **m`). Mostre a soma de cada coluna (separadas por espaço) e libere tudo (cada linha e depois o vetor de linhas)."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "2 3",
+            "1 2 3",
+            "4 5 6"
+          ],
+          "saida": "5 7 9"
+        },
+        {
+          "entrada": [
+            "1 1",
+            "9"
+          ],
+          "saida": "9"
+        },
+        {
+          "entrada": [
+            "3 2",
+            "1 1",
+            "2 2",
+            "3 3"
+          ],
+          "saida": "6 6",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`int **m = malloc(l * sizeof(int *));` e depois `m[i] = malloc(c * sizeof(int));` para cada linha.",
+        "Libere na ordem inversa: primeiro as linhas, depois `m`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "",
+          "int main(void) {",
+          "    int l, c;",
+          "    scanf(\"%d %d\", &l, &c);",
+          "    int **m = malloc(l * sizeof(int *));",
+          "    for (int i = 0; i < l; i++) {",
+          "        m[i] = malloc(c * sizeof(int));",
+          "        for (int j = 0; j < c; j++) scanf(\"%d\", &m[i][j]);",
+          "    }",
+          "    for (int j = 0; j < c; j++) {",
+          "        int s = 0;",
+          "        for (int i = 0; i < l; i++) s += m[i][j];",
+          "        printf(\"%d%c\", s, j == c - 1 ? '\\n' : ' ');",
+          "    }",
+          "    for (int i = 0; i < l; i++) free(m[i]);",
+          "    free(m);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    }
+  ]
+}

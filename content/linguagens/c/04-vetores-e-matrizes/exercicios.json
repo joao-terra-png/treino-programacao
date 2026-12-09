@@ -1,0 +1,335 @@
+{
+  "exercicios": [
+    {
+      "id": "c-vet-01",
+      "titulo": "Vetor ao contrário",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia `n` (1 ≤ n ≤ 100) e depois `n` inteiros. Mostre os números na ordem inversa, separados por espaço."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "5",
+            "1 2 3 4 5"
+          ],
+          "saida": "5 4 3 2 1"
+        },
+        {
+          "entrada": [
+            "1",
+            "42"
+          ],
+          "saida": "42"
+        },
+        {
+          "entrada": [
+            "3",
+            "-1 0 1"
+          ],
+          "saida": "1 0 -1",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Declare `int v[100];` e use só as `n` primeiras posições.",
+        "O laço de saída vai de `n - 1` até `0`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++)",
+          "        scanf(\"%d\", &v[i]);",
+          "    for (int i = n - 1; i >= 0; i--)",
+          "        printf(\"%d%c\", v[i], i ? ' ' : '\\n');",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-vet-02",
+      "titulo": "Acima da média",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `n` (1 ≤ n ≤ 100) e `n` inteiros. Mostre quantos são **maiores** que a média."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "5",
+            "1 2 3 4 5"
+          ],
+          "saida": "2"
+        },
+        {
+          "entrada": [
+            "4",
+            "10 10 10 10"
+          ],
+          "saida": "0"
+        },
+        {
+          "entrada": [
+            "3",
+            "1 1 10"
+          ],
+          "saida": "1"
+        },
+        {
+          "entrada": [
+            "6",
+            "-5 0 5 7 1 2"
+          ],
+          "saida": "3",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Duas passadas: a primeira soma, a segunda conta.",
+        "Calcule a média como `double`, senão `7/2` vira 3."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    double soma = 0;",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) {",
+          "        scanf(\"%d\", &v[i]);",
+          "        soma += v[i];",
+          "    }",
+          "    double media = soma / n;",
+          "    int c = 0;",
+          "    for (int i = 0; i < n; i++)",
+          "        if (v[i] > media) c++;",
+          "    printf(\"%d\\n\", c);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-vet-03",
+      "titulo": "Soma das linhas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `l` e `c` (até 10 cada) e uma matriz `l × c` de inteiros. Mostre a soma de cada linha, uma por linha."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "2 3",
+            "1 2 3",
+            "4 5 6"
+          ],
+          "saida": [
+            "6",
+            "15"
+          ]
+        },
+        {
+          "entrada": [
+            "1 1",
+            "7"
+          ],
+          "saida": "7"
+        },
+        {
+          "entrada": [
+            "3 2",
+            "1 -1",
+            "0 0",
+            "10 20"
+          ],
+          "saida": [
+            "0",
+            "0",
+            "30"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`int m[10][10];` e dois laços aninhados para ler.",
+        "Zere a soma no começo de cada linha."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int l, c, m[10][10];",
+          "    scanf(\"%d %d\", &l, &c);",
+          "    for (int i = 0; i < l; i++)",
+          "        for (int j = 0; j < c; j++)",
+          "            scanf(\"%d\", &m[i][j]);",
+          "    for (int i = 0; i < l; i++) {",
+          "        int s = 0;",
+          "        for (int j = 0; j < c; j++)",
+          "            s += m[i][j];",
+          "        printf(\"%d\\n\", s);",
+          "    }",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-vet-04",
+      "titulo": "Matriz transposta",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `l` e `c` (até 10) e uma matriz `l × c`. Mostre a transposta (`c × l`): cada linha com os números separados por espaço."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "2 3",
+            "1 2 3",
+            "4 5 6"
+          ],
+          "saida": [
+            "1 4",
+            "2 5",
+            "3 6"
+          ]
+        },
+        {
+          "entrada": [
+            "1 4",
+            "1 2 3 4"
+          ],
+          "saida": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        },
+        {
+          "entrada": [
+            "3 3",
+            "1 2 3",
+            "4 5 6",
+            "7 8 9"
+          ],
+          "saida": [
+            "1 4 7",
+            "2 5 8",
+            "3 6 9"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "A linha j da transposta é a coluna j da original.",
+        "Troque a ordem dos laços na hora de imprimir."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int l, c, m[10][10];",
+          "    scanf(\"%d %d\", &l, &c);",
+          "    for (int i = 0; i < l; i++)",
+          "        for (int j = 0; j < c; j++)",
+          "            scanf(\"%d\", &m[i][j]);",
+          "    for (int j = 0; j < c; j++)",
+          "        for (int i = 0; i < l; i++)",
+          "            printf(\"%d%c\", m[i][j], i == l - 1 ? '\\n' : ' ');",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-vet-05",
+      "titulo": "O que mais aparece",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia `n` (1 ≤ n ≤ 1000) e `n` inteiros entre 0 e 100. Mostre o valor que aparece mais vezes e quantas vezes. Em caso de empate, o **menor** valor.",
+        "",
+        "Formato: `7 aparece 3 vezes`"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "6",
+            "7 3 7 1 7 3"
+          ],
+          "saida": "7 aparece 3 vezes"
+        },
+        {
+          "entrada": [
+            "4",
+            "5 2 5 2"
+          ],
+          "saida": "2 aparece 2 vezes"
+        },
+        {
+          "entrada": [
+            "1",
+            "100"
+          ],
+          "saida": "100 aparece 1 vezes",
+          "oculto": true
+        },
+        {
+          "entrada": [
+            "5",
+            "0 0 9 9 9"
+          ],
+          "saida": "9 aparece 3 vezes",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Um vetor de contadores `cont[101]`, indexado pelo valor.",
+        "Percorra de 0 a 100 trocando só com `>` (estritamente maior): assim o empate fica com o menor."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int n, cont[101] = {0};",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) {",
+          "        int x;",
+          "        scanf(\"%d\", &x);",
+          "        cont[x]++;",
+          "    }",
+          "    int melhor = 0;",
+          "    for (int v = 1; v <= 100; v++)",
+          "        if (cont[v] > cont[melhor]) melhor = v;",
+          "    printf(\"%d aparece %d vezes\\n\", melhor, cont[melhor]);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    }
+  ]
+}

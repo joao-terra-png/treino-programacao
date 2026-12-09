@@ -1,0 +1,374 @@
+{
+  "exercicios": [
+    {
+      "id": "aed-inv-01",
+      "titulo": "Divisão por subtrações",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia `a ≥ 0` e `b > 0` e calcule o quociente e o resto **só com subtrações**: comece com `q = 0, r = a` e,",
+        "enquanto `r ≥ b`, faça `r = r − b` e `q = q + 1`. Mostre `q r`.",
+        "",
+        "Invariante: `a == q·b + r` vale antes do laço, depois de cada volta e no fim; ao sair, `r < b`. Juntas, as duas",
+        "coisas provam que q e r são o quociente e o resto."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "17 5",
+          "saida": "3 2"
+        },
+        {
+          "entrada": "0 3",
+          "saida": "0 0"
+        },
+        {
+          "entrada": "4 9",
+          "saida": "0 4"
+        },
+        {
+          "entrada": "100000 7",
+          "saida": "14285 5",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Confira o invariante na mão para 17 e 5: (0, 17), (1, 12), (2, 7), (3, 2)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int a, b;",
+          "    scanf(\"%d %d\", &a, &b);",
+          "    int q = 0, r = a;          /* invariante: a == q * b + r */",
+          "    while (r >= b) {",
+          "        r -= b;",
+          "        q++;",
+          "    }",
+          "    printf(\"%d %d\\n\", q, r);   /* e agora r < b */",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "a, b = map(int, input().split())",
+          "q, r = 0, a",
+          "while r >= b:",
+          "    r -= b",
+          "    q += 1",
+          "print(q, r)"
+        ],
+        "csharp": [
+          "var p = Console.ReadLine()!.Split(' ');",
+          "int a = int.Parse(p[0]), b = int.Parse(p[1]);",
+          "int q = 0, r = a;",
+          "while (r >= b) { r -= b; q++; }",
+          "Console.WriteLine($\"{q} {r}\");"
+        ]
+      }
+    },
+    {
+      "id": "aed-inv-02",
+      "titulo": "Euclides, passo a passo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia dois inteiros positivos `a` e `b` e calcule o MDC pelo algoritmo de Euclides **iterativo**: enquanto `b ≠ 0`,",
+        "`(a, b) = (b, a mod b)`. Mostre o MDC e quantas voltas o laço deu: `mdc voltas`.",
+        "",
+        "Invariante: `mdc(a, b)` é o mesmo antes e depois de cada volta (todo divisor comum de a e b divide a mod b). Quando",
+        "`b = 0`, a resposta é `a`. O número de voltas é O(log min(a, b)) — o pior caso são números de Fibonacci consecutivos."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "48 18",
+          "saida": "6 3"
+        },
+        {
+          "entrada": "7 7",
+          "saida": "7 1"
+        },
+        {
+          "entrada": "1 100",
+          "saida": "1 2"
+        },
+        {
+          "entrada": "832040 514229",
+          "saida": "1 28"
+        },
+        {
+          "entrada": "1000000007 998244353",
+          "saida": "1 9",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Guarde o resto numa auxiliar antes de sobrescrever `a`.",
+        "832040 e 514229 são Fibonacci consecutivos: o pior caso."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    long long a, b;",
+          "    int voltas = 0;",
+          "    scanf(\"%lld %lld\", &a, &b);",
+          "    while (b != 0) {",
+          "        long long r = a % b;",
+          "        a = b;",
+          "        b = r;",
+          "        voltas++;",
+          "    }",
+          "    printf(\"%lld %d\\n\", a, voltas);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "a, b = map(int, input().split())",
+          "voltas = 0",
+          "while b:",
+          "    a, b = b, a % b",
+          "    voltas += 1",
+          "print(a, voltas)"
+        ],
+        "csharp": [
+          "var p = Console.ReadLine()!.Split(' ');",
+          "long a = long.Parse(p[0]), b = long.Parse(p[1]);",
+          "int voltas = 0;",
+          "while (b != 0) { (a, b) = (b, a % b); voltas++; }",
+          "Console.WriteLine($\"{a} {voltas}\");"
+        ]
+      }
+    },
+    {
+      "id": "aed-inv-03",
+      "titulo": "Bandeira holandesa",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `n` e um vetor só com 0, 1 e 2 e ordene-o **numa passada só, sem contar** (o problema da bandeira holandesa,",
+        "de Dijkstra). Mantenha três índices com o invariante:",
+        "",
+        "- `v[0..baixo−1]` são 0;",
+        "- `v[baixo..i−1]` são 1;",
+        "- `v[i..alto]` ainda não foram vistos;",
+        "- `v[alto+1..n−1]` são 2.",
+        "",
+        "A cada passo olhe `v[i]`: 0 → troca com `v[baixo]`, avança os dois; 1 → só avança `i`; 2 → troca com `v[alto]` e",
+        "recua `alto` (sem avançar `i`: o que veio de lá ainda não foi visto). Mostre o vetor ordenado."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "6",
+            "2 0 2 1 1 0"
+          ],
+          "saida": "0 0 1 1 2 2"
+        },
+        {
+          "entrada": [
+            "1",
+            "1"
+          ],
+          "saida": "1"
+        },
+        {
+          "entrada": [
+            "4",
+            "2 2 0 0"
+          ],
+          "saida": "0 0 2 2"
+        },
+        {
+          "entrada": [
+            "60",
+            "1 2 1 1 0 0 2 0 1 2 1 2 0 1 2 2 2 0 2 1 0 2 1 2 1 0 0 0 0 0 0 2 2 0 2 1 2 0 1 0 2 0 2 1 0 1 0 1 1 1 0 0 2 0 1 0 1 1 0 0"
+          ],
+          "saida": "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O laço termina quando `i` passa de `alto`: não sobra nada \"não visto\".",
+        "Ao trocar com `alto`, não avance `i`: o valor que chegou em `v[i]` ainda precisa ser examinado."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "void troca(int *a, int *b) { int t = *a; *a = *b; *b = t; }",
+          "",
+          "int main(void) {",
+          "    int n, v[100000];",
+          "    scanf(\"%d\", &n);",
+          "    for (int k = 0; k < n; k++) scanf(\"%d\", &v[k]);",
+          "    int baixo = 0, i = 0, alto = n - 1;",
+          "    while (i <= alto) {",
+          "        if (v[i] == 0) troca(&v[i++], &v[baixo++]);",
+          "        else if (v[i] == 1) i++;",
+          "        else troca(&v[i], &v[alto--]);",
+          "    }",
+          "    for (int k = 0; k < n; k++) printf(\"%d%c\", v[k], k == n - 1 ? '\\n' : ' ');",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "it = iter(sys.stdin.read().split())",
+          "def le():",
+          "    return int(next(it))",
+          "n = le()",
+          "v = [le() for _ in range(n)]",
+          "baixo, i, alto = 0, 0, n - 1",
+          "while i <= alto:",
+          "    if v[i] == 0:",
+          "        v[i], v[baixo] = v[baixo], v[i]",
+          "        baixo += 1",
+          "        i += 1",
+          "    elif v[i] == 1:",
+          "        i += 1",
+          "    else:",
+          "        v[i], v[alto] = v[alto], v[i]",
+          "        alto -= 1",
+          "print(*v)"
+        ],
+        "csharp": [
+          "var t = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int k = 0;",
+          "int Le() => int.Parse(t[k++]);",
+          "int n = Le();",
+          "var v = new int[n];",
+          "for (int q = 0; q < n; q++) v[q] = Le();",
+          "int baixo = 0, i = 0, alto = n - 1;",
+          "while (i <= alto)",
+          "{",
+          "    if (v[i] == 0) { (v[i], v[baixo]) = (v[baixo], v[i]); baixo++; i++; }",
+          "    else if (v[i] == 1) i++;",
+          "    else { (v[i], v[alto]) = (v[alto], v[i]); alto--; }",
+          "}",
+          "Console.WriteLine(string.Join(\" \", v));"
+        ]
+      }
+    },
+    {
+      "id": "aed-inv-04",
+      "titulo": "Maior e segundo maior",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `n` e um vetor e mostre o maior valor e o segundo maior valor **distinto**, numa passada só. Se não houver",
+        "segundo (todos iguais), mostre `nenhum` no lugar dele. Formato: `maior segundo`.",
+        "",
+        "Invariante: depois de olhar `v[0..i]`, `m1` é o maior deles e `m2` o maior que é **menor** que `m1` (ou \"nenhum\")."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "5",
+            "4 9 2 9 7"
+          ],
+          "saida": "9 7"
+        },
+        {
+          "entrada": [
+            "3",
+            "5 5 5"
+          ],
+          "saida": "5 nenhum"
+        },
+        {
+          "entrada": [
+            "1",
+            "3"
+          ],
+          "saida": "3 nenhum"
+        },
+        {
+          "entrada": [
+            "3",
+            "-1 -7 -3"
+          ],
+          "saida": "-1 -3"
+        },
+        {
+          "entrada": [
+            "80",
+            "36 2 27 30 36 0 13 29 31 17 41 10 2 33 31 20 4 15 47 23 2 26 8 38 22 24 26 18 43 16 29 11 43 19 42 23 8 29 49 15 28 39 24 2 37 0 15 8 12 19 34 23 49 15 20 42 35 28 27 30 4 41 37 20 32 10 14 26 15 2 2 31 19 38 42 4 34 5 9 24"
+          ],
+          "saida": "49 47",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Quando aparece um novo maior, o antigo maior vira o segundo.",
+        "Valores iguais ao maior não mudam nada."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int n, x, m1, m2 = 0, tem2 = 0;",
+          "    scanf(\"%d\", &n);",
+          "    scanf(\"%d\", &m1);",
+          "    for (int i = 1; i < n; i++) {",
+          "        scanf(\"%d\", &x);",
+          "        if (x > m1) { m2 = m1; tem2 = 1; m1 = x; }",
+          "        else if (x < m1 && (!tem2 || x > m2)) { m2 = x; tem2 = 1; }",
+          "    }",
+          "    if (tem2) printf(\"%d %d\\n\", m1, m2);",
+          "    else printf(\"%d nenhum\\n\", m1);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "it = iter(sys.stdin.read().split())",
+          "def le():",
+          "    return int(next(it))",
+          "n = le()",
+          "v = [le() for _ in range(n)]",
+          "m1, m2 = v[0], None",
+          "for x in v[1:]:",
+          "    if x > m1:",
+          "        m1, m2 = x, m1",
+          "    elif x < m1 and (m2 is None or x > m2):",
+          "        m2 = x",
+          "print(m1, 'nenhum' if m2 is None else m2)"
+        ],
+        "csharp": [
+          "var t = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int k = 0;",
+          "int Le() => int.Parse(t[k++]);",
+          "int n = Le();",
+          "int m1 = Le();",
+          "int? m2 = null;",
+          "for (int i = 1; i < n; i++)",
+          "{",
+          "    int x = Le();",
+          "    if (x > m1) { m2 = m1; m1 = x; }",
+          "    else if (x < m1 && (m2 == null || x > m2)) m2 = x;",
+          "}",
+          "Console.WriteLine($\"{m1} {(m2 == null ? \"nenhum\" : m2.ToString())}\");"
+        ]
+      }
+    }
+  ]
+}

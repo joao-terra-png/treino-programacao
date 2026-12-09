@@ -1,0 +1,359 @@
+{
+  "exercicios": [
+    {
+      "id": "c-tip-01",
+      "titulo": "Idade em dias",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia a idade de uma pessoa em anos (um inteiro) e mostre quantos dias ela já viveu, considerando anos de 365 dias.",
+        "",
+        "Formato da saída: `7300 dias`"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "codigoInicial": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int anos;",
+          "    // leia anos e mostre a resposta",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "20",
+          "saida": "7300 dias"
+        },
+        {
+          "entrada": "1",
+          "saida": "365 dias"
+        },
+        {
+          "entrada": "0",
+          "saida": "0 dias"
+        },
+        {
+          "entrada": "73",
+          "saida": "26645 dias",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`scanf(\"%d\", &anos)` lê um inteiro. Não esqueça o `&`: o scanf precisa do endereço da variável.",
+        "`printf(\"%d dias\\n\", anos * 365);`"
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int anos;",
+          "    scanf(\"%d\", &anos);",
+          "    printf(\"%d dias\\n\", anos * 365);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-tip-02",
+      "titulo": "Média de duas notas",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia duas notas (números reais, separados por espaço ou quebra de linha) e mostre a média com **uma casa decimal**.",
+        "",
+        "Exemplo: para `7 8` a saída é `7.5`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "7 8",
+          "saida": "7.5"
+        },
+        {
+          "entrada": "6.3 8.1",
+          "saida": "7.2"
+        },
+        {
+          "entrada": "10 9.4",
+          "saida": "9.7"
+        },
+        {
+          "entrada": "0 0",
+          "saida": "0.0",
+          "oculto": true
+        },
+        {
+          "entrada": "3.3 4.1",
+          "saida": "3.7",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Para ler `double` no scanf use `%lf` (com L). No printf, `%f` serve para float e double.",
+        "Uma casa decimal: `%.1f`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    double a, b;",
+          "    scanf(\"%lf %lf\", &a, &b);",
+          "    printf(\"%.1f\\n\", (a + b) / 2);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-tip-03",
+      "titulo": "Segundos para hh:mm:ss",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia uma quantidade de segundos (inteiro, de 0 a 359999) e mostre no formato `hh:mm:ss`, sempre com dois dígitos em cada parte.",
+        "",
+        "Exemplo: `3725` → `01:02:05`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "3725",
+          "saida": "01:02:05"
+        },
+        {
+          "entrada": "0",
+          "saida": "00:00:00"
+        },
+        {
+          "entrada": "59",
+          "saida": "00:00:59"
+        },
+        {
+          "entrada": "86399",
+          "saida": "23:59:59",
+          "oculto": true
+        },
+        {
+          "entrada": "359999",
+          "saida": "99:59:59",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Divisão inteira (`/`) dá as horas; o resto (`%`) dá o que sobra.",
+        "`%02d` escreve o inteiro com pelo menos 2 dígitos, completando com zero."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int s;",
+          "    scanf(\"%d\", &s);",
+          "    int h = s / 3600;",
+          "    int m = (s % 3600) / 60;",
+          "    printf(\"%02d:%02d:%02d\\n\", h, m, s % 60);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-tip-04",
+      "titulo": "Tamanho dos tipos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Mostre, um por linha, o tamanho em bytes de `char`, `int`, `float` e `double`, neste formato:",
+        "",
+        "```",
+        "char: 1",
+        "int: 4",
+        "float: 4",
+        "double: 8",
+        "```",
+        "",
+        "Use `sizeof` (não escreva os números direto). `sizeof` devolve um `size_t`: converta para `int` com `(int)` e use `%d`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "saida": [
+            "char: 1",
+            "int: 4",
+            "float: 4",
+            "double: 8"
+          ]
+        }
+      ],
+      "dicas": [
+        "`sizeof(int)` é o número de bytes de um int.",
+        "`printf(\"int: %d\\n\", (int)sizeof(int));`"
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    printf(\"char: %d\\n\", (int)sizeof(char));",
+          "    printf(\"int: %d\\n\", (int)sizeof(int));",
+          "    printf(\"float: %d\\n\", (int)sizeof(float));",
+          "    printf(\"double: %d\\n\", (int)sizeof(double));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-tip-05",
+      "titulo": "Divisão inteira e real",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia dois inteiros `a` e `b` (b ≠ 0) e mostre, um por linha:",
+        "",
+        "1. o quociente da divisão inteira `a / b`;",
+        "2. o resto `a % b`;",
+        "3. a divisão real, com 3 casas decimais.",
+        "",
+        "Cuidado: `a / b` com dois `int` é divisão inteira; para a divisão real converta um deles para `double`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "7 2",
+          "saida": [
+            "3",
+            "1",
+            "3.500"
+          ]
+        },
+        {
+          "entrada": "10 3",
+          "saida": [
+            "3",
+            "1",
+            "3.333"
+          ]
+        },
+        {
+          "entrada": "-7 2",
+          "saida": [
+            "-3",
+            "-1",
+            "-3.500"
+          ]
+        },
+        {
+          "entrada": "1 8",
+          "saida": [
+            "0",
+            "1",
+            "0.125"
+          ],
+          "oculto": true
+        },
+        {
+          "entrada": "100 7",
+          "saida": [
+            "14",
+            "2",
+            "14.286"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`(double)a / b` converte a para double antes de dividir.",
+        "Em C, a divisão inteira trunca em direção ao zero: -7 / 2 é -3 e -7 % 2 é -1."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int a, b;",
+          "    scanf(\"%d %d\", &a, &b);",
+          "    printf(\"%d\\n%d\\n%.3f\\n\", a / b, a % b, (double)a / b);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-tip-06",
+      "titulo": "Caractere e código",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um caractere e mostre o código dele na tabela ASCII e o caractere seguinte, assim (para `A`):",
+        "",
+        "```",
+        "A = 65",
+        "depois: B",
+        "```"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "A",
+          "saida": [
+            "A = 65",
+            "depois: B"
+          ]
+        },
+        {
+          "entrada": "a",
+          "saida": [
+            "a = 97",
+            "depois: b"
+          ]
+        },
+        {
+          "entrada": "0",
+          "saida": [
+            "0 = 48",
+            "depois: 1"
+          ]
+        },
+        {
+          "entrada": "?",
+          "saida": [
+            "? = 63",
+            "depois: @"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`char` é um número pequeno: `%c` mostra como letra e `%d` como número.",
+        "`c + 1` é o código seguinte."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    char c;",
+          "    scanf(\" %c\", &c);",
+          "    printf(\"%c = %d\\n\", c, c);",
+          "    printf(\"depois: %c\\n\", c + 1);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    }
+  ]
+}

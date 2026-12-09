@@ -4,9 +4,50 @@
 
 ## Fase atual
 
-**Fase 4 concluída** (PR aberto em 2026-12-08). **Próxima: Fase 5** (ver `docs/ESPECIFICACAO.md`).
+**Fase 5 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 6 — AED parte 2** (recursão, hashing, árvores, heaps,
+grafos e técnicas, incluindo programação dinâmica; ver `docs/ESPECIFICACAO.md`).
 
 ## Fases concluídas
+
+### Fase 5 — Linguagem C e AED parte 1 (2026-12-09)
+
+- **Visualização da memória** (`src/visualizacao/memoria.ts` + `DesenhoMemoria.tsx`): pilha de quadros (um por
+  chamada), heap (blocos do `malloc`, liberados riscados) e dados globais/literais, cada variável com tipo, endereço e
+  bytes; setas de ponteiros medidas no DOM, **pendurada** (tracejada, vermelha) depois do `free`. Onze programas em C
+  (variáveis, laço, troca por valor × referência, vetor em função, ponteiros e aritmética, strings, malloc/realloc/free,
+  structs e `->`, lista ligada, arquivos com o "disco" byte a byte, globais), um por tópico da trilha de C, com a saída
+  do programa num painel. Saídas conferidas com compilador.
+- **Renderizadores novos**: lista ligada (simples, dupla, circular, sentinela, ponteiros nomeados, nós soltos) e gráfico
+  (linhas, barras, tracejada; escala log; legenda, rótulo no fim, dica com o mouse/toque; paleta `--serie-1..6` validada
+  nos dois temas).
+- **Visualizações novas** (34 no total, galeria agrupada): selection, insertion, shell, merge (com o auxiliar), quick (pivô
+  último/meio/mediana de três, profundidade), heap, counting e radix sort; busca binária (qualquer/primeira ocorrência);
+  vetor dinâmico (custo de cada inserção e média amortizada), lista simples, lista dupla circular com sentinela, Josephus
+  na lista circular, parênteses, notação pós-fixa, fila circular e deque. **Corrida** de duas ordenações lado a lado.
+- **Blocos de análise** na teoria: `:::complexidade` (funções de crescimento, escala log, "quanto tempo isso dá?"),
+  `:::teorema-mestre` (passos e árvore de recursão desenhada), `:::medicao` (tempo e comparações medidos no navegador
+  com a curva teórica ajustada) e `:::corrida`.
+- **Exercício "qual o estado depois do passo X?"** (`correcao: "estado"`): a resposta sai dos **marcos** do gerador
+  (`passada 2`, `partição 1`, `operação 3`…); aceita espaços, vírgulas e setas; errar só marca a pergunta; depois,
+  "Ver a visualização com esta entrada".
+- **Trilha de C** (`content/linguagens/c/`, "C" no menu): 10 tópicos (tipos/printf/scanf, condicionais e laços, funções e
+  passagem por referência, vetores e matrizes, strings, ponteiros, alocação dinâmica, structs, arquivos, modularização),
+  **51 exercícios** e teoria com visualização de memória em todos os tópicos.
+- **Trilha de AED parte 1** (`content/aed/`, "AED" no menu): 12 tópicos (análise, notação assintótica, recorrências,
+  invariantes, TAD e vetor dinâmico/amortizada, listas, pilhas, filas e deques, busca, ordenação elementar, eficiente e
+  linear com o limite Ω(n log n)), **63 exercícios**: 47 de implementação em **C, Python e C#** e 16 de estado; quizzes
+  "qual a complexidade deste código?" na teoria.
+- Validador: confere os blocos novos (ids de funções, algoritmos e corredores; parâmetros do Teorema Mestre) e os
+  exercícios de estado (visualização, entrada válida, cada marco acontece). Site todo: 322 exercícios, 499 soluções e
+  326 blocos em ≈ 130 s.
+- Corrigido: o harness do Python volta o limite de recursão a 1000 a cada execução (um `setrecursionlimit` alto de uma
+  execução derrubava o Pyodide na próxima recursão infinita). "1 exercício resolvido" no singular na tela inicial.
+- Testes: máquina de memória (endereços, setas, free, saídas de todos os programas), todas as ordenações (três pivôs do
+  quick), estruturas lineares (Josephus pela fórmula, pós-fixa, fila/deque), marcos únicos, exercícios de estado, Teorema
+  Mestre e medição, parser dos blocos novos. 229 testes.
+- Testado no navegador: gráfico de complexidade (linear e log), Teorema Mestre com a árvore, medição, corrida,
+  exercício de estado com envio errado e aceito, memória com seta pendurada no celular (375 px, tema claro), menu e tela
+  inicial com as trilhas novas.
 
 ### Fase 4 — Motor de visualização e trilha de Lógica de Programação (2026-12-08)
 
@@ -208,8 +249,13 @@ O que cada runner já trata:
 - Ícone do PWA só em SVG (falta PNG para iOS).
 - Editor: CodeMirror básico. Temas, fontes, configurações e autocomplete na Fase 8. O realce de C/C#/C++ é do
   modo `clike` (por expressões, sem árvore sintática): bom para cores, mas sem dobra de código nem indentação esperta.
-- **Renderizadores que faltam no motor**: memória (C), lista ligada, árvore, grafo, tabela de PD e árvore de recursão
-  (Fases 5–6); diagramas de tempo e formas de onda (com os simuladores). O pseudocódigo ainda não tem vetores
+- **Renderizadores que faltam no motor**: árvore, grafo e tabela de PD (Fase 6; a árvore de recursão do Teorema Mestre é
+  um desenho próprio, só de níveis); diagramas de tempo e formas de onda (com os simuladores).
+- **Memória de C é simulada**: os programas são fixos (sem entrada do aluno, exceto o laço). Visualizar a memória do
+  código que o aluno escreve exigiria instrumentar o clang; fica como ideia.
+- A medição empírica roda na página (em fatias): com "n até" no máximo, o insertion sort leva alguns segundos.
+- Os geradores de conteúdo de C e AED (scripts Python que rodam as soluções para obter as saídas) não estão no
+  repositório; o validador confere tudo de novo, então editar o JSON à mão é seguro. O pseudocódigo ainda não tem vetores
   (`vetor[1..n] de inteiro`): entram quando a trilha de AED precisar.
 - **Fluxograma só do programa principal** (funções aparecem como um nó de chamada) e, em programas grandes, o desenho
   fica comprido: a caixa rola. No celular ele não encolhe abaixo de 75% (rola de lado).

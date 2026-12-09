@@ -1,0 +1,684 @@
+{
+  "exercicios": [
+    {
+      "id": "aed-rec-01",
+      "titulo": "Quantas chamadas faz o Fibonacci?",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O Fibonacci recursivo ingênuo `fib(n) = fib(n − 1) + fib(n − 2)` (com `fib(0) = 0`, `fib(1) = 1`) recalcula os",
+        "mesmos valores muitas vezes. Leia `n` (0 ≤ n ≤ 25), calcule `fib(n)` **desse jeito** contando as chamadas (use",
+        "uma variável global) e mostre:",
+        "",
+        "```",
+        "fib(10) = 55",
+        "chamadas = 177",
+        "```",
+        "",
+        "A recorrência das chamadas é C(n) = C(n − 1) + C(n − 2) + 1: cresce como o próprio Fibonacci, ≈ 1,618ⁿ."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "10",
+          "saida": [
+            "fib(10) = 55",
+            "chamadas = 177"
+          ]
+        },
+        {
+          "entrada": "0",
+          "saida": [
+            "fib(0) = 0",
+            "chamadas = 1"
+          ]
+        },
+        {
+          "entrada": "1",
+          "saida": [
+            "fib(1) = 1",
+            "chamadas = 1"
+          ]
+        },
+        {
+          "entrada": "20",
+          "saida": [
+            "fib(20) = 6765",
+            "chamadas = 21891"
+          ]
+        },
+        {
+          "entrada": "25",
+          "saida": [
+            "fib(25) = 75025",
+            "chamadas = 242785"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Some 1 na global logo no começo da função, antes do caso base.",
+        "Para n = 2: fib(2), fib(1), fib(0): 3 chamadas."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "long chamadas = 0;",
+          "",
+          "long fib(int n) {",
+          "    chamadas++;",
+          "    if (n < 2) return n;",
+          "    return fib(n - 1) + fib(n - 2);",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n;",
+          "    scanf(\"%d\", &n);",
+          "    long r = fib(n);",
+          "    printf(\"fib(%d) = %ld\\nchamadas = %ld\\n\", n, r, chamadas);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "chamadas = 0",
+          "def fib(n):",
+          "    global chamadas",
+          "    chamadas += 1",
+          "    if n < 2:",
+          "        return n",
+          "    return fib(n - 1) + fib(n - 2)",
+          "n = int(input())",
+          "r = fib(n)",
+          "print(f\"fib({n}) = {r}\")",
+          "print(f\"chamadas = {chamadas}\")"
+        ],
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine()!);",
+          "long r = Rec.Fib(n);",
+          "Console.WriteLine($\"fib({n}) = {r}\");",
+          "Console.WriteLine($\"chamadas = {Rec.Chamadas}\");",
+          "",
+          "static class Rec",
+          "{",
+          "    public static long Chamadas = 0;",
+          "    public static long Fib(int n)",
+          "    {",
+          "        Chamadas++;",
+          "        if (n < 2) return n;",
+          "        return Fib(n - 1) + Fib(n - 2);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-rec-02",
+      "titulo": "Calculando a recorrência",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `a b k n` e calcule `T(n)` para `T(1) = 1` e `T(m) = a·T(m/b) + mᵏ`, onde `n` é uma potência de `b`.",
+        "",
+        "Não precisa de recursão (nem das `aᵈ` chamadas): T só depende do tamanho, então calcule de baixo para cima:",
+        "T(1), T(b), T(b²), …, T(n). Compare o resultado com o que o **Teorema Mestre** prevê (a teoria tem a calculadora).",
+        "Os casos de teste cabem em 64 bits."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "2 2 1 8",
+          "saida": "32"
+        },
+        {
+          "entrada": "2 2 1 1024",
+          "saida": "11264"
+        },
+        {
+          "entrada": "1 2 0 1048576",
+          "saida": "21"
+        },
+        {
+          "entrada": "4 2 1 1024",
+          "saida": "2096128"
+        },
+        {
+          "entrada": "2 2 2 1024",
+          "saida": "2096128",
+          "oculto": true
+        },
+        {
+          "entrada": "3 3 1 59049",
+          "saida": "649539",
+          "oculto": true
+        },
+        {
+          "entrada": "8 2 2 1024",
+          "saida": "2146435072",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "T(2) = a·T(1) + 2ᵏ, T(4) = a·T(2) + 4ᵏ…",
+        "Para a = 2, b = 2, k = 1: T(n) = n·log₂ n + n (merge sort)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    long long a, b, k, n;",
+          "    scanf(\"%lld %lld %lld %lld\", &a, &b, &k, &n);",
+          "    long long t = 1, m = 1;",
+          "    while (m < n) {",
+          "        m *= b;",
+          "        long long mk = 1;",
+          "        for (int i = 0; i < k; i++) mk *= m;",
+          "        t = a * t + mk;",
+          "    }",
+          "    printf(\"%lld\\n\", t);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "a, b, k, n = map(int, input().split())",
+          "t, m = 1, 1",
+          "while m < n:",
+          "    m *= b",
+          "    t = a * t + m ** k",
+          "print(t)"
+        ],
+        "csharp": [
+          "var p = Console.ReadLine()!.Split(' ', StringSplitOptions.RemoveEmptyEntries);",
+          "long a = long.Parse(p[0]), b = long.Parse(p[1]), k = long.Parse(p[2]), n = long.Parse(p[3]);",
+          "long t = 1, m = 1;",
+          "while (m < n)",
+          "{",
+          "    m *= b;",
+          "    long mk = 1;",
+          "    for (int i = 0; i < k; i++) mk *= m;",
+          "    t = a * t + mk;",
+          "}",
+          "Console.WriteLine(t);"
+        ]
+      }
+    },
+    {
+      "id": "aed-rec-03",
+      "titulo": "Potência rápida",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `a` e `b` (0 ≤ a < 10⁹ + 7, 0 ≤ b ≤ 10¹⁸) e mostre `aᵇ mod (10⁹ + 7)`.",
+        "",
+        "Multiplicar `b` vezes é impossível para b = 10¹⁸. Use a recorrência `aᵇ = (a^(b/2))²` (vezes `a` se `b` é ímpar):",
+        "T(b) = T(b/2) + O(1) = **O(log b)**. Tire o resto a cada multiplicação (o produto de dois restos cabe em 64 bits)."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "2 10",
+          "saida": "1024"
+        },
+        {
+          "entrada": "3 0",
+          "saida": "1"
+        },
+        {
+          "entrada": "0 5",
+          "saida": "0"
+        },
+        {
+          "entrada": "2 1000000006",
+          "saida": "1"
+        },
+        {
+          "entrada": "123456789 1000000000000000000",
+          "saida": "228100152",
+          "oculto": true
+        },
+        {
+          "entrada": "999999999 987654321987654321",
+          "saida": "418931438",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Caso base: b = 0 → 1.",
+        "Calcule `pot(a, b / 2)` **uma vez** e eleve ao quadrado; chamar duas vezes volta a ser O(b)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "const long long M = 1000000007LL;",
+          "",
+          "long long pot(long long a, long long b) {",
+          "    if (b == 0) return 1;",
+          "    long long h = pot(a, b / 2);",
+          "    h = h * h % M;",
+          "    if (b % 2) h = h * a % M;",
+          "    return h;",
+          "}",
+          "",
+          "int main(void) {",
+          "    long long a, b;",
+          "    scanf(\"%lld %lld\", &a, &b);",
+          "    printf(\"%lld\\n\", pot(a % M, b));",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "M = 10**9 + 7",
+          "def pot(a, b):",
+          "    if b == 0:",
+          "        return 1",
+          "    h = pot(a, b // 2)",
+          "    h = h * h % M",
+          "    if b % 2:",
+          "        h = h * a % M",
+          "    return h",
+          "a, b = map(int, sys.stdin.read().split())",
+          "print(pot(a % M, b))"
+        ],
+        "csharp": [
+          "var p = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r' }, StringSplitOptions.RemoveEmptyEntries);",
+          "long a = long.Parse(p[0]), b = long.Parse(p[1]);",
+          "Console.WriteLine(Pot.Calcula(a % Pot.M, b));",
+          "",
+          "static class Pot",
+          "{",
+          "    public const long M = 1_000_000_007L;",
+          "    public static long Calcula(long a, long b)",
+          "    {",
+          "        if (b == 0) return 1;",
+          "        long h = Calcula(a, b / 2);",
+          "        h = h * h % M;",
+          "        if (b % 2 == 1) h = h * a % M;",
+          "        return h;",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-rec-04",
+      "titulo": "Torre de Hanói",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Mova `n` discos (1 ≤ n ≤ 8) da haste `A` para a `C`, usando `B` como auxiliar, sem nunca pôr um disco maior",
+        "sobre um menor. Mostre cada movimento como `disco d: X -> Y` e, no fim, `total: M`.",
+        "",
+        "Recursão: mova n − 1 discos de A para B, mova o disco n de A para C, mova n − 1 de B para C.",
+        "Então M(n) = 2·M(n − 1) + 1 = 2ⁿ − 1."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "2",
+          "saida": [
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "total: 3"
+          ]
+        },
+        {
+          "entrada": "1",
+          "saida": [
+            "disco 1: A -> C",
+            "total: 1"
+          ]
+        },
+        {
+          "entrada": "3",
+          "saida": [
+            "disco 1: A -> C",
+            "disco 2: A -> B",
+            "disco 1: C -> B",
+            "disco 3: A -> C",
+            "disco 1: B -> A",
+            "disco 2: B -> C",
+            "disco 1: A -> C",
+            "total: 7"
+          ]
+        },
+        {
+          "entrada": "8",
+          "saida": [
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 4: A -> C",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 5: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 4: C -> B",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 6: A -> C",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 4: B -> A",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 5: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 4: A -> C",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 7: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 4: C -> B",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 5: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 4: B -> A",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 6: C -> B",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 4: A -> C",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 5: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 4: C -> B",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 8: A -> C",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 4: B -> A",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 5: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 4: A -> C",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 6: B -> A",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 4: C -> B",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 5: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 4: B -> A",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 7: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 4: A -> C",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 5: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 4: C -> B",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 6: A -> C",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 4: B -> A",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 3: C -> A",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 5: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "disco 3: A -> B",
+            "disco 1: C -> A",
+            "disco 2: C -> B",
+            "disco 1: A -> B",
+            "disco 4: A -> C",
+            "disco 1: B -> C",
+            "disco 2: B -> A",
+            "disco 1: C -> A",
+            "disco 3: B -> C",
+            "disco 1: A -> B",
+            "disco 2: A -> C",
+            "disco 1: B -> C",
+            "total: 255"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O caso base é n = 0 (nada a fazer).",
+        "Nas chamadas recursivas as hastes trocam de papel: (de, aux, para) e depois (aux, para, de)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int total = 0;",
+          "",
+          "void hanoi(int n, char de, char para, char aux) {",
+          "    if (n == 0) return;",
+          "    hanoi(n - 1, de, aux, para);",
+          "    printf(\"disco %d: %c -> %c\\n\", n, de, para);",
+          "    total++;",
+          "    hanoi(n - 1, aux, para, de);",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n;",
+          "    scanf(\"%d\", &n);",
+          "    hanoi(n, 'A', 'C', 'B');",
+          "    printf(\"total: %d\\n\", total);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "total = 0",
+          "saida = []",
+          "def hanoi(n, de, para, aux):",
+          "    global total",
+          "    if n == 0:",
+          "        return",
+          "    hanoi(n - 1, de, aux, para)",
+          "    saida.append(f\"disco {n}: {de} -> {para}\")",
+          "    total += 1",
+          "    hanoi(n - 1, aux, para, de)",
+          "n = int(input())",
+          "hanoi(n, 'A', 'C', 'B')",
+          "print('\\n'.join(saida))",
+          "print(f\"total: {total}\")"
+        ],
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine()!);",
+          "var sb = new System.Text.StringBuilder();",
+          "int total = 0;",
+          "void Hanoi(int m, char de, char para, char aux)",
+          "{",
+          "    if (m == 0) return;",
+          "    Hanoi(m - 1, de, aux, para);",
+          "    sb.Append($\"disco {m}: {de} -> {para}\\n\");",
+          "    total++;",
+          "    Hanoi(m - 1, aux, para, de);",
+          "}",
+          "Hanoi(n, 'A', 'C', 'B');",
+          "Console.Write(sb);",
+          "Console.WriteLine($\"total: {total}\");"
+        ]
+      }
+    }
+  ]
+}

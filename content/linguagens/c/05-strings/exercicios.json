@@ -1,0 +1,254 @@
+{
+  "exercicios": [
+    {
+      "id": "c-str-01",
+      "titulo": "Tamanho sem strlen",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma palavra (até 99 letras) com `scanf(\"%99s\", s)` e mostre quantos caracteres ela tem, **sem** usar `strlen`: conte até achar o `'\\0'`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "casa",
+          "saida": "4"
+        },
+        {
+          "entrada": "a",
+          "saida": "1"
+        },
+        {
+          "entrada": "paralelepipedo",
+          "saida": "14",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Toda string em C termina com `'\\0'`.",
+        "`while (s[n] != '\\0') n++;`"
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    char s[100];",
+          "    scanf(\"%99s\", s);",
+          "    int n = 0;",
+          "    while (s[n] != '\\0')",
+          "        n++;",
+          "    printf(\"%d\\n\", n);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-str-02",
+      "titulo": "Palíndromo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia uma palavra (só letras minúsculas, até 99) e escreva `sim` se ela é palíndromo (igual de trás para frente) ou `nao`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "arara",
+          "saida": "sim"
+        },
+        {
+          "entrada": "casa",
+          "saida": "nao"
+        },
+        {
+          "entrada": "a",
+          "saida": "sim"
+        },
+        {
+          "entrada": "abba",
+          "saida": "sim",
+          "oculto": true
+        },
+        {
+          "entrada": "abca",
+          "saida": "nao",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Dois índices, um no começo e outro no fim, andando um em direção ao outro.",
+        "`strlen` está em `<string.h>`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "int main(void) {",
+          "    char s[100];",
+          "    scanf(\"%99s\", s);",
+          "    int i = 0, j = (int)strlen(s) - 1, ok = 1;",
+          "    while (i < j) {",
+          "        if (s[i] != s[j]) { ok = 0; break; }",
+          "        i++; j--;",
+          "    }",
+          "    printf(ok ? \"sim\\n\" : \"nao\\n\");",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-str-03",
+      "titulo": "Contar vogais",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma linha de texto (sem acentos, até 200 caracteres) com `fgets` e mostre quantas vogais ela tem (maiúsculas ou minúsculas)."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "Ola mundo",
+          "saida": "4"
+        },
+        {
+          "entrada": "xyz",
+          "saida": "0"
+        },
+        {
+          "entrada": "AEIOU aeiou",
+          "saida": "10"
+        },
+        {
+          "entrada": "Programacao em C",
+          "saida": "6",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`fgets(s, sizeof s, stdin)` lê a linha inteira, com espaços.",
+        "`tolower` (de `<ctype.h>`) facilita comparar maiúsculas e minúsculas."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <ctype.h>",
+          "",
+          "int main(void) {",
+          "    char s[202];",
+          "    if (!fgets(s, sizeof s, stdin)) return 0;",
+          "    int n = 0;",
+          "    for (int i = 0; s[i]; i++) {",
+          "        char c = tolower((unsigned char)s[i]);",
+          "        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') n++;",
+          "    }",
+          "    printf(\"%d\\n\", n);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-str-04",
+      "titulo": "Gritando",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma linha e mostre-a toda em maiúsculas (só letras sem acento mudam)."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "ola, mundo!",
+          "saida": "OLA, MUNDO!"
+        },
+        {
+          "entrada": "Ja Esta",
+          "saida": "JA ESTA"
+        },
+        {
+          "entrada": "123 abc",
+          "saida": "123 ABC",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`toupper` devolve a maiúscula (ou o próprio caractere, se não for letra).",
+        "O `fgets` guarda o `\\n` no fim: dá para imprimir com `%s` sem acrescentar outro."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <ctype.h>",
+          "",
+          "int main(void) {",
+          "    char s[202];",
+          "    if (!fgets(s, sizeof s, stdin)) return 0;",
+          "    for (int i = 0; s[i]; i++)",
+          "        s[i] = (char)toupper((unsigned char)s[i]);",
+          "    printf(\"%s\", s);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-str-05",
+      "titulo": "Palavras ao contrário",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia uma linha com palavras separadas por um espaço e mostre as palavras em ordem inversa.",
+        "",
+        "Exemplo: `eu gosto de C` → `C de gosto eu`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "testes": [
+        {
+          "entrada": "eu gosto de C",
+          "saida": "C de gosto eu"
+        },
+        {
+          "entrada": "sozinha",
+          "saida": "sozinha"
+        },
+        {
+          "entrada": "um dois tres quatro cinco",
+          "saida": "cinco quatro tres dois um",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`s[strcspn(s, \"\\n\")] = '\\0';` tira a quebra de linha que o fgets guardou.",
+        "`strtok(s, \" \")` devolve um pedaço por vez; guarde os ponteiros num vetor e imprima de trás para frente."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "int main(void) {",
+          "    char s[202];",
+          "    char *p[100];",
+          "    int n = 0;",
+          "    if (!fgets(s, sizeof s, stdin)) return 0;",
+          "    s[strcspn(s, \"\\n\")] = '\\0';",
+          "    for (char *t = strtok(s, \" \"); t; t = strtok(NULL, \" \"))",
+          "        p[n++] = t;",
+          "    for (int i = n - 1; i >= 0; i--)",
+          "        printf(\"%s%c\", p[i], i ? ' ' : '\\n');",
+          "    return 0;",
+          "}"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,506 @@
+{
+  "exercicios": [
+    {
+      "id": "aed-pil-e1",
+      "titulo": "A pilha da notação pós-fixa",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Avaliando `3 4 2 * + 5 -` com uma pilha (números são empilhados; um operador desempilha dois e empilha o",
+        "resultado), qual é o conteúdo da pilha (da base ao topo) depois de cada token pedido?"
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "notacao-polonesa",
+      "entrada": "3 4 2 * + 5 -",
+      "perguntas": [
+        {
+          "marco": "token 3"
+        },
+        {
+          "marco": "token 4"
+        },
+        {
+          "marco": "token 6"
+        }
+      ],
+      "dicas": [
+        "Depois do 3º token a pilha tem os três números.",
+        "O `*` desempilha 2 e 4 e empilha 8."
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-pil-01",
+      "titulo": "Parênteses balanceados",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Cada linha da entrada tem uma expressão com `( ) [ ] { }` e outros caracteres. Para cada linha, mostre `sim` se",
+        "os delimitadores estão balanceados (cada fechamento combina com a última abertura ainda aberta) ou `nao`."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "{[(a+b)*c]-(d)}",
+            "(a+b]",
+            "((x)",
+            ")("
+          ],
+          "saida": [
+            "sim",
+            "nao",
+            "nao",
+            "nao"
+          ]
+        },
+        {
+          "entrada": "sem delimitadores",
+          "saida": "sim"
+        },
+        {
+          "entrada": [
+            "[({})](){}[]",
+            "{[}]"
+          ],
+          "saida": [
+            "sim",
+            "nao"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Abriu: empilha. Fechou: o topo tem de ser a abertura correspondente.",
+        "No fim a pilha precisa estar vazia."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "int main(void) {",
+          "    char linha[1024], pilha[1024];",
+          "    while (fgets(linha, sizeof linha, stdin)) {",
+          "        linha[strcspn(linha, \"\\r\\n\")] = '\\0';",
+          "        if (linha[0] == '\\0') continue;",
+          "        int topo = 0, ok = 1;",
+          "        for (int i = 0; linha[i] && ok; i++) {",
+          "            char c = linha[i];",
+          "            if (c == '(' || c == '[' || c == '{') pilha[topo++] = c;",
+          "            else if (c == ')' || c == ']' || c == '}') {",
+          "                char abre = c == ')' ? '(' : c == ']' ? '[' : '{';",
+          "                if (topo == 0 || pilha[--topo] != abre) ok = 0;",
+          "            }",
+          "        }",
+          "        printf(ok && topo == 0 ? \"sim\\n\" : \"nao\\n\");",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "par = {')': '(', ']': '[', '}': '{'}",
+          "for linha in sys.stdin.read().split('\\n'):",
+          "    linha = linha.strip()",
+          "    if not linha:",
+          "        continue",
+          "    pilha = []",
+          "    ok = True",
+          "    for c in linha:",
+          "        if c in '([{':",
+          "            pilha.append(c)",
+          "        elif c in par:",
+          "            if not pilha or pilha.pop() != par[c]:",
+          "                ok = False",
+          "                break",
+          "    print('sim' if ok and not pilha else 'nao')"
+        ],
+        "csharp": [
+          "string? linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    linha = linha.Trim();",
+          "    if (linha.Length == 0) continue;",
+          "    var pilha = new Stack<char>();",
+          "    bool ok = true;",
+          "    foreach (char c in linha)",
+          "    {",
+          "        if (c == '(' || c == '[' || c == '{') pilha.Push(c);",
+          "        else if (c == ')' || c == ']' || c == '}')",
+          "        {",
+          "            char abre = c == ')' ? '(' : c == ']' ? '[' : '{';",
+          "            if (pilha.Count == 0 || pilha.Pop() != abre) { ok = false; break; }",
+          "        }",
+          "    }",
+          "    Console.WriteLine(ok && pilha.Count == 0 ? \"sim\" : \"nao\");",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-pil-02",
+      "titulo": "Calculadora pós-fixa",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Cada linha tem uma expressão **pós-fixa** (notação polonesa reversa) com inteiros não negativos e `+ - * /`,",
+        "separados por espaço. Mostre o valor de cada uma. A divisão é inteira e **trunca em direção ao zero** (como em C:",
+        "`-7 / 2 = -3`). As expressões são válidas e não dividem por zero."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "5 1 2 + 4 * + 3 -",
+            "3 4 2 * + 5 -"
+          ],
+          "saida": [
+            "14",
+            "6"
+          ]
+        },
+        {
+          "entrada": "42",
+          "saida": "42"
+        },
+        {
+          "entrada": [
+            "2 9 - 2 /",
+            "10 3 /",
+            "1 2 3 4 5 * * * *"
+          ],
+          "saida": [
+            "-3",
+            "3",
+            "120"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Número: empilha. Operador: desempilha `b` (topo) e depois `a`, empilha `a op b`.",
+        "Cuidado com a ordem: `a - b`, não `b - a`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <stdlib.h>",
+          "#include <string.h>",
+          "#include <ctype.h>",
+          "",
+          "int main(void) {",
+          "    char linha[1024];",
+          "    long long p[512];",
+          "    while (fgets(linha, sizeof linha, stdin)) {",
+          "        int topo = 0;",
+          "        for (char *t = strtok(linha, \" \\r\\n\"); t; t = strtok(NULL, \" \\r\\n\")) {",
+          "            if (isdigit((unsigned char)t[0])) { p[topo++] = atoll(t); continue; }",
+          "            long long b = p[--topo], a = p[--topo];",
+          "            p[topo++] = t[0] == '+' ? a + b : t[0] == '-' ? a - b : t[0] == '*' ? a * b : a / b;",
+          "        }",
+          "        if (topo > 0) printf(\"%lld\\n\", p[topo - 1]);",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "def div(a, b):",
+          "    q = abs(a) // abs(b)",
+          "    return q if (a < 0) == (b < 0) else -q",
+          "for linha in sys.stdin.read().split('\\n'):",
+          "    toks = linha.split()",
+          "    if not toks:",
+          "        continue",
+          "    p = []",
+          "    for t in toks:",
+          "        if t[0].isdigit():",
+          "            p.append(int(t))",
+          "        else:",
+          "            b = p.pop()",
+          "            a = p.pop()",
+          "            p.append(a + b if t == '+' else a - b if t == '-' else a * b if t == '*' else div(a, b))",
+          "    print(p[-1])"
+        ],
+        "csharp": [
+          "string? linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    var toks = linha.Split(' ', StringSplitOptions.RemoveEmptyEntries);",
+          "    if (toks.Length == 0) continue;",
+          "    var p = new Stack<long>();",
+          "    foreach (var t in toks)",
+          "    {",
+          "        if (char.IsDigit(t[0])) { p.Push(long.Parse(t)); continue; }",
+          "        long b = p.Pop(), a = p.Pop();",
+          "        p.Push(t == \"+\" ? a + b : t == \"-\" ? a - b : t == \"*\" ? a * b : a / b);",
+          "    }",
+          "    Console.WriteLine(p.Peek());",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-pil-03",
+      "titulo": "De infixa para pós-fixa",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Cada linha tem uma expressão **infixa** com operandos de uma letra ou um dígito, `+ - * /` e parênteses (espaços",
+        "podem aparecer e devem ser ignorados). Converta para pós-fixa e mostre os símbolos separados por um espaço.",
+        "",
+        "`*` e `/` têm precedência maior que `+` e `-`; operadores de mesma precedência associam à esquerda. Exemplo:",
+        "`a+b*(c-d)` → `a b c d - * +`. Use o algoritmo de Dijkstra (*shunting-yard*): uma pilha de operadores."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "a+b*(c-d)",
+            "a-b-c"
+          ],
+          "saida": [
+            "a b c d - * +",
+            "a b - c -"
+          ]
+        },
+        {
+          "entrada": "x",
+          "saida": "x"
+        },
+        {
+          "entrada": [
+            "(a + b) * (c - d) / e",
+            "a*b+c*d",
+            "((a))"
+          ],
+          "saida": [
+            "a b + c d - * e /",
+            "a b * c d * +",
+            "a"
+          ]
+        },
+        {
+          "entrada": [
+            "1+2*3-4/2",
+            "a/(b-c)*d"
+          ],
+          "saida": [
+            "1 2 3 * + 4 2 / -",
+            "a b c - / d *"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Operando: vai direto para a saída. `(`: empilha. `)`: desempilha para a saída até achar o `(`.",
+        "Operador: antes de empilhá-lo, desempilhe os que têm precedência maior **ou igual** (associatividade à esquerda)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <ctype.h>",
+          "",
+          "int prec(char c) { return c == '*' || c == '/' ? 2 : 1; }",
+          "",
+          "int main(void) {",
+          "    char linha[1024], ops[1024], out[2048];",
+          "    while (fgets(linha, sizeof linha, stdin)) {",
+          "        int topo = 0, n = 0;",
+          "        for (int i = 0; linha[i]; i++) {",
+          "            char c = linha[i];",
+          "            if (isalnum((unsigned char)c)) out[n++] = c;",
+          "            else if (c == '(') ops[topo++] = c;",
+          "            else if (c == ')') {",
+          "                while (ops[topo - 1] != '(') out[n++] = ops[--topo];",
+          "                topo--;",
+          "            } else if (c == '+' || c == '-' || c == '*' || c == '/') {",
+          "                while (topo > 0 && ops[topo - 1] != '(' && prec(ops[topo - 1]) >= prec(c)) out[n++] = ops[--topo];",
+          "                ops[topo++] = c;",
+          "            }",
+          "        }",
+          "        while (topo > 0) out[n++] = ops[--topo];",
+          "        if (n == 0) continue;",
+          "        for (int i = 0; i < n; i++) printf(\"%c%c\", out[i], i == n - 1 ? '\\n' : ' ');",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "prec = {'+': 1, '-': 1, '*': 2, '/': 2}",
+          "for linha in sys.stdin.read().split('\\n'):",
+          "    s = linha.replace(' ', '').strip()",
+          "    if not s:",
+          "        continue",
+          "    out, ops = [], []",
+          "    for c in s:",
+          "        if c.isalnum():",
+          "            out.append(c)",
+          "        elif c == '(':",
+          "            ops.append(c)",
+          "        elif c == ')':",
+          "            while ops[-1] != '(':",
+          "                out.append(ops.pop())",
+          "            ops.pop()",
+          "        else:",
+          "            while ops and ops[-1] != '(' and prec[ops[-1]] >= prec[c]:",
+          "                out.append(ops.pop())",
+          "            ops.append(c)",
+          "    while ops:",
+          "        out.append(ops.pop())",
+          "    print(' '.join(out))"
+        ],
+        "csharp": [
+          "int Prec(char c) => c == '*' || c == '/' ? 2 : 1;",
+          "string? linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    var saida = new List<char>();",
+          "    var ops = new Stack<char>();",
+          "    foreach (char c in linha)",
+          "    {",
+          "        if (char.IsLetterOrDigit(c)) saida.Add(c);",
+          "        else if (c == '(') ops.Push(c);",
+          "        else if (c == ')')",
+          "        {",
+          "            while (ops.Peek() != '(') saida.Add(ops.Pop());",
+          "            ops.Pop();",
+          "        }",
+          "        else if (\"+-*/\".Contains(c))",
+          "        {",
+          "            while (ops.Count > 0 && ops.Peek() != '(' && Prec(ops.Peek()) >= Prec(c)) saida.Add(ops.Pop());",
+          "            ops.Push(c);",
+          "        }",
+          "    }",
+          "    while (ops.Count > 0) saida.Add(ops.Pop());",
+          "    if (saida.Count > 0) Console.WriteLine(string.Join(\" \", saida));",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-pil-04",
+      "titulo": "Próximo maior",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia `n` e um vetor. Para cada posição, mostre o primeiro valor **à direita** que é estritamente maior (ou `-1`).",
+        "Exemplo: `4 5 2 25` → `5 25 25 -1`.",
+        "",
+        "Comparar cada um com todos à direita é O(n²). Com uma **pilha** de índices",
+        "que ainda esperam resposta (valores decrescentes da base ao topo), cada índice entra e sai uma vez só: O(n)."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "4",
+            "4 5 2 25"
+          ],
+          "saida": "5 25 25 -1"
+        },
+        {
+          "entrada": [
+            "4",
+            "13 7 6 12"
+          ],
+          "saida": "-1 12 12 -1"
+        },
+        {
+          "entrada": [
+            "1",
+            "5"
+          ],
+          "saida": "-1"
+        },
+        {
+          "entrada": [
+            "3",
+            "3 3 3"
+          ],
+          "saida": "-1 -1 -1"
+        },
+        {
+          "entrada": [
+            "100",
+            "24 31 31 19 27 15 29 1 27 43 46 17 16 41 15 1 19 20 22 43 10 48 39 20 2 15 39 17 2 10 39 43 41 2 30 30 39 41 46 19 15 20 24 17 27 6 23 32 28 34 42 12 37 19 38 3 19 6 1 34 24 16 32 10 20 20 21 30 30 5 11 45 31 47 1 29 32 1 31 45 8 30 40 6 32 42 2 10 46 15 26 24 3 35 3 43 42 26 39 21"
+          ],
+          "saida": "31 43 43 27 29 29 43 27 43 46 48 41 41 43 19 19 20 22 43 48 48 -1 43 39 15 39 43 39 10 39 43 46 46 30 39 39 41 46 47 20 20 24 27 27 32 23 32 34 34 42 45 37 38 38 45 19 34 34 34 45 32 32 45 20 21 21 30 45 45 11 45 47 47 -1 29 32 45 31 45 46 30 40 42 32 42 46 10 46 -1 26 35 35 35 43 43 -1 -1 39 -1 -1",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Ao chegar em `v[i]`, ele é a resposta de todos os índices da pilha com valor menor.",
+        "Quem sobra na pilha no fim não tem maior à direita: −1."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int v[100000], r[100000], p[100000];",
+          "",
+          "int main(void) {",
+          "    int n, topo = 0;",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    for (int i = 0; i < n; i++) {",
+          "        r[i] = -1;",
+          "        while (topo > 0 && v[p[topo - 1]] < v[i]) r[p[--topo]] = v[i];",
+          "        p[topo++] = i;",
+          "    }",
+          "    for (int i = 0; i < n; i++) printf(\"%d%c\", r[i], i == n - 1 ? '\\n' : ' ');",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "it = iter(sys.stdin.read().split())",
+          "def le():",
+          "    return int(next(it))",
+          "n = le()",
+          "v = [le() for _ in range(n)]",
+          "r = [-1] * n",
+          "p = []",
+          "for i in range(n):",
+          "    while p and v[p[-1]] < v[i]:",
+          "        r[p.pop()] = v[i]",
+          "    p.append(i)",
+          "print(*r)"
+        ],
+        "csharp": [
+          "var t = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int k = 0;",
+          "int Le() => int.Parse(t[k++]);",
+          "int n = Le();",
+          "var v = new int[n];",
+          "for (int i = 0; i < n; i++) v[i] = Le();",
+          "var r = new int[n];",
+          "Array.Fill(r, -1);",
+          "var p = new Stack<int>();",
+          "for (int i = 0; i < n; i++)",
+          "{",
+          "    while (p.Count > 0 && v[p.Peek()] < v[i]) r[p.Pop()] = v[i];",
+          "    p.Push(i);",
+          "}",
+          "Console.WriteLine(string.Join(\" \", r));"
+        ]
+      }
+    }
+  ]
+}

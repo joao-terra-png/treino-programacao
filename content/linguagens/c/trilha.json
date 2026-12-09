@@ -1,0 +1,17 @@
+{
+  "titulo": "C",
+  "descricao": "Tipos, ponteiros, memória, structs e arquivos, com a memória desenhada passo a passo.",
+  "linguagem": "c",
+  "topicos": [
+    { "pasta": "01-tipos-printf-scanf", "titulo": "Tipos, printf e scanf", "resumo": "int, double, char, sizeof, formatos do printf e leitura com scanf." },
+    { "pasta": "02-condicionais-e-lacos", "titulo": "Condicionais e laços", "resumo": "if/else, switch, while, do-while, for, break e continue." },
+    { "pasta": "03-funcoes-e-passagem", "titulo": "Funções e passagem de parâmetros", "resumo": "Protótipos, retorno, passagem por valor e por referência (ponteiros), recursão." },
+    { "pasta": "04-vetores-e-matrizes", "titulo": "Vetores e matrizes", "resumo": "Declaração, percorrer, vetor como parâmetro e matrizes." },
+    { "pasta": "05-strings", "titulo": "Strings em C", "resumo": "Vetor de char, o '\\0', fgets, string.h e ctype.h." },
+    { "pasta": "06-ponteiros", "titulo": "Ponteiros e aritmética de ponteiros", "resumo": "&, *, NULL, ponteiro e vetor, p + i, subtração de ponteiros e const." },
+    { "pasta": "07-alocacao-dinamica", "titulo": "Alocação dinâmica", "resumo": "malloc, calloc, realloc, free, vazamento e ponteiro pendurado." },
+    { "pasta": "08-structs", "titulo": "Structs", "resumo": "struct, typedef, ponteiro para struct (->), vetor de structs e lista ligada." },
+    { "pasta": "09-arquivos", "titulo": "Arquivos", "resumo": "FILE *, fopen, modos, fprintf/fscanf, fgets/fputs e fclose." },
+    { "pasta": "10-modularizacao", "titulo": "Modularização", "resumo": ".h e .c, protótipos, static, include guards e compilação separada." }
+  ]
+}

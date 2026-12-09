@@ -1,6 +1,8 @@
 // Renderizadores genéricos do motor de visualização. As cores vêm dos tokens (classes d-*), e todo
 // destaque importante também aparece em texto (ponteiros com o nome da variável e a explicação do passo).
 import type { Desenho as TDesenho, Destaque } from './tipos';
+import { DesenhoListaView, DesenhoMemoriaView } from './DesenhoMemoria';
+import { Grafico } from './Grafico';
 
 const cls = (d: Destaque | undefined) => (d ? ` d-${d}` : '');
 
@@ -106,6 +108,9 @@ export function Desenho({ d }: { d: TDesenho }) {
       case 'pilha': return <Pilha d={d} />;
       case 'fila': return <Fila d={d} />;
       case 'tabela': return <Tabela d={d} />;
+      case 'memoria': return <DesenhoMemoriaView d={d} />;
+      case 'lista': return <DesenhoListaView d={d} />;
+      case 'grafico': return <Grafico d={d} />;
     }
   })();
   return (

@@ -1,0 +1,392 @@
+{
+  "exercicios": [
+    {
+      "id": "c-mod-01",
+      "titulo": "Pequena biblioteca de estatística",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Implemente as três funções declaradas (como se fossem de um `estat.h`) e o `main` já usa: `media` (2 casas no main), `maximo` e `minimo` de um vetor."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "codigoInicial": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "/* estat.h */",
+          "double media(const int *v, int n);",
+          "int maximo(const int *v, int n);",
+          "int minimo(const int *v, int n);",
+          "",
+          "/* estat.c: implemente as três funções aqui */",
+          "",
+          "",
+          "/* main.c */",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    printf(\"%.2f %d %d\\n\", media(v, n), maximo(v, n), minimo(v, n));",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "4",
+            "1 2 3 4"
+          ],
+          "saida": "2.50 4 1"
+        },
+        {
+          "entrada": [
+            "1",
+            "7"
+          ],
+          "saida": "7.00 7 7"
+        },
+        {
+          "entrada": [
+            "5",
+            "-3 10 0 2 1"
+          ],
+          "saida": "2.00 10 -3",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Os protótipos (a \"interface\") já dizem o que cada função recebe e devolve."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "/* estat.h */",
+          "double media(const int *v, int n);",
+          "int maximo(const int *v, int n);",
+          "int minimo(const int *v, int n);",
+          "",
+          "/* estat.c */",
+          "double media(const int *v, int n) {",
+          "    double s = 0;",
+          "    for (int i = 0; i < n; i++) s += v[i];",
+          "    return s / n;",
+          "}",
+          "",
+          "int maximo(const int *v, int n) {",
+          "    int m = v[0];",
+          "    for (int i = 1; i < n; i++) if (v[i] > m) m = v[i];",
+          "    return m;",
+          "}",
+          "",
+          "int minimo(const int *v, int n) {",
+          "    int m = v[0];",
+          "    for (int i = 1; i < n; i++) if (v[i] < m) m = v[i];",
+          "    return m;",
+          "}",
+          "",
+          "/* main.c */",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    printf(\"%.2f %d %d\\n\", media(v, n), maximo(v, n), minimo(v, n));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-mod-02",
+      "titulo": "Contador escondido",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um módulo guarda um contador numa variável global `static` (visível só no próprio arquivo) e oferece `void incrementa(void)`, `void zera(void)` e `int valor(void)`. Implemente-o. O `main` lê comandos (`i` incrementa, `z` zera, `v` mostra o valor) até o fim da entrada."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "codigoInicial": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "/* contador.c: a variável e as três funções */",
+          "",
+          "",
+          "/* main.c */",
+          "int main(void) {",
+          "    char c;",
+          "    while (scanf(\" %c\", &c) == 1) {",
+          "        if (c == 'i') incrementa();",
+          "        else if (c == 'z') zera();",
+          "        else if (c == 'v') printf(\"%d\\n\", valor());",
+          "    }",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "i i v i v",
+          "saida": [
+            "2",
+            "3"
+          ]
+        },
+        {
+          "entrada": "v z v",
+          "saida": [
+            "0",
+            "0"
+          ]
+        },
+        {
+          "entrada": "i i i z i v",
+          "saida": "1",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`static int contador = 0;` fora de qualquer função.",
+        "O main só conversa com o módulo pelas funções."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "/* contador.c */",
+          "static int contador = 0;",
+          "",
+          "void incrementa(void) { contador++; }",
+          "void zera(void) { contador = 0; }",
+          "int valor(void) { return contador; }",
+          "",
+          "/* main.c */",
+          "int main(void) {",
+          "    char c;",
+          "    while (scanf(\" %c\", &c) == 1) {",
+          "        if (c == 'i') incrementa();",
+          "        else if (c == 'z') zera();",
+          "        else if (c == 'v') printf(\"%d\\n\", valor());",
+          "    }",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-mod-03",
+      "titulo": "TAD Fração",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Implemente o TAD `Fracao` declarado no código inicial: `fracao` simplifica (divide pelo MDC) e deixa o denominador positivo; `soma` soma duas frações; `imprime` mostra `num/den` ou só `num` se o denominador for 1. A entrada tem `a b c d` (b, d ≠ 0) e o programa mostra `a/b + c/d`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "codigoInicial": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "/* ---- fracao.h: a interface do TAD ---- */",
+          "typedef struct { int num, den; } Fracao;",
+          "Fracao fracao(int num, int den);      /* simplificada, denominador positivo */",
+          "Fracao soma(Fracao a, Fracao b);",
+          "void imprime(Fracao f);               /* \"3/4\"; se den = 1, só \"3\" */",
+          "",
+          "/* ---- fracao.c: implemente aqui ---- */",
+          "",
+          "",
+          "/* ---- main.c ---- */",
+          "int main(void) {",
+          "    int a, b, c, d;",
+          "    scanf(\"%d %d %d %d\", &a, &b, &c, &d);",
+          "    imprime(soma(fracao(a, b), fracao(c, d)));",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "1 2 1 3",
+          "saida": "5/6"
+        },
+        {
+          "entrada": "1 2 1 2",
+          "saida": "1"
+        },
+        {
+          "entrada": "3 -4 1 4",
+          "saida": "-1/2"
+        },
+        {
+          "entrada": "2 6 -1 3",
+          "saida": "0",
+          "oculto": true
+        },
+        {
+          "entrada": "5 10 7 21",
+          "saida": "5/6",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "a/b + c/d = (a·d + c·b) / (b·d), depois simplifique.",
+        "Uma função auxiliar `static int mdc(...)` fica escondida dentro do módulo."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "/* ---- fracao.h: a interface do TAD ---- */",
+          "typedef struct { int num, den; } Fracao;",
+          "Fracao fracao(int num, int den);      /* simplificada, denominador positivo */",
+          "Fracao soma(Fracao a, Fracao b);",
+          "void imprime(Fracao f);               /* \"3/4\"; se den = 1, só \"3\" */",
+          "",
+          "/* ---- fracao.c ---- */",
+          "static int mdc(int a, int b) {",
+          "    if (a < 0) a = -a;",
+          "    if (b < 0) b = -b;",
+          "    while (b) { int t = a % b; a = b; b = t; }",
+          "    return a;",
+          "}",
+          "",
+          "Fracao fracao(int num, int den) {",
+          "    if (den < 0) { num = -num; den = -den; }",
+          "    int g = mdc(num, den);",
+          "    if (g == 0) g = 1;",
+          "    Fracao f = { num / g, den / g };",
+          "    return f;",
+          "}",
+          "",
+          "Fracao soma(Fracao a, Fracao b) {",
+          "    return fracao(a.num * b.den + b.num * a.den, a.den * b.den);",
+          "}",
+          "",
+          "void imprime(Fracao f) {",
+          "    if (f.den == 1) printf(\"%d\\n\", f.num);",
+          "    else printf(\"%d/%d\\n\", f.num, f.den);",
+          "}",
+          "",
+          "/* ---- main.c ---- */",
+          "int main(void) {",
+          "    int a, b, c, d;",
+          "    scanf(\"%d %d %d %d\", &a, &b, &c, &d);",
+          "    imprime(soma(fracao(a, b), fracao(c, d)));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-mod-04",
+      "titulo": "TAD Pilha em vetor",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Implemente o TAD `Pilha` (capacidade 100) com `void inicia(Pilha *p)`, `int vazia(const Pilha *p)`, `void empilha(Pilha *p, int x)`, `int desempilha(Pilha *p)` e `int topo(const Pilha *p)`. O `main` lê comandos: `+ x` empilha, `-` desempilha e mostra o valor, `t` mostra o topo; em pilha vazia, `-` e `t` mostram `vazia`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "codigoInicial": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "/* pilha.h */",
+          "typedef struct { int dados[100]; int n; } Pilha;",
+          "void inicia(Pilha *p);",
+          "int vazia(const Pilha *p);",
+          "void empilha(Pilha *p, int x);",
+          "int desempilha(Pilha *p);",
+          "int topo(const Pilha *p);",
+          "",
+          "/* pilha.c: implemente aqui */",
+          "",
+          "",
+          "/* main.c */",
+          "int main(void) {",
+          "    Pilha p;",
+          "    char c;",
+          "    int x;",
+          "    inicia(&p);",
+          "    while (scanf(\" %c\", &c) == 1) {",
+          "        if (c == '+') { scanf(\"%d\", &x); empilha(&p, x); }",
+          "        else if (vazia(&p)) printf(\"vazia\\n\");",
+          "        else if (c == '-') printf(\"%d\\n\", desempilha(&p));",
+          "        else if (c == 't') printf(\"%d\\n\", topo(&p));",
+          "    }",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "+ 1 + 2 t - - -",
+          "saida": [
+            "2",
+            "2",
+            "1",
+            "vazia"
+          ]
+        },
+        {
+          "entrada": "- t",
+          "saida": [
+            "vazia",
+            "vazia"
+          ]
+        },
+        {
+          "entrada": "+ 5 + 6 + 7 - + 8 t",
+          "saida": [
+            "7",
+            "8"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`n` é quantos elementos há; o topo está em `dados[n - 1]`.",
+        "O main usa a pilha só pelas funções: dá para trocar a implementação (por uma lista ligada) sem mexer nele."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "/* pilha.h */",
+          "typedef struct { int dados[100]; int n; } Pilha;",
+          "void inicia(Pilha *p);",
+          "int vazia(const Pilha *p);",
+          "void empilha(Pilha *p, int x);",
+          "int desempilha(Pilha *p);",
+          "int topo(const Pilha *p);",
+          "",
+          "/* pilha.c */",
+          "void inicia(Pilha *p) { p->n = 0; }",
+          "int vazia(const Pilha *p) { return p->n == 0; }",
+          "void empilha(Pilha *p, int x) { p->dados[p->n++] = x; }",
+          "int desempilha(Pilha *p) { return p->dados[--p->n]; }",
+          "int topo(const Pilha *p) { return p->dados[p->n - 1]; }",
+          "",
+          "/* main.c */",
+          "int main(void) {",
+          "    Pilha p;",
+          "    char c;",
+          "    int x;",
+          "    inicia(&p);",
+          "    while (scanf(\" %c\", &c) == 1) {",
+          "        if (c == '+') { scanf(\"%d\", &x); empilha(&p, x); }",
+          "        else if (vazia(&p)) printf(\"vazia\\n\");",
+          "        else if (c == '-') printf(\"%d\\n\", desempilha(&p));",
+          "        else if (c == 't') printf(\"%d\\n\", topo(&p));",
+          "    }",
+          "    return 0;",
+          "}"
+        ]
+      }
+    }
+  ]
+}
