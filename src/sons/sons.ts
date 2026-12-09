@@ -160,3 +160,32 @@ export function tocar(som: Som, volume = 0.6): void {
   if (m.ctx.state === 'suspended') void m.ctx.resume();
   ROTEIROS[som](m, m.ctx.currentTime + 0.02, Math.min(1, volume));
 }
+
+// ---------- notas do player das visualizações ----------
+
+/** Pentatônica de dó (sem notas que "brigam" entre si), de C4 a C6: passos seguidos soam como melodia. */
+const ESCALA = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6'].map(nota);
+
+/** Altura de 0 (menor valor) a 1 (maior) → frequência na escala. */
+export function frequenciaDaAltura(altura: number): number {
+  const k = Math.round(Math.min(1, Math.max(0, altura)) * (ESCALA.length - 1));
+  return ESCALA[k]!;
+}
+
+/**
+ * Uma nota por passo: comparar = tom curto e macio, trocar = sino, achar/terminar = sino uma oitava acima,
+ * visitar = tom de triângulo. Com duas alturas (comparar a[j] e a[j+1]) as duas soam, a segunda logo depois.
+ */
+export function tocarNota(alturas: number[], tipo: 'comparar' | 'trocar' | 'achar' | 'visitar', volume = 0.6): void {
+  if (typeof AudioContext === 'undefined' || volume <= 0 || !alturas.length) return;
+  const m = abrirMesa();
+  if (m.ctx.state === 'suspended') void m.ctx.resume();
+  const t = m.ctx.currentTime + 0.02;
+  const v = Math.min(1, volume) * 0.45;
+  alturas.forEach((a, k) => {
+    const f = frequenciaDaAltura(a), t0 = t + k * 0.06;
+    if (tipo === 'trocar') sino(m, t0, f, 0.5, v, 0.4);
+    else if (tipo === 'achar') sino(m, t0, f * 2, 0.7, v * 0.8, 0.6);
+    else tom(m, t0, f, 0.18, v * 0.7, tipo === 'comparar' ? 'sine' : 'triangle', undefined, 2000, 0.3);
+  });
+}

@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { rastrear, type Evento } from '../pseudo/execucao';
 import { gerarFluxograma } from '../pseudo/fluxograma';
 import { DesenhoFluxograma } from './Fluxograma';
+import { notaDoEvento } from './sonorizar';
 import { Controles, Explicacao, PainelCodigo, PainelVariaveis, useTeclasVisualizacao } from './Visualizador';
 
 const VF = (b: boolean) => (b ? 'verdadeira' : 'falsa');
@@ -88,7 +89,7 @@ export function PassoAPasso({ codigo, entrada: entradaInicial, modo, semEntrada 
           <button className="botao pequeno" type="submit" disabled={entrada === aplicada}>Usar esta entrada</button>
         </form>
       )}
-      <Controles i={i} total={total} irPara={irPara} podeAvancar={!perguntar} />
+      <Controles i={i} total={total} irPara={irPara} podeAvancar={!perguntar} nota={(k) => notaDoEvento(eventos[k])} />
       {fluxo && (
         <label className="vis-desafio">
           <input type="checkbox" checked={desafio} onChange={(e) => { setDesafio(e.target.checked); setErrou(false); }} />

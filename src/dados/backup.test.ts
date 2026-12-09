@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arquivosDasSolucoes, mesclar, mesclarProgresso, montarBackup, type Tabelas } from './backup';
+import { arquivosDasNotas, arquivosDasSolucoes, mesclar, mesclarProgresso, montarBackup, type Tabelas } from './backup';
 import { lerBackup } from './ler-backup';
 import { crc32, criarZip } from './zip';
 import type { ProgressoExercicio, Submissao } from './progresso';
@@ -21,7 +21,8 @@ function prog(exercicioId: string, extra: Partial<ProgressoExercicio> = {}): Pro
   };
 }
 
-const vazio = (): Tabelas => ({ submissoes: [], progresso: [], rascunhos: [], teoria: [], estado: [] });
+const vazio = (): Tabelas => ({ submissoes: [], progresso: [], rascunhos: [], teoria: [], estado: [], notas: [] });
+const nota = (topico: string, texto: string, atualizadoEm: number) => ({ chave: `python/${topico}`, trilha: 'python', topico, texto, atualizadoEm });
 
 describe('zip', () => {
   it('crc32 bate com o valor de referência', () => {
@@ -62,6 +63,19 @@ describe('lerBackup', () => {
     const b = lerBackup(JSON.stringify(montarBackup(dados, new Date(0))));
     expect(b.dados.submissoes[0]).toMatchObject({ exercicioId: 'a', veredito: 'aceito' });
     expect(b.exportadoEm).toBe('1970-01-01T00:00:00.000Z');
+  });
+
+  it('guarda as notas e as submissões de pseudocódigo', () => {
+    const dados = { ...vazio(), submissoes: [sub('l', 'aceito', 1, { linguagem: 'pseudocodigo' })], notas: [nota('lacos', 'for = laço contado', 7)] };
+    const b = lerBackup(JSON.stringify(montarBackup(dados)));
+    expect(b.dados.notas).toEqual(dados.notas);
+    expect(b.dados.submissoes[0]!.linguagem).toBe('pseudocodigo');
+  });
+
+  it('backup da versão 1 (sem notas) continua importável', () => {
+    const { notas: _n, ...antigo } = vazio();
+    const b = lerBackup(JSON.stringify({ ...montarBackup(vazio()), versao: 1, dados: antigo }));
+    expect(b.dados.notas).toEqual([]);
   });
 
   it.each([
@@ -120,6 +134,20 @@ describe('mesclar', () => {
     expect(r.teoria.find((t) => t.chave === 'python/lacos')!.vistaEm).toBe(5);
     expect(r.teoria).toHaveLength(2);
     expect(Object.fromEntries(r.estado.map((e) => [e.chave, e.valor]))).toEqual({ linguagemPreferida: 'c', ultimoLugar: { rota: '/b', em: 20 } });
+  });
+
+  it('nota editada por último vence; as de um lado só passam direto', () => {
+    const local = { ...vazio(), notas: [nota('lacos', 'local nova', 9), nota('funcoes', 'só aqui', 1)] };
+    const importado = { ...vazio(), notas: [nota('lacos', 'importada velha', 3), nota('strings', 'só lá', 2)] };
+    const r = mesclar(local, importado);
+    expect(Object.fromEntries(r.notas.map((n) => [n.topico, n.texto]))).toEqual({ lacos: 'local nova', funcoes: 'só aqui', strings: 'só lá' });
+  });
+});
+
+describe('notas no zip', () => {
+  it('um .md por tópico, terminando com quebra de linha, sem as vazias', () => {
+    const arquivos = arquivosDasNotas([nota('lacos', '# Laços\nfor e while', 1), nota('vazia', '  \n', 2)]);
+    expect(arquivos).toEqual([{ caminho: 'notas/python/lacos.md', conteudo: '# Laços\nfor e while\n' }]);
   });
 });
 

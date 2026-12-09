@@ -3,11 +3,12 @@
 // ler-backup.ts, para o zod não entrar no pedaço principal (a tela inicial usa db.ts).
 import type { ArquivoZip } from './zip.ts';
 import type { ProgressoExercicio, Submissao } from './progresso.ts';
-import type { Rascunho, TeoriaVista } from './db.ts';
+import type { Nota, Rascunho, TeoriaVista } from './db.ts';
 import type { Lang } from '../runners/types.ts';
 
 export const FORMATO_BACKUP = 'treino-programacao-backup';
-export const VERSAO_BACKUP = 1;
+/** 2: "Minhas notas" da teoria (Fase 8). Backups da versão 1 continuam importáveis (sem notas). */
+export const VERSAO_BACKUP = 2;
 
 export interface Tabelas {
   submissoes: Submissao[];
@@ -15,6 +16,7 @@ export interface Tabelas {
   rascunhos: Rascunho[];
   teoria: TeoriaVista[];
   estado: { chave: string; valor: unknown }[];
+  notas: Nota[];
 }
 
 export interface Backup {
@@ -87,6 +89,8 @@ export function mesclar(local: Tabelas, importado: Tabelas): Tabelas {
 
   const rascunhos = [...porChave([...local.rascunhos, ...importado.rascunhos].sort((x, y) => x.atualizadoEm - y.atualizadoEm), (r) => r.chave).values()];
   const teoria = [...porChave([...importado.teoria, ...local.teoria], (t) => t.chave).values()];
+  // Notas: a editada por último vence (como os rascunhos).
+  const notas = [...porChave([...local.notas, ...importado.notas].sort((x, y) => x.atualizadoEm - y.atualizadoEm), (n) => n.chave).values()];
 
   // Estado: o "último lugar" mais recente vence; as preferências locais ficam.
   const estado = porChave(local.estado, (e) => e.chave);
@@ -95,7 +99,7 @@ export function mesclar(local: Tabelas, importado: Tabelas): Tabelas {
     if (!atual) estado.set(e.chave, e);
     else if (e.chave === 'ultimoLugar' && ((e.valor as { em?: number })?.em ?? 0) > ((atual.valor as { em?: number })?.em ?? 0)) estado.set(e.chave, e);
   }
-  return { submissoes, progresso, rascunhos, teoria, estado: [...estado.values()] };
+  return { submissoes, progresso, rascunhos, teoria, estado: [...estado.values()], notas };
 }
 
 // ---------- soluções aceitas em .zip ----------
@@ -123,5 +127,13 @@ export function arquivosDasSolucoes(subs: Submissao[]): ArquivoZip[] {
   }
   return [...ultimas.values()]
     .map((s) => ({ caminho: `solucoes/${s.trilha}/${s.topico}/${s.exercicioId}.${EXTENSAO[s.linguagem]}`, conteudo: cabecalho(s) + s.codigo }))
+    .sort((a, b) => a.caminho.localeCompare(b.caminho));
+}
+
+/** As notas da teoria como Markdown, em notas/trilha/tópico.md (vão junto no zip das soluções). */
+export function arquivosDasNotas(notas: Nota[]): ArquivoZip[] {
+  return notas
+    .filter((n) => n.texto.trim())
+    .map((n) => ({ caminho: `notas/${n.trilha}/${n.topico}.md`, conteudo: n.texto.endsWith('\n') ? n.texto : `${n.texto}\n` }))
     .sort((a, b) => a.caminho.localeCompare(b.caminho));
 }

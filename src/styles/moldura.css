@@ -317,6 +317,14 @@ body { overflow: hidden; }
 .lista-sons { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
 .lista-sons li { display: flex; align-items: center; gap: 12px; }
 .sobre { max-width: 70ch; }
+.config-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+.config-editor .opcoes-compactas { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.config-sub { font-size: 15px; font-weight: 600; margin: 4px 0 6px; }
+.config-sub:not(:first-child) { margin-top: 14px; }
+.config-previa { position: sticky; top: 0; }
+.config-previa .seletor-linguagem { margin-bottom: 6px; }
+.volume .valor { min-width: 4ch; color: var(--cor-texto-2); }
+@media (max-width: 1099px) { .config-editor { grid-template-columns: minmax(0, 1fr); } .config-previa { position: static; } }
 
 /* ---------- Celular e tablet estreito ---------- */
 @media (max-width: 899px) {

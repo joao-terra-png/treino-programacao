@@ -1,4 +1,4 @@
-// Preferências da interface (tema, papel de parede e sons), salvas no localStorage.
+// Preferências da interface (tema, papel de parede, sons e editor), salvas no localStorage.
 // O tema também é aplicado pelo script do index.html antes do primeiro desenho (sem piscar).
 import { useSyncExternalStore } from 'react';
 
@@ -10,7 +10,34 @@ export interface Config {
   fundo: string;
   sons: boolean;
   volume: number;
+  /** Cores do código (editor e blocos de código); "aero" segue o tema do site. */
+  editorTema: TemaCodigo;
+  editorFonte: FonteCodigo;
+  /** px */
+  editorTamanho: number;
+  editorAlturaLinha: number;
+  /** Espaços por nível de indentação (o pseudocódigo usa sempre 3, como no VisuAlg). */
+  editorTab: 2 | 4;
+  editorQuebra: boolean;
+  /** Botão de mudo do player das visualizações. */
+  visMudo: boolean;
 }
+
+export type TemaCodigo = 'aero' | 'one-dark' | 'github-claro';
+export type FonteCodigo = 'sistema' | 'jetbrains-mono' | 'fira-code' | 'cascadia-code';
+
+export const TEMAS_CODIGO: { id: TemaCodigo; nome: string; descricao: string }[] = [
+  { id: 'aero', nome: 'Aero', descricao: 'Segue o tema do site (claro no Aero, escuro no Aero Noite).' },
+  { id: 'one-dark', nome: 'One Dark', descricao: 'Escuro, com cores suaves.' },
+  { id: 'github-claro', nome: 'GitHub Claro', descricao: 'Claro, com o vermelho e o azul do GitHub.' },
+];
+
+export const FONTES_CODIGO: { id: FonteCodigo; nome: string; descricao: string; familia: string }[] = [
+  { id: 'sistema', nome: 'Consolas', descricao: 'A do sistema (Consolas no Windows).', familia: '' },
+  { id: 'jetbrains-mono', nome: 'JetBrains Mono', descricao: 'Letras altas e bem diferentes entre si.', familia: "'JetBrains Mono'" },
+  { id: 'fira-code', nome: 'Fira Code', descricao: 'Com ligaduras: >= vira ≥ e != vira ≠ (só o desenho muda).', familia: "'Fira Code'" },
+  { id: 'cascadia-code', nome: 'Cascadia Code', descricao: 'A do Terminal do Windows.', familia: "'Cascadia Code'" },
+];
 
 export const TEMAS: { id: Tema; nome: string; descricao: string }[] = [
   { id: 'auto', nome: 'Automático', descricao: 'Aero de dia, Aero Noite quando o sistema está no modo escuro.' },
@@ -31,7 +58,11 @@ export const FUNDOS: { id: string; nome: string }[] = [
   { id: 'nenhum', nome: 'Só o degradê' },
 ];
 
-const PADRAO: Config = { tema: 'auto', fundo: 'padrao', sons: false, volume: 0.6 };
+const PADRAO: Config = {
+  tema: 'auto', fundo: 'padrao', sons: false, volume: 0.6,
+  editorTema: 'aero', editorFonte: 'sistema', editorTamanho: 14, editorAlturaLinha: 1.55, editorTab: 4, editorQuebra: false,
+  visMudo: false,
+};
 
 function ler(): Config {
   try {
@@ -63,6 +94,15 @@ export function aplicarConfig(c: Config = atual) {
     if (c.fundo === 'padrao') raiz.style.removeProperty(v);
     else raiz.style.setProperty(v, c.fundo === 'nenhum' ? 'none' : `url("${import.meta.env.BASE_URL}fundos/${c.fundo}${sufixo}.webp")`);
   }
+  // Código: as cores trocam por atributo (tokens.css); fonte, tamanho e altura da linha por variáveis.
+  raiz.dataset.temaCodigo = c.editorTema;
+  const fonte = FONTES_CODIGO.find((f) => f.id === c.editorFonte);
+  if (fonte?.familia) raiz.style.setProperty('--fonte-codigo', `${fonte.familia}, Consolas, monospace`);
+  else raiz.style.removeProperty('--fonte-codigo');
+  // Ligaduras só quando o aluno escolhe a Fira Code (decisão 23: desligadas por padrão).
+  raiz.classList.toggle('ligaduras', c.editorFonte === 'fira-code');
+  raiz.style.setProperty('--editor-tamanho', `${c.editorTamanho}px`);
+  raiz.style.setProperty('--editor-altura-linha', String(c.editorAlturaLinha));
 }
 
 export function mudarConfig(mudanca: Partial<Config>) {

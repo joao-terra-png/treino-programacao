@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Desenho } from './Desenho';
 import { EditorGrafo } from './EditorGrafo';
+import { notaDoPasso } from './sonorizar';
 import { Contadores, Controles, Explicacao, PainelCodigo, PainelVariaveis, useLinguagemVis, useTeclasVisualizacao, type OpcaoCodigo } from './Visualizador';
 import {
   entradaPadrao, gerarVetor, lerRotulos, lerVetor, linhasDoPasso, LINGUAGENS_VIS, ROTULO_VIS, todosOsPassos,
@@ -119,7 +120,7 @@ export function VisualizacaoAlgoritmo({ vis, entradaInicial }: { vis: Visualizac
   return (
     <div className="vis" tabIndex={0} onKeyDown={teclas} aria-label={`Visualização: ${vis.titulo}`}>
       {vis.entrada.tipo !== 'nenhuma' && <CamposEntrada vis={vis} valor={entrada} aoAplicar={(e) => { setEntrada(e); setI(0); }} />}
-      <Controles i={i} total={passos.length} irPara={irPara} />
+      <Controles i={i} total={passos.length} irPara={irPara} nota={(k) => notaDoPasso(passos[k])} />
       <Explicacao>{atual.explicacao}</Explicacao>
       <div className="vis-principal">
         <div className="vis-area">

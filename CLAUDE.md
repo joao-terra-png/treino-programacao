@@ -23,14 +23,14 @@ src/moldura/                  → a "área de trabalho" (Fase 7): Moldura (janel
                                 (contextual), Tarefas (barra de tarefas e doca do celular), Busca (Ctrl+K), Gadgets, Avisos +
                                 notificacoes.ts (balões e sons), caminho.ts (rota → migalhas), progresso.ts, visual.tsx (Icone, Sigla, Logo)
 src/inicio/MapaLinhas.tsx     → mapa de metrô das trilhas (tela inicial) e a lista do celular
-src/config.ts                 → preferências no localStorage (tema, papel de parede, sons) e useConfig
+src/config.ts                 → preferências no localStorage (tema, papel de parede, sons, editor, mudo do player) e useConfig
 src/sons/                     → sons sintetizados com Web Audio (sem arquivos)
 src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes, Configuracoes)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
 src/conteudo/                 → schema zod, parser da teoria, comparador, correção, carregamento; indice-conteudo.ts (títulos
                                 e busca a partir do módulo `virtual:indice-conteudo`, gerado no vite.config.ts)
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna; BlocosLogica; BlocosAnalise:
-                                complexidade, teorema-mestre, medicao, corrida)
+                                complexidade, teorema-mestre, medicao, corrida); PainelTopico ("Nesta página" e "Minhas notas")
 src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaTabela (teste de mesa e tabela-verdade),
                                 TelaEstado ("qual o estado depois do passo X?"), modelos de código, resultado, dicas e solução
 src/analise/                  → complexidade.ts (funções de crescimento, Teorema Mestre, níveis da árvore de recursão) e
@@ -42,15 +42,20 @@ src/visualizacao/             → motor de visualização: tipos.ts (+ lerGrafo)
                                 Desenho.tsx (vetor, pilha, fila, tabela), DesenhoMemoria.tsx (memória e lista ligada),
                                 DesenhoArvore.tsx (árvore e grafo), layout.ts (posições da árvore), EditorGrafo.tsx (desenhar o grafo),
                                 Grafico.tsx, Corrida.tsx, memoria.ts (máquina de memória de C), estado.ts (respostas dos
-                                exercícios de estado), Visualizador.tsx, Fluxograma.tsx, PassoAPasso.tsx, Grades.tsx
+                                exercícios de estado), sonorizar.ts (nota de cada passo), Visualizador.tsx, Fluxograma.tsx,
+                                PassoAPasso.tsx, Grades.tsx
 src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
-src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts) e linguagens (linguagens.ts)
-src/dados/                    → Dexie (db.ts); funções puras: progresso.ts, estatisticas.ts, backup.ts (mesclar, zip das
-                                soluções), zip.ts (escritor de zip), rotas.ts; ler-backup.ts (zod, só carregado ao importar)
+src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts), linguagens (linguagens.ts) e
+                                autocomplete da camada 1 (completar.ts)
+src/dados/                    → Dexie (db.ts, inclusive as notas da teoria); funções puras: progresso.ts, estatisticas.ts, backup.ts
+                                (mesclar, zip das soluções e das notas), zip.ts (escritor de zip), rotas.ts; ler-backup.ts (zod,
+                                só carregado ao importar)
 src/styles/tokens.css         → design tokens dos temas Aero, Aero Noite e Aero Básico (conteúdo, código, séries, `--linha-<trilha>`,
-                                vidro e moldura) + @font-face da Selawik; `--no-preto*` = nó preto da rubro-negra
+                                vidro e moldura) + @font-face da Selawik e das fontes de código; temas de código
+                                (`data-tema-codigo`: One Dark, GitHub Claro); `--no-preto*` = nó preto da rubro-negra
 src/styles/moldura.css        → janela, lateral, barra de tarefas, doca, mapa, estações, configurações e acessibilidade
-public/icones, public/fundos  → ícones (WebP 96 px) e papéis de parede (WebP; `mini/` = miniaturas); public/fontes/selawik
+public/icones, public/fundos  → ícones (WebP 96 px) e papéis de parede (WebP; `mini/` = miniaturas); public/fontes/selawik e
+                                public/fontes/codigo (JetBrains Mono, Fira Code, Cascadia Code: latin 400, OFL)
 src/runners/                  → execução de código (ver abaixo)
 runners/csharp/               → projeto .NET (Roslyn em WebAssembly) do runner de C#
 scripts/build-csharp.mjs      → gera public/runtimes/csharp/<hash>/ (não versionado)
@@ -252,6 +257,25 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     exercício chamam `avisarEnvio` depois do `registrarSubmissao` ("Tópico concluído" quando era o último que faltava).
 38. **Movimento com parcimônia**: a janela abre uma vez, os balões entram, botões e itens acendem rápido e apagam devagar (como no
     Vista) e o brilho da barra de tarefas segue o mouse. Nada em loop; `prefers-reduced-motion` desliga tudo.
+39. **Configurações do editor sem recriar o editor**: cores por `data-tema-codigo` na raiz, que redefine os `--cod-*` (e
+    `--cod-padrao`/`--cod-margem`) só em `.editor` e `pre.codigo` (o código dentro do texto fica com as cores do site); fonte, tamanho
+    e altura da linha por variáveis CSS (`--fonte-codigo`, `--editor-tamanho`, `--editor-altura-linha`) + `requestMeasure`; tab e
+    quebra de linha por um `Compartment`. Ligaduras só com a Fira Code (exceção à decisão 23, escolhida pelo aluno: classe
+    `ligaduras` na raiz). Fontes servidas do próprio site (subconjunto latino, peso 400; itálico sintetizado nos comentários).
+40. **Autocomplete da camada 1 sem dependência nova** (`completar.ts`): listas de palavras-chave/funções, `snippetCompletion` e
+    `completeAnyWord` filtrado, por `language.data` de cada linguagem e com `ifNotIn` para comentários e strings; o Python usa o do
+    `@codemirror/lang-python`. Dicas do CodeMirror no `body` (`tooltips({ parent })`): o `.editor` tem `overflow: hidden` e cortava a
+    lista. **Camada 2 (TypeScript num worker) adiada para a Fase 9**, quando existir editor de JS/TS.
+41. **Painel do tópico por container query** (`.topico`, ≥ 1060 px), porque a lateral da moldura muda a largura útil. Os títulos
+    vêm do DOM já desenhado (ids `secao-N`) e o atual sai da rolagem do `.conteudo`. Notas: tabela `notas` (versão 2 do Dexie),
+    gravadas 500 ms depois de parar de digitar e ao sair do tópico; nota vazia é apagada. **Backup versão 2** (com `notas`); a
+    versão 1 continua importável (o schema põe `notas: []`).
+42. **Som do player = função pura do passo** (`sonorizar.ts`): o destaque mais importante (trocar > comparar > achar > visitar)
+    escolhe o timbre, e o valor, normalizado pelos valores do desenho (a posição quando não há números), escolhe a nota da
+    pentatônica C4–C6. Toca só no avanço automático (Tocar), com os sons ligados e sem o mudo do player; `prefers-reduced-motion`
+    não cala o som.
+43. **Linha ativa do editor translúcida**: ela fica acima da camada de seleção do CodeMirror; opaca, escondia a seleção na linha do
+    cursor (o "bug da seleção" da Fase 8). Seleção sem foco fica mais clara.
 
 ## Convenções
 

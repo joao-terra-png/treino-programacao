@@ -7,6 +7,10 @@
 @font-face { font-family: 'Selawik'; font-weight: 400; font-display: swap; src: url('/fontes/selawik/selawk.woff2') format('woff2'); }
 @font-face { font-family: 'Selawik'; font-weight: 600; font-display: swap; src: url('/fontes/selawik/selawksb.woff2') format('woff2'); }
 @font-face { font-family: 'Selawik'; font-weight: 700; font-display: swap; src: url('/fontes/selawik/selawkb.woff2') format('woff2'); }
+/* Fontes de código que o aluno pode escolher (SIL OFL 1.1; só o subconjunto latino, peso 400). */
+@font-face { font-family: 'JetBrains Mono'; font-display: swap; src: url('/fontes/codigo/jetbrains-mono.woff2') format('woff2'); }
+@font-face { font-family: 'Fira Code'; font-display: swap; src: url('/fontes/codigo/fira-code.woff2') format('woff2'); }
+@font-face { font-family: 'Cascadia Code'; font-display: swap; src: url('/fontes/codigo/cascadia-code.woff2') format('woff2'); }
 
 :root {
   /* ---------- Conteúdo ---------- */
@@ -190,4 +194,38 @@
     --vidro-desfoque: none;
     --tarefas-fundo: linear-gradient(#24364d, #111d2e);
   }
+}
+
+/* ---------- Temas do código (Configurações → Editor) ----------
+   Valem no editor e nos blocos de código; o código dentro do texto (`assim`) continua com as cores do site.
+   "aero" não aparece aqui: usa os --cod-* do tema do site. */
+:root[data-tema-codigo='one-dark'] :is(.editor, pre.codigo) {
+  --cor-codigo-fundo: #282c34;
+  --cod-padrao: #abb2bf;
+  --cod-margem: #636d83;
+  --cod-palavra: #c678dd;
+  --cod-texto: #98c379;
+  --cod-numero: #d19a66;
+  --cod-comentario: #7f848e;
+  --cod-nome: #61afef;
+  --cod-tipo: #e5c07b;
+  --cod-operador: #56b6c2;
+  --cod-linha-ativa: #2c313c;
+  --cod-selecao: #3e4451;
+  color-scheme: dark;
+}
+:root[data-tema-codigo='github-claro'] :is(.editor, pre.codigo) {
+  --cor-codigo-fundo: #ffffff;
+  --cod-padrao: #1f2328;
+  --cod-margem: #8c959f;
+  --cod-palavra: #cf222e;
+  --cod-texto: #0a3069;
+  --cod-numero: #0550ae;
+  --cod-comentario: #6e7781;
+  --cod-nome: #8250df;
+  --cod-tipo: #953800;
+  --cod-operador: #1f2328;
+  --cod-linha-ativa: #f6f8fa;
+  --cod-selecao: #b6e3ff;
+  color-scheme: light;
 }

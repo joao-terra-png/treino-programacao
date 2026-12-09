@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { arquivosDasSolucoes, montarBackup, type Backup } from '../dados/backup';
+import { arquivosDasNotas, arquivosDasSolucoes, montarBackup, type Backup } from '../dados/backup';
 import { lerBackup } from '../dados/ler-backup';
 import { criarZip } from '../dados/zip';
 import { chaveDia } from '../dados/estatisticas';
-import { importarBackup, lerTabelas } from '../dados/db';
+import { db, importarBackup, lerTabelas, useConsulta } from '../dados/db';
 import type { Submissao } from '../dados/progresso';
 import { dataHora, plural } from './formato';
 
@@ -20,12 +20,13 @@ function baixar(nome: string, conteudo: BlobPart, tipo: string) {
 
 type Mensagem = { tipo: 'ok' | 'erro'; texto: string } | null;
 
-/** Backup em JSON (exportar/importar, para trocar entre PC e celular) e soluções aceitas em .zip. */
+/** Backup em JSON (exportar/importar, para trocar entre PC e celular) e soluções aceitas e notas em .zip. */
 export function Dados({ submissoes }: { submissoes: Submissao[] }) {
   const [lido, setLido] = useState<{ nome: string; backup: Backup } | null>(null);
   const [mensagem, setMensagem] = useState<Mensagem>(null);
   const [ocupado, setOcupado] = useState(false);
   const aceitas = arquivosDasSolucoes(submissoes);
+  const notas = arquivosDasNotas(useConsulta(() => db.notas.toArray(), []) ?? []);
   const hoje = chaveDia(Date.now());
 
   const exportar = async () => {
@@ -90,13 +91,13 @@ export function Dados({ submissoes }: { submissoes: Submissao[] }) {
         )}
       </div>
       <div>
-        <h3>Soluções aceitas</h3>
+        <h3>Soluções aceitas e notas</h3>
         <p className="muted">
           Um .zip com a última solução aceita de cada exercício, em pastas por trilha e tópico
-          ({plural(aceitas.length, 'arquivo')}).
+          ({plural(aceitas.length, 'arquivo')}), e as suas notas da teoria em Markdown ({plural(notas.length, 'nota')}).
         </p>
-        <button className="botao" disabled={!aceitas.length}
-          onClick={() => baixar(`solucoes-treino-${hoje}.zip`, criarZip(aceitas) as BlobPart, 'application/zip')}>
+        <button className="botao" disabled={!aceitas.length && !notas.length}
+          onClick={() => baixar(`solucoes-treino-${hoje}.zip`, criarZip([...aceitas, ...notas]) as BlobPart, 'application/zip')}>
           Baixar soluções (.zip)
         </button>
       </div>
