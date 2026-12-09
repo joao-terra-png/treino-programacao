@@ -37,6 +37,7 @@
   propriedades da rubro-negra e da árvore B, heap, trie, union-find contra união ingênua, layout sem sobreposição, BFS e
   Dijkstra contra Floyd, Bellman-Ford (exemplo e ciclo negativo), Prim = Kruskal, ordem topológica válida, troco e mochila
   contra força bruta, LCS. 352 testes.
+- Validador: site todo com 413 exercícios, 710 soluções e 377 blocos em ≈ 200 s.
 - Testado no navegador: Dijkstra com o grafo editado (vértice novo ligado com peso), rubro-negra no tema escuro, mochila,
   exercício de estado da rubro-negra aceito, teoria de grafos no celular (375 px) com o editor por toque.
 
