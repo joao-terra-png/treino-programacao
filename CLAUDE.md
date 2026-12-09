@@ -30,15 +30,17 @@ src/analise/                  → complexidade.ts (funções de crescimento, Teo
                                 medicao.ts (algoritmos instrumentados, ajuste da constante); puros e testados
 src/pseudo/                   → pseudocódigo: sintaxe.ts (tokens, AST, checagem), execucao.ts (interpretador-gerador de eventos),
                                 index.ts (RunResult), fluxograma.ts (layout), teste-de-mesa.ts, tabela-verdade.ts (puros, testados)
-src/visualizacao/             → motor de visualização: tipos.ts, registro.ts (+ CORREDORES), algoritmos/ (geradores: ordenacao,
-                                lineares, busca-binaria, memoria-c…), Desenho.tsx (vetor, pilha, fila, tabela), DesenhoMemoria.tsx
-                                (memória e lista ligada), Grafico.tsx, Corrida.tsx, memoria.ts (máquina de memória de C),
-                                estado.ts (respostas dos exercícios de estado), Visualizador.tsx, Fluxograma.tsx, PassoAPasso.tsx, Grades.tsx
+src/visualizacao/             → motor de visualização: tipos.ts (+ lerGrafo), registro.ts (+ CORREDORES), algoritmos/ (geradores:
+                                ordenacao, lineares, busca-binaria, memoria-c, recursao, hashing, arvores, grafos, tecnicas…),
+                                Desenho.tsx (vetor, pilha, fila, tabela), DesenhoMemoria.tsx (memória e lista ligada),
+                                DesenhoArvore.tsx (árvore e grafo), layout.ts (posições da árvore), EditorGrafo.tsx (desenhar o grafo),
+                                Grafico.tsx, Corrida.tsx, memoria.ts (máquina de memória de C), estado.ts (respostas dos
+                                exercícios de estado), Visualizador.tsx, Fluxograma.tsx, PassoAPasso.tsx, Grades.tsx
 src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
 src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts) e linguagens (linguagens.ts)
 src/dados/                    → Dexie (db.ts); funções puras: progresso.ts, estatisticas.ts, backup.ts (mesclar, zip das
                                 soluções), zip.ts (escritor de zip), rotas.ts; ler-backup.ts (zod, só carregado ao importar)
-src/styles/tokens.css         → design tokens (CSS variables) dos temas claro/escuro (aero na Fase 7)
+src/styles/tokens.css         → design tokens (CSS variables) dos temas claro/escuro (aero na Fase 7); `--no-preto*` = nó preto da rubro-negra
 src/runners/                  → execução de código (ver abaixo)
 runners/csharp/               → projeto .NET (Roslyn em WebAssembly) do runner de C#
 scripts/build-csharp.mjs      → gera public/runtimes/csharp/<hash>/ (não versionado)
@@ -207,6 +209,18 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 29. **O harness do Python volta o limite de recursão a 1000 a cada execução**: o interpretador é reaproveitado, e um
     `setrecursionlimit` alto deixado por uma execução fazia a próxima recursão infinita estourar a pilha do JavaScript
     (erro fatal do Pyodide) em vez de dar `RecursionError`.
+30. **Árvores e grafos nos geradores**: as árvores dos geradores (`ArvoreBin` em `arvores.ts`) têm ponteiro para o pai, para
+    rotações e consertos da rubro-negra ficarem iguais aos do livro; o desenho recebe só nós e ids (`k<chave>`) e o layout é
+    próprio (`layout.ts`: folhas da esquerda para a direita, pai no meio dos filhos), sem biblioteca. Grafos têm vértices
+    A–J, origem sempre A e **vizinhos em ordem alfabética**, para a ordem de visita ser única (exercícios de estado). O
+    editor clicável e o texto (`A-B:4 C`) passam pelo mesmo `lerGrafo`, que recusa laço, aresta repetida, peso faltando e
+    mais de 20 arestas.
+31. **Respostas de estado com árvore = pré-ordem** (com `V`/`P` na rubro-negra): a pré-ordem determina a forma de uma árvore
+    de busca e cabe numa linha. Grafo e tabela não viram resposta (use `campo` ou outro desenho); posições vazias aparecem
+    como `-`, e o validador recusa respostas com vazio ou `∞` e opções da entrada que não existem.
+32. **Entradas de teste pequenas** (o gerador limita cada uma a 24 KB): os `exercicios.json` viram pedaços JS que o service
+    worker guarda no precache; com 10⁵ elementos por teste a trilha de AED passava de 70 MB. Os enunciados mantêm os limites
+    "de verdade" (10⁵); os testes conferem a resposta, não a complexidade.
 
 ## Convenções
 

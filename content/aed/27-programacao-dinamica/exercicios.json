@@ -1,0 +1,640 @@
+{
+  "exercicios": [
+    {
+      "id": "aed-pd-e1",
+      "titulo": "Troco: a tabela dp",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Calcule `dp[v]` = menor número de moedas para formar `v`, com moedas 1, 3 e 4, de `v = 0` até 6: `dp[v] = 1 + min(dp[v − c])`",
+        "para cada moeda `c ≤ v`. Escreva o vetor `dp` inteiro (`-` nas posições ainda não calculadas)."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "troco",
+      "entrada": [
+        "1 3 4",
+        "6",
+        "programação dinâmica"
+      ],
+      "perguntas": [
+        {
+          "marco": "valor 3",
+          "texto": "dp depois de calcular dp[3]"
+        },
+        {
+          "marco": "valor 6",
+          "texto": "dp completo"
+        }
+      ],
+      "dicas": [
+        "dp[0] = 0, dp[1] = 1, dp[2] = 2.",
+        "dp[6] = 2 (3 + 3), enquanto o guloso daria 4 + 1 + 1."
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-pd-e2",
+      "titulo": "Troco com outras moedas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Agora com moedas 1, 5, 6 e 9 e valor 11. Escreva `dp` (`-` nas posições ainda não calculadas)."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "troco",
+      "entrada": [
+        "1 5 6 9",
+        "11",
+        "programação dinâmica"
+      ],
+      "perguntas": [
+        {
+          "marco": "valor 7",
+          "texto": "dp depois de calcular dp[7]"
+        },
+        {
+          "marco": "valor 11",
+          "texto": "dp completo"
+        }
+      ],
+      "dicas": [
+        "dp[5] = 1 e dp[6] = 1: dp[7] = 1 + dp[6] ou 1 + dp[2]…",
+        "dp[11] = 2 (5 + 6); o guloso pegaria 9 + 1 + 1."
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-pd-01",
+      "titulo": "Menor número de moedas",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia `n` moedas diferentes (1 ≤ n ≤ 20, valores de 1 a 10⁴) e um valor `V` (0 ≤ V ≤ 10⁵). Mostre o menor número de moedas",
+        "(cada uma pode ser usada várias vezes) que somam `V`, ou −1 se for impossível. `dp[v] = 1 + min(dp[v − c])`."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "3",
+            "1 3 4",
+            "6"
+          ],
+          "saida": "2"
+        },
+        {
+          "entrada": [
+            "1",
+            "2",
+            "3"
+          ],
+          "saida": "-1"
+        },
+        {
+          "entrada": [
+            "2",
+            "5 7",
+            "0"
+          ],
+          "saida": "0"
+        },
+        {
+          "entrada": [
+            "4",
+            "1 5 6 9",
+            "11"
+          ],
+          "saida": "2"
+        },
+        {
+          "entrada": [
+            "3",
+            "7 11 13",
+            "100000"
+          ],
+          "saida": "7694"
+        },
+        {
+          "entrada": [
+            "20",
+            "8518 6972 4480 7213 7520 361 5873 3934 9523 5546 3637 5566 8666 1730 9150 3433 5883 346 6787 454",
+            "99999"
+          ],
+          "saida": "12",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "\"Impossível\" pode ser qualquer valor maior que V (nunca se usa mais de V moedas).",
+        "O(n·V) = 2·10⁶ operações no maior caso."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int dp[100001];",
+          "",
+          "int main(void) {",
+          "    int n, moedas[20], V;",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &moedas[i]);",
+          "    scanf(\"%d\", &V);",
+          "    for (int v = 1; v <= V; v++) {",
+          "        dp[v] = V + 1;",
+          "        for (int i = 0; i < n; i++)",
+          "            if (moedas[i] <= v && dp[v - moedas[i]] + 1 < dp[v]) dp[v] = dp[v - moedas[i]] + 1;",
+          "    }",
+          "    printf(\"%d\\n\", dp[V] > V ? -1 : dp[V]);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "it = iter(sys.stdin.read().split())",
+          "def le():",
+          "    return int(next(it))",
+          "n = le()",
+          "moedas = [le() for _ in range(n)]",
+          "V = le()",
+          "INF = V + 1",
+          "dp = [0] + [INF] * V",
+          "for v in range(1, V + 1):",
+          "    for c in moedas:",
+          "        if c <= v and dp[v - c] + 1 < dp[v]:",
+          "            dp[v] = dp[v - c] + 1",
+          "print(-1 if dp[V] == INF else dp[V])"
+        ],
+        "csharp": [
+          "var t = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int k = 0;",
+          "int Le() => int.Parse(t[k++]);",
+          "int n = Le();",
+          "var moedas = new int[n];",
+          "for (int i = 0; i < n; i++) moedas[i] = Le();",
+          "int V = Le();",
+          "var dp = new int[V + 1];",
+          "for (int v = 1; v <= V; v++)",
+          "{",
+          "    dp[v] = V + 1;",
+          "    foreach (int c in moedas)",
+          "        if (c <= v && dp[v - c] + 1 < dp[v]) dp[v] = dp[v - c] + 1;",
+          "}",
+          "Console.WriteLine(dp[V] > V ? -1 : dp[V]);"
+        ]
+      }
+    },
+    {
+      "id": "aed-pd-02",
+      "titulo": "Mochila 0/1",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `n` e `W` (1 ≤ n ≤ 100, 1 ≤ W ≤ 10⁴) e `n` itens `peso valor` (1 ≤ peso ≤ W, 1 ≤ valor ≤ 10⁶). Cada item entra no máximo",
+        "uma vez. Mostre o maior valor que cabe na mochila de capacidade `W`.",
+        "",
+        "Com um vetor só, `dp[c]` = melhor valor com capacidade `c`; para cada item, percorra `c` **de W para baixo**:",
+        "`dp[c] = max(dp[c], dp[c − peso] + valor)` (de cima para baixo para não usar o mesmo item duas vezes)."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "4 7",
+            "1 1",
+            "3 4",
+            "4 5",
+            "5 7"
+          ],
+          "saida": "9"
+        },
+        {
+          "entrada": [
+            "1 5",
+            "5 10"
+          ],
+          "saida": "10"
+        },
+        {
+          "entrada": [
+            "3 10",
+            "5 10",
+            "5 10",
+            "5 10"
+          ],
+          "saida": "20"
+        },
+        {
+          "entrada": [
+            "30 500",
+            "41 382",
+            "99 521",
+            "12 403",
+            "37 18",
+            "50 798",
+            "16 357",
+            "73 609",
+            "13 727",
+            "22 228",
+            "90 708",
+            "71 700",
+            "93 990",
+            "57 501",
+            "96 206",
+            "29 558",
+            "7 741",
+            "22 925",
+            "58 745",
+            "76 805",
+            "95 212",
+            "83 445",
+            "95 755",
+            "9 9",
+            "94 910",
+            "99 509",
+            "34 447",
+            "83 90",
+            "20 795",
+            "9 170",
+            "12 929"
+          ],
+          "saida": "9772"
+        },
+        {
+          "entrada": [
+            "100 10000",
+            "845 163341",
+            "836 65275",
+            "1839 179295",
+            "1840 43518",
+            "629 128470",
+            "1738 814250",
+            "1963 831079",
+            "1712 572968",
+            "52 260212",
+            "922 272158",
+            "416 837901",
+            "928 179195",
+            "1349 604771",
+            "1991 420653",
+            "507 723215",
+            "1355 806025",
+            "1946 885498",
+            "1019 871356",
+            "1865 916127",
+            "1839 650162",
+            "1635 557624",
+            "1800 819861",
+            "1676 651930",
+            "1146 833907",
+            "767 400663",
+            "1867 618025",
+            "1824 350025",
+            "402 722392",
+            "1629 66267",
+            "1123 42837",
+            "1238 866204",
+            "1642 370794",
+            "1379 556560",
+            "1370 94349",
+            "1807 619837",
+            "311 376514",
+            "139 917384",
+            "587 269998",
+            "735 828713",
+            "269 669449",
+            "88 780344",
+            "989 963864",
+            "1761 243894",
+            "1593 108893",
+            "936 131109",
+            "1786 207913",
+            "1208 856158",
+            "1189 929710",
+            "126 886242",
+            "650 361934",
+            "782 80048",
+            "168 747032",
+            "749 695149",
+            "1225 724430",
+            "170 284731",
+            "969 812474",
+            "288 419402",
+            "1311 683759",
+            "1346 163781",
+            "1686 213542",
+            "287 827197",
+            "313 797964",
+            "1221 113612",
+            "856 651275",
+            "491 809299",
+            "22 793997",
+            "966 783714",
+            "1327 836621",
+            "1132 403151",
+            "380 641621",
+            "1718 276396",
+            "931 571146",
+            "247 786891",
+            "266 893941",
+            "42 774161",
+            "1639 716012",
+            "456 116786",
+            "18 950420",
+            "1003 404813",
+            "1155 907605",
+            "828 75153",
+            "1839 622985",
+            "1371 517367",
+            "980 215188",
+            "1565 814194",
+            "1041 749921",
+            "1506 806343",
+            "945 117902",
+            "1943 387572",
+            "345 174909",
+            "1907 158938",
+            "1873 753840",
+            "596 760761",
+            "1484 259139",
+            "1693 993813",
+            "1440 935981",
+            "1888 198437",
+            "1100 45970",
+            "968 989648",
+            "1980 353634"
+          ],
+          "saida": "19789719",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "No exemplo, 3:4 + 4:5 = 9 (peso 7).",
+        "Percorrendo `c` de baixo para cima, você teria a mochila **ilimitada** (cada item várias vezes)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "long long dp[10001];",
+          "",
+          "int main(void) {",
+          "    int n, W, p, v;",
+          "    scanf(\"%d %d\", &n, &W);",
+          "    for (int i = 0; i < n; i++) {",
+          "        scanf(\"%d %d\", &p, &v);",
+          "        for (int c = W; c >= p; c--)",
+          "            if (dp[c - p] + v > dp[c]) dp[c] = dp[c - p] + v;",
+          "    }",
+          "    printf(\"%lld\\n\", dp[W]);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "it = iter(sys.stdin.read().split())",
+          "def le():",
+          "    return int(next(it))",
+          "n, W = le(), le()",
+          "dp = [0] * (W + 1)",
+          "for _ in range(n):",
+          "    p, v = le(), le()",
+          "    for c in range(W, p - 1, -1):",
+          "        if dp[c - p] + v > dp[c]:",
+          "            dp[c] = dp[c - p] + v",
+          "print(dp[W])"
+        ],
+        "csharp": [
+          "var t = Console.In.ReadToEnd().Split(new[] { ' ', '\\n', '\\r', '\\t' }, StringSplitOptions.RemoveEmptyEntries);",
+          "int k = 0;",
+          "int Le() => int.Parse(t[k++]);",
+          "int n = Le(), W = Le();",
+          "var dp = new long[W + 1];",
+          "for (int i = 0; i < n; i++)",
+          "{",
+          "    int p = Le(), v = Le();",
+          "    for (int c = W; c >= p; c--) dp[c] = Math.Max(dp[c], dp[c - p] + v);",
+          "}",
+          "Console.WriteLine(dp[W]);"
+        ]
+      }
+    },
+    {
+      "id": "aed-pd-03",
+      "titulo": "Maior subsequência comum",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia duas palavras (letras maiúsculas, até 1000 cada, uma por linha) e mostre o tamanho da maior subsequência comum",
+        "(letras na mesma ordem, não necessariamente seguidas).",
+        "",
+        "`dp[i][j]` = LCS dos `i` primeiros de `a` com os `j` primeiros de `b`: se `a[i−1] == b[j−1]`, é `dp[i−1][j−1] + 1`; senão,",
+        "`max(dp[i−1][j], dp[i][j−1])`."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "ABCBDAB",
+            "BDCABA"
+          ],
+          "saida": "4"
+        },
+        {
+          "entrada": [
+            "A",
+            "B"
+          ],
+          "saida": "0"
+        },
+        {
+          "entrada": [
+            "AAAA",
+            "AA"
+          ],
+          "saida": "2"
+        },
+        {
+          "entrada": [
+            "TGTGGAAGGGCATTCAGCATGCGACAGAGGTAATTCCGATTTGTATTTCTGCTTGTTGACCGCAACAAACCGCTCGGGATTACAAATGAACTTTGCCATAATCGAGGTCCGGTAACGACGCGATGTTCGATATGTCCTAACGAGGGCCCGTGTTACCCGGACGCAGGGTGTTCCGCAGATGTTACGATTTCTGGACAAAG",
+            "TCCATATCTCTAAGGGAGTGGGCTGGGAATCCCACAGCGGTCGCATCCGAACAATCCCCACGGTCGAACTTAAGAAGTCACTCGTAATAAGAGGGTTTGGCTTCTTGGAGATACACTAGACGCGAACTACAGCTTCAACTCAAGGTATCT"
+          ],
+          "saida": "104"
+        },
+        {
+          "entrada": [
+            "VLUUSIPJWDOJASELUILLJISIIIBGJAIQCJIXYLVKCHYCHWFWZWMSDBWPUNXZJFBHXJEHPQEZKICFJCGXUFMBPCDVFIQHAOOLVESGPVMWLGYPTHQEZZOFERATTPTKOCVYNCIUYSSSCDGTQCIKYNKLGVGPUFIVRMEBINNVPKCSHYJXRTIIGCPYKNRMOJJKTQMIUQLFZFFKTZZHCZERPAXMGKKJHOISVERHGFUGBPULZINUGNQTHEORYIYAUNEHBNBWRHWBMLPWKOPNPOLARDSJBZMIFQWAZXIUYOINQMGNJIARVDFSKMCPPLTUBDSLFSVQZYGILAZGUKLYPDIZFWSQNODUMWZQEOASIINNTYYJJYNKDTYKLHEUMUMQRBCHLHRLTXEHGIINDIAUBLRBONMQOETJVFFFCFPFDEOSGUBLTOPDHQNCJQFMFLBCPGPSRFWKNDVOSBDXIDGYXCFXRTSNHQMRYWFUMEDGDQVTPSEOUEQINNEDGZIVTAELQBCEBXCPSZIGGXNZVZSUBUEAHHWTPBILNNKPUTWQSXHISQJIAFMYSSWFJNUULQSMGGDYOYHOVRXYOCKOXEJNABCCYGDSJKKKHYAMUTJTQTYRMOVPSWZRIJLCJCCDAWLWCOFKYTIEAONXMTDHZJXKVAKONMTNGSDXGTCTDSKBIQKIRUEDLEZMJTQXNAYMEKTXKURKVXCXZNPDGLSGIXNUHJNLHPTMOKWABAUJYAGVOFDIZNCHHOFVUGDKSXMEKRINSZAQHXOVSNQDMHUZDFQMMWMTPTIXCDTEGJWHLNBQKJHSWLFOLJCUMHOIMSYQRFILDPHWKXZGLMLNHNAAZUDZLNLQCRSWQGJJWMQLUMMSVSPXUJZGLYRAFCQDBWXTQEBBQRANENFNWGRLXERBSSQZIZYBYBMHKWRCEJBGWMYUVOOFBIFRTLFVHJCQHSMTEURGCVKZCKEPWXWTGGDRSZZEXINXUUPHLTYIYQXSEGGOMPTLYRXN",
+            "SNQBNPYGNWEFUPBFBWTBGGTZITLMPWYACYWIRYYAXZBFVKQJGIINDVYXUZZISUMCWRZRSAQUHHRKSXSEQAVPOVCELHXUNGNOOWHNPJGEKMMPEZHPBOPWLMXRQCVZKZLAKPUGTISZCCPBTSOFWNSBXNMRIDHNDULNGRBZRROCADGLWXCRWZPOLSQHQMXGZBYQYPDOIQUTNWGVLYKRFSPGSHRUNHKCMOONOBYGHCGROBBNGLQPOVAGAUTVFGCBKXGGZSOPFUHFXCCDMWKSYNMUKDVDPXWVRAWDFDRNDUCRKZPLJVHPNVUWAPMZZUGEGLBSJHBLJWLHGEVZTBLFTGGPXDRDIXOTMUNVRUKHSZRLMXHHGDDGDJTETIQKGAOVHPUDNGCSOAIWFSATIZUDPIWPEKNKHYQZZAAYWHUROVAOPTWWLIDDZYPRWDFGPMTRLZHZRVEXEZWMNQMFVFLWFTAIICQGMXVGSLHGUKPKTYZELDQGVWAVEMSDCBHUVQUHQDTGXDXFYXHLAJHALHGUHQPENZEAUBSWHVVRAISJLAMMJCMRINUHMZZBFKBAGZCUDRQOOICVAYNZYRVEUYZKLIJSISUSWKFAMTBVPPBRIOPKAWGUGNGCYATVIEGJKDEXEHYDMQOIRRVRNSSWACUXHCXMVIKPWNAPLUXJCAMBXOKRKBEGCRWCYUBRYJOJQWZNPIITHLWQPUMHCMYBXJQGHQDUOSXFXGMMEIYGTHUAJUPRUPILOCQTITKMLANSAGXGGYBYROBHQHCRTQCITLJVUWGNEHTRPGOINOYFHMQRLMRDMZFVUABRXSCHOMTZPWYSWCFIRWDENNOFTTYZKQLYSLBPPCBOGGFRGKHAHONNDEAOXUPGBAKMEMJYXEFCVHAJUERHKYXLYCMXXGQTPJEIXUJHVAKETQVMXHSUTJKDNKWVHVEXNDJAPZWBWDFFCAVISPHLISFRFXKBIBXXTZPWZPDHBZTBAKTJDZAQNGCDCQHA"
+          ],
+          "saida": "310",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "ABCBDAB e BDCABA: 4 (por exemplo, BCBA).",
+        "Só a linha anterior é usada: dá para guardar duas linhas em vez da tabela inteira."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "char a[1001], b[1001];",
+          "int dp[1001][1001];",
+          "",
+          "int main(void) {",
+          "    scanf(\"%1000s %1000s\", a, b);",
+          "    int n = strlen(a), m = strlen(b);",
+          "    for (int i = 1; i <= n; i++)",
+          "        for (int j = 1; j <= m; j++)",
+          "            if (a[i - 1] == b[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;",
+          "            else dp[i][j] = dp[i - 1][j] > dp[i][j - 1] ? dp[i - 1][j] : dp[i][j - 1];",
+          "    printf(\"%d\\n\", dp[n][m]);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "a = input().strip()",
+          "b = input().strip()",
+          "ant = [0] * (len(b) + 1)",
+          "for x in a:",
+          "    atual = [0]",
+          "    for j, y in enumerate(b):",
+          "        atual.append(ant[j] + 1 if x == y else max(ant[j + 1], atual[j]))",
+          "    ant = atual",
+          "print(ant[-1])"
+        ],
+        "csharp": [
+          "string a = Console.ReadLine()!.Trim(), b = Console.ReadLine()!.Trim();",
+          "var dp = new int[a.Length + 1, b.Length + 1];",
+          "for (int i = 1; i <= a.Length; i++)",
+          "    for (int j = 1; j <= b.Length; j++)",
+          "        dp[i, j] = a[i - 1] == b[j - 1] ? dp[i - 1, j - 1] + 1 : Math.Max(dp[i - 1, j], dp[i, j - 1]);",
+          "Console.WriteLine(dp[a.Length, b.Length]);"
+        ]
+      }
+    },
+    {
+      "id": "aed-pd-04",
+      "titulo": "Distância de edição",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia duas palavras (letras minúsculas, até 1000 cada, uma por linha) e mostre o menor número de operações — inserir, apagar",
+        "ou trocar uma letra — para transformar a primeira na segunda.",
+        "",
+        "`dp[i][j]` = distância entre os `i` primeiros de `a` e os `j` primeiros de `b`; `dp[i][0] = i`, `dp[0][j] = j`; e",
+        "`dp[i][j] = min(dp[i−1][j] + 1, dp[i][j−1] + 1, dp[i−1][j−1] + (a[i−1] ≠ b[j−1]))`."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": [
+            "gato",
+            "rato"
+          ],
+          "saida": "1"
+        },
+        {
+          "entrada": [
+            "casa",
+            "casa"
+          ],
+          "saida": "0"
+        },
+        {
+          "entrada": [
+            "a",
+            "abc"
+          ],
+          "saida": "2"
+        },
+        {
+          "entrada": [
+            "domingo",
+            "sabado"
+          ],
+          "saida": "6"
+        },
+        {
+          "entrada": [
+            "aabbaabbabcbbcbabccbacaccabbababbbbcacbbacbccaaacbcccccbaacabcccaccabaacbaccbabbbccbacccbcccbccaabacaaabcacacbcbbaacaaccbabaabcbccbcccbaababbbbbabcbabacabccbacccaaaabbacbccacbbbacabbbbbbcbcbbbbcbbcabbbcbcbbbccacababbaaaabcbcaccbaaacabacbcabccbbaabaccccbbbacccbcacbabbcaaaaaccbbababbcccaacbacbbaacbbba",
+            "abbcbacbaaababccaacbcaacaabaccbaaabcbcacbbccacbcaccbaccaaccbaaaccbabcaabaabaaaaabbbccbacbbccbbabccccbbbbbbcbcbcabbbaccaccaaabbabcaaabacbbbbacbcbbccbcaacbcbcaabbcbcacbcbbccbaacbaacbaaabacabacbbbbbabacbcaacccaacaabcbccabccbcaacbcbbbcaabbcccaaccababbcab"
+          ],
+          "saida": "126"
+        },
+        {
+          "entrada": [
+            "ajijeiaifefjcjedjehcfiaicfifbbieiaaiheiadjibbjggggjaefiiedbegehbhfbgdbdhfadhfibdfgicfeieaaaddeecefgdbaddhdeebcgjgehhadhhcbaiddjijahcbgdcbjdbghffiacgjcgiigjdhdgdjdbccaajgdbaijjcicaehahifhbjgfaedbihihegicedahadibabfeabgjgbgcedehccjgacbfbjhbbigdibadjaeiaijfafcehagfcfaggeeabhfeeacabifaeajddhabgajbbfgcjjfgcghedjgficeggjajdddjcffafaddggdbhadhgcciebjhbecjiiebehiecijfdedfdhhhebigfjhibebiaagiibafbadagieaiafaefgibddaaicahjabcfcfffigieejifagcaagdafdcecjfieecacehajeeefbbecfccfbebbfcfifhbcgjbbidhabaggibhfgbicaacaegaedgijahaacdiiahgaajeidfcichdeidegibeiffjgbcjjjgchfihiciigdigidgiahfcgcaeiebefbccaffhfaajhjabeahafccchddechebhgbfadidbfcgahjhdgcaaajciajgcghgafjfaebgbeddbdijjjiegeffgfjfadcgdgejdebjchagihdhhjgadfahdejcecgifghhbgbiebaebijijdegdcagghehaibhbjahihjjghbieghffhdjhdbbdfbbadjgjceeadacgdbhbbigdcbbccjhfgbahhjigbjccjgaiiahfijjficicjegjhaddjihfbgjbbbaidjghfcghaffejejjbddgdgijbigbbjcfffgbfjeiedbcjcdiijaceeafcjhhbejebacifhbbbbggbacihacigihcjjiecdaaiabefdbfabieedghddbagajdadaajgbcgaiebidcfibbgbhdjjddade",
+            "baeaiadaidggeacdjdgheaiiggdhahicccgjbihdfdicigbehcddgihfhjhjfjgjegffegdfjhfcicgbfchbcecdieebagddffdifeefggjajgciceideejehbbbgfcaegbiihhjcddgeihhcgbccfdfijiccefabbbbcgjddiaiaggifbjabfcfiiigjhijhfgchbajdfdihdafjccjbebeechbchbccaaahfhgfciacbcegeifgiejefdaejfieeifhgiefjhfcaihiabaheidaabheejddfbiaeaedcjccdaiijgdihbibggegfbbacfhiaihibhiadhihjfccbjgjjhjbabafgbgadfafcaacgijffhjbebijbagjahbehbcjcdccifdfaiidfbaaijajijdadjiidbdfjafbdfggefbehjejghiaifebcbjefhdfeebhjjacigjhiiaabcjijehieecahgcdgcadbgedcdiijijhiifdchaabgcdaghgahdfaaeiacadcejhifbggfeiajffiibecjdecidccbjghdaffabecgebdjjghgfgieggachcfcdbiebgfeadcfcaghfbfdidcbcibfgcbhegjjdhhhibjeijbjibebidabaiiedbgcjjcfeahhjebjfgadaecjdgcgebcffhcciaagebdceiicajdegagdiacdcjcabeejdjgchbbjfjcheeiecjhihjegbabidhcjieajgbfdcdhdefijgabcbgagfjbebebecejebacdcechhedaaiigdeajegjebfcjjjegdbdehaafjhcigehajafabfaddabfbfdcighidicbdcffcafjabhecbajjiahfgeedhcaaffaeciijfeijjgbgeacaiiiajafbhfghgichfjccdgcgdahhbchejeghabbjgbjcciibcaijiddifjaghabejjafgcjjieiajgjbfgeibbdhjcfe"
+          ],
+          "saida": "749",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "gato → rato: 1 troca.",
+        "`dp[i−1][j] + 1` apaga `a[i−1]`; `dp[i][j−1] + 1` insere `b[j−1]`; a diagonal troca (ou mantém)."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "char a[1001], b[1001];",
+          "int dp[1001][1001];",
+          "",
+          "int min3(int x, int y, int z) { int m = x < y ? x : y; return m < z ? m : z; }",
+          "",
+          "int main(void) {",
+          "    scanf(\"%1000s %1000s\", a, b);",
+          "    int n = strlen(a), m = strlen(b);",
+          "    for (int i = 0; i <= n; i++) dp[i][0] = i;",
+          "    for (int j = 0; j <= m; j++) dp[0][j] = j;",
+          "    for (int i = 1; i <= n; i++)",
+          "        for (int j = 1; j <= m; j++)",
+          "            dp[i][j] = min3(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] != b[j - 1]));",
+          "    printf(\"%d\\n\", dp[n][m]);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "a = input().strip()",
+          "b = input().strip()",
+          "ant = list(range(len(b) + 1))",
+          "for i, x in enumerate(a, 1):",
+          "    atual = [i]",
+          "    for j, y in enumerate(b, 1):",
+          "        atual.append(min(ant[j] + 1, atual[j - 1] + 1, ant[j - 1] + (x != y)))",
+          "    ant = atual",
+          "print(ant[-1])"
+        ],
+        "csharp": [
+          "string a = Console.ReadLine()!.Trim(), b = Console.ReadLine()!.Trim();",
+          "var dp = new int[a.Length + 1, b.Length + 1];",
+          "for (int i = 0; i <= a.Length; i++) dp[i, 0] = i;",
+          "for (int j = 0; j <= b.Length; j++) dp[0, j] = j;",
+          "for (int i = 1; i <= a.Length; i++)",
+          "    for (int j = 1; j <= b.Length; j++)",
+          "        dp[i, j] = Math.Min(Math.Min(dp[i - 1, j] + 1, dp[i, j - 1] + 1), dp[i - 1, j - 1] + (a[i - 1] != b[j - 1] ? 1 : 0));",
+          "Console.WriteLine(dp[a.Length, b.Length]);"
+        ]
+      }
+    }
+  ]
+}

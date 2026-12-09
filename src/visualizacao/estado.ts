@@ -13,13 +13,27 @@ export interface PerguntaEstado {
   texto?: string;
 }
 
-/** Valores de um desenho como lista de textos (vetor, lista sem o sentinela, pilha da base ao topo, fila). */
+/** Valores de um desenho como lista de textos (vetor, lista sem o sentinela, pilha da base ao topo, fila, árvore em pré-ordem). */
 export function valoresDoDesenho(d: Desenho): string[] | null {
   switch (d.tipo) {
     case 'vetor': return d.valores.map(String);
     case 'lista': return d.nos.filter((_, i) => !(d.sentinela && i === 0)).map((n) => n.valor);
     case 'pilha': return [...d.itens];
     case 'fila': return [...d.itens];
+    case 'arvore': {
+      // Pré-ordem (determina a forma de uma árvore de busca); na rubro-negra, com a cor: 10P 5V.
+      const por = new Map(d.nos.map((n) => [n.id, n]));
+      const r: string[] = [];
+      const visita = (id: string | null) => {
+        const n = id === null ? undefined : por.get(id);
+        if (!n) return;
+        const cor = n.cor === 'vermelho' ? 'V' : n.cor === 'preto' ? 'P' : '';
+        r.push(...n.valor.split(/\s+/).filter(Boolean).map((v) => v + cor));
+        n.filhos.forEach(visita);
+      };
+      d.raizes.forEach(visita);
+      return r;
+    }
     default: return null;
   }
 }
@@ -59,7 +73,7 @@ export function respostasEstado(vis: Visualizacao, entrada: Entrada, perguntas: 
     } else {
       const d = desenhoDaPergunta(p, q);
       const vs = d ? valoresDoDesenho(d) : null;
-      if (!vs) return { erro: `no marco "${q.marco}" não há vetor, lista, pilha ou fila${q.desenho !== undefined ? ` no desenho ${q.desenho}` : ''}` };
+      if (!vs) return { erro: `no marco "${q.marco}" não há vetor, lista, pilha, fila ou árvore${q.desenho !== undefined ? ` no desenho ${q.desenho}` : ''}` };
       certas.push(vs.filter((x) => x !== ''));
       rotulos.push(q.texto ?? `Depois de: ${q.marco}`);
     }

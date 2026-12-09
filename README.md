@@ -96,8 +96,14 @@ digitada ou gerada (aleatória, ordenada, invertida, quase ordenada). Galeria em
 Renderizadores genéricos prontos: **vetor** (barras ou caixas, com ponteiros), **pilha**, **fila**, **tabela**,
 **memória** (pilha de quadros, heap e dados globais com setas de ponteiros, inclusive penduradas depois do `free`),
 **lista ligada** (simples, dupla, circular, com sentinela) e **gráfico** (linhas/barras, escala log, legenda e dica ao
-passar o mouse). Árvore, grafo e tabela de PD chegam na Fase 6; diagramas de tempo e formas de onda, com os
-simuladores.
+passar o mouse), **árvore** (binária ou com várias chaves por nó, como a árvore B; cores da rubro-negra, notas como o
+fator de balanceamento, ponteiros nomeados; layout próprio em `layout.ts`) e **grafo** (dirigido ou não, com pesos,
+notas nos vértices e arestas destacadas). A tabela também serve para a PD (células destacadas uma a uma). Diagramas
+de tempo e formas de onda chegam com os simuladores.
+
+Nas visualizações de grafos o aluno **desenha o próprio grafo** (`EditorGrafo.tsx`): clique no fundo cria um vértice,
+clique em dois vértices cria uma aresta (com o peso do campo ao lado), clique numa aresta a apaga; também dá para
+editar como texto.
 
 Os programas de memória em C usam a máquina de `src/visualizacao/memoria.ts` (`quadro`, `variavel`, `vetor`,
 `struct`, `malloc`, `free`, `apontar`, `foto`…), que calcula endereços e setas; o gerador só descreve o programa.
@@ -110,7 +116,7 @@ perguntam "como fica depois de…?". Os marcos de uma execução não se repetem
 ### Adicionar uma visualização
 
 1. Crie `src/visualizacao/algoritmos/<id>.ts` exportando um objeto `Visualizacao` (`tipos.ts`): `id`, `titulo`,
-   `resumo`, `grupo`, `entrada` (`vetor` — com `extra` e `escolha` opcionais —, `texto`, `numeros` ou `nenhuma`),
+   `resumo`, `grupo`, `entrada` (`vetor` — com `extra` e `escolha` opcionais —, `texto`, `numeros`, `grafo` ou `nenhuma`),
    `codigos` (as quatro linguagens, ou só C nas de memória) e o gerador `passos`.
 2. Em cada código, marque as linhas com rótulos `⟦nome⟧` no fim (vários: `⟦a,b⟧`); o passo diz `linha: 'nome'` e o
    player acende essa linha na linguagem escolhida. Os rótulos saem do texto mostrado.
@@ -263,7 +269,11 @@ Com `"correcao": "estado"` o aluno vê o código e o estado inicial de uma visua
 ```
 
 - `entrada` usa o formato da cerca ```` ```entrada ```` do bloco `visualizar`; `desenho` escolhe qual desenho do passo
-  (padrão: o primeiro vetor, lista, pilha ou fila).
+  (padrão: o primeiro vetor, lista, pilha, fila ou árvore — grafos e tabelas não viram resposta).
+- Árvores são respondidas em **pré-ordem** (raiz, esquerda, direita; determina a forma de uma árvore de busca); na
+  rubro-negra cada chave leva a cor, como `20P 10V 30V`; nós com várias chaves (árvore B) entram com todas.
+- Posições ainda vazias aparecem como `-` (tabela de dispersão, `dp` do troco, prefixos). O validador recusa respostas
+  com valor vazio ou `∞` (escolha outro marco) e opções da entrada que não existem.
 - A comparação aceita espaços, vírgulas, `;` e setas como separadores. O código mostrado é o da primeira linguagem de
   `linguagens` que a visualização tem.
 - O validador confere que a visualização existe, que a entrada é válida e que cada marco acontece com ela.
@@ -337,6 +347,14 @@ Texto.
 Texto opcional. A cerca `entrada` é opcional (vetor numa linha; o valor procurado na linha seguinte).
 ```entrada
 5 1 4 2 8
+```
+:::
+
+:::visualizar dijkstra
+Grafos: arestas `A-B` (vértices A a J), `:peso` quando a visualização usa pesos, uma letra sozinha é um vértice
+isolado. Nos dirigidos, `A-B` é A → B. Até 20 arestas; a origem é sempre A e os vizinhos são vistos em ordem alfabética.
+```entrada
+A-B:4 A-D:2 B-D:1 C-F:3 E
 ```
 :::
 

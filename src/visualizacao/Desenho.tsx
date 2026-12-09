@@ -3,6 +3,7 @@
 import type { Desenho as TDesenho, Destaque } from './tipos';
 import { DesenhoListaView, DesenhoMemoriaView } from './DesenhoMemoria';
 import { Grafico } from './Grafico';
+import { ArvoreView, GrafoView } from './DesenhoArvore';
 
 const cls = (d: Destaque | undefined) => (d ? ` d-${d}` : '');
 
@@ -43,7 +44,7 @@ function Caixas({ d }: { d: Extract<TDesenho, { tipo: 'vetor' }> }) {
       {d.valores.map((v, i) => (
         <div key={i} className="vis-celula">
           <div className={`vis-caixa${cls(d.destaques?.[i])}`}>{v === ' ' ? '␣' : v}</div>
-          <div className="vis-indice">{i + (d.base ?? 0)}</div>
+          <div className="vis-indice">{d.indices?.[i] ?? i + (d.base ?? 0)}</div>
           <Ponteiros ponteiros={d.ponteiros} indice={i} />
         </div>
       ))}
@@ -111,6 +112,8 @@ export function Desenho({ d }: { d: TDesenho }) {
       case 'memoria': return <DesenhoMemoriaView d={d} />;
       case 'lista': return <DesenhoListaView d={d} />;
       case 'grafico': return <Grafico d={d} />;
+      case 'arvore': return <ArvoreView d={d} />;
+      case 'grafo': return <GrafoView d={d} />;
     }
   })();
   return (

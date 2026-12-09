@@ -1,6 +1,6 @@
 {
   "titulo": "Algoritmos e Estruturas de Dados",
-  "descricao": "Análise de algoritmos, estruturas lineares, busca e ordenação, com visualizações e exercícios em C, Python e C#.",
+  "descricao": "Análise de algoritmos, estruturas lineares e não lineares, grafos e técnicas de projeto, com visualizações e exercícios em C, Python e C#.",
   "linguagem": "c",
   "topicos": [
     { "pasta": "01-analise-de-algoritmos", "titulo": "Análise de algoritmos", "resumo": "Contar operações, modelo de custo, melhor, pior e caso médio, medição empírica." },
@@ -14,6 +14,21 @@
     { "pasta": "09-busca", "titulo": "Busca", "resumo": "Linear, binária, primeira/última ocorrência e busca na resposta." },
     { "pasta": "10-ordenacao-elementar", "titulo": "Ordenação elementar", "resumo": "Bubble, selection, insertion e shell sort." },
     { "pasta": "11-ordenacao-eficiente", "titulo": "Ordenação eficiente", "resumo": "Merge, quick e heap sort; a corrida lado a lado." },
-    { "pasta": "12-ordenacao-linear", "titulo": "Ordenação linear e limites", "resumo": "Counting e radix sort, estabilidade, in-place e o limite Ω(n log n)." }
+    { "pasta": "12-ordenacao-linear", "titulo": "Ordenação linear e limites", "resumo": "Counting e radix sort, estabilidade, in-place e o limite Ω(n log n)." },
+    { "pasta": "13-recursao", "titulo": "Recursão", "resumo": "Pilha de chamadas, árvore de recursão, memoização e Torre de Hanói." },
+    { "pasta": "14-backtracking", "titulo": "Backtracking", "resumo": "Permutações, subconjuntos e N rainhas: tentar, podar e desfazer." },
+    { "pasta": "15-hashing", "titulo": "Tabelas de dispersão", "resumo": "Funções de dispersão, encadeamento, sondagem linear, quadrática e dupla, rehash." },
+    { "pasta": "16-arvores-binarias", "titulo": "Árvores binárias", "resumo": "Vocabulário, altura e os percursos pré, em, pós-ordem e em nível." },
+    { "pasta": "17-arvores-de-busca", "titulo": "Árvores de busca", "resumo": "Buscar, inserir e remover numa árvore binária de busca; o pior caso." },
+    { "pasta": "18-arvores-balanceadas", "titulo": "Árvores balanceadas", "resumo": "Rotações, AVL, rubro-negra e árvore B." },
+    { "pasta": "19-heaps-e-filas-de-prioridade", "titulo": "Heaps e filas de prioridade", "resumo": "Heap binário no vetor, sobe e desce, heapify e usos." },
+    { "pasta": "20-trie-e-union-find", "titulo": "Trie e union-find", "resumo": "Árvore de prefixos e conjuntos disjuntos com rank e compressão." },
+    { "pasta": "21-grafos-e-buscas", "titulo": "Grafos e buscas", "resumo": "Representações, BFS e DFS; desenhe seu próprio grafo." },
+    { "pasta": "22-ordenacao-topologica-e-componentes", "titulo": "Ordenação topológica e componentes", "resumo": "Algoritmo de Kahn, DAGs e componentes conexos." },
+    { "pasta": "23-caminhos-minimos", "titulo": "Caminhos mínimos", "resumo": "Dijkstra, Bellman-Ford e Floyd-Warshall." },
+    { "pasta": "24-arvore-geradora-minima", "titulo": "Árvore geradora mínima", "resumo": "Propriedade do corte, Prim e Kruskal." },
+    { "pasta": "25-tecnicas-em-vetores", "titulo": "Técnicas em vetores", "resumo": "Dois ponteiros, janela deslizante e somas de prefixos." },
+    { "pasta": "26-guloso-e-divisao-e-conquista", "titulo": "Guloso e divisão e conquista", "resumo": "Seleção de atividades, quando o guloso falha e par mais próximo." },
+    { "pasta": "27-programacao-dinamica", "titulo": "Programação dinâmica", "resumo": "Troco, mochila 0/1, LCS e distância de edição, tabela célula a célula." }
   ]
 }

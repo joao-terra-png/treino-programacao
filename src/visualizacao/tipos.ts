@@ -18,6 +18,8 @@ export type Desenho =
       ponteiros?: { indice: number; rotulo: string }[];
       /** Índices mostrados a partir de 0 (C, Python, C#) ou 1 (pseudocódigo). */
       base?: 0 | 1;
+      /** Rótulos no lugar dos índices (ex.: os vértices A, B, C… de um grafo). */
+      indices?: string[];
     }
   | { tipo: 'pilha'; titulo?: string; itens: string[]; destaque?: Destaque }
   | { tipo: 'fila'; titulo?: string; itens: string[]; destaqueInicio?: Destaque; destaqueFim?: Destaque }
@@ -31,7 +33,45 @@ export type Desenho =
     }
   | DesenhoMemoria
   | DesenhoLista
-  | DesenhoGrafico;
+  | DesenhoGrafico
+  | DesenhoArvore
+  | DesenhoGrafo;
+
+/** Nó de árvore: os filhos são ids (null = filho vazio, que nas binárias guarda o lado esquerdo/direito). */
+export interface NoArvore {
+  id: string;
+  /** Texto do nó; nas B-trees, as chaves separadas por espaço. */
+  valor: string;
+  filhos: (string | null)[];
+  destaque?: Destaque;
+  cor?: 'vermelho' | 'preto';
+  /** Texto pequeno embaixo do nó (altura, fator de balanceamento, posição no vetor…). */
+  nota?: string;
+  /** Rótulo da aresta que chega do pai (a letra na trie). */
+  aresta?: string;
+  /** Contorno duplo (fim de palavra na trie). */
+  marcado?: boolean;
+}
+
+/** Árvore ou floresta (várias raízes, como no union-find). */
+export interface DesenhoArvore {
+  tipo: 'arvore';
+  titulo?: string;
+  nos: NoArvore[];
+  raizes: string[];
+  binaria?: boolean;
+  ponteiros?: { no: string; rotulo: string }[];
+}
+
+/** Grafo com vértices em posições fixas (coordenadas de 0 a 400 × 0 a 260). */
+export interface DesenhoGrafo {
+  tipo: 'grafo';
+  titulo?: string;
+  vertices: { id: number; rotulo: string; x: number; y: number; destaque?: Destaque; nota?: string }[];
+  arestas: { de: number; para: number; peso?: number; destaque?: Destaque }[];
+  dirigido?: boolean;
+  pesos?: boolean;
+}
 
 /** Uma caixa de memória (variável, posição de vetor ou célula de um bloco do heap). */
 export interface CelulaMem {
@@ -124,10 +164,19 @@ export type EntradaDef =
   /** Programa fixo (as visualizações de memória): só o player. */
   | { tipo: 'nenhuma' }
   | { tipo: 'texto'; padrao: string; rotulo: string; ajuda: string; max: number }
-  | { tipo: 'numeros'; campos: { rotulo: string; padrao: number; min: number; max: number }[] };
+  | { tipo: 'numeros'; campos: { rotulo: string; padrao: number; min: number; max: number }[] }
+  /** Grafo desenhado pelo aluno ou digitado como "A-B:4 B-C:1"; a origem é sempre o vértice A. */
+  | { tipo: 'grafo'; padrao: string; dirigido?: boolean; pesos?: boolean; pesoMin?: number; posicoes?: Record<string, [number, number]> };
+
+export interface GrafoEntrada {
+  rotulos: string[];
+  pos: [number, number][];
+  /** [de, para, peso] (peso 1 quando o grafo não tem pesos). */
+  arestas: [number, number, number][];
+}
 
 /** Valor da entrada: o vetor (e o número extra), o texto ou os números dos campos. */
-export interface Entrada { vetor?: number[]; extra?: number; texto?: string; numeros?: number[]; escolha?: number }
+export interface Entrada { vetor?: number[]; extra?: number; texto?: string; numeros?: number[]; escolha?: number; grafo?: GrafoEntrada }
 
 export interface Visualizacao {
   id: string;
@@ -216,6 +265,53 @@ export function lerVetor(texto: string, def: Extract<EntradaDef, { tipo: 'vetor'
   return v;
 }
 
+// ---------------------------------------------------------------- grafos
+
+export const LETRAS = 'ABCDEFGHIJ';
+export const LARGURA_GRAFO = 400, ALTURA_GRAFO = 260;
+
+/** Posições em círculo para os vértices sem posição conhecida. */
+function posicaoCirculo(k: number, n: number): [number, number] {
+  const a = -Math.PI / 2 + (2 * Math.PI * k) / Math.max(1, n);
+  return [Math.round(200 + 150 * Math.cos(a)), Math.round(130 + 100 * Math.sin(a))];
+}
+
+type DefGrafo = Extract<EntradaDef, { tipo: 'grafo' }>;
+
+/**
+ * Lê "A-B:4 B-C:1 D" (vértice sozinho também vale). Vértices A a J; com `pesos`, toda aresta precisa de peso.
+ * `conhecidas` guarda as posições dos vértices já desenhados.
+ */
+export function lerGrafo(texto: string, def: DefGrafo, conhecidas?: Map<string, [number, number]>): GrafoEntrada | string {
+  const letras = new Set<string>();
+  const brutas: [string, string, number][] = [];
+  for (const tok of texto.toUpperCase().split(/[\s,;]+/).filter(Boolean)) {
+    const m = /^([A-J])(?:-([A-J])(?::(-?\d+))?)?$/.exec(tok);
+    if (!m) return `"${tok}" não é um vértice (A a J) nem uma aresta como A-B${def.pesos ? ':4' : ''}`;
+    letras.add(m[1]!);
+    if (!m[2]) continue;
+    if (m[1] === m[2]) return `${tok}: laço no próprio vértice não vale`;
+    letras.add(m[2]);
+    if (def.pesos && m[3] === undefined) return `${tok}: falta o peso (ex.: ${m[1]}-${m[2]}:4)`;
+    const w = def.pesos ? Number(m[3]) : 1;
+    if (w < (def.pesoMin ?? 0) || w > 99) return `${tok}: use pesos de ${def.pesoMin ?? 0} a 99`;
+    const repetida = brutas.some(([a, b]) => (a === m[1] && b === m[2]) || (!def.dirigido && a === m[2] && b === m[1]));
+    if (repetida) return `${tok}: aresta repetida`;
+    brutas.push([m[1]!, m[2], w]);
+  }
+  if (!letras.size) return 'desenhe ou digite pelo menos um vértice';
+  if (brutas.length > 20) return 'no máximo 20 arestas';
+  const rotulos = [...letras].sort();
+  const pos = rotulos.map((r, k) => conhecidas?.get(r) ?? def.posicoes?.[r] ?? posicaoCirculo(k, rotulos.length));
+  return { rotulos, pos, arestas: brutas.map(([a, b, w]) => [rotulos.indexOf(a), rotulos.indexOf(b), w]) };
+}
+
+export function grafoComoTexto(g: GrafoEntrada, pesos?: boolean): string {
+  const partes = g.arestas.map(([a, b, w]) => `${g.rotulos[a]}-${g.rotulos[b]}${pesos ? `:${w}` : ''}`);
+  g.rotulos.forEach((r, k) => { if (!g.arestas.some(([a, b]) => a === k || b === k)) partes.push(r); });
+  return partes.join(' ');
+}
+
 /** Junta todos os passos (com um limite, para entradas grandes não travarem a página). */
 export function todosOsPassos(vis: Visualizacao, e: Entrada, limite = 5000): Passo[] {
   const r: Passo[] = [];
@@ -231,6 +327,7 @@ export function entradaPadrao(vis: Visualizacao): Entrada {
   if (e.tipo === 'nenhuma') return {};
   if (e.tipo === 'vetor') return { vetor: e.padrao, ...(e.extra ? { extra: e.extra.padrao } : {}), ...(e.escolha ? { escolha: 0 } : {}) };
   if (e.tipo === 'texto') return { texto: e.padrao };
+  if (e.tipo === 'grafo') return { grafo: lerGrafo(e.padrao, e) as GrafoEntrada };
   return { numeros: e.campos.map((c) => c.padrao) };
 }
 
@@ -254,6 +351,10 @@ export function lerEntradaTexto(vis: Visualizacao, texto: string | undefined): E
     return r;
   }
   if (e.tipo === 'texto') return { texto: texto.trim().slice(0, e.max) };
+  if (e.tipo === 'grafo') {
+    const g = lerGrafo(texto, e);
+    return typeof g === 'string' ? entradaPadrao(vis) : { grafo: g };
+  }
   const nums = texto.trim().split(/\s+/).map(Number);
   return { numeros: e.campos.map((c, k) => Math.min(c.max, Math.max(c.min, Number.isFinite(nums[k]) ? nums[k]! : c.padrao))) };
 }

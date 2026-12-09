@@ -4,10 +4,42 @@
 
 ## Fase atual
 
-**Fase 5 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 6 — AED parte 2** (recursão, hashing, árvores, heaps,
-grafos e técnicas, incluindo programação dinâmica; ver `docs/ESPECIFICACAO.md`).
+**Fase 6 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 7 — Tema Aero completo** (ver `docs/ESPECIFICACAO.md`).
 
 ## Fases concluídas
+
+### Fase 6 — AED parte 2 (2026-12-09)
+
+- **Renderizadores novos**: **árvore** (`DesenhoArvore.tsx` + `layout.ts`: binária com filhos nulos guardando lugar,
+  nós com várias chaves da árvore B, cores da rubro-negra com V/P também em texto, notas como `fb +1` ou `[3]`, ponteiros
+  nomeados, contorno duplo para fim de palavra da trie) e **grafo** (dirigido com setas e arestas de ida e volta
+  separadas, pesos com halo, notas nos vértices). Tabela com todos os destaques (células da PD).
+- **"Desenhe seu próprio grafo"** (`EditorGrafo.tsx`): clique no fundo cria vértice, clique em dois vértices cria aresta
+  (com o peso do campo), clique na aresta apaga, botão para apagar o vértice, ou o texto `A-B:4 C`. Funciona no toque.
+- **31 visualizações novas** (65 no total): Fibonacci ingênuo e memoizado (pilha de chamadas + árvore de recursão),
+  Hanói, permutações e N rainhas; dispersão com encadeamento e com sondagem linear/quadrática/dupla (rehash); percursos,
+  árvore de busca (buscar/remover), AVL (rotações LL/LR/RR/RL), rubro-negra (casos do conserto), árvore B (t = 2), heap
+  (mínimo/máximo), trie e union-find (rank e compressão); matriz × listas, BFS, DFS (tempos d/f), Kahn, componentes,
+  Dijkstra, Bellman-Ford (ciclo negativo), Prim e Kruskal; dois ponteiros, janela deslizante, prefixos, seleção de
+  atividades, troco (guloso × PD), mochila 0/1 e LCS com a tabela preenchida célula a célula.
+- **Trilha de AED parte 2**: 15 tópicos novos (13 a 27: recursão, backtracking, dispersão, árvores binárias, de busca,
+  balanceadas, heaps, trie/union-find, grafos e buscas, ordenação topológica e componentes, caminhos mínimos, árvore
+  geradora mínima, técnicas em vetores, guloso e divisão e conquista, programação dinâmica), **91 exercícios**: 60 de
+  implementação em **C, Python e C#** e 31 "qual o estado depois do passo X?" (com árvores em pré-ordem, tabelas de
+  dispersão, vetores `dist`/`pai`/`dp`, variáveis). Cada tópico tem quiz, "preveja" e erros comuns na teoria.
+- Exercícios de estado com **árvore** (pré-ordem; na rubro-negra `10P 5V`). O validador agora recusa respostas com valor
+  vazio ou `∞` e opções da entrada que não existem (antes caíam em silêncio na primeira).
+- Entradas de teste limitadas a 24 KB no gerador: com 10⁵ elementos a trilha passava de 70 MB no precache; agora a trilha
+  de AED inteira tem ≈ 3 MB (decisão 32 do `CLAUDE.md`).
+- Tokens `--no-preto*` (nó preto da rubro-negra legível nos dois temas).
+- Testes: marcos únicos em todas as visualizações novas, Fibonacci (2·fib(n+1) − 1 e 2n − 1 chamadas), Hanói (regras e
+  2ⁿ − 1), permutações em ordem, N rainhas válidas, dispersão, ordem da ABB e remoção, AVL balanceada a cada inserção,
+  propriedades da rubro-negra e da árvore B, heap, trie, union-find contra união ingênua, layout sem sobreposição, BFS e
+  Dijkstra contra Floyd, Bellman-Ford (exemplo e ciclo negativo), Prim = Kruskal, ordem topológica válida, troco e mochila
+  contra força bruta, LCS. 352 testes.
+- Validador: site todo com 413 exercícios, 710 soluções e 377 blocos em ≈ 200 s.
+- Testado no navegador: Dijkstra com o grafo editado (vértice novo ligado com peso), rubro-negra no tema escuro, mochila,
+  exercício de estado da rubro-negra aceito, teoria de grafos no celular (375 px) com o editor por toque.
 
 ### Fase 5 — Linguagem C e AED parte 1 (2026-12-09)
 
@@ -249,8 +281,13 @@ O que cada runner já trata:
 - Ícone do PWA só em SVG (falta PNG para iOS).
 - Editor: CodeMirror básico. Temas, fontes, configurações e autocomplete na Fase 8. O realce de C/C#/C++ é do
   modo `clike` (por expressões, sem árvore sintática): bom para cores, mas sem dobra de código nem indentação esperta.
-- **Renderizadores que faltam no motor**: árvore, grafo e tabela de PD (Fase 6; a árvore de recursão do Teorema Mestre é
-  um desenho próprio, só de níveis); diagramas de tempo e formas de onda (com os simuladores).
+- **Renderizadores que faltam no motor**: diagramas de tempo e formas de onda (com os simuladores).
+- **Layout da árvore**: um pai com muitas chaves (árvore B) pode encostar na subárvore à esquerda; no grafo, a nota de um
+  vértice às vezes encosta no peso de uma aresta próxima. Só estética; as posições do grafo vêm de um círculo quando o
+  vértice é novo no texto (arraste não existe — apague e recrie para mudar de lugar).
+- **Testes pequenos não pegam solução lenta**: as entradas têm até alguns milhares de elementos (decisão 32), então um
+  O(n²) passa onde o enunciado diz 10⁵. Ideia: gerar entradas grandes no navegador a partir de uma semente.
+- Visualizações de grafos: vértices A–J, até 20 arestas, origem sempre A.
 - **Memória de C é simulada**: os programas são fixos (sem entrada do aluno, exceto o laço). Visualizar a memória do
   código que o aluno escreve exigiria instrumentar o clang; fica como ideia.
 - A medição empírica roda na página (em fatias): com "n até" no máximo, o insertion sort leva alguns segundos.
