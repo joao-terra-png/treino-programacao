@@ -96,7 +96,7 @@ export function MapaLinhas({ resolvidos, ultimaRota }: { resolvidos: Set<string>
         ))}
       </svg>
       {aqui && ultimaRota && (
-        <Link to={ultimaRota} className="balao-aqui" style={{ left: `${((aqui.sx + aqui.atual * G) / largura) * 100}%`, top: `${((aqui.y - 14) / altura) * 100}%` }}>
+        <Link to={ultimaRota} className={`balao-aqui${aqui.sx + aqui.atual * G < largura * 0.3 ? ' para-direita' : ''}`} style={{ left: `${((aqui.sx + aqui.atual * G) / largura) * 100}%`, top: `${((aqui.y - 14) / altura) * 100}%` }}>
           <b>Você parou aqui</b>{aqui.lista[aqui.atual]!.titulo}
         </Link>
       )}

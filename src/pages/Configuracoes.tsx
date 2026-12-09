@@ -30,7 +30,7 @@ export function Configuracoes() {
           <label key={f.id} className="opcao opcao-fundo">
             <input type="radio" name="fundo" checked={c.fundo === f.id} onChange={() => mudarConfig({ fundo: f.id })} />
             <span className={`mini${f.id === 'nenhum' ? ' degrade' : ''}`} aria-hidden="true"
-              style={f.id === 'nenhum' ? undefined : { backgroundImage: `url("${BASE}fundos/mini/${f.id === 'padrao' ? (c.tema === 'noite' ? 'aurora-noite' : 'aurora') : f.id}.webp")` }} />
+              style={f.id === 'nenhum' ? undefined : { backgroundImage: `url("${BASE}fundos/${f.id === 'padrao' ? (document.documentElement.dataset.tema === 'noite' ? 'aurora-desenhada-noite.svg' : 'aurora-desenhada.svg') : `mini/${f.id}.webp`}")` }} />
             {f.nome}
           </label>
         ))}

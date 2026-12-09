@@ -81,6 +81,7 @@ body { overflow: hidden; }
 .pesquisa-texto small { color: var(--cor-texto-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pesquisa-vazio { color: var(--cor-texto-2); cursor: default !important; }
 @keyframes aparece { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes surge { from { opacity: 0; } }
 
 /* ---------- Corpo: lateral + conteúdo ---------- */
 .corpo-janela { flex: 1; min-height: 0; display: flex; border: 1px solid var(--corpo-borda); background: var(--conteudo-fundo); box-shadow: 0 0 0 1px rgb(255 255 255 / 40%); }
@@ -257,10 +258,13 @@ body { overflow: hidden; }
 .balao-aqui {
   position: absolute; transform: translate(calc(-100% + 30px), -100%); padding: 7px 11px 8px; white-space: nowrap;
   border: 1px solid var(--balao-borda); border-radius: 4px; background: var(--balao-fundo); color: var(--cor-texto); text-decoration: none;
-  box-shadow: 2px 3px 8px rgb(0 0 0 / 25%); font-size: 13px; animation: aparece 300ms ease-out 450ms both;
+  box-shadow: 2px 3px 8px rgb(0 0 0 / 25%); font-size: 13px; animation: surge 300ms ease-out 450ms both; /* só opacidade: o transform posiciona o balão */
 }
 .balao-aqui::after { content: ''; position: absolute; right: 23px; bottom: -8px; width: 14px; height: 14px; background: inherit; border-right: 1px solid var(--balao-borda); border-bottom: 1px solid var(--balao-borda); transform: rotate(45deg) scale(.75); }
 .balao-aqui b { display: block; }
+/* Perto da borda esquerda o balão abre para a direita, senão sai cortado. */
+.balao-aqui.para-direita { transform: translate(-30px, -100%); }
+.balao-aqui.para-direita::after { right: auto; left: 23px; }
 .lista-linhas { display: none; list-style: none; margin: 0; padding: 0; }
 .lista-linhas a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--raio); color: var(--cor-texto); text-decoration: none; }
 .lista-linhas a:hover { border-color: var(--quente-borda); background: var(--quente-fundo); }
