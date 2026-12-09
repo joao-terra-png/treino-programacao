@@ -3,6 +3,9 @@
 // É controlado: quem usa guarda o índice do passo (o fluxograma "eu sigo o fluxo" precisa travar o avanço).
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { realcar } from '../editor/realce';
+import { lerConfig, mudarConfig, useConfig } from '../config';
+import { tocarNota } from '../sons/sons';
+import type { NotaPasso } from './sonorizar';
 
 const VELOCIDADES = [0.5, 1, 2, 4] as const;
 
@@ -12,18 +15,27 @@ interface PropsControles {
   irPara: (n: number) => void;
   /** false trava o avanço (ex.: esperando o aluno escolher o caminho no fluxograma). */
   podeAvancar?: boolean;
+  /** A nota de cada passo, tocada ao avançar sozinho (Tocar) com os sons ligados nas Configurações. */
+  nota?: (i: number) => NotaPasso | null;
 }
 
-export function Controles({ i, total, irPara, podeAvancar = true }: PropsControles) {
+function tocarPasso(n: NotaPasso | null | undefined) {
+  const c = lerConfig();
+  // Só o mudo do player e a chave dos sons decidem: "reduzir movimento" não cala o som.
+  if (n && c.sons && !c.visMudo) tocarNota(n.alturas, n.tipo, c.volume);
+}
+
+export function Controles({ i, total, irPara, podeAvancar = true, nota }: PropsControles) {
   const [tocando, setTocando] = useState(false);
   const [vel, setVel] = useState<number>(1);
+  const { sons, visMudo } = useConfig();
   const fim = i >= total - 1;
   useEffect(() => {
     if (!tocando) return;
     if (fim || !podeAvancar) { setTocando(false); return; }
-    const t = setTimeout(() => irPara(i + 1), 900 / vel);
+    const t = setTimeout(() => { irPara(i + 1); tocarPasso(nota?.(i + 1)); }, 900 / vel);
     return () => clearTimeout(t);
-  }, [tocando, i, fim, vel, podeAvancar, irPara]);
+  }, [tocando, i, fim, vel, podeAvancar, irPara, nota]);
 
   return (
     <div className="vis-controles" role="toolbar" aria-label="Controles da visualização">
@@ -40,6 +52,12 @@ export function Controles({ i, total, irPara, podeAvancar = true }: PropsControl
           {VELOCIDADES.map((v) => <option key={v} value={v}>{String(v).replace('.', ',')}×</option>)}
         </select>
       </label>
+      {sons && nota && (
+        <button className="botao pequeno" onClick={() => mudarConfig({ visMudo: !visMudo })} aria-pressed={!visMudo}
+          title="Tocar uma nota a cada passo (a altura segue o valor destacado)">
+          <span aria-hidden="true">{visMudo ? '🔇' : '🔊'}</span> Som dos passos
+        </button>
+      )}
       <input type="range" className="vis-posicao" min={0} max={Math.max(0, total - 1)} value={i}
         onChange={(e) => { setTocando(false); irPara(Number(e.target.value)); }} aria-label="Passo" />
       <span className="muted vis-contagem">Passo {i + 1} de {total}</span>

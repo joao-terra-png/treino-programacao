@@ -16,6 +16,7 @@ h1, h2, h3 { line-height: 1.2; }
 code, pre, textarea.codigo { font-family: var(--fonte-codigo); }
 /* Sem ligaduras (">=" virando "≥"): quem aprende precisa ver o que digita. */
 code, pre, textarea, input, .cm-content, .fluxo, .vis-barras, .mesa { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.ligaduras :is(code, pre, .cm-content) { font-variant-ligatures: normal; font-feature-settings: normal; }
 
 .cartao {
   background: linear-gradient(var(--cor-superficie), var(--cor-superficie) 60%, var(--cor-superficie-2)); border: 1px solid var(--cor-borda);
@@ -101,7 +102,7 @@ a.botao.primario { color: var(--botao-texto); }
 .md blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid var(--cor-borda); color: var(--cor-texto-2); }
 pre.codigo {
   background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno);
-  padding: 10px 12px; overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 12px 0;
+  padding: 10px 12px; overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 12px 0; color: var(--cod-padrao, var(--cor-texto));
 }
 
 /* Realce de sintaxe (classes do classHighlighter do Lezer: editor e blocos estáticos) */
@@ -120,6 +121,31 @@ pre.codigo {
 
 /* Blocos da teoria */
 .teoria { max-width: 820px; }
+
+/* Tópico: texto à esquerda e, em telas largas, "Nesta página" e "Minhas notas" fixos à direita (sticky dentro do
+   .conteudo, que é quem rola). A decisão é pela largura do próprio tópico (a lateral da moldura pode estar aberta). */
+.conteudo > .topico { max-width: 1200px; container-type: inline-size; }
+.topico-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 32px; }
+.painel-topico { max-width: 820px; }
+.painel-topico-botao { width: 100%; justify-content: center; }
+.painel-topico:not(.aberto) .painel-topico-corpo { display: none; }
+.painel-topico.aberto .painel-topico-corpo { margin-top: 12px; }
+.painel-topico-titulo { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--cor-texto-2); }
+.sumario { list-style: none; margin: 0 0 20px; padding: 0; border-left: 2px solid var(--cor-borda); }
+.sumario button { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; font-size: 14px; color: var(--cor-texto-2);
+  padding: 4px 8px 4px 12px; margin-left: -2px; border-left: 2px solid transparent; cursor: pointer; transition: color 300ms, border-color 300ms; }
+.sumario .sub button { padding-left: 24px; font-size: 13px; }
+.sumario button:hover { color: var(--cor-texto); transition-duration: 80ms; }
+.sumario button[aria-current] { color: var(--cor-primaria); border-left-color: var(--cor-primaria); font-weight: 600; }
+.notas { width: 100%; resize: vertical; font: inherit; font-size: 14px; line-height: 1.5; padding: 8px; color: var(--cor-texto);
+  background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); }
+@container (min-width: 1060px) {
+  .topico-grade { grid-template-columns: minmax(0, 820px) minmax(220px, 320px); }
+  .painel-topico { position: sticky; top: 8px; align-self: start; max-height: calc(100dvh - 150px); overflow: auto; padding: 4px 2px 4px 0; }
+  .painel-topico-botao { display: none; }
+  .painel-topico:not(.aberto) .painel-topico-corpo { display: block; }
+  .painel-topico .sumario { max-height: 45dvh; overflow: auto; }
+}
 .bloco { margin: 20px 0; padding: 14px; border-radius: var(--raio); border: 1px solid var(--cor-borda); background: var(--cor-superficie); }
 .bloco-titulo { font-weight: 600; font-size: 14px; margin-bottom: 8px; display: flex; gap: 6px; align-items: center; }
 .bloco .acoes { margin-top: 8px; }
@@ -345,7 +371,7 @@ td.num, th.num, .num { text-align: right; font-variant-numeric: tabular-nums; wh
 .vis-linhas { max-height: 340px; overflow: auto; padding: 6px 0 !important; margin: 0 !important; position: relative; }
 .vis-linha { display: flex; padding: 0 12px 0 0; border-left: 3px solid transparent; }
 .vis-linha.atual { background: var(--cod-selecao); border-left-color: var(--cor-primaria); }
-.vis-num { width: 2.6em; flex: none; text-align: right; padding-right: 10px; color: var(--cor-texto-2); user-select: none; }
+.vis-num { width: 2.6em; flex: none; text-align: right; padding-right: 10px; color: var(--cod-margem, var(--cor-texto-2)); user-select: none; }
 .vis-linha code { white-space: pre; }
 .vis-variaveis table { font-family: var(--fonte-codigo); font-size: 14px; }
 .vis-variaveis th { font-weight: 600; width: 40%; }

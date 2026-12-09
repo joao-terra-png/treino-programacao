@@ -1,14 +1,17 @@
-// Editor de código (CodeMirror 6, configuração básica da Fase 1; as opções completas chegam na Fase 8).
+// Editor de código (CodeMirror 6). Tema, fonte, tamanho, altura da linha, tab e quebra de linha vêm das
+// Configurações (src/config.ts) e mudam ao vivo; o autocomplete fica em completar.ts.
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { basicSetup } from 'codemirror';
-import { EditorState, Prec, type Extension, type Text } from '@codemirror/state';
-import { EditorView, keymap } from '@codemirror/view';
+import { Compartment, EditorState, Prec, type Extension, type Text } from '@codemirror/state';
+import { EditorView, keymap, tooltips } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { indentUnit, LanguageSupport, syntaxHighlighting } from '@codemirror/language';
 import { lintGutter, setDiagnostics, type Diagnostic as DiagnosticoCM } from '@codemirror/lint';
 import { python } from '@codemirror/lang-python';
 import { classHighlighter } from '@lezer/highlight';
 import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage } from './linguagens';
+import { completar } from './completar';
+import { useConfig, type Config } from '../config';
 import type { Diagnostic, Lang } from '../runners/types';
 
 export interface EditorHandle {
@@ -32,30 +35,40 @@ interface Props {
   ref?: Ref<EditorHandle>;
 }
 
-/** Realce e indentação por linguagem (C, C++ e C# pelo modo clike: ver linguagens.ts). */
+/** Realce, indentação e autocomplete por linguagem (C, C++ e C# pelo modo clike: ver linguagens.ts). */
 function linguagemExt(l: Lang): Extension[] {
-  const quatro = indentUnit.of('    ');
   switch (l) {
-    case 'python': return [python(), quatro];
-    case 'csharp': return [new LanguageSupport(csharpLanguage), quatro];
-    case 'c': return [new LanguageSupport(cLanguage), quatro];
-    case 'cpp': return [new LanguageSupport(cppLanguage), quatro];
-    case 'pseudocodigo': return [new LanguageSupport(pseudoLanguage), indentUnit.of('   ')];
+    case 'python': return [python()];
+    case 'csharp': return [new LanguageSupport(csharpLanguage), completar(l)];
+    case 'c': return [new LanguageSupport(cLanguage), completar(l)];
+    case 'cpp': return [new LanguageSupport(cppLanguage), completar(l)];
+    case 'pseudocodigo': return [new LanguageSupport(pseudoLanguage), completar(l)];
   }
 }
 
-// Cores e fontes só por tokens (src/styles/tokens.css): o editor acompanha o tema do site.
+/** O que muda com as Configurações sem recriar o editor (fonte e tamanhos vêm de variáveis CSS). */
+function preferencias(c: Config, l: Lang): Extension[] {
+  // O pseudocódigo indenta com 3, como no VisuAlg.
+  const n = l === 'pseudocodigo' ? 3 : c.editorTab;
+  return [indentUnit.of(' '.repeat(n)), EditorState.tabSize.of(n), c.editorQuebra ? EditorView.lineWrapping : []];
+}
+
+// Cores e fontes só por tokens (src/styles/tokens.css): o editor acompanha o tema do site ou o tema de código
+// escolhido (--cod-padrao e --cod-margem só existem nos temas de código; sem eles, as cores do site).
 const tema = EditorView.theme({
-  '&': { backgroundColor: 'var(--cor-codigo-fundo)', color: 'var(--cor-texto)', fontSize: '14px' },
+  '&': { backgroundColor: 'var(--cor-codigo-fundo)', color: 'var(--cod-padrao, var(--cor-texto))', fontSize: 'var(--editor-tamanho, 14px)' },
   '&.cm-focused': { outline: 'none' },
-  '.cm-scroller': { fontFamily: 'var(--fonte-codigo)', lineHeight: '1.55' },
-  '.cm-content': { caretColor: 'var(--cor-texto)' },
-  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--cor-texto)' },
-  '.cm-gutters': { backgroundColor: 'var(--cor-codigo-fundo)', color: 'var(--cor-texto-2)', borderRight: '1px solid var(--cor-borda)' },
-  '.cm-activeLine': { backgroundColor: 'var(--cod-linha-ativa)' },
-  '.cm-activeLineGutter': { backgroundColor: 'var(--cod-linha-ativa)', color: 'var(--cor-texto)' },
-  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
-    { backgroundColor: 'var(--cod-selecao) !important' },
+  '.cm-scroller': { fontFamily: 'var(--fonte-codigo)', lineHeight: 'var(--editor-altura-linha, 1.55)' },
+  '.cm-content': { caretColor: 'var(--cod-padrao, var(--cor-texto))' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--cod-padrao, var(--cor-texto))' },
+  '.cm-gutters': { backgroundColor: 'var(--cor-codigo-fundo)', color: 'var(--cod-margem, var(--cor-texto-2))', borderRight: '1px solid var(--cor-borda)' },
+  // A linha ativa fica por cima da camada da seleção: com fundo opaco, a seleção "sumia" na linha do cursor
+  // enquanto o aluno arrastava (o bug da seleção relatado na Fase 8). Translúcida, a seleção aparece por baixo.
+  '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--cod-linha-ativa) 50%, transparent)' },
+  '.cm-activeLineGutter': { backgroundColor: 'var(--cod-linha-ativa)', color: 'var(--cod-padrao, var(--cor-texto))' },
+  // Sem foco, a seleção do editor fica mais clara (senão parecem duas seleções na página ao selecionar outro texto).
+  '.cm-selectionBackground': { backgroundColor: 'color-mix(in srgb, var(--cod-selecao) 55%, transparent) !important' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': { backgroundColor: 'var(--cod-selecao) !important' },
   '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: 'var(--cod-selecao)', outline: 'none' },
   '.cm-tooltip': { backgroundColor: 'var(--cor-superficie)', color: 'var(--cor-texto)', border: '1px solid var(--cor-borda)', borderRadius: '6px' },
   '.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--cor-primaria)', color: 'var(--cor-primaria-texto)' },
@@ -106,6 +119,8 @@ export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEn
   const cb = useRef({ aoMudar, aoRodar, aoEnviar });
   cb.current = { aoMudar, aoRodar, aoEnviar };
   const temDiagnosticos = useRef(false);
+  const config = useConfig();
+  const ajustes = useRef(new Compartment());
 
   useEffect(() => {
     const atalhos = Prec.highest(keymap.of([
@@ -121,7 +136,10 @@ export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEn
           atalhos,
           keymap.of([indentWithTab]),
           linguagemExt(linguagem),
+          ajustes.current.of(preferencias(config, linguagem)),
           syntaxHighlighting(classHighlighter),
+          // Sugestões e erros no body: dentro do .editor (overflow: hidden) a lista era cortada na última linha.
+          tooltips({ parent: document.body }),
           lintGutter(),
           tema,
           EditorView.theme({
@@ -146,6 +164,17 @@ export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEn
     // O editor é criado uma vez por montagem; para trocar o código use a ref (definir).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const { editorTab, editorQuebra, editorTamanho, editorAlturaLinha, editorFonte } = config;
+  useEffect(() => {
+    const v = view.current;
+    if (!v) return;
+    v.dispatch({ effects: ajustes.current.reconfigure(preferencias(config, linguagem)) });
+    // Fonte e tamanhos mudam por CSS: o CodeMirror precisa medir de novo as linhas.
+    v.requestMeasure();
+    void document.fonts?.ready.then(() => view.current?.requestMeasure());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editorTab, editorQuebra, editorTamanho, editorAlturaLinha, editorFonte]);
 
   useEffect(() => {
     const v = view.current;

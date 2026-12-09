@@ -132,12 +132,23 @@ e o histórico de cada exercício com o código de cada tentativa.
 
 Não há servidor nem login: para levar o progresso a outro aparelho, use **Estatísticas → Seus dados →
 Exportar dados (JSON)** e importe lá (mesclando ou substituindo). O mesmo lugar baixa as soluções aceitas
-num `.zip`, em pastas por trilha e tópico.
+num `.zip`, em pastas por trilha e tópico, junto com as **Minhas notas** da teoria (um `.md` por tópico, em `notas/`).
 
-## Temas, sons e busca
+Na página de cada tópico, em telas largas, a coluna da direita mostra **Nesta página** (os títulos da teoria, acendendo
+conforme a leitura) e **Minhas notas** (texto livre do tópico, salvo no navegador e no backup). No celular as duas ficam
+num botão no fim da página.
+
+## Temas, sons, editor e busca
 
 O visual é o **Aero** (estilo Windows Vista/7), com **Aero Noite** e **Aero Básico** (sem transparência). Em
 **Configurações** (`#/configuracoes`) dá para trocar o tema, o papel de parede e ligar os sons (desligados por padrão).
+Com os sons ligados, o player das visualizações toca uma nota por passo ao usar "Tocar" (a altura segue o valor
+comparado, trocado ou visitado; o botão "Som dos passos" silencia só o player).
+
+A seção **Editor** das Configurações tem prévia ao vivo: cores do código (Aero, One Dark, GitHub Claro), fonte (Consolas,
+JetBrains Mono, Fira Code com ligaduras, Cascadia Code), tamanho, altura da linha, tab de 2 ou 4 espaços e quebra de linha.
+O autocomplete sugere palavras-chave, trechos prontos (`for`, `if`, `main`, `Main`, `cw`, `printf`, `algoritmo`…) e os nomes
+do próprio código; Ctrl+Espaço abre as sugestões, Enter aceita e Tab pula para o próximo campo do trecho.
 **Ctrl+K** (ou `/`) abre a busca de trilhas, tópicos, exercícios e problemas. O índice da busca é gerado no build a partir de
 `content/` (`virtual:indice-conteudo` no `vite.config.ts`), então conteúdo novo aparece sozinho.
 
@@ -459,6 +470,7 @@ todos os testes. Roda no CI a cada push.
 | marked | Markdown da teoria e dos enunciados | MIT |
 | Roslyn (Microsoft.CodeAnalysis.CSharp) | compilador de C# | MIT |
 | Selawik (fonte, `public/fontes/selawik/`) | reserva da Segoe UI na interface | SIL OFL 1.1 |
+| JetBrains Mono, Fira Code, Cascadia Code (`public/fontes/codigo/`, via Fontsource, só latin 400) | fontes do editor | SIL OFL 1.1 |
 
 Ícones e papéis de parede (`public/icones/`, `public/fundos/`) foram gerados para este projeto a partir dos prompts em
 [`docs/redesign/prompts-imagens.md`](docs/redesign/prompts-imagens.md). Os sons são sintetizados no navegador (`src/sons/`).

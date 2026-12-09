@@ -4,18 +4,13 @@
 
 ## Fase atual
 
-**Fase 7 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 8 — Configurações completas do editor + autocomplete das
-camadas 1 e 2** (ver `docs/ESPECIFICACAO.md`).
+**Fase 8 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 9 — Trilha Web (HTML/CSS/JS com preview e testes de DOM)**,
+que também recebe a **camada 2 do autocomplete** (TypeScript num worker), adiada da Fase 8 porque o site ainda não tem
+editor de JavaScript/TypeScript (ver "Fase 8" abaixo).
 
 ## Ideias pedidas depois da Fase 7 (onde cada uma entra)
 
-- **Fase 8** (junto com as configurações do editor):
-  - **Teoria sem o vão à direita**: em telas largas, uma coluna fixa com "Nesta página" (os títulos da teoria, acendendo
-    conforme a leitura) e **Minhas notas** do tópico (texto livre salvo no Dexie, incluído no backup e no zip). No celular,
-    as duas viram um botão no fim da página.
-  - **Sons no player das visualizações**: ao tocar o passo a passo inteiro, cada passo soa uma nota cuja altura segue o
-    valor destacado (comparar, trocar, visitar). Usa os sons sintetizados que já existem; liga junto com os sons nas
-    Configurações e tem um botão de mudo no próprio player.
+- ~~Fase 8: teoria sem o vão à direita e sons no player das visualizações~~ (feitas na Fase 8).
 - **Fase 20 (nova, depois da 19): detalhes e curiosidades**, tudo desligável e sem atrapalhar o estudo:
   - um **mascote original** (nada do Clippy, que é da Microsoft) que aparece no canto com frases prontas e dicas curtas;
   - **curiosidade do dia** num gadget (história e manias das linguagens), de uma lista revisada no repositório;
@@ -27,6 +22,41 @@ camadas 1 e 2** (ver `docs/ESPECIFICACAO.md`).
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 8 — Configurações do editor, autocomplete, notas da teoria e sons do player (2026-12-09)
+
+- **Configurações → Editor** (`src/config.ts`, `src/pages/Configuracoes.tsx`), com prévia ao vivo em Python, C, C# e
+  pseudocódigo: cores do código (Aero, que segue o tema do site; One Dark; GitHub Claro), fonte (Consolas do sistema, JetBrains
+  Mono, Fira Code com ligaduras, Cascadia Code), tamanho (12–22 px), altura da linha, tab de 2 ou 4 espaços (o pseudocódigo
+  fica em 3, como no VisuAlg) e quebra de linha. As cores e a fonte valem também nos blocos de código da teoria e das
+  visualizações; o código dentro do texto continua com as cores do site. Os editores abertos mudam na hora (compartimento do
+  CodeMirror + variáveis CSS).
+- **Autocomplete, camada 1** (`src/editor/completar.ts`): palavras-chave, funções da biblioteca, trechos prontos em português
+  (`for`, `while`, `if`/`else`, `switch`, `main`, `Main`, `metodo`, `prop`, `cw`, `printf`, `scanf`, `malloc`, `algoritmo`,
+  `para`, `enquanto`…) e os nomes do próprio arquivo, fora de comentários e strings. Python usa o do `@codemirror/lang-python`
+  (palavras-chave, funções prontas, trechos e nomes por escopo). As sugestões abrem no `body` (antes eram cortadas na última
+  linha do editor).
+- **Autocomplete, camada 2 (TypeScript num worker): não feita, proposta para a Fase 9.** O site ainda não tem editor nem
+  runner de JavaScript/TypeScript; eles chegam com a trilha Web. Fazer agora seria baixar o TypeScript (alguns MB) para nada.
+- **Teoria sem o vão à direita** (`src/teoria/PainelTopico.tsx`): coluna fixa (sticky dentro do `.conteudo`) com **Nesta
+  página** (títulos h2/h3 da teoria e "Exercícios", acendendo conforme a leitura, clique leva à seção) e **Minhas notas** (texto
+  livre por tópico, salvo meio segundo depois de parar de digitar). A decisão de mostrar a coluna é por container query no
+  tópico (≥ 1060 px); abaixo disso, um botão "Nesta página e minhas notas" no fim da página.
+- **Notas no Dexie** (tabela `notas`, versão 2 do banco), no **backup JSON** (versão 2; backups da versão 1 continuam
+  importáveis; mesclar fica com a nota editada por último) e no **zip** (`notas/<trilha>/<tópico>.md`).
+- **Sons no player** (`src/visualizacao/sonorizar.ts`, `tocarNota` em `src/sons/sons.ts`): ao "Tocar", cada passo soa uma nota
+  da pentatônica de dó (C4–C6) cuja altura segue o valor destacado (no grafo, a letra do vértice); comparar = tom curto, trocar =
+  sino, achar = sino agudo, visitar = tom de triângulo; até duas notas por passo (os dois comparados). No passo a passo do
+  pseudocódigo, condição verdadeira soa aguda e falsa grave. Só com os sons ligados; botão "Som dos passos" (mudo do player,
+  lembrado). "Reduzir movimento" não cala o som.
+- **Bug da seleção de texto** (relatado pelo aluno): reproduzido **no editor**. A linha ativa tinha fundo opaco e fica por cima
+  da camada de seleção do CodeMirror, então a linha do cursor "perdia" a seleção enquanto o aluno arrastava. Agora a linha ativa é
+  translúcida. Também: a seleção de um editor sem foco ficava com a mesma cor forte (pareciam duas seleções na página ao
+  selecionar outro texto); agora fica mais clara. No texto da teoria a seleção não falhou nos testes (arrastar, duplo e triplo
+  clique, com o relógio da barra de tarefas e o liveQuery mudando o DOM): nenhum nó do texto é trocado durante a seleção.
+- Corrigido: o backup recusava submissões de pseudocódigo (Lógica) ao importar (`ler-backup.ts` não listava a linguagem).
+- Testes novos: autocomplete, notas no backup e no zip, notas por passo, escala das notas (375 no total). Pedaço principal:
+  428 KB (137 KB com gzip), sem zod nem CodeMirror. Fontes de código: 3 × 21–29 KB no precache.
 
 ### Fase 7 — Tema Aero e redesign: "Linha de Código" (2026-12-09)
 
@@ -333,8 +363,11 @@ O que cada runner já trata:
   tela antiga, com botões do Vista);
   os papéis de parede vieram com 1344 px de largura (bons até ~1920 px, um pouco suaves em telas maiores).
 - As páginas antigas (estatísticas, visualizações, laboratório, problemas) mudaram só pelos tokens; não foram redesenhadas.
-- Editor: CodeMirror básico. Temas, fontes, configurações e autocomplete na Fase 8. O realce de C/C#/C++ é do
-  modo `clike` (por expressões, sem árvore sintática): bom para cores, mas sem dobra de código nem indentação esperta.
+- Editor: o realce de C/C#/C++ é do modo `clike` (por expressões, sem árvore sintática): bom para cores e para o
+  autocomplete da camada 1, mas sem dobra de código nem indentação esperta. Autocomplete semântico de Python e C# é da Fase 19;
+  o de JS/TS, da Fase 9.
+- As fontes de código têm só o subconjunto latino (acentos do português incluídos); símbolos fora dele (ex.: `←`) usam a
+  fonte seguinte da lista.
 - **Renderizadores que faltam no motor**: diagramas de tempo e formas de onda (com os simuladores).
 - **Layout da árvore**: um pai com muitas chaves (árvore B) pode encostar na subárvore à esquerda; no grafo, a nota de um
   vértice às vezes encosta no peso de uma aresta próxima. Só estética; as posições do grafo vêm de um círculo quando o

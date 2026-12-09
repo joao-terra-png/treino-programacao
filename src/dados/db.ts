@@ -1,4 +1,4 @@
-// Banco local (IndexedDB via Dexie): submissões, progresso, rascunhos e onde o aluno parou.
+// Banco local (IndexedDB via Dexie): submissões, progresso, rascunhos, notas da teoria e onde o aluno parou.
 import Dexie, { liveQuery, type Table } from 'dexie';
 import { useEffect, useState } from 'react';
 import type { ResultadoCorrecao } from '../conteudo/correcao';
@@ -24,6 +24,16 @@ export interface TeoriaVista {
   vistaEm: number;
 }
 
+/** "Minhas notas" de um tópico da teoria (texto livre). */
+export interface Nota {
+  /** `${trilha}/${topico}` */
+  chave: string;
+  trilha: string;
+  topico: string;
+  texto: string;
+  atualizadoEm: number;
+}
+
 /** Último lugar visitado, para o "Continuar de onde parei". */
 export interface UltimoLugar {
   rota: string;
@@ -38,6 +48,7 @@ class BancoTreino extends Dexie {
   rascunhos!: Table<Rascunho, string>;
   teoria!: Table<TeoriaVista, string>;
   estado!: Table<{ chave: string; valor: unknown }, string>;
+  notas!: Table<Nota, string>;
 
   constructor() {
     super('treino-programacao');
@@ -48,6 +59,7 @@ class BancoTreino extends Dexie {
       teoria: 'chave, trilha',
       estado: 'chave',
     });
+    this.version(2).stores({ notas: 'chave, trilha' });
   }
 }
 
@@ -118,6 +130,17 @@ export async function registrarTeoriaVista(trilha: string, topico: string): Prom
   await db.teoria.put({ chave: `${trilha}/${topico}`, trilha, topico, vistaEm: Date.now() });
 }
 
+export async function lerNota(trilha: string, topico: string): Promise<string> {
+  return (await db.notas.get(`${trilha}/${topico}`))?.texto ?? '';
+}
+
+/** Nota vazia é apagada (não vira linha no backup nem arquivo no zip). */
+export async function salvarNota(trilha: string, topico: string, texto: string): Promise<void> {
+  const chave = `${trilha}/${topico}`;
+  if (texto.trim()) await db.notas.put({ chave, trilha, topico, texto, atualizadoEm: Date.now() });
+  else await db.notas.delete(chave);
+}
+
 export async function registrarLugar(lugar: Omit<UltimoLugar, 'em'>): Promise<void> {
   await db.estado.put({ chave: 'ultimoLugar', valor: { ...lugar, em: Date.now() } satisfies UltimoLugar });
 }
@@ -129,12 +152,13 @@ export async function lerUltimoLugar(): Promise<UltimoLugar | undefined> {
 // ---------- backup (exportar/importar) ----------
 
 export async function lerTabelas(): Promise<Tabelas> {
-  return db.transaction('r', [db.submissoes, db.progresso, db.rascunhos, db.teoria, db.estado], async () => ({
+  return db.transaction('r', [db.submissoes, db.progresso, db.rascunhos, db.teoria, db.estado, db.notas], async () => ({
     submissoes: await db.submissoes.toArray(),
     progresso: await db.progresso.toArray(),
     rascunhos: await db.rascunhos.toArray(),
     teoria: await db.teoria.toArray(),
     estado: await db.estado.toArray(),
+    notas: await db.notas.toArray(),
   }));
 }
 
@@ -143,15 +167,16 @@ export async function lerTabelas(): Promise<Tabelas> {
  * "substituir" apaga tudo daqui antes. Devolve quantas submissões entraram.
  */
 export async function importarBackup(b: Backup, modo: 'mesclar' | 'substituir'): Promise<{ submissoesNovas: number }> {
-  return db.transaction('rw', [db.submissoes, db.progresso, db.rascunhos, db.teoria, db.estado], async () => {
+  return db.transaction('rw', [db.submissoes, db.progresso, db.rascunhos, db.teoria, db.estado, db.notas], async () => {
     const local = await lerTabelas();
     const dados = modo === 'mesclar' ? mesclar(local, b.dados) : b.dados;
-    await Promise.all([db.submissoes.clear(), db.progresso.clear(), db.rascunhos.clear(), db.teoria.clear(), db.estado.clear()]);
+    await Promise.all([db.submissoes.clear(), db.progresso.clear(), db.rascunhos.clear(), db.teoria.clear(), db.estado.clear(), db.notas.clear()]);
     await db.submissoes.bulkAdd(dados.submissoes);
     await db.progresso.bulkPut(dados.progresso);
     await db.rascunhos.bulkPut(dados.rascunhos);
     await db.teoria.bulkPut(dados.teoria);
     await db.estado.bulkPut(dados.estado);
+    await db.notas.bulkPut(dados.notas);
     return { submissoesNovas: dados.submissoes.length - (modo === 'mesclar' ? local.submissoes.length : 0) };
   });
 }

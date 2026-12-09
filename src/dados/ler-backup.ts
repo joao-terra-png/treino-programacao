@@ -6,7 +6,7 @@ import { FORMATO_BACKUP, VERSAO_BACKUP, type Backup } from './backup.ts';
 // Validação do arquivo importado: confere o que as telas usam e deixa passar campos extras
 // (um backup de uma versão mais nova do site continua importável).
 const Veredito = z.enum(['aceito', 'resposta_errada', 'compile_error', 'runtime_error', 'timeout']);
-const Linguagem = z.enum(['python', 'c', 'cpp', 'csharp']);
+const Linguagem = z.enum(['python', 'c', 'cpp', 'csharp', 'pseudocodigo']);
 const LocalSchema = { trilha: z.string(), topico: z.string(), exercicioId: z.string(), titulo: z.string() };
 const SubmissaoSchema = z.looseObject({
   ...LocalSchema,
@@ -45,6 +45,7 @@ const BackupSchema = z.object({
     rascunhos: z.array(z.looseObject({ chave: z.string(), codigo: z.string(), atualizadoEm: z.number() })).default([]),
     teoria: z.array(z.looseObject({ chave: z.string(), trilha: z.string(), topico: z.string(), vistaEm: z.number() })).default([]),
     estado: z.array(z.looseObject({ chave: z.string(), valor: z.unknown() })).default([]),
+    notas: z.array(z.looseObject({ chave: z.string(), trilha: z.string(), topico: z.string(), texto: z.string(), atualizadoEm: z.number() })).default([]),
   }),
 });
 
