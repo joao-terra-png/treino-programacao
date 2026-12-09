@@ -342,6 +342,10 @@ td.num, th.num, .num { text-align: right; font-variant-numeric: tabular-nums; wh
 .vis-tabela th { color: var(--cor-texto-2); font-weight: 600; font-size: 12px; }
 .vis-tabela td { min-width: 34px; text-align: right; border: 1px solid var(--cor-borda); transition: background .2s; }
 .vis-tabela td.d-atual { background: var(--cor-nota-fundo); outline: 2px solid var(--cor-primaria); outline-offset: -2px; }
+.vis-tabela td.d-comparando { background: var(--cor-aviso-fundo); outline: 2px solid var(--cor-aviso); outline-offset: -2px; }
+.vis-tabela td.d-trocando { background: var(--cor-erro-fundo); outline: 2px solid var(--cor-erro); outline-offset: -2px; }
+.vis-tabela td.d-ok, .vis-tabela td.d-encontrado { background: var(--cor-sucesso-fundo); outline: 2px solid var(--cor-sucesso); outline-offset: -2px; }
+.vis-tabela td.d-apagado { opacity: .45; text-decoration: line-through; }
 
 .vis-codigo .seletor-linguagem { margin-bottom: 6px; }
 .vis-linhas { max-height: 340px; overflow: auto; padding: 6px 0 !important; margin: 0 !important; position: relative; }
@@ -486,3 +490,43 @@ td.num, th.num, .num { text-align: right; font-variant-numeric: tabular-nums; wh
 .estado-pergunta.revelada input { border-color: var(--cor-aviso); }
 .estado-marca { font-size: 12px; font-weight: 600; color: var(--cor-erro); }
 .estado-marca.ok { color: var(--cor-sucesso); }
+
+/* Árvores e grafos (Fase 6) */
+.arv { width: 100%; height: auto; display: block; margin: 0 auto; font-family: var(--fonte-codigo); }
+.arv-aresta line { stroke: var(--cor-texto-2); stroke-width: 1.5; }
+.arv-aresta.d-apagado { opacity: .3; }
+.arv-rotulo-aresta { fill: var(--cor-primaria); font-size: 13px; font-weight: 700; }
+.arv-no { --d-fundo: var(--cor-superficie-2); --d-borda: var(--cor-borda); }
+.arv-no rect { fill: var(--d-fundo); stroke: var(--d-borda); stroke-width: 2; transition: fill .2s, stroke .2s; }
+.arv-no .arv-marca { fill: none; stroke: var(--d-borda); stroke-width: 1.5; }
+.arv-no.d-atual rect, .arv-no.d-comparando rect, .arv-no.d-trocando rect, .arv-no.d-ok rect, .arv-no.d-encontrado rect { stroke-width: 3; }
+.arv-valor { fill: var(--cor-texto); font-size: 13px; }
+.arv-nota { fill: var(--cor-texto-2); font-size: 11px; }
+.arv-cor { fill: var(--cor-texto-2); font-size: 10px; font-weight: 700; }
+.arv-no.cor-vermelho { --d-fundo: var(--cor-erro-fundo); }
+.arv-no.cor-vermelho:not([class*=" d-"]) rect { stroke: var(--cor-erro); }
+.arv-no.cor-preto { --d-fundo: var(--no-preto); }
+.arv-no.cor-preto:not([class*=" d-"]) rect { stroke: var(--no-preto-borda); }
+.arv-no.cor-preto .arv-valor { fill: var(--no-preto-texto); }
+
+.grafo { width: 100%; max-width: 520px; height: auto; display: block; font-family: var(--fonte-codigo); }
+.grafo.editavel { cursor: crosshair; border: 1px dashed var(--cor-borda); border-radius: var(--raio); touch-action: manipulation; }
+.grafo-fundo { fill: transparent; }
+.grafo-a line { stroke: var(--cor-texto-2); stroke-width: 1.8; }
+.grafo-a polygon { fill: var(--cor-texto-2); }
+.grafo-a .grafo-alvo { stroke: transparent; stroke-width: 14; cursor: pointer; }
+.grafo-a.d-atual line { stroke: var(--cor-primaria); stroke-width: 3; } .grafo-a.d-atual polygon { fill: var(--cor-primaria); }
+.grafo-a.d-comparando line { stroke: var(--cor-aviso); stroke-width: 3; } .grafo-a.d-comparando polygon { fill: var(--cor-aviso); }
+.grafo-a.d-trocando line { stroke: var(--cor-erro); stroke-width: 3; } .grafo-a.d-trocando polygon { fill: var(--cor-erro); }
+.grafo-a.d-ok line, .grafo-a.d-encontrado line { stroke: var(--cor-sucesso); stroke-width: 3.5; }
+.grafo-a.d-ok polygon, .grafo-a.d-encontrado polygon { fill: var(--cor-sucesso); }
+.grafo-a.d-apagado { opacity: .3; }
+.grafo-peso { fill: var(--cor-texto); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: var(--cor-superficie); stroke-width: 4px; }
+.grafo-v { --d-fundo: var(--cor-superficie-2); --d-borda: var(--cor-borda); }
+.grafo-v circle { fill: var(--d-fundo); stroke: var(--d-borda); stroke-width: 2; transition: fill .2s, stroke .2s; }
+.grafo.editavel .grafo-v { cursor: pointer; }
+.grafo-v.selecionado circle { stroke: var(--cor-primaria); stroke-width: 4; stroke-dasharray: 4 3; }
+.grafo-rotulo { fill: var(--cor-texto); font-size: 14px; font-weight: 700; pointer-events: none; }
+.grafo-nota { fill: var(--cor-primaria); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: var(--cor-superficie); stroke-width: 4px; }
+.grafo-editor { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.grafo-editor .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

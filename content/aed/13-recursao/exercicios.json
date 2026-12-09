@@ -1,0 +1,402 @@
+{
+  "exercicios": [
+    {
+      "id": "aed-rcs-e1",
+      "titulo": "Hanói: onde estão os discos?",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Acompanhe a Torre de Hanói com **3 discos**, do pino A para o C (B é o auxiliar), seguindo o código ao lado.",
+        "Escreva os discos de cada pino **de baixo para cima** (o maior é o 3)."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "hanoi",
+      "entrada": "3",
+      "perguntas": [
+        {
+          "marco": "movimento 3",
+          "desenho": 0,
+          "texto": "Pino A depois do 3º movimento"
+        },
+        {
+          "marco": "movimento 3",
+          "desenho": 1,
+          "texto": "Pino B depois do 3º movimento"
+        },
+        {
+          "marco": "movimento 6",
+          "desenho": 2,
+          "texto": "Pino C depois do 6º movimento"
+        }
+      ],
+      "dicas": [
+        "Os 3 primeiros movimentos levam os discos 1 e 2 para o pino B (é `hanoi(2, A, B, C)`).",
+        "O 4º movimento leva o disco 3 para C; os três seguintes trazem 1 e 2 de B para C."
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-rcs-e2",
+      "titulo": "Fibonacci: a pilha de chamadas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Para `fib(5)` ingênuo, escreva a **pilha de chamadas** (da base ao topo) no momento de cada chamada pedida,",
+        "contando as chamadas na ordem em que acontecem (`fib(5)` é a 1ª). Escreva como `fib(5) fib(4) …`."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "fibonacci",
+      "entrada": "5",
+      "perguntas": [
+        {
+          "marco": "chamada 5",
+          "texto": "Pilha na 5ª chamada"
+        },
+        {
+          "marco": "chamada 6",
+          "texto": "Pilha na 6ª chamada"
+        },
+        {
+          "marco": "chamada 9",
+          "texto": "Pilha na 9ª chamada"
+        }
+      ],
+      "dicas": [
+        "A recursão desce sempre primeiro por `fib(n − 1)`: as 5 primeiras chamadas são fib(5), fib(4), fib(3), fib(2), fib(1).",
+        "Quando `fib(1)` volta, ele sai da pilha e `fib(2)` chama `fib(0)`."
+      ],
+      "tentativasParaSolucao": 2
+    },
+    {
+      "id": "aed-rcs-01",
+      "titulo": "Soma dos dígitos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um inteiro `n` (0 ≤ n ≤ 10¹⁸) e mostre a soma dos seus dígitos, **recursivamente**: a soma dos dígitos de `n`",
+        "é o último dígito (`n % 10`) mais a soma dos dígitos de `n / 10`. Caso base: `n < 10`."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "0",
+          "saida": "0"
+        },
+        {
+          "entrada": "7",
+          "saida": "7"
+        },
+        {
+          "entrada": "12345",
+          "saida": "15"
+        },
+        {
+          "entrada": "999999999999999999",
+          "saida": "162"
+        },
+        {
+          "entrada": "1000000000000000000",
+          "saida": "1",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`unsigned long long` (C) e `ulong` (C#) guardam até ≈ 1,8·10¹⁹.",
+        "Cada chamada tira um dígito: são no máximo 19 chamadas."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int soma(unsigned long long n) {",
+          "    if (n < 10) return (int)n;",
+          "    return (int)(n % 10) + soma(n / 10);",
+          "}",
+          "",
+          "int main(void) {",
+          "    unsigned long long n;",
+          "    scanf(\"%llu\", &n);",
+          "    printf(\"%d\\n\", soma(n));",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "def soma(n):",
+          "    if n < 10:",
+          "        return n",
+          "    return n % 10 + soma(n // 10)",
+          "",
+          "print(soma(int(input())))"
+        ],
+        "csharp": [
+          "ulong n = ulong.Parse(Console.ReadLine()!.Trim());",
+          "Console.WriteLine(Soma(n));",
+          "",
+          "static int Soma(ulong n) => n < 10 ? (int)n : (int)(n % 10) + Soma(n / 10);"
+        ]
+      }
+    },
+    {
+      "id": "aed-rcs-02",
+      "titulo": "Fibonacci memoizado",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia `n` (0 ≤ n ≤ 90) e mostre `fib(n)`, com `fib(0) = 0`, `fib(1) = 1`. Use a recursão `fib(n) = fib(n − 1) + fib(n − 2)`",
+        "**com memoização**: guarde cada valor calculado num vetor e devolva o guardado quando ele existir.",
+        "",
+        "Sem memoização, `fib(90)` faria ≈ 10¹⁹ chamadas; com ela, 179."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "10",
+          "saida": "55"
+        },
+        {
+          "entrada": "0",
+          "saida": "0"
+        },
+        {
+          "entrada": "1",
+          "saida": "1"
+        },
+        {
+          "entrada": "50",
+          "saida": "12586269025"
+        },
+        {
+          "entrada": "90",
+          "saida": "2880067194370816120",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`fib(90)` = 2 880 067 194 370 816 120 cabe em `long long` (até ≈ 9,2·10¹⁸).",
+        "Como `fib(k) > 0` para k ≥ 1, dá para usar 0 como \"ainda não calculado\"."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "long long memo[91];",
+          "",
+          "long long fib(int n) {",
+          "    if (n < 2) return n;",
+          "    if (memo[n] != 0) return memo[n];",
+          "    return memo[n] = fib(n - 1) + fib(n - 2);",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n;",
+          "    scanf(\"%d\", &n);",
+          "    printf(\"%lld\\n\", fib(n));",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "memo = {}",
+          "",
+          "def fib(n):",
+          "    if n < 2:",
+          "        return n",
+          "    if n not in memo:",
+          "        memo[n] = fib(n - 1) + fib(n - 2)",
+          "    return memo[n]",
+          "",
+          "print(fib(int(input())))"
+        ],
+        "csharp": [
+          "int n = int.Parse(Console.ReadLine()!.Trim());",
+          "var memo = new long[91];",
+          "Console.WriteLine(Fib(n));",
+          "",
+          "long Fib(int k)",
+          "{",
+          "    if (k < 2) return k;",
+          "    if (memo[k] != 0) return memo[k];",
+          "    return memo[k] = Fib(k - 1) + Fib(k - 2);",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "aed-rcs-03",
+      "titulo": "Palíndromo recursivo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma palavra (só letras minúsculas, até 500) e diga `sim` se ela é um palíndromo (lida igual de trás para frente) ou `nao`.",
+        "Resolva **recursivamente**: `s[i..j]` é palíndromo se `s[i] == s[j]` e `s[i+1..j-1]` é palíndromo. Caso base: `i >= j`."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "arara",
+          "saida": "sim"
+        },
+        {
+          "entrada": "a",
+          "saida": "sim"
+        },
+        {
+          "entrada": "abba",
+          "saida": "sim"
+        },
+        {
+          "entrada": "abca",
+          "saida": "nao"
+        },
+        {
+          "entrada": "socorrammesubinoonibusemmarrocos",
+          "saida": "sim"
+        },
+        {
+          "entrada": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa",
+          "saida": "sim",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Compare as pontas e chame para o miolo.",
+        "Palavra de tamanho par chega a `i > j`; de tamanho ímpar, a `i == j`: os dois são caso base."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "int pal(const char *s, int i, int j) {",
+          "    if (i >= j) return 1;",
+          "    return s[i] == s[j] && pal(s, i + 1, j - 1);",
+          "}",
+          "",
+          "int main(void) {",
+          "    char s[512];",
+          "    scanf(\"%511s\", s);",
+          "    printf(\"%s\\n\", pal(s, 0, (int)strlen(s) - 1) ? \"sim\" : \"nao\");",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "def pal(s, i, j):",
+          "    if i >= j:",
+          "        return True",
+          "    return s[i] == s[j] and pal(s, i + 1, j - 1)",
+          "",
+          "s = input().strip()",
+          "print(\"sim\" if pal(s, 0, len(s) - 1) else \"nao\")"
+        ],
+        "csharp": [
+          "string s = Console.ReadLine()!.Trim();",
+          "Console.WriteLine(Pal(s, 0, s.Length - 1) ? \"sim\" : \"nao\");",
+          "",
+          "static bool Pal(string s, int i, int j) => i >= j || (s[i] == s[j] && Pal(s, i + 1, j - 1));"
+        ]
+      }
+    },
+    {
+      "id": "aed-rcs-04",
+      "titulo": "Combinações com memoização",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia `n` e `k` (0 ≤ k ≤ n ≤ 60) e mostre C(n, k), o número de jeitos de escolher `k` de `n` objetos, pela recursão do",
+        "triângulo de Pascal: `C(n, k) = C(n − 1, k − 1) + C(n − 1, k)`, com `C(n, 0) = C(n, n) = 1`. Use **memoização** (uma",
+        "tabela 61 × 61): sem ela, C(60, 30) levaria ≈ 10¹⁷ chamadas."
+      ],
+      "linguagens": [
+        "c",
+        "python",
+        "csharp"
+      ],
+      "testes": [
+        {
+          "entrada": "5 2",
+          "saida": "10"
+        },
+        {
+          "entrada": "0 0",
+          "saida": "1"
+        },
+        {
+          "entrada": "10 0",
+          "saida": "1"
+        },
+        {
+          "entrada": "20 10",
+          "saida": "184756"
+        },
+        {
+          "entrada": "60 30",
+          "saida": "118264581564861424",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "C(5, 2) = C(4, 1) + C(4, 2) = 4 + 6 = 10.",
+        "C(60, 30) ≈ 1,18·10¹⁷: precisa de `long long`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "long long memo[61][61];",
+          "",
+          "long long c(int n, int k) {",
+          "    if (k == 0 || k == n) return 1;",
+          "    if (memo[n][k] != 0) return memo[n][k];",
+          "    return memo[n][k] = c(n - 1, k - 1) + c(n - 1, k);",
+          "}",
+          "",
+          "int main(void) {",
+          "    int n, k;",
+          "    scanf(\"%d %d\", &n, &k);",
+          "    printf(\"%lld\\n\", c(n, k));",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import sys",
+          "sys.setrecursionlimit(5000)",
+          "memo = {}",
+          "",
+          "def c(n, k):",
+          "    if k == 0 or k == n:",
+          "        return 1",
+          "    if (n, k) not in memo:",
+          "        memo[(n, k)] = c(n - 1, k - 1) + c(n - 1, k)",
+          "    return memo[(n, k)]",
+          "",
+          "n, k = map(int, input().split())",
+          "print(c(n, k))"
+        ],
+        "csharp": [
+          "var p = Console.ReadLine()!.Split(' ', StringSplitOptions.RemoveEmptyEntries);",
+          "int n = int.Parse(p[0]), k = int.Parse(p[1]);",
+          "var memo = new long[61, 61];",
+          "Console.WriteLine(C(n, k));",
+          "",
+          "long C(int a, int b)",
+          "{",
+          "    if (b == 0 || b == a) return 1;",
+          "    if (memo[a, b] != 0) return memo[a, b];",
+          "    return memo[a, b] = C(a - 1, b - 1) + C(a - 1, b);",
+          "}"
+        ]
+      }
+    }
+  ]
+}

@@ -12,10 +12,16 @@ import { VISUALIZACOES_MEMORIA } from './algoritmos/memoria-c.ts';
 import { VISUALIZACOES_ORDENACAO } from './algoritmos/ordenacao.ts';
 import { VISUALIZACOES_LINEARES } from './algoritmos/lineares.ts';
 import { buscaBinaria } from './algoritmos/busca-binaria.ts';
+import { VISUALIZACOES_RECURSAO } from './algoritmos/recursao.ts';
+import { VISUALIZACOES_HASHING } from './algoritmos/hashing.ts';
+import { VISUALIZACOES_ARVORES } from './algoritmos/arvores.ts';
+import { VISUALIZACOES_GRAFOS } from './algoritmos/grafos.ts';
+import { VISUALIZACOES_TECNICAS } from './algoritmos/tecnicas.ts';
 
 export const VISUALIZACOES: Visualizacao[] = [
   maiorElemento, buscaLinear, tabuada, inverterComPilha, filaDeAtendimento,
   buscaBinaria, bubbleSort, ...VISUALIZACOES_ORDENACAO, ...VISUALIZACOES_LINEARES, ...VISUALIZACOES_MEMORIA,
+  ...VISUALIZACOES_RECURSAO, ...VISUALIZACOES_HASHING, ...VISUALIZACOES_ARVORES, ...VISUALIZACOES_GRAFOS, ...VISUALIZACOES_TECNICAS,
 ];
 
 export const VISUALIZACAO = new Map(VISUALIZACOES.map((v) => [v.id, v]));

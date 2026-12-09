@@ -137,7 +137,7 @@ function Tela({ ex, contexto, rascunho, vis, r }: { ex: Exercicio; contexto: Con
             </label>
           ))}
         </div>
-        <p className="muted" style={{ fontSize: 13 }}>Escreva os valores na ordem, separados por espaço (lista: do início ao fim; pilha: da base ao topo; fila: do início ao fim).</p>
+        <p className="muted" style={{ fontSize: 13 }}>Escreva os valores na ordem, separados por espaço (lista: do início ao fim; pilha: da base ao topo; fila: do início ao fim; árvore: em pré-ordem — raiz, subárvore esquerda, subárvore direita; na rubro-negra, cada chave com V ou P, como 10P 5V).</p>
         <div className="linha" style={{ marginTop: 8 }}>
           <button className="botao primario" onClick={() => void enviar()} disabled={enviando || !preenchidas}>{enviando ? 'Enviando…' : 'Enviar'}</button>
           <span className="muted" style={{ fontSize: 13 }}>{preenchidas} de {n} respondidas</span>

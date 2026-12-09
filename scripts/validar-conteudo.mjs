@@ -34,7 +34,7 @@ import { rastrear } from '../src/pseudo/execucao.ts';
 import { montarTesteDeMesa } from '../src/pseudo/teste-de-mesa.ts';
 import { montarTabelaVerdade } from '../src/pseudo/tabela-verdade.ts';
 import { CORREDORES, VISUALIZACAO } from '../src/visualizacao/registro.ts';
-import { lerEntradaTexto, lerVetor, todosOsPassos } from '../src/visualizacao/tipos.ts';
+import { lerEntradaTexto, lerGrafo, lerVetor, todosOsPassos } from '../src/visualizacao/tipos.ts';
 import { respostasEstado } from '../src/visualizacao/estado.ts';
 import { ALGORITMO_MEDIDO } from '../src/analise/medicao.ts';
 import { teoremaMestre } from '../src/analise/complexidade.ts';
@@ -212,12 +212,13 @@ async function validarExercicio(ex, caminho, contagem) {
     const vis = VISUALIZACAO.get(ex.visualizacao);
     if (!vis) { erros.push(`${caminho} ${ex.id}: visualização "${ex.visualizacao}" não existe`); return; }
     if (!ex.linguagens.some((l) => vis.codigos[l])) erros.push(`${caminho} ${ex.id}: a visualização não tem código em ${ex.linguagens.join('/')}`);
-    // lerEntradaTexto troca um vetor inválido pelo padrão sem avisar: aqui isso é erro (a resposta não bateria com o enunciado).
-    const ruim = vis.entrada.tipo === 'vetor' && ex.entrada !== undefined && lerVetor(ex.entrada.trim().split('\n')[0], vis.entrada);
-    if (typeof ruim === 'string') erros.push(`${caminho} ${ex.id}: entrada da visualização: ${ruim}`);
+    const ruim = problemaDaEntrada(vis, ex.entrada);
+    if (ruim) erros.push(`${caminho} ${ex.id}: entrada da visualização: ${ruim}`);
     const r = respostasEstado(vis, lerEntradaTexto(vis, ex.entrada), ex.perguntas);
     if ('erro' in r) erros.push(`${caminho} ${ex.id}: ${r.erro}`);
     else if (r.certas.some((c) => !c.length)) erros.push(`${caminho} ${ex.id}: alguma pergunta tem resposta vazia`);
+    // Célula vazia não dá para digitar (a resposta é separada por espaços) e ∞ é difícil: escolha outro marco.
+    else if (r.certas.some((c) => c.some((v) => !v.trim() || v.includes('∞')))) erros.push(`${caminho} ${ex.id}: resposta com valor vazio ou ∞`);
     return;
   }
   for (const lang of ex.linguagens) {
@@ -239,12 +240,34 @@ async function validarExercicio(ex, caminho, contagem) {
   }
 }
 
+/**
+ * lerEntradaTexto troca uma entrada inválida pela padrão (e uma opção desconhecida pela primeira) sem avisar: aqui isso
+ * é erro, porque o texto da teoria ou a resposta do exercício não bateriam com o que a visualização mostra.
+ */
+function problemaDaEntrada(vis, texto) {
+  if (!texto?.trim()) return null;
+  const e = vis.entrada;
+  if (e.tipo === 'grafo') { const g = lerGrafo(texto, e); return typeof g === 'string' ? g : null; }
+  if (e.tipo !== 'vetor') return null;
+  const linhas = texto.trim().split('\n');
+  const v = lerVetor(linhas[0], e);
+  if (typeof v === 'string') return v;
+  const opcao = e.escolha ? linhas[e.extra ? 2 : 1]?.trim().toLowerCase() : undefined;
+  const n = Number(opcao);
+  if (opcao && !e.escolha.opcoes.some((o) => o.toLowerCase() === opcao) && !(Number.isInteger(n) && n >= 1 && n <= e.escolha.opcoes.length)) {
+    return `opção "${opcao}" não existe (${e.escolha.opcoes.join(', ')})`;
+  }
+  return null;
+}
+
 /** Blocos sem saída para comparar: só precisam montar (visualização, passo a passo, tabelas). */
 function validarBlocoLogica(b, onde, contagem) {
   contagem.blocos++;
   if (b.tipo === 'visualizar') {
     const vis = VISUALIZACAO.get(b.id);
     if (!vis) { erros.push(`${onde}: visualização "${b.id}" não existe (veja src/visualizacao/registro.ts)`); return; }
+    const ruim = problemaDaEntrada(vis, b.entrada);
+    if (ruim) erros.push(`${onde}: entrada da visualização: ${ruim}`);
     if (todosOsPassos(vis, lerEntradaTexto(vis, b.entrada)).length < 2) erros.push(`${onde}: a visualização não gerou passos com essa entrada`);
   } else if (b.tipo === 'passo-a-passo') {
     const r = rastrear(b.codigo, b.entrada);

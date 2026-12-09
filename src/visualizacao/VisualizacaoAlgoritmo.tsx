@@ -2,6 +2,7 @@
 // código nas 4 linguagens, variáveis, contadores e explicação de cada passo.
 import { useMemo, useState } from 'react';
 import { Desenho } from './Desenho';
+import { EditorGrafo } from './EditorGrafo';
 import { Contadores, Controles, Explicacao, PainelCodigo, PainelVariaveis, useLinguagemVis, useTeclasVisualizacao, type OpcaoCodigo } from './Visualizador';
 import {
   entradaPadrao, gerarVetor, lerRotulos, lerVetor, linhasDoPasso, LINGUAGENS_VIS, ROTULO_VIS, todosOsPassos,
@@ -13,7 +14,12 @@ export { lerEntradaTexto } from './tipos';
 const TIPOS_VETOR: [TipoVetor, string][] = [['aleatoria', 'Aleatória'], ['ordenada', 'Ordenada'], ['invertida', 'Invertida'], ['quase', 'Quase ordenada']];
 
 export function CamposEntrada({ vis, valor, aoAplicar }: { vis: Visualizacao; valor: Entrada; aoAplicar: (e: Entrada) => void }) {
-  const def = vis.entrada as Exclude<Visualizacao['entrada'], { tipo: 'nenhuma' }>;
+  if (vis.entrada.tipo === 'grafo') return <EditorGrafo def={vis.entrada} valor={valor.grafo!} aoAplicar={(grafo) => aoAplicar({ grafo })} />;
+  return <CamposSimples vis={vis} valor={valor} aoAplicar={aoAplicar} />;
+}
+
+function CamposSimples({ vis, valor, aoAplicar }: { vis: Visualizacao; valor: Entrada; aoAplicar: (e: Entrada) => void }) {
+  const def = vis.entrada as Exclude<Visualizacao['entrada'], { tipo: 'nenhuma' | 'grafo' }>;
   const [texto, setTexto] = useState(def.tipo === 'vetor' ? (valor.vetor ?? []).join(' ') : def.tipo === 'texto' ? (valor.texto ?? '') : (valor.numeros ?? []).join(' '));
   const [extra, setExtra] = useState(String(valor.extra ?? ''));
   const [nums, setNums] = useState((valor.numeros ?? []).map(String));
