@@ -4,9 +4,39 @@
 
 ## Fase atual
 
-**Fase 6 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 7 — Tema Aero completo** (ver `docs/ESPECIFICACAO.md`).
+**Fase 7 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 8 — Configurações completas do editor + autocomplete das
+camadas 1 e 2** (ver `docs/ESPECIFICACAO.md`).
 
 ## Fases concluídas
+
+### Fase 7 — Tema Aero e redesign: "Linha de Código" (2026-12-09)
+
+- **Propostas antes de aplicar** (`docs/redesign/`): direções A/B/Aero, quadros de referência, o mockup Aero completo, o meio-termo
+  (`aero-meio-*.png`, `aero-noite.png`), a página para ouvir os sons e os prompts das imagens. O aluno escolheu o Aero no estilo
+  Windows Vista/7 como tema principal, num meio-termo mais claro e acessível.
+- **Nome novo: Linha de Código.** Cada trilha é uma linha de metrô e cada tópico uma estação (o logo é uma linha com duas estações).
+- **Temas**: Aero (padrão), Aero Noite e Aero Básico (sem vidro), mais Automático. Tokens novos para o vidro, a moldura, os botões
+  e as cores das linhas; realce de código com as cores do Visual Studio da época (claro e escuro).
+- **Moldura** (`src/moldura/`): janela de vidro com título brilhante, caminho clicável e busca; lateral contextual (dentro de uma
+  trilha mostra os tópicos com o progresso e os exercícios do tópico aberto); barra de tarefas com o orbe, uma linha por trilha
+  enchendo de verde com o progresso, Visualizações e Laboratório e a bandeja (offline, sons, tema, relógio); doca no celular.
+- **Tela inicial nova**: "Bem-vindo de volta" (ou "Por onde começar" na primeira visita, com quatro caminhos), Continuar de onde
+  parei (com a estação), Revisar hoje e o **mapa de linhas** (estações completas cheias, balão "Você parou aqui"); no celular, a lista
+  das linhas com barras de progresso. Em telas grandes, gadgets de calendário (sequência de dias) e medidor.
+- **Página da trilha como linha**: estações descendo pelo trilho na cor da trilha.
+- **Busca (Ctrl+K ou /)** de trilhas, tópicos, exercícios e problemas, sem acento e por palavras, com setas e Enter
+  (`virtual:indice-conteudo`, gerado no build).
+- **Configurações** (`#/configuracoes`): tema, papel de parede (7 fotos + "do tema" + "só o degradê") e sons (liga/desliga, volume,
+  ouvir cada um). As configurações do editor ficam para a Fase 8.
+- **Sons** (Web Audio, desligados por padrão): aceito, tópico concluído, erro, tempo esgotado, notificação, dica (dicas e "Revelar
+  resposta"), clique ao navegar e abertura no primeiro toque do dia. **Balões** de aviso no canto, como os da bandeja do Windows 7.
+- **Imagens**: 31 ícones e 7 papéis de parede gerados pelo aluno a partir dos prompts, convertidos para WebP (ícones de 96 px;
+  ~140 KB no total). Ícone do app em PNG (192/512) para o PWA e o iOS. Fonte Selawik (OFL) como reserva da Segoe UI.
+- **Acessibilidade**: foco visível, "Pular para o conteúdo", contraste ≥ 4,5:1 nos textos, sigla sempre com o nome ao lado,
+  `prefers-reduced-motion`, `prefers-reduced-transparency`, `forced-colors`, alvos de 40+ px no celular.
+- Corrigido: chave repetida do React no gráfico da medição ("c·n log n" em duas séries).
+- Testes novos: índice e busca, caminho da barra de endereço (359 no total). Pedaço principal: 425 KB (136 KB com gzip), sem zod
+  nem CodeMirror.
 
 ### Fase 6 — AED parte 2 (2026-12-09)
 
@@ -278,7 +308,10 @@ O que cada runner já trata:
 - **C: erro de memória sem linha.** Ideia: compilar com `-g` e mapear o offset do trap para a linha via DWARF.
 - O tamanho comprimido não é medido pela página (atrás do service worker o navegador só vê o corpo
   descomprimido); os números acima foram medidos direto no CDN e com gzip dos arquivos do .NET.
-- Ícone do PWA só em SVG (falta PNG para iOS).
+- **Tema Aero, o que ficou de fora**: a barra de comandos e o painel de detalhes do mockup na tela do exercício (ela reaproveita a
+  tela antiga, com botões do Vista); falta o ícone `teoria` (livro aberto), que não veio no pacote de imagens (usa a pasta);
+  os papéis de parede vieram com 1344 px de largura (bons até ~1920 px, um pouco suaves em telas maiores).
+- As páginas antigas (estatísticas, visualizações, laboratório, problemas) mudaram só pelos tokens; não foram redesenhadas.
 - Editor: CodeMirror básico. Temas, fontes, configurações e autocomplete na Fase 8. O realce de C/C#/C++ é do
   modo `clike` (por expressões, sem árvore sintática): bom para cores, mas sem dobra de código nem indentação esperta.
 - **Renderizadores que faltam no motor**: diagramas de tempo e formas de onda (com os simuladores).

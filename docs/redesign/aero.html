@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Treino de Programação: Aero como tema principal</title>
+<!-- Mockup do tema Aero (estilo Windows Vista/7) como tema principal. ?v=inicio | exercicio | celular -->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 12.5px/1.45 'Segoe UI', 'Selawik', Tahoma, sans-serif; color: #1e2a38; }
+svg.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- Área de trabalho: papel de parede original (aurora + bolhas) ---------- */
+.mesa { position: relative; overflow: hidden; background: #0a3d7c; }
+.papel { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- Janela de vidro ---------- */
+.janela { position: absolute; display: flex; flex-direction: column; border-radius: 8px 8px 6px 6px; padding: 0 7px 7px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 50%) 0, rgb(255 255 255 / 16%) 34px, rgb(255 255 255 / 6%) 60%, rgb(255 255 255 / 18%) 100%),
+    repeating-linear-gradient(118deg, rgb(255 255 255 / 9%) 0 2px, transparent 2px 9px, rgb(255 255 255 / 5%) 9px 10px, transparent 10px 34px),
+    rgb(96 160 210 / 36%);
+  backdrop-filter: blur(12px) saturate(1.7);
+  border: 1px solid rgb(0 18 45 / 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 55%), inset 0 1px 0 1px rgb(255 255 255 / 35%), 0 14px 46px rgb(0 18 50 / 60%), 0 0 0 1px rgb(255 255 255 / 8%); }
+.titulo-janela { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 4px; font-size: 12.5px; color: #000; text-shadow: 0 0 9px #fff, 0 0 9px #fff, 0 0 4px #fff, 0 0 2px #fff; }
+.titulo-janela .ajuda { margin-left: auto; width: 26px; height: 18px; border-radius: 3px; display: grid; place-items: center; font-weight: 700; font-size: 11px; color: #fff; text-shadow: 0 0 3px #000;
+  background: linear-gradient(rgb(255 255 255 / 45%), rgb(255 255 255 / 10%) 50%, rgb(0 0 0 / 10%) 50%, rgb(255 255 255 / 15%)); border: 1px solid rgb(0 20 50 / 55%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 40%); }
+.barra-end { display: flex; align-items: center; gap: 6px; padding: 2px 2px 7px; }
+.orbe { width: 29px; height: 29px; border-radius: 50%; display: grid; place-items: center; position: relative; color: #fff; flex: none;
+  background: radial-gradient(circle at 50% 75%, #8fe1ff 0, #2b8fe0 40%, #0a4ea6 72%, #0a3d86 100%); border: 1px solid #082f66; box-shadow: 0 0 6px rgb(120 200 255 / 60%), inset 0 0 0 1px rgb(255 255 255 / 25%); }
+.orbe::before { content: ''; position: absolute; left: 4px; right: 4px; top: 2px; height: 46%; border-radius: 50% 50% 45% 45%; background: linear-gradient(rgb(255 255 255 / 85%), rgb(255 255 255 / 12%)); }
+.orbe svg { position: relative; width: 15px; height: 15px; stroke-width: 3; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 40%)); }
+.orbe.off { filter: grayscale(1) brightness(1.15); opacity: 0.75; }
+.campo { height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 3px; background: linear-gradient(#fff, #fff 70%, #f4f7fb); border: 1px solid #5f7f9f; box-shadow: inset 0 1px 1px rgb(0 0 0 / 12%), 0 1px 0 rgb(255 255 255 / 40%); color: #1e2a38; }
+.endereco { flex: 1; }
+.endereco .seg { display: inline-flex; align-items: center; gap: 5px; padding: 1px 4px; }
+.endereco .sep { color: #5c6f85; font-size: 9px; }
+.busca { width: 270px; color: #6d7c8f; font-style: italic; }
+.busca kbd { margin-left: auto; font: 10.5px 'Segoe UI', sans-serif; font-style: normal; color: #4a5d73; border: 1px solid #b9c6d6; border-radius: 3px; padding: 0 4px; background: linear-gradient(#fff, #e9eef5); }
+.busca svg { color: #2c6fbf; width: 15px; height: 15px; }
+
+/* ---------- Corpo da janela ---------- */
+.corpo { flex: 1; display: flex; flex-direction: column; min-height: 0; border: 1px solid #5f7f9f; background: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 45%); }
+.comandos { height: 32px; flex: none; display: flex; align-items: center; gap: 2px; padding: 0 6px; color: #1e395b;
+  background: linear-gradient(#fafdff 0, #eaf3fc 48%, #dce9f7 50%, #d3e3f4 100%); border-bottom: 1px solid #a0b8d3; box-shadow: inset 0 1px 0 #fff; }
+.cmd { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border: 1px solid transparent; border-radius: 3px; white-space: nowrap; }
+.cmd.quente { border-color: #7fb0e6; background: linear-gradient(#f4faff, #ddeefc 50%, #c8e2fa 50%, #d8ecfd); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 75%); }
+.cmd .seta { font-size: 8px; color: #4a6a8f; }
+.cmd.dir { margin-left: auto; }
+.meio { flex: 1; display: flex; min-height: 0; }
+.nav { width: 214px; flex: none; padding: 8px 0 8px 6px; background: linear-gradient(90deg, #f1f6fc, #fbfdff); border-right: 1px solid #d3e1f1; overflow: hidden; }
+.nav h4 { margin: 10px 0 3px 6px; font-size: 12px; font-weight: 600; color: #1e395b; display: flex; align-items: center; gap: 6px; }
+.nav h4:first-child { margin-top: 2px; }
+.no { display: flex; align-items: center; gap: 7px; height: 25px; padding: 0 6px; margin-right: 6px; border: 1px solid transparent; border-radius: 3px; white-space: nowrap; }
+.no small { margin-left: auto; color: #6a7c91; font-size: 11px; }
+.no.sel { border-color: #84acdd; background: linear-gradient(#f2f9fe, #d6ebfd); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 70%); }
+.no .exp { width: 9px; color: #5a6f87; font-size: 8px; }
+.conteudo { flex: 1; overflow: hidden; padding: 18px 26px; position: relative; background: linear-gradient(#ffffff, #ffffff 70%, #f6f9fd); }
+.detalhes { height: 64px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-top: 1px solid #b9cde3;
+  background: linear-gradient(#f9fcff, #e8f1fa 55%, #dce9f6); color: #1e2a38; }
+.detalhes b { font-size: 14px; font-weight: 600; display: block; }
+.detalhes small { color: #4e6178; font-size: 12px; }
+.detalhes .col { display: flex; flex-direction: column; gap: 3px; min-width: 210px; }
+
+/* ---------- Ícones em azulejo brilhante (originais) ---------- */
+.azul { --a: #2a8ae0; --b: #0b56ad; } .verde { --a: #3cc14c; --b: #13802a; } .laranja { --a: #ff9a3c; --b: #d25a08; }
+.roxo { --a: #a37bf0; --b: #5c34b8; } .ciano { --a: #2fd0d8; --b: #0a8a9e; } .ouro { --a: #ffcf3a; --b: #d08a00; }
+.azulejo { position: relative; display: inline-grid; place-items: center; width: var(--t, 18px); height: var(--t, 18px); border-radius: 4px; color: #fff; flex: none;
+  background: linear-gradient(var(--a), var(--b)); border: 1px solid rgb(0 0 0 / 30%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%), 0 1px 2px rgb(0 0 0 / 25%); }
+.azulejo::before { content: ''; position: absolute; inset: 1px 1px 50% 1px; border-radius: 3px 3px 40% 40% / 3px 3px 20% 20%; background: linear-gradient(rgb(255 255 255 / 75%), rgb(255 255 255 / 15%)); }
+.azulejo svg { position: relative; width: 62%; height: 62%; stroke-width: 2.4; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 35%)); }
+/* Sigla da trilha = azulejo com a cor da linha. */
+.sigla { position: relative; display: inline-grid; place-items: center; min-width: 24px; height: 17px; padding: 0 4px; border-radius: 3px; flex: none;
+  font: 700 10px/1 'Segoe UI', sans-serif; color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / 45%);
+  background: linear-gradient(color-mix(in srgb, var(--c) 70%, #fff), var(--c) 50%, color-mix(in srgb, var(--c) 80%, #000)); border: 1px solid color-mix(in srgb, var(--c) 60%, #000); box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%); }
+.sigla.g { min-width: 34px; height: 24px; font-size: 12px; border-radius: 4px; }
+
+/* ---------- Conteúdo ---------- */
+.instrucao { margin: 0 0 4px; font-size: 21px; font-weight: 400; color: #0b3d91; }
+.texto-2 { color: #4e5d70; }
+.secao { display: flex; align-items: center; gap: 10px; margin: 20px 0 10px; font-size: 14px; color: #1e3a8a; font-weight: 400; }
+.secao::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #9fbfe6, rgb(159 191 230 / 0%)); }
+.cmdlink { display: flex; gap: 12px; padding: 10px 14px 11px 12px; border: 1px solid transparent; border-radius: 4px; max-width: 560px; }
+.cmdlink.quente { border-color: #b4d4f7; background: linear-gradient(#fbfdff, #edf5fe); box-shadow: inset 0 0 0 1px #fff, 0 1px 3px rgb(30 80 150 / 15%); }
+.cmdlink .seta-v { width: 24px; height: 24px; flex: none; margin-top: 2px; }
+.cmdlink b { display: block; font-size: 17px; font-weight: 400; color: #0b3d91; }
+.cmdlink small { display: block; font-size: 12.5px; color: #3c4a5c; margin-top: 2px; }
+.cmdlink .onde { display: flex; align-items: center; gap: 6px; color: #4e5d70; font-size: 12px; margin-top: 6px; }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 24px; min-width: 76px; padding: 0 12px; border-radius: 3px; color: #000; white-space: nowrap;
+  background: linear-gradient(#f2f2f2 0, #ebebeb 45%, #dddddd 50%, #cfcfcf 100%); border: 1px solid #707070; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 70%); }
+/* Botão padrão: o brilho azul que pulsava no Vista (respeita prefers-reduced-motion na implementação). */
+.botao.padrao { border-color: #3c7fb1; background: linear-gradient(#eaf6fd 0, #d9f0fc 45%, #bee6fd 50%, #a7d9f5 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 80%), 0 0 5px rgb(60 160 240 / 55%); }
+.barra-prog { position: relative; height: 13px; border-radius: 3px; overflow: hidden; background: linear-gradient(#e3e3e3, #f3f3f3 40%, #dcdcdc); border: 1px solid #a8a8a8; box-shadow: inset 0 1px 2px rgb(0 0 0 / 12%); }
+.barra-prog i { position: absolute; inset: 0 auto 0 0; width: var(--p); background: linear-gradient(#d6fbcd 0, #7ad86a 30%, #2fae1c 52%, #39b925 70%, #8de07a 100%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%); }
+.barra-prog i::after { content: ''; position: absolute; inset: 0; width: 40%; left: 30%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 55%), transparent); }
+
+/* Mapa de linhas, com tubos brilhantes e estações de vidro. */
+.mapa { display: block; width: 100%; height: auto; }
+.mapa text { font-family: 'Segoe UI', sans-serif; fill: #1e2a38; }
+.balao { position: absolute; padding: 7px 10px 8px; border-radius: 4px; border: 1px solid #767676; background: linear-gradient(#ffffff, #e4ecf7); box-shadow: 2px 3px 6px rgb(0 0 0 / 25%); font-size: 12px; color: #1e2a38; white-space: nowrap; }
+.balao::after { content: ''; position: absolute; right: 22px; bottom: -8px; width: 14px; height: 14px; background: #e6edf7; border-right: 1px solid #767676; border-bottom: 1px solid #767676; transform: rotate(45deg) scale(0.75); }
+.balao b { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.info { width: 15px; height: 15px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font: 700 10px Georgia, serif;
+  background: radial-gradient(circle at 50% 30%, #8cc8ff, #1f6fd0 60%, #0d4b9e); border: 1px solid #0d4b9e; }
+
+/* ---------- Gadgets ---------- */
+.gadget { position: absolute; color: #fff; }
+.g-vidro { border-radius: 8px; padding: 10px 12px; background: linear-gradient(rgb(255 255 255 / 28%), rgb(255 255 255 / 6%) 45%, rgb(0 0 0 / 22%)), rgb(20 45 80 / 55%);
+  border: 1px solid rgb(0 0 0 / 55%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%), 0 6px 18px rgb(0 0 0 / 40%); backdrop-filter: blur(8px); text-shadow: 0 1px 2px rgb(0 0 0 / 60%); }
+.g-vidro h5 { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
+.g-vidro .li { display: flex; align-items: center; gap: 7px; padding: 4px 0; border-top: 1px solid rgb(255 255 255 / 14%); font-size: 12px; }
+.g-vidro .li:first-of-type { border-top: 0; }
+.g-vidro .li small { margin-left: auto; color: #bfe0ff; font-size: 11px; }
+.calendario { width: 150px; border-radius: 6px; overflow: hidden; text-align: center; color: #1e2a38; text-shadow: none; background: linear-gradient(#fff, #eef2f7);
+  border: 1px solid rgb(0 0 0 / 55%); box-shadow: 0 6px 18px rgb(0 0 0 / 40%); }
+.calendario .mes { padding: 4px 0; font-size: 12px; color: #fff; background: linear-gradient(#e05b4b, #b8281a 55%, #a01e12); text-shadow: 0 1px 1px rgb(0 0 0 / 40%); }
+.calendario .dia { font-size: 58px; line-height: 1.05; font-weight: 300; color: #1e2a38; }
+.calendario .semana { font-size: 12.5px; color: #3c4a5c; padding-bottom: 4px; }
+.calendario .seq { border-top: 1px solid #d5dde8; padding: 5px 0 6px; font-size: 11.5px; color: #2b6a1d; }
+.calendario::after { content: ''; position: absolute; inset: 0 0 55% 0; border-radius: 6px 6px 50% 50% / 6px 6px 18% 18%; background: linear-gradient(rgb(255 255 255 / 40%), rgb(255 255 255 / 0%)); pointer-events: none; }
+
+/* ---------- Barra de tarefas ---------- */
+.tarefas { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px;
+  background: linear-gradient(rgb(255 255 255 / 26%), rgb(255 255 255 / 8%) 50%, rgb(0 0 0 / 12%) 50%, rgb(0 0 0 / 5%)), rgb(14 36 66 / 62%);
+  backdrop-filter: blur(14px) saturate(1.5); border-top: 1px solid rgb(0 0 0 / 60%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%); color: #fff; }
+.orbe-inicio { width: 38px; height: 38px; margin: 0 6px 0 2px; border-radius: 50%; display: grid; place-items: center; position: relative; flex: none;
+  background: radial-gradient(circle at 50% 80%, #8ff0c8 0, #19a98a 38%, #0b5f78 70%, #073b55 100%); border: 1px solid #022235; box-shadow: 0 0 10px rgb(120 240 210 / 55%), inset 0 0 0 1px rgb(255 255 255 / 30%); }
+.orbe-inicio::before { content: ''; position: absolute; left: 5px; right: 5px; top: 2px; height: 46%; border-radius: 50% 50% 45% 45%; background: linear-gradient(rgb(255 255 255 / 80%), rgb(255 255 255 / 8%)); }
+.orbe-inicio svg { position: relative; }
+.tb { position: relative; width: 58px; height: 38px; display: grid; place-items: center; border-radius: 3px; border: 1px solid transparent; overflow: hidden; flex: none; }
+.tb.aberto { border-color: rgb(0 0 0 / 55%); background: linear-gradient(rgb(255 255 255 / 30%), rgb(255 255 255 / 8%) 50%, rgb(255 255 255 / 4%)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%); }
+.tb.ativo { background: radial-gradient(70% 60% at 50% 100%, rgb(140 220 255 / 70%), transparent 70%), linear-gradient(rgb(255 255 255 / 38%), rgb(255 255 255 / 12%) 50%, rgb(255 255 255 / 6%)); }
+/* Progresso da trilha no próprio botão, como o 7 mostrava downloads. */
+.tb .prog { position: absolute; inset: 0 auto 0 0; width: var(--p); background: linear-gradient(rgb(150 240 120 / 80%), rgb(50 190 40 / 70%) 50%, rgb(30 150 25 / 65%)); }
+.tb .sigla { position: relative; }
+.bandeja { margin-left: auto; display: flex; align-items: center; gap: 12px; padding-left: 12px; font-size: 12px; text-align: center; line-height: 1.25; text-shadow: 0 1px 2px #000; }
+.bandeja svg { width: 16px; height: 16px; stroke-width: 2; }
+.notif { position: absolute; width: 290px; padding: 10px 12px 12px; border-radius: 6px; border: 1px solid #767676; background: linear-gradient(#fff, #e9eff7); box-shadow: 3px 4px 12px rgb(0 0 0 / 35%); color: #1e2a38; }
+.notif::after { content: ''; position: absolute; right: 64px; bottom: -9px; width: 16px; height: 16px; background: #eaf0f7; border-right: 1px solid #767676; border-bottom: 1px solid #767676; transform: rotate(45deg) scale(0.8); }
+.notif b { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.notif p { margin: 5px 0 0 30px; color: #3c4a5c; }
+.escudo { width: 22px; height: 22px; flex: none; }
+
+/* ---------- Tela do exercício ---------- */
+.dividido { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 0; height: 100%; }
+.enunciado { padding: 16px 20px; overflow: hidden; border-right: 1px solid #d3e1f1; }
+.enunciado p { margin: 0 0 9px; }
+.caixa-cod { font: 12.5px Consolas, monospace; background: linear-gradient(#f7fafd, #eef3f9); border: 1px solid #c5d4e6; border-radius: 3px; padding: 6px 9px; white-space: pre; margin: 4px 0 10px; }
+.editor { display: flex; flex-direction: column; min-height: 0; }
+.abas-ed { height: 27px; display: flex; align-items: flex-end; gap: 2px; padding: 0 6px; background: linear-gradient(#f0f5fb, #dfe9f5); border-bottom: 1px solid #8fa9c8; }
+.aba { height: 22px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid #8fa9c8; border-bottom: 0; border-radius: 3px 3px 0 0; background: linear-gradient(#f9fbfd, #e3ebf5); }
+.aba.sel { height: 25px; background: #fff; margin-bottom: -1px; }
+.codigo { flex: 1; margin: 0; padding: 6px 0; font: 13px/1.6 Consolas, monospace; background: #fff; color: #000; overflow: hidden; }
+.codigo .l { display: block; padding-left: 8px; }
+.codigo .l.atual { background: #e8f2fe; box-shadow: inset 0 1px 0 #cfe2fb, inset 0 -1px 0 #cfe2fb; }
+.codigo .n { display: inline-block; width: 30px; color: #2b91af; text-align: right; margin-right: 12px; }
+.kw { color: #0000ff; } .tp { color: #2b91af; } .st { color: #a31515; } .cm { color: #008000; } .nu { color: #000; }
+.saida { height: 128px; flex: none; border-top: 1px solid #8fa9c8; display: flex; flex-direction: column; }
+.saida .lin { display: flex; align-items: center; gap: 8px; padding: 3px 10px; border-bottom: 1px solid #eef2f7; }
+.saida .lin small { margin-left: auto; color: #5a6b80; }
+
+/* ---------- Celular ---------- */
+.cel .topo-cel { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  background: linear-gradient(rgb(255 255 255 / 45%), rgb(255 255 255 / 12%) 60%, rgb(255 255 255 / 5%)), rgb(96 160 210 / 40%); backdrop-filter: blur(12px) saturate(1.6);
+  border-bottom: 1px solid rgb(0 18 45 / 60%); box-shadow: inset 0 -1px 0 rgb(255 255 255 / 40%); font-size: 17px; color: #000; text-shadow: 0 0 9px #fff, 0 0 9px #fff, 0 0 3px #fff; }
+.cel .rol { position: absolute; left: 0; right: 0; top: 52px; bottom: 70px; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.cartao-cel { border-radius: 8px; background: linear-gradient(#ffffff, #f2f7fd); border: 1px solid rgb(0 18 45 / 55%); box-shadow: inset 0 0 0 1px #fff, 0 6px 16px rgb(0 20 60 / 35%); padding: 12px 14px; }
+.cel .doca { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; display: flex; justify-content: space-around; align-items: center; padding: 0 6px 6px;
+  background: linear-gradient(rgb(255 255 255 / 26%), rgb(255 255 255 / 8%) 50%, rgb(0 0 0 / 12%) 50%, rgb(0 0 0 / 5%)), rgb(14 36 66 / 66%);
+  backdrop-filter: blur(14px) saturate(1.5); border-top: 1px solid rgb(0 0 0 / 60%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%); color: #fff; }
+.doca a { width: 76px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 4px; font-size: 11.5px; text-shadow: 0 1px 2px #000; border: 1px solid transparent; }
+.doca a.ativo { border-color: rgb(0 0 0 / 55%); background: radial-gradient(70% 60% at 50% 100%, rgb(140 220 255 / 70%), transparent 70%), linear-gradient(rgb(255 255 255 / 34%), rgb(255 255 255 / 10%) 50%, rgb(255 255 255 / 5%)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%); }
+.doca .azulejo { --t: 26px; }
+.trilho { display: grid; grid-template-columns: 34px 1fr 50px; align-items: center; gap: 8px; padding: 5px 0; }
+.tubo { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(color-mix(in srgb, var(--c) 55%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 80%, #000)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%), 0 1px 2px rgb(0 0 0 / 25%); display: flex; justify-content: space-between; align-items: center; padding: 0 1px; }
+.tubo i { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #fff, #e8eef5); border: 1.5px solid color-mix(in srgb, var(--c) 75%, #000); }
+.tubo i.f { background: radial-gradient(circle at 50% 30%, #fff 0 15%, var(--c) 60%); }
+
+/* =================== Meio-termo: Aero para estudar =================== */
+.meio-termo { font-size: 14px; }
+.meio-termo .no { height: 31px; font-size: 14px; }
+.meio-termo .no small, .meio-termo .texto-2, .meio-termo .detalhes small, .meio-termo .cmdlink .onde { color: #3f4f64; }
+.meio-termo .instrucao { font-size: 25px; }
+.meio-termo .secao { font-size: 15.5px; }
+.meio-termo .cmdlink b { font-size: 19px; }
+.meio-termo .cmdlink small { font-size: 14px; }
+.meio-termo .sigla { font-size: 11px; height: 19px; min-width: 28px; }
+.meio-termo .enunciado { font-size: 15px; line-height: 1.6; }
+.meio-termo .codigo { font-size: 14px; }
+.meio-termo .comandos { height: 36px; font-size: 13.5px; }
+.meio-termo .cmd { height: 28px; }
+.meio-termo .botao { height: 30px; font-size: 13.5px; }
+.janela.max { border-radius: 0; padding: 0 3px 3px; border-left: 0; border-right: 0; border-top: 0; }
+.endereco.migalhas { background: transparent; border-color: transparent; box-shadow: none; padding-left: 2px; font-size: 13.5px; color: #000; text-shadow: 0 0 8px #fff, 0 0 8px #fff, 0 0 3px #fff; }
+.endereco.migalhas .seg { border: 1px solid transparent; border-radius: 3px; padding: 2px 7px; }
+.endereco.migalhas .seg.ult { border-color: rgb(0 30 70 / 45%); background: linear-gradient(rgb(255 255 255 / 55%), rgb(255 255 255 / 20%) 50%, rgb(255 255 255 / 8%)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 45%); }
+.tb.rot { width: auto; display: flex; gap: 7px; padding: 0 12px 0 7px; font-size: 13px; text-shadow: 0 1px 2px #000; }
+.faixa { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; align-items: start; }
+.cartao-claro { border: 1px solid #c5d6ea; border-radius: 6px; background: linear-gradient(#fff, #f3f8fe); padding: 10px 14px; }
+.cartao-claro h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #1e3a8a; }
+.cartao-claro .li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #e3ebf5; font-size: 14px; }
+.cartao-claro .li:first-of-type { border-top: 0; }
+.cartao-claro .li small { margin-left: auto; color: #3f4f64; font-size: 12.5px; }
+.foco { outline: 2px solid #1b6fd0; outline-offset: 2px; }
+
+/* =================== Aero Noite =================== */
+.noite .janela { background: linear-gradient(rgb(255 255 255 / 24%) 0, rgb(255 255 255 / 7%) 34px, rgb(255 255 255 / 3%) 60%, rgb(255 255 255 / 7%)),
+  repeating-linear-gradient(118deg, rgb(255 255 255 / 6%) 0 2px, transparent 2px 9px, rgb(255 255 255 / 3%) 9px 10px, transparent 10px 34px), rgb(8 20 38 / 64%);
+  border-color: #000; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%), 0 14px 46px rgb(0 0 0 / 70%), 0 0 30px rgb(60 200 220 / 12%); }
+.noite .titulo-janela, .noite .endereco.migalhas { color: #fff; text-shadow: 0 0 10px #000, 0 0 6px #000, 0 0 2px #000; }
+.noite .endereco.migalhas .seg.ult { border-color: rgb(255 255 255 / 25%); background: linear-gradient(rgb(255 255 255 / 18%), rgb(255 255 255 / 5%) 50%, rgb(120 200 255 / 10%)); }
+.noite .campo { background: linear-gradient(#1b2a3d, #142132); border-color: #050b14; color: #dbe7f5; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgb(255 255 255 / 12%); }
+.noite .busca { color: #9fb4cc; } .noite .busca kbd { background: linear-gradient(#2a3b52, #1b2a3d); border-color: #3b5270; color: #c3d2e3; } .noite .busca svg { color: #7fc0ff; }
+.noite .corpo { background: #0f1b2a; border-color: #050b14; box-shadow: 0 0 0 1px rgb(255 255 255 / 10%); }
+.noite .comandos { background: linear-gradient(#3a4e66, #26364b 48%, #16233a 50%, #1c2c44); border-bottom-color: #050b14; color: #e6eef7; box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%); }
+.noite .cmd.quente { border-color: #6fb3f0; background: linear-gradient(rgb(255 255 255 / 22%), rgb(255 255 255 / 8%) 50%, rgb(120 190 255 / 18%)); }
+.noite .nav { background: linear-gradient(90deg, #132236, #0f1b2a); border-right-color: #22344b; }
+.noite .nav h4 { color: #a9cdf2; } .noite .no { color: #dbe7f5; } .noite .no small { color: #a9bbd0; }
+.noite .no.sel { border-color: #4f8fd6; background: linear-gradient(rgb(90 160 240 / 38%), rgb(40 100 190 / 30%)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%); }
+.noite .conteudo { background: linear-gradient(#0f1b2a, #0f1b2a 70%, #0c1724); color: #e6eef7; }
+.noite .instrucao, .noite .secao, .noite .cmdlink b, .noite .cartao-claro h3 { color: #8cc8ff; }
+.noite .texto-2, .noite .cmdlink .onde, .noite .cartao-claro .li small { color: #b3c4d8; }
+.noite .secao::after { background: linear-gradient(90deg, #3d6aa0, transparent); }
+.noite .cmdlink small { color: #c9d7e6; }
+.noite .cmdlink.quente { border-color: #3f78b8; background: linear-gradient(rgb(255 255 255 / 8%), rgb(120 180 255 / 10%)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%), 0 0 12px rgb(80 160 255 / 18%); }
+.noite .mapa circle[stroke='#0b2d55'] { stroke: #fff; }
+.noite .mapa text { fill: #e6eef7; } .noite .mapa tspan { fill: #b3c4d8 !important; }
+.noite .balao { background: linear-gradient(#24364d, #16253a); border-color: #5d7a9c; color: #e6eef7; } .noite .balao::after { background: #17263b; border-color: #5d7a9c; }
+.noite .barra-prog { background: linear-gradient(#0b1522, #15243a); border-color: #2d4563; }
+.noite .cartao-claro { background: linear-gradient(#16263b, #112033); border-color: #2a4262; } .noite .cartao-claro .li { border-color: #22344b; }
+</style>
+</head>
+<body>
+<div id="r"></div>
+<script>
+const v = new URLSearchParams(location.search).get('v') ?? 'inicio';
+const IC = {
+  casa: '<path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/>', revisar: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
+  grafico: '<path d="M5 20V12M11 20V6M17 20v-9M3 20h18"/>', chaves: '<path d="M8 4C6 4 5 5 5 7v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>', frasco: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>',
+  esq: '<path d="M19 12H5M11 6l-6 6 6 6"/>', dir: '<path d="M5 12h14M13 6l6 6-6 6"/>', busca: '<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/>',
+  livro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/>', engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  check: '<path d="m5 12 5 5 9-10"/>', nuvem: '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/><path d="m9.5 13.5 2 2 3.5-3.5"/>',
+  trilhas: '<path d="M4 6h10a3 3 0 0 1 0 6H10a3 3 0 0 0 0 6h10"/>', lampada: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+};
+const ic = (n) => `<svg class="ic" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const azulejo = (cor, n, t) => `<span class="azulejo ${cor}" ${t ? `style="--t:${t}px"` : ''}>${ic(n)}</span>`;
+const T = [
+  { id: 'logica', curto: 'Lógica', sigla: 'L', c: '#e8a000', top: 12, ex: 55, feitos: 31 },
+  { id: 'python', curto: 'Python', sigla: 'Py', c: '#2479d6', top: 13, ex: 65, feitos: 40, de: 'logica' },
+  { id: 'csharp', curto: 'C#', sigla: 'C#', c: '#d8558f', top: 14, ex: 70, feitos: 0, de: 'python' },
+  { id: 'prob', curto: 'Problemas', sigla: 'P', c: '#1f9a2e', top: 18, ex: 18, feitos: 3, de: 'python' },
+  { id: 'c', curto: 'C', sigla: 'C', c: '#ec6a24', top: 10, ex: 51, feitos: 12, de: 'logica' },
+  { id: 'aed', curto: 'AED', sigla: 'AED', c: '#00a88a', top: 27, ex: 154, feitos: 9, de: 'c', aqui: 20 },
+];
+const S = Object.fromEntries(T.map((t) => [t.id, t]));
+const sigla = (t, g) => `<span class="sigla ${g ? 'g' : ''}" style="--c:${t.c}">${t.sigla}</span>`;
+const logo = (w = 22) => `<svg width="${w}" height="${w * 0.75}" viewBox="0 0 30 22"><path d="M3 17h8l8-12h8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="17" r="3" fill="#bff5e6"/><circle cx="26" cy="5" r="3" fill="#bff5e6"/></svg>`;
+const setaVerde = '<svg class="seta-v" viewBox="0 0 24 24"><defs><linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff07a"/><stop offset="0.5" stop-color="#3cb72a"/><stop offset="1" stop-color="#1f8a17"/></linearGradient></defs><path d="M3 9h10V4l9 8-9 8v-5H3z" fill="url(#gv)" stroke="#1a6e12" stroke-width="1"/><path d="M4 10h9.5V6.5L19.5 12" fill="none" stroke="rgb(255 255 255 / 60%)" stroke-width="1.2"/></svg>';
+const escudo = '<svg class="escudo" viewBox="0 0 24 24"><defs><linearGradient id="ge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe67a"/><stop offset="1" stop-color="#1f8f1a"/></linearGradient></defs><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="url(#ge)" stroke="#16661a"/><path d="m8 12 3 3 5-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function papel(w, h, noite) {
+  if (noite) return papelNoite(w, h);
+  // Papel de parede original: azul profundo, faixas de aurora e bolhas. Nada de imagem da Microsoft.
+  return `<svg class="papel" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#04234f"/><stop offset="0.38" stop-color="#0a4f9a"/><stop offset="0.72" stop-color="#1489cf"/><stop offset="1" stop-color="#4fc4e8"/></linearGradient>
+    <linearGradient id="fx1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5cf0c0" stop-opacity="0"/><stop offset="0.35" stop-color="#7af7c9" stop-opacity="0.75"/><stop offset="0.6" stop-color="#e6fff6" stop-opacity="0.95"/><stop offset="1" stop-color="#5cd6ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="fx2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4fb6ff" stop-opacity="0"/><stop offset="0.5" stop-color="#9fe0ff" stop-opacity="0.7"/><stop offset="1" stop-color="#b7ff9a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="verde" cx="0.15" cy="1" r="0.6"><stop offset="0" stop-color="#7fe36b" stop-opacity="0.75"/><stop offset="1" stop-color="#7fe36b" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sol" cx="0.82" cy="0.12" r="0.35"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="b40"><feGaussianBlur stdDeviation="${w / 36}"/></filter><filter id="b6"><feGaussianBlur stdDeviation="3"/></filter><filter id="b1"><feGaussianBlur stdDeviation="0.8"/></filter>
+  </defs>
+  <rect width="${w}" height="${h}" fill="url(#ceu)"/>
+  <rect width="${w}" height="${h}" fill="url(#verde)"/><rect width="${w}" height="${h}" fill="url(#sol)"/>
+  <g transform="scale(${w / 1440} ${h / 900})">
+    <path d="M-100 700 C 250 520, 520 820, 860 560 S 1350 380, 1560 470" stroke="url(#fx1)" stroke-width="170" fill="none" filter="url(#b40)"/>
+    <path d="M-100 780 C 300 640, 600 900, 950 660 S 1380 520, 1560 600" stroke="url(#fx2)" stroke-width="120" fill="none" filter="url(#b40)" opacity="0.8"/>
+    <path d="M-50 690 C 260 540, 540 800, 870 575 S 1340 400, 1540 480" stroke="#fff" stroke-width="5" fill="none" filter="url(#b6)" opacity="0.7"/>
+    <path d="M-50 720 C 270 580, 560 830, 890 600 S 1350 440, 1540 520" stroke="#dffff3" stroke-width="2" fill="none" filter="url(#b1)" opacity="0.8"/>
+    <path d="M-50 745 C 290 610, 580 850, 910 625 S 1360 470, 1540 560" stroke="#c9f0ff" stroke-width="1.2" fill="none" opacity="0.6"/>
+    ${[[1180, 170, 46], [1290, 250, 22], [1110, 300, 14], [180, 160, 30], [90, 260, 12], [640, 120, 18], [1360, 120, 10], [420, 230, 9]].map(([x, y, r]) =>
+      `<circle cx="${x}" cy="${y}" r="${r}" fill="rgb(255 255 255 / 10%)" stroke="rgb(255 255 255 / 45%)" stroke-width="1.2"/><ellipse cx="${x - r * 0.3}" cy="${y - r * 0.45}" rx="${r * 0.45}" ry="${r * 0.25}" fill="rgb(255 255 255 / 55%)"/>`).join('')}
+  </g></svg>`;
+}
+
+function mapa(g = 15, dy = 52) {
+  const LIN = { prob: 0, csharp: 1, python: 2, logica: 3, c: 4, aed: 5 };
+  const x0 = 24, y0 = 22, fim = {}, filhos = {}, linhas = [], est = [], rot = [];
+  for (const t of T) if (t.de) (filhos[t.de] ??= []).push(t);
+  for (const k in filhos) filhos[k].sort((a, b) => Math.abs(LIN[b.id] - LIN[k]) - Math.abs(LIN[a.id] - LIN[k]));
+  let maxX = 0, aqui = null;
+  for (const t of T) {
+    const y = y0 + LIN[t.id] * dy;
+    let sx = x0, cam;
+    if (t.de) {
+      const p = fim[t.de], irm = filhos[t.de].filter((x) => Math.sign(LIN[x.id] - LIN[t.de]) === Math.sign(LIN[t.id] - LIN[t.de]));
+      const px = p.x + 11 + irm.indexOf(t) * 12;
+      sx = px + Math.abs(y - p.y);
+      cam = `M${p.x} ${p.y} H${px} L${sx} ${y}`;
+    } else cam = `M${sx} ${y}`;
+    const ex = sx + (t.top - 1) * g;
+    cam += ` H${ex}`;
+    // Tubo: contorno escuro, cor, e um fio de brilho por cima.
+    linhas.push(`<path d="${cam}" fill="none" stroke="rgb(0 30 70 / 30%)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${cam}" fill="none" stroke="${t.c}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="${cam}" transform="translate(0 -2)" fill="none" stroke="rgb(255 255 255 / 55%)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+    const tf = Math.round((t.feitos / t.ex) * t.top);
+    for (let k = 0; k < t.top; k++) {
+      const cx = sx + k * g, r = t.aqui === k ? 8 : k === t.top - 1 ? 6.5 : 5;
+      if (t.aqui === k) aqui = { x: cx, y };
+      est.push(`<circle cx="${cx}" cy="${y}" r="${r}" fill="${k < tf || t.aqui === k ? t.c : '#fff'}" stroke="${t.aqui === k ? '#0b2d55' : k < tf ? '#fff' : t.c}" stroke-width="${t.aqui === k ? 3 : 2}"/><ellipse cx="${cx}" cy="${y - r * 0.4}" rx="${r * 0.6}" ry="${r * 0.35}" fill="rgb(255 255 255 / ${k < tf || t.aqui === k ? 65 : 90}%)"/>`);
+    }
+    fim[t.id] = { x: ex, y };
+    rot.push(`<g transform="translate(${sx - 8} ${y + 24})"><text x="0" y="4" font-size="14.5" font-weight="600">${t.curto}<tspan dx="7" font-size="13" font-weight="400" style="fill:#4e5d70">${t.feitos} de ${t.ex}</tspan></text></g>`);
+    maxX = Math.max(maxX, ex + 16);
+  }
+  return { svg: `<svg class="mapa" viewBox="0 0 ${maxX} ${y0 + 6 * dy - 8}">${linhas.join('')}${est.join('')}${rot.join('')}</svg>`, aqui, largura: maxX, altura: y0 + 6 * dy - 8 };
+}
+
+function barraTarefas(ativo, rotulos) {
+  const hora = new Date();
+  const h = `${String(hora.getHours()).padStart(2, '0')}:${String(hora.getMinutes()).padStart(2, '0')}`;
+  return `<div class="tarefas"><span class="orbe-inicio" title="Início">${logo(22)}</span>
+    ${T.map((t) => `<span class="tb ${rotulos ? 'rot' : ''} ${t.id === ativo ? 'aberto ativo' : 'aberto'}" title="${t.curto}: ${t.feitos} de ${t.ex}"><span class="prog" style="--p:${(t.feitos / t.ex) * 100}%"></span>${sigla(t, true)}${rotulos ? `<span style="position:relative">${t.curto}</span>` : ''}</span>`).join('')}
+    <span class="tb">${azulejo('roxo', 'play', 26)}</span><span class="tb">${azulejo('azul', 'frasco', 26)}</span>
+    <div class="bandeja">${ic('nuvem')}<span title="Tema">${ic('engrenagem')}</span><span>${h}<br>09/12/2026</span></div></div>`;
+}
+
+function janela({ x, y, w, h, titulo, endereco, comandos, nav, conteudo, detalhes, voltarOff, avancarOff, max, semOrbes, migalhas }) {
+  return `<div class="janela ${max ? 'max' : ''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">
+    <div class="titulo-janela"><span class="azulejo ciano" style="--t:18px">${logo(13)}</span>${titulo}<span class="ajuda">?</span></div>
+    <div class="barra-end">${semOrbes ? '' : `<span class="orbe ${voltarOff ? 'off' : ''}">${ic('esq')}</span><span class="orbe ${avancarOff ? 'off' : ''}">${ic('dir')}</span>`}
+      <div class="campo endereco ${migalhas ? 'migalhas' : ''}">${endereco}</div>
+      <div class="campo busca">${ic('busca')}Pesquisar tópicos e exercícios<kbd>Ctrl+K</kbd></div></div>
+    <div class="corpo">${comandos ? `<div class="comandos">${comandos}</div>` : ''}<div class="meio">${nav}<div class="conteudo" ${conteudo.startsWith('<div class="dividido"') ? 'style="padding:0"' : ''}>${conteudo}</div></div>${detalhes ? `<div class="detalhes">${detalhes}</div>` : ''}</div></div>`;
+}
+
+const navInicio = `<div class="nav">
+  <h4>${azulejo('ouro', 'lampada', 16)}Atalhos</h4>
+  <div class="no sel">${azulejo('azul', 'casa')}Início</div>
+  <div class="no">${azulejo('verde', 'revisar')}Revisar hoje<small>4</small></div>
+  <div class="no">${azulejo('laranja', 'grafico')}Estatísticas</div>
+  <h4>${azulejo('ciano', 'trilhas', 16)}Trilhas</h4>
+  ${T.map((t) => `<div class="no"><span class="exp">▷</span>${sigla(t)}${t.curto}<small>${t.feitos}/${t.ex}</small></div>`).join('')}
+  <h4>${azulejo('roxo', 'engrenagem', 16)}Ferramentas</h4>
+  <div class="no">${azulejo('roxo', 'play')}Visualizações</div>
+  <div class="no">${azulejo('azul', 'frasco')}Laboratório</div></div>`;
+
+const endInicio = `<span class="seg">${logo(15).replace('#fff', '#1d8f78')}</span><span class="sep">▶</span><span class="seg">Treino</span><span class="sep">▶</span><span class="seg">Início</span>`;
+
+function telaInicio() {
+  const W = 1440, H = 900, m = mapa();
+  const conteudo = `
+    <h1 class="instrucao">Bem-vindo de volta ao Treino de Programação</h1>
+    <div class="texto-2">Você resolveu 95 dos 413 exercícios. Hoje há 4 para revisar.</div>
+    <div class="secao">Continuar de onde parei</div>
+    <div class="cmdlink quente">${setaVerde}<div><b>Distâncias com BFS</b><small>Você resolveu 2 dos 6 exercícios de Grafos e buscas. Este é o próximo.</small>
+      <div class="onde">${sigla(S.aed)}Linha AED, estação 21 de 27</div></div></div>
+    <div class="cmdlink">${setaVerde}<div><b>Revisar 4 exercícios de hoje</b><small>Os que você errou e os que chegaram na data de revisão.</small></div></div>
+    <div class="secao">Seu mapa</div>
+    <div style="position:relative">${m.svg}
+      <div class="balao" style="left:${(m.aqui.x / m.largura) * 100}%;top:${((m.aqui.y - 14) / m.altura) * 100}%;transform:translate(calc(-100% + 30px), -100%)"><b><span class="info">i</span>Você parou aqui</b>Grafos e buscas, exercício 4 de 6</div></div>`;
+  const detalhes = `${sigla(S.aed, true).replace('class="sigla g"', 'class="sigla g" style="--c:#00a88a;min-width:44px;height:36px;font-size:14px;border-radius:6px"')}
+    <div class="col"><b>Algoritmos e Estruturas de Dados</b><small>9 de 154 exercícios resolvidos</small></div>
+    <div class="col" style="min-width:260px"><small>Progresso geral: 95 de 413</small><div class="barra-prog"><i style="--p:23%"></i></div></div>
+    <div class="col"><small>Disponível offline</small><small style="color:#2b6a1d">Pronto para usar sem internet</small></div>`;
+  const comandos = `<span class="cmd quente">Continuar exercício</span><span class="cmd">Revisar hoje (4)</span><span class="cmd">Exportar progresso</span><span class="cmd dir">Tema <span class="seta">▼</span></span><span class="cmd">${azulejo('azul', 'engrenagem', 16)}</span>`;
+  return `<div class="mesa" style="width:${W}px;height:${H}px">${papel(W, H)}
+    ${janela({ x: 34, y: 26, w: 1080, h: 808, titulo: 'Treino de Programação', endereco: endInicio, comandos, nav: navInicio, conteudo, detalhes, avancarOff: true })}
+    <div class="gadget" style="left:1150px;top:40px"><div class="calendario" style="position:relative"><div class="mes">dezembro de 2026</div><div class="dia">9</div><div class="semana">quarta-feira</div><div class="seq">5 dias seguidos treinando</div></div></div>
+    <div class="gadget" style="left:1150px;top:232px">${medidor()}</div>
+    <div class="gadget g-vidro" style="left:1150px;top:452px;width:250px"><h5>Revisar hoje</h5>
+      ${[['logica', 'É primo?', 'errou ontem'], ['python', 'MDC e MMC', '7 dias'], ['c', 'Rotação de vetor', '3 dias'], ['aed', 'A ordem da BFS', 'errou hoje']].map(([t, n, q]) => `<div class="li">${sigla(S[t])}<span>${n}</span><small>${q}</small></div>`).join('')}</div>
+    ${barraTarefas('aed')}</div>`;
+}
+
+function medidor() {
+  // Gadget de mostrador: aro cromado, fundo escuro, ponteiro vermelho e reflexo de vidro.
+  const pct = 23, ang = -120 + (pct / 100) * 240, rad = (a) => ((a - 90) * Math.PI) / 180;
+  const marcas = Array.from({ length: 13 }, (_, i) => { const a = -120 + i * 20; const r1 = 62, r2 = i % 3 ? 56 : 52; return `<line x1="${80 + r1 * Math.cos(rad(a))}" y1="${80 + r1 * Math.sin(rad(a))}" x2="${80 + r2 * Math.cos(rad(a))}" y2="${80 + r2 * Math.sin(rad(a))}" stroke="#d6e6f5" stroke-width="${i % 3 ? 1.2 : 2.2}"/>`; }).join('');
+  return `<svg width="190" height="190" viewBox="0 0 160 160">
+    <defs><linearGradient id="aro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfdff"/><stop offset="0.5" stop-color="#9aa8b6"/><stop offset="1" stop-color="#eef3f8"/></linearGradient>
+    <radialGradient id="fundo" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#2a3644"/><stop offset="1" stop-color="#05080c"/></radialGradient>
+    <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="arco" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5df06a"/><stop offset="1" stop-color="#20c0ff"/></linearGradient></defs>
+    <circle cx="80" cy="80" r="76" fill="url(#aro)" stroke="#3a4654" stroke-width="1.5"/><circle cx="80" cy="80" r="68" fill="url(#fundo)" stroke="#000"/>
+    <path d="M${80 + 46 * Math.cos(rad(-120))} ${80 + 46 * Math.sin(rad(-120))} A46 46 0 0 1 ${80 + 46 * Math.cos(rad(ang))} ${80 + 46 * Math.sin(rad(ang))}" fill="none" stroke="url(#arco)" stroke-width="6" stroke-linecap="round"/>
+    ${marcas}
+    <text x="80" y="108" text-anchor="middle" font-size="19" font-weight="600" fill="#fff" font-family="Segoe UI">${pct}%</text>
+    <text x="80" y="124" text-anchor="middle" font-size="9" fill="#9fc2e6" font-family="Segoe UI">dos exercícios</text>
+    <line x1="80" y1="80" x2="${80 + 54 * Math.cos(rad(ang))}" y2="${80 + 54 * Math.sin(rad(ang))}" stroke="#ff3b2f" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="80" cy="80" r="7" fill="url(#aro)" stroke="#333"/>
+    <path d="M18 70 A62 62 0 0 1 142 70 Q80 92 18 70z" fill="url(#refl)"/></svg>`;
+}
+
+function telaExercicio(W = 1440, H = 900, meio = false) {
+  const nav = `<div class="nav" style="width:200px"><h4>${sigla(S.aed)}Algoritmos e Estruturas de Dados</h4>
+    ${['Heaps e filas de prioridade', 'Trie e union-find'].map((n) => `<div class="no">${escudo.replace('class="escudo"', 'class="escudo" style="width:15px;height:15px"')}${n}</div>`).join('')}
+    <div class="no sel"><span class="exp">◢</span><b style="font-weight:600">Grafos e buscas</b></div>
+    ${[['A ordem da BFS', true], ['A ordem da DFS', true], ['Graus dos vértices', false], ['Distâncias com BFS', 'atual'], ['Componentes conexos', false], ['Labirinto', false]].map(([n, ok]) => `<div class="no" style="padding-left:24px;${ok === 'atual' ? 'font-weight:600;color:#0b3d91' : ''}">${ok === true ? escudo.replace('class="escudo"', 'class="escudo" style="width:14px;height:14px"') : `<span style="width:14px;height:14px;border-radius:50%;border:1.5px solid ${ok === 'atual' ? '#2479d6' : '#a9b7c7'};background:${ok === 'atual' ? 'radial-gradient(circle,#7cc0ff 30%,#fff 35%)' : '#fff'}"></span>`}${n}</div>`).join('')}
+    ${['Ordenação topológica', 'Caminhos mínimos', 'Árvore geradora mínima'].map((n) => `<div class="no" style="color:#6a7c91"><span class="exp">▷</span>${n}</div>`).join('')}</div>`;
+  const codigo = [
+    ['cm', '// Lê o grafo e imprime a distância de A até cada vértice'],
+    ['', '<span class="kw">#include</span> <span class="st">&lt;stdio.h&gt;</span>'],
+    ['', ''],
+    ['', '<span class="tp">int</span> adj[<span class="nu">20</span>][<span class="nu">20</span>], grau[<span class="nu">20</span>], dist[<span class="nu">20</span>];'],
+    ['', ''],
+    ['', '<span class="tp">int</span> main(<span class="tp">void</span>) {'],
+    ['', '    <span class="tp">int</span> n, m, fila[<span class="nu">20</span>], ini = <span class="nu">0</span>, fim = <span class="nu">0</span>;'],
+    ['', '    scanf(<span class="st">"%d %d"</span>, &amp;n, &amp;m);'],
+    ['', '    <span class="kw">for</span> (<span class="tp">int</span> i = <span class="nu">0</span>; i &lt; n; i++) dist[i] = -<span class="nu">1</span>;'],
+    ['', '    dist[<span class="nu">0</span>] = <span class="nu">0</span>;'],
+    ['', '    fila[fim++] = <span class="nu">0</span>;'],
+    ['atual', '    <span class="kw">while</span> (ini &lt; fim) {'],
+    ['', '        <span class="tp">int</span> u = fila[ini++];'],
+    ['', '        <span class="kw">for</span> (<span class="tp">int</span> k = <span class="nu">0</span>; k &lt; grau[u]; k++) {'],
+    ['', '            <span class="tp">int</span> v = adj[u][k];'],
+    ['', '            <span class="kw">if</span> (dist[v] == -<span class="nu">1</span>) {'],
+    ['', '                dist[v] = dist[u] + <span class="nu">1</span>;'],
+    ['', '                fila[fim++] = v;'],
+    ['', '            }'],
+    ['', '        }'],
+    ['', '    }'],
+  ].map(([cl, l], i) => `<span class="l ${cl === 'atual' ? 'atual' : ''}"><span class="n">${i + 1}</span>${cl === 'cm' ? `<span class="cm">${l}</span>` : l}</span>`).join('');
+  const conteudo = `<div class="dividido">
+    <div class="enunciado"><h1 class="instrucao" style="font-size:19px">Distâncias com BFS</h1>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">${sigla(S.aed)}<span class="texto-2">Grafos e buscas, exercício 4 de 6. Médio.</span></div>
+      <p>Dado um grafo não dirigido com <b>n</b> vértices e <b>m</b> arestas, imprima a distância (em arestas) do vértice 0 até cada vértice, ou <b>-1</b> se ele não for alcançável.</p>
+      <p><b>Entrada:</b> n e m, depois m linhas com as arestas u v.</p><p><b>Saída:</b> as n distâncias separadas por espaço.</p>
+      <div class="secao" style="margin-top:14px">Exemplo</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><small class="texto-2">Entrada</small><div class="caixa-cod">4 3\n0 1\n1 2\n0 3</div></div><div><small class="texto-2">Saída</small><div class="caixa-cod">0 1 2 1</div></div></div>
+      <div class="cmdlink" style="padding:6px 8px;margin-top:6px">${azulejo('ouro', 'lampada', 22)}<div><b style="font-size:14px">Mostrar uma dica (1 de 2)</b><small>A fila garante que cada vértice sai na ordem da distância.</small></div></div></div>
+    <div class="editor"><div class="abas-ed"><span class="aba sel">${sigla(S.c)}main.c</span><span class="aba">Rascunho Python</span></div>
+      <pre class="codigo">${codigo}</pre>
+      <div class="saida"><div class="abas-ed" style="height:25px"><span class="aba sel" style="height:23px">Resultado</span><span class="aba" style="height:20px">Saída</span></div>
+        ${[1, 2, 3, 4].map((i) => `<div class="lin">${escudo.replace('class="escudo"', 'class="escudo" style="width:16px;height:16px"')}Teste ${i}: saída correta<small>0,0${i + 1} s</small></div>`).join('')}</div></div></div>`;
+  const comandos = `<span class="cmd quente">${azulejo('verde', 'play', 16)}Executar <span class="texto-2" style="font-size:11px">Ctrl+Enter</span></span><span class="cmd">${escudo.replace('class="escudo"', 'class="escudo" style="width:16px;height:16px"')}Enviar <span class="texto-2" style="font-size:11px">Ctrl+Shift+Enter</span></span><span class="cmd">${azulejo('azul', 'livro', 16)}Teoria</span><span class="cmd">${azulejo('roxo', 'play', 16)}Visualizar a BFS</span><span class="cmd dir">Linguagem: C <span class="seta">▼</span></span>`;
+  const end = `<span class="seg">${logo(15).replace('#fff', '#1d8f78')}</span><span class="sep">▶</span><span class="seg">Treino</span><span class="sep">▶</span><span class="seg">${sigla(S.aed)}AED</span><span class="sep">▶</span><span class="seg">Grafos e buscas</span><span class="sep">▶</span><span class="seg">Distâncias com BFS</span>`;
+  const detalhes = `${escudo.replace('class="escudo"', 'class="escudo" style="width:38px;height:38px"')}<div class="col"><b>Aceito no 3º envio</b><small>4 de 4 testes em 0,8 s</small></div>
+    <div class="col" style="min-width:280px"><small>Grafos e buscas: 3 de 6 exercícios</small><div class="barra-prog"><i style="--p:50%"></i></div></div>
+    <div style="margin-left:36px;display:flex;gap:8px"><span class="botao">Anterior</span><span class="botao padrao">Próximo exercício</span></div>`;
+  const jan = meio ? { x: 0, y: 0, w: W, h: H - 42, max: true, migalhas: true } : { x: 20, y: 16, w: 1400, h: 834 };
+  return `<div class="mesa ${meio ? 'meio-termo' : ''}" style="width:${W}px;height:${H}px">${papel(W, H)}
+    ${janela({ ...jan, titulo: 'Distâncias com BFS - Treino de Programação', endereco: meio ? end.replace(/^<span class="seg"><svg.*?<\/svg><\/span><span class="sep">▶<\/span>/, '').replace('<span class="seg">Distâncias com BFS</span>', '<span class="seg ult">Distâncias com BFS</span>') : end, comandos, nav, conteudo, detalhes })}
+    <div class="notif" style="right:150px;bottom:54px"><b>${escudo}Aceito!</b><p>4 de 4 testes passaram. O próximo é Componentes conexos.</p></div>
+    ${barraTarefas('aed', meio)}</div>`;
+}
+
+function telaCelular() {
+  const W = 390, H = 844;
+  return `<div class="mesa cel" style="width:${W}px;height:${H}px">${papel(W, H)}
+    <div class="topo-cel"><span class="azulejo ciano" style="--t:26px">${logo(17)}</span>Treino<span class="orbe" style="margin-left:auto">${ic('busca')}</span></div>
+    <div class="rol">
+      <div class="cartao-cel"><div class="instrucao" style="font-size:17px;margin:0">Continuar de onde parei</div>
+        <div class="cmdlink quente" style="margin:8px -6px 0;padding:8px 8px">${setaVerde}<div><b style="font-size:16px">Distâncias com BFS</b><small>Exercício 4 de 6 em Grafos e buscas</small><div class="onde">${sigla(S.aed)}Linha AED, estação 21 de 27</div></div></div></div>
+      <div class="g-vidro" style="color:#fff"><h5>Revisar hoje: 4</h5>${[['logica', 'É primo?', 'errou ontem'], ['python', 'MDC e MMC', '7 dias'], ['aed', 'A ordem da BFS', 'errou hoje']].map(([t, n, q]) => `<div class="li">${sigla(S[t])}<span>${n}</span><small>${q}</small></div>`).join('')}</div>
+      <div class="cartao-cel"><div class="secao" style="margin:0 0 6px">Seu mapa</div>
+        ${T.map((t) => { const n = Math.min(t.top, 12), f = Math.round((t.feitos / t.ex) * n); return `<div class="trilho">${sigla(t)}<div class="tubo" style="--c:${t.c}">${Array.from({ length: n }, (_, k) => `<i class="${k < f ? 'f' : ''}"></i>`).join('')}</div><small class="texto-2" style="text-align:right">${t.feitos}/${t.ex}</small></div>`; }).join('')}
+        <div style="margin-top:8px"><div class="barra-prog"><i style="--p:23%"></i></div><small class="texto-2">95 de 413 exercícios</small></div></div>
+    </div>
+    <nav class="doca"><a class="ativo">${azulejo('azul', 'casa')}Início</a><a>${azulejo('ciano', 'trilhas')}Trilhas</a><a>${azulejo('verde', 'revisar')}Revisar</a><a>${azulejo('laranja', 'grafico')}Você</a></nav></div>`;
+}
+
+
+function papelNoite(w, h) {
+  const estrelas = Array.from({ length: 90 }, (_, i) => { const x = (i * 197) % 1440, y = (i * 113) % 520, r = (i % 7 === 0) ? 1.6 : 0.8; return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${0.35 + (i % 5) * 0.12}"/>`; }).join('');
+  return `<svg class="papel" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice"><defs>
+    <linearGradient id="ceuN" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#01060f"/><stop offset="0.5" stop-color="#061a36"/><stop offset="1" stop-color="#0a3a5c"/></linearGradient>
+    <linearGradient id="auN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2cf0b0" stop-opacity="0"/><stop offset="0.45" stop-color="#3cf2c0" stop-opacity="0.7"/><stop offset="0.7" stop-color="#7fe0ff" stop-opacity="0.55"/><stop offset="1" stop-color="#5a7bff" stop-opacity="0"/></linearGradient>
+    <filter id="bN"><feGaussianBlur stdDeviation="${w / 34}"/></filter><filter id="bN2"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+    <rect width="${w}" height="${h}" fill="url(#ceuN)"/>
+    <g transform="scale(${w / 1440} ${h / 900})">${estrelas}
+      <path d="M-100 520 C 260 330, 560 640, 900 380 S 1380 220, 1560 300" stroke="url(#auN)" stroke-width="190" fill="none" filter="url(#bN)"/>
+      <path d="M-60 560 C 300 380, 600 660, 930 420 S 1390 270, 1540 340" stroke="#bfffe9" stroke-width="3" fill="none" filter="url(#bN2)" opacity="0.6"/>
+      <rect y="760" width="1440" height="140" fill="#020a16" opacity="0.55"/>
+      <path d="M-60 790 C 300 760, 600 800, 930 770 S 1390 760, 1540 780" stroke="#3cf2c0" stroke-width="2" fill="none" filter="url(#bN2)" opacity="0.35"/></g></svg>`;
+}
+
+function navMeio() {
+  return `<div class="nav"><h4>${azulejo('ouro', 'lampada', 16)}Atalhos</h4>
+    <div class="no sel">${azulejo('azul', 'casa')}Início</div>
+    <div class="no">${azulejo('verde', 'revisar')}Revisar hoje<small>4</small></div>
+    <div class="no">${azulejo('laranja', 'grafico')}Estatísticas</div>
+    <h4>${azulejo('roxo', 'engrenagem', 16)}Ferramentas</h4>
+    <div class="no">${azulejo('azul', 'chaves')}Problemas gerais</div>
+    <div class="no">${azulejo('roxo', 'play')}Visualizações</div>
+    <div class="no">${azulejo('azul', 'frasco')}Laboratório</div>
+    <div class="no">${azulejo('ciano', 'engrenagem')}Configurações</div></div>`;
+}
+
+function telaInicioMeio(W, H, max, noite) {
+  const m = mapa();
+  const revisar = [['logica', 'É primo?', 'errou ontem'], ['python', 'MDC e MMC', '7 dias'], ['c', 'Rotação de vetor', '3 dias'], ['aed', 'A ordem da BFS', 'errou hoje']];
+  const conteudo = `
+    <h1 class="instrucao">Bem-vindo de volta</h1>
+    <div class="texto-2">95 de 413 exercícios resolvidos. 4 para revisar hoje.</div>
+    <div class="faixa" style="margin-top:16px">
+      <div><div class="secao" style="margin-top:0">Continuar de onde parei</div>
+        <div class="cmdlink quente foco">${setaVerde}<div><b>Distâncias com BFS</b><small>Exercício 4 de 6 em Grafos e buscas. Você já resolveu 2.</small><div class="onde">${sigla(S.aed)}Linha AED, estação 21 de 27</div></div></div></div>
+      <div class="cartao-claro"><h3>Revisar hoje</h3>${revisar.map(([t, n, q]) => `<div class="li">${sigla(S[t])}<span>${n}</span><small>${q}</small></div>`).join('')}</div>
+    </div>
+    <div class="secao">Seu mapa</div>
+    <div style="position:relative;max-width:${max ? 760 : 820}px">${m.svg}
+      <div class="balao" style="left:${(m.aqui.x / m.largura) * 100}%;top:${((m.aqui.y - 14) / m.altura) * 100}%;transform:translate(calc(-100% + 30px), -100%)"><b><span class="info">i</span>Você parou aqui</b>Grafos e buscas, exercício 4 de 6</div></div>`;
+  const jan = max ? { x: 0, y: 0, w: W, h: H - 42, max: true } : { x: 34, y: 26, w: 1060, h: H - 92 };
+  const gadgets = max ? '' : `
+    <div class="gadget" style="left:${jan.x + jan.w + 36}px;top:40px"><div class="calendario" style="position:relative"><div class="mes">dezembro de 2026</div><div class="dia">9</div><div class="semana">quarta-feira</div><div class="seq">5 dias seguidos treinando</div></div></div>
+    <div class="gadget" style="left:${jan.x + jan.w + 16}px;top:236px">${medidor()}</div>`;
+  return `<div class="mesa meio-termo ${noite ? 'noite' : ''}" style="width:${W}px;height:${H}px">${papel(W, H, noite)}
+    ${janela({ ...jan, titulo: 'Treino de Programação', endereco: `<span class="seg">Treino</span><span class="sep">▶</span><span class="seg ult">Início</span>`, migalhas: true, semOrbes: true, nav: navMeio(), conteudo })}
+    ${gadgets}${barraTarefas('aed', true)}</div>`;
+}
+
+const p = new URLSearchParams(location.search);
+document.getElementById('r').innerHTML = v === 'meio-inicio' ? telaInicioMeio(1366, 768, true, false) : v === 'meio-exercicio' ? telaExercicio(1366, 768, true) : v === 'noite' ? telaInicioMeio(1440, 900, false, true) : v === 'exercicio' ? telaExercicio() : v === 'celular' ? telaCelular() : telaInicio();
+</script>
+</body>
+</html>

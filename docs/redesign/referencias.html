@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Treino de Programação: pranchas de referência</title>
+<!-- Prancha de referência de cada direção: ?d=a | b | aero. Exportada em PNG 1600x1000. -->
+<link href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&family=Atkinson+Hyperlegible+Mono:wght@300..700&family=Atkinson+Hyperlegible+Next:wght@300..800&display=block" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+.prancha { width: 1600px; height: 1000px; padding: 44px 52px; display: grid; grid-template-columns: 1fr 1fr 1fr 290px; grid-template-rows: auto 1fr 318px; gap: 26px 30px;
+  background: var(--fundo); color: var(--texto); font-family: var(--f-ui); overflow: hidden; position: relative; }
+.cab { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 22px; }
+.cab h1 { margin: 0; font-family: var(--f-titulo); font-size: 40px; line-height: 1; letter-spacing: -0.02em; }
+.cab p { margin: 0; color: var(--texto-2); font-size: 17px; max-width: 70ch; }
+.heroi { grid-column: 1 / 4; border-radius: var(--raio); background: var(--superficie); border: 1px solid var(--borda); padding: 30px 34px; position: relative; overflow: hidden; }
+.paleta { grid-column: 4; grid-row: 2 / 4; display: flex; flex-direction: column; gap: 10px; }
+.paleta h2, .bloco h2 { margin: 0 0 4px; font-size: 14px; font-weight: 650; color: var(--texto-2); }
+.amostra { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+.amostra i { width: 44px; height: 44px; border-radius: var(--raio-p); border: 1px solid rgb(0 0 0 / 10%); }
+.amostra b { display: block; font-size: 14px; font-weight: 650; }
+.amostra code { font: 12.5px var(--f-cod); color: var(--texto-2); }
+.paleta .sep { margin-top: 10px; }
+.bloco { border-radius: var(--raio); background: var(--superficie); border: 1px solid var(--borda); padding: 22px 24px; overflow: hidden; }
+.tipo .t1 { font-family: var(--f-titulo); font-size: 44px; line-height: 1.05; font-weight: 750; letter-spacing: -0.02em; margin: 6px 0 12px; }
+.tipo p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; }
+.tipo .mono { font: 15px var(--f-cod); color: var(--texto-2); }
+.comp { display: flex; flex-direction: column; gap: 16px; }
+.botoes { display: flex; gap: 10px; }
+.botao { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--raio-p); background: var(--primaria); color: var(--primaria-texto); font-weight: 650; font-size: 15px; }
+.botao.sec { background: transparent; color: var(--texto); border: 1px solid var(--borda); }
+.siglas { display: flex; gap: 8px; }
+.sigla { display: inline-grid; place-items: center; min-width: 30px; height: 24px; padding: 0 6px; border-radius: 6px; font: 750 12.5px/1 var(--f-ui); color: #fff; }
+.aceito { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--raio-p); background: var(--sucesso-fundo); color: var(--texto); }
+.aceito .ok { width: 30px; height: 30px; border-radius: 50%; background: var(--sucesso); display: grid; place-items: center; flex: none; }
+.aceito .ok svg { width: 17px; height: 17px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.aceito b { display: block; font-size: 15px; } .aceito small { color: var(--texto-2); font-size: 13px; }
+.rev { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
+.rev small { margin-left: auto; color: var(--texto-2); font-size: 13px; }
+.cod { padding: 0; display: flex; flex-direction: column; background: var(--cod-fundo); }
+.cod .aba { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--borda); font-size: 13.5px; color: var(--texto-2); }
+.cod pre { margin: 0; padding: 14px 18px; font: 14.5px/1.65 var(--f-cod); color: var(--cod-texto); font-variant-ligatures: none; }
+.cod .ln { display: inline-block; width: 22px; color: var(--cod-com); opacity: 0.7; }
+.k { color: var(--cod-palavra); font-weight: 650; } .ty { color: var(--cod-tipo); } .s { color: var(--cod-str); } .n { color: var(--cod-num); } .c { color: var(--cod-com); font-style: italic; } .f { color: var(--cod-fun); }
+.ativa { background: var(--cod-ativa); display: block; margin: 0 -18px; padding: 0 18px; }
+.mapa { width: 100%; height: auto; display: block; }
+.mapa text { font-family: var(--f-ui); fill: var(--texto); }
+
+/* ---------------- A. Linhas ---------------- */
+.d-a { --f-ui: 'Recursive', sans-serif; --f-titulo: 'Recursive', sans-serif; --f-cod: 'Recursive', monospace; --raio: 16px; --raio-p: 9px;
+  --fundo: #e9edf1; --superficie: #ffffff; --borda: #dfe3e8; --texto: #16202b; --texto-2: #5a6572; --primaria: #16202b; --primaria-texto: #fff;
+  --sucesso: #0f8a4b; --sucesso-fundo: #e5f5ec; --casco: #ffffff;
+  --cod-fundo: #ffffff; --cod-texto: #16202b; --cod-palavra: #6f3bd1; --cod-tipo: #0b7d8a; --cod-str: #0f7a43; --cod-num: #c25400; --cod-com: #6b7785; --cod-fun: #1d5fd1; --cod-ativa: #eef3f9; }
+.d-a .cab h1, .d-a .tipo .t1 { font-variation-settings: 'CASL' 0.6; }
+.d-a .cod pre, .d-a .tipo .mono, .d-a .amostra code { font-variation-settings: 'MONO' 1; }
+.d-a .escuro-mini { position: absolute; left: 30px; top: 26px; width: 290px; padding: 16px 18px; border-radius: 14px; background: #0d1824; color: #e7edf3; }
+.d-a .escuro-mini small { color: #95a5b6; font-size: 12.5px; }
+.d-a .escuro-mini .ex { font-size: 21px; font-weight: 700; margin: 4px 0 10px; font-variation-settings: 'CASL' 0.6; }
+.d-a .faixa { position: absolute; inset: 0 0 auto; height: 6px; }
+
+/* ---------------- B. Quadriculado ---------------- */
+.d-b { --f-ui: 'Atkinson Hyperlegible Next', sans-serif; --f-titulo: 'Atkinson Hyperlegible Next', sans-serif; --f-cod: 'Atkinson Hyperlegible Mono', monospace;
+  --raio: 4px; --raio-p: 4px; --q: 18px; --fundo: #fbfcfe; --superficie: transparent; --borda: #c9d6e6; --texto: #1a2a4c; --texto-2: #5a6a86;
+  --primaria: #1f3fa0; --primaria-texto: #fff; --sucesso: #1f3fa0; --sucesso-fundo: #fff1a6; --tinta: #1f3fa0; --margem: #e5484d; --grade: #e1e9f4;
+  --cod-fundo: #ffffff; --cod-texto: #1a2a4c; --cod-palavra: #1f3fa0; --cod-tipo: #1f3fa0; --cod-str: #2f6b3a; --cod-num: #c0262c; --cod-com: #7a8aa6; --cod-fun: #1a2a4c; --cod-ativa: #fff6c4;
+  background-image: linear-gradient(var(--grade) 1px, transparent 1px), linear-gradient(90deg, var(--grade) 1px, transparent 1px); background-size: var(--q) var(--q); }
+.d-b::before { content: ''; position: absolute; top: 0; bottom: 0; left: 30px; width: 2px; background: var(--margem); opacity: 0.6; }
+.d-b .heroi, .d-b .bloco { border: 1.5px solid var(--texto); background: rgb(255 255 255 / 80%); }
+.d-b .cab h1 { font-weight: 800; }
+.d-b .tipo .t1 { font-weight: 800; }
+.d-b .sigla { background: transparent !important; color: var(--tinta) !important; border: 1.5px solid var(--tinta); }
+.d-b .k { font-weight: 700; }
+.d-b .c { font-style: normal; }
+.sumario { display: flex; flex-direction: column; font-size: 16px; }
+.sumario div { display: flex; align-items: baseline; height: 36px; line-height: 36px; padding: 0 8px; }
+.sumario span.p { flex: 1; border-bottom: 2px dotted var(--borda); margin: 0 8px; transform: translateY(-8px); }
+.sumario code { font: 14px var(--f-cod); color: var(--texto-2); }
+.sumario .aqui { background: #fff1a6; font-weight: 700; }
+.sumario .feito { color: var(--texto-2); }
+.qs { display: grid; grid-template-columns: repeat(22, var(--q)); grid-auto-rows: var(--q); }
+.qs i { border: 1px solid var(--borda); background: #fff; }
+.qs i.f { background: var(--tinta); border-color: #fff; }
+.qs i.a { box-shadow: inset 0 0 0 2.5px var(--margem); }
+.mesa { border-collapse: collapse; font: 14px var(--f-cod); }
+.mesa td, .mesa th { border: 1px solid var(--texto); width: 54px; height: 30px; text-align: center; }
+.mesa th { font-family: var(--f-ui); font-size: 13px; background: #fff1a6; }
+.planta { position: absolute; right: 24px; bottom: 22px; width: 300px; height: 150px; border-radius: 4px; padding: 16px 18px; color: #eef4ff;
+  background-color: #0f2c52; background-image: linear-gradient(rgb(255 255 255 / 8%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 8%) 1px, transparent 1px); background-size: 18px 18px; }
+.planta small { color: #a8bfdf; font-size: 12.5px; }
+.planta .qs i { background: transparent; border-color: rgb(255 255 255 / 18%); }
+.planta .qs i.f { background: #eef4ff; border-color: #0f2c52; }
+
+/* ---------------- Aero ---------------- */
+.d-aero { --f-ui: 'Segoe UI', system-ui, sans-serif; --f-titulo: 'Segoe UI', system-ui, sans-serif; --f-cod: Consolas, monospace; --raio: 18px; --raio-p: 10px;
+  --superficie: linear-gradient(180deg, rgb(255 255 255 / 80%) 0%, rgb(255 255 255 / 55%) 48%, rgb(255 255 255 / 42%) 100%); --borda: rgb(255 255 255 / 85%);
+  --texto: #0b3552; --texto-2: #2f5d7c; --primaria: #1b8be0; --primaria-texto: #fff; --sucesso: #2fa84f; --sucesso-fundo: rgb(214 245 210 / 75%); --casco: #f4fbff;
+  --cod-fundo: rgb(255 255 255 / 62%); --cod-texto: #0b3552; --cod-palavra: #0b62b8; --cod-tipo: #0a8a7a; --cod-str: #2f8f2f; --cod-num: #c0581a; --cod-com: #6a8aa0; --cod-fun: #0b3552; --cod-ativa: rgb(255 255 255 / 70%);
+  background:
+    radial-gradient(circle at 93% 9%, rgb(255 255 255 / 90%) 0 34px, rgb(255 255 255 / 30%) 36px, transparent 38px),
+    radial-gradient(circle at 88% 19%, rgb(255 255 255 / 70%) 0 14px, transparent 16px),
+    radial-gradient(circle at 96% 26%, rgb(255 255 255 / 55%) 0 9px, transparent 11px),
+    radial-gradient(circle at 6% 88%, rgb(255 255 255 / 50%) 0 20px, transparent 22px),
+    radial-gradient(140% 55% at 40% 118%, #a6e07a 0 40%, #5fbf4a 47%, transparent 48%),
+    radial-gradient(120% 50% at 95% 125%, #7fcf5e 0 40%, #4aa93c 46%, transparent 47%),
+    radial-gradient(80% 60% at 15% 0%, rgb(255 255 255 / 75%), transparent 60%),
+    linear-gradient(180deg, #3fa6ea 0%, #8fd3f7 42%, #e6f7ff 72%); }
+.d-aero .heroi, .d-aero .bloco { background: var(--superficie); backdrop-filter: blur(18px) saturate(1.4); box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgb(16 80 130 / 22%); }
+.d-aero .cab h1 { font-weight: 300; font-size: 46px; color: #06304d; text-shadow: 0 1px 0 rgb(255 255 255 / 60%); }
+.d-aero .cab p { color: #123f5e; }
+.d-aero .tipo .t1 { font-weight: 300; }
+.d-aero .botao { background: linear-gradient(180deg, #7cc9ff 0%, #2b97ea 48%, #1479d1 52%, #36a6f2 100%); border: 1px solid #0f68b5; border-radius: 22px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 75%), 0 2px 6px rgb(15 104 181 / 35%); text-shadow: 0 1px 1px rgb(0 60 120 / 45%); }
+.d-aero .botao.sec { background: linear-gradient(180deg, #fff 0%, #eef7fd 48%, #dbeefa 52%, #f2faff 100%); color: var(--texto); border-color: #9cc7e4; text-shadow: none; }
+.d-aero .sigla { background-image: linear-gradient(180deg, rgb(255 255 255 / 40%), transparent 55%) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%), 0 1px 2px rgb(0 0 0 / 20%); }
+.d-aero .aceito .ok { background: linear-gradient(180deg, #8fe07f, #2fa84f 55%, #23913f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 70%); }
+.d-aero .mapa .linha { filter: drop-shadow(0 2px 2px rgb(0 60 110 / 25%)); }
+.d-aero .amostra i { box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%); }
+.janela-cont { position: absolute; left: 30px; top: 26px; width: 290px; padding: 16px 18px; border-radius: 14px; background: rgb(255 255 255 / 55%); box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgb(16 80 130 / 18%); }
+.janela-cont small { color: var(--texto-2); }
+.janela-cont .ex { font-size: 22px; font-weight: 400; margin: 4px 0 12px; }
+</style>
+</head>
+<body>
+<div id="r"></div>
+<script>
+const d = new URLSearchParams(location.search).get('d') ?? 'a';
+const T = [
+  { id: 'logica', curto: 'Lógica', sigla: 'L', cor: '#f2a600', tx: '#2b2100', top: 12, ex: 55, feitos: 31 },
+  { id: 'python', curto: 'Python', sigla: 'Py', cor: '#257de0', top: 13, ex: 65, feitos: 40, de: 'logica' },
+  { id: 'csharp', curto: 'C#', sigla: 'C#', cor: '#ee7fac', tx: '#3a0d20', top: 14, ex: 70, feitos: 0, de: 'python' },
+  { id: 'prob', curto: 'Problemas', sigla: 'P', cor: '#008a17', top: 18, ex: 18, feitos: 3, de: 'python' },
+  { id: 'c', curto: 'C', sigla: 'C', cor: '#f47230', top: 10, ex: 51, feitos: 12, de: 'logica' },
+  { id: 'aed', curto: 'AED', sigla: 'AED', cor: '#00b894', top: 27, ex: 154, feitos: 9, de: 'c', aqui: 20 },
+];
+const sigla = (t) => `<span class="sigla" style="background:${t.cor};color:${t.tx ?? '#fff'}">${t.sigla}</span>`;
+const S = Object.fromEntries(T.map((t) => [t.id, t]));
+const check = '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
+
+function mapa(g = 21, dy = 62) {
+  const LIN = { prob: 0, csharp: 1, python: 2, logica: 3, c: 4, aed: 5 };
+  const x0 = 30, y0 = 30, fim = {}, filhos = {}, partes = [], est = [], rot = [];
+  for (const t of T) if (t.de) (filhos[t.de] ??= []).push(t);
+  for (const k in filhos) filhos[k].sort((a, b) => Math.abs(LIN[b.id] - LIN[k]) - Math.abs(LIN[a.id] - LIN[k]));
+  let maxX = 0;
+  for (const t of T) {
+    const y = y0 + LIN[t.id] * dy;
+    let sx = x0, cam;
+    if (t.de) {
+      const p = fim[t.de], irm = filhos[t.de].filter((x) => Math.sign(LIN[x.id] - LIN[t.de]) === Math.sign(LIN[t.id] - LIN[t.de]));
+      const px = p.x + 12 + irm.indexOf(t) * 12;
+      sx = px + Math.abs(y - p.y);
+      cam = `M${p.x} ${p.y} H${px} L${sx} ${y}`;
+    } else cam = `M${sx} ${y}`;
+    const ex = sx + (t.top - 1) * g;
+    cam += ` H${ex}`;
+    partes.push(`<path class="linha" d="${cam}" fill="none" stroke="var(--casco)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path class="linha" d="${cam}" fill="none" stroke="${t.cor}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`);
+    const tf = Math.round((t.feitos / t.ex) * t.top);
+    for (let k = 0; k < t.top; k++) {
+      const cx = sx + k * g;
+      est.push(t.aqui === k
+        ? `<circle cx="${cx}" cy="${y}" r="11" fill="#fff" stroke="var(--texto)" stroke-width="5"/><g transform="translate(${cx} ${y + 34})"><rect x="-70" y="-15" width="140" height="28" rx="14" fill="var(--texto)"/><text x="0" y="4.5" text-anchor="middle" font-size="14" font-weight="700" style="fill:#fff">Você parou aqui</text></g>`
+        : `<circle cx="${cx}" cy="${y}" r="${k === t.top - 1 ? 8 : 6}" fill="${k < tf ? t.cor : '#fff'}" stroke="${k < tf ? '#fff' : t.cor}" stroke-width="3"/>`);
+    }
+    fim[t.id] = { x: ex, y };
+    const w = t.sigla.length * 10 + 16;
+    rot.push(`<g transform="translate(${sx - 10} ${y + 32})"><rect x="0" y="-13" width="${w}" height="26" rx="6" fill="${t.cor}"/><text x="${w / 2}" y="5" text-anchor="middle" font-size="14" font-weight="750" style="fill:${t.tx ?? '#fff'}">${t.sigla}</text><text x="${w + 10}" y="5.5" font-size="17" font-weight="650">${t.curto}<tspan dx="9" font-size="15" font-weight="400" style="fill:var(--texto-2)">${t.feitos} de ${t.ex}</tspan></text></g>`);
+    maxX = Math.max(maxX, ex + 22);
+  }
+  return `<svg class="mapa" viewBox="0 0 ${maxX} ${y0 + 6 * dy}" >${partes.join('')}${est.join('')}${rot.join('')}</svg>`;
+}
+
+const codigo = `<div class="aba">${sigla(S.aed)}<span>bfs.c</span></div><pre><span class="ln">1</span><span class="c">// Visita em ordem de distância</span>
+<span class="ln">2</span><span class="ty">void</span> <span class="f">bfs</span>(<span class="ty">Grafo</span> *g, <span class="ty">int</span> s) {
+<span class="ln">3</span>    <span class="ty">int</span> fila[<span class="n">20</span>], ini = <span class="n">0</span>, fim = <span class="n">0</span>;
+<span class="ln">4</span>    dist[s] = <span class="n">0</span>;
+<span class="ln">5</span>    fila[fim++] = s;
+<span class="ativa"><span class="ln">6</span>    <span class="k">while</span> (ini &lt; fim) {</span><span class="ln">7</span>        <span class="ty">int</span> v = fila[ini++];
+<span class="ln">8</span>        <span class="f">printf</span>(<span class="s">"%c "</span>, <span class="s">'A'</span> + v);</pre>`;
+
+function componentes(textoBotao = 'Continuar exercício') {
+  return `<div class="bloco comp"><h2>Componentes</h2>
+    <div class="botoes"><span class="botao">${textoBotao}</span><span class="botao sec">Rever a teoria</span></div>
+    <div class="siglas">${T.map(sigla).join('')}</div>
+    <div class="aceito"><span class="ok">${check}</span><div><b>Aceito</b><small>5 de 5 testes passaram em 0,8 s</small></div></div>
+    <div class="rev">${sigla(S.python)}<span>MDC e MMC</span><small>revisão de 7 dias</small></div></div>`;
+}
+
+function paleta(grupos) {
+  return `<aside class="paleta">${grupos.map(([titulo, cores], i) => `<h2 class="${i ? 'sep' : ''}">${titulo}</h2>${cores.map(([n, h]) => `<div class="amostra"><i style="background:${h.includes(' ') ? `linear-gradient(90deg, ${h.split(' ').map((c, j, a) => `${c} ${(j * 100) / a.length}% ${((j + 1) * 100) / a.length}%`).join(', ')})` : h}"></i><div><b>${n}</b><code>${h}</code></div></div>`).join('')}`).join('')}</aside>`;
+}
+
+const DIR = {
+  a: () => `<div class="prancha d-a">
+    <header class="cab"><h1>A. Linhas</h1><p>Cada trilha é uma linha de metrô e cada tópico, uma estação. A cor e a sigla da linha acompanham você pelo site inteiro.</p></header>
+    <section class="heroi">${mapa()}
+      <div class="escuro-mini"><div class="faixa" style="background:#00a888;border-radius:14px 14px 0 0"></div><small>No escuro: linha AED, estação 21 de 27</small><div class="ex">Distâncias com BFS</div><span class="botao" style="background:#e7edf3;color:#0d1824;min-height:38px">Continuar exercício</span></div></section>
+    ${paleta([['Claro', [['Fundo', '#e9edf1'], ['Superfície', '#ffffff'], ['Tinta', '#16202b'], ['Texto secundário', '#5a6572']]], ['Escuro (noite do metrô)', [['Fundo', '#0d1824'], ['Superfície', '#142333'], ['Texto', '#e7edf3']]], ['Linhas', [['Python, AED, C', '#257de0 #00b894 #f47230'], ['Lógica, C#, Problemas', '#f2a600 #ee7fac #008a17']]]])}
+    <section class="bloco tipo"><h2>Recursive: casual nos títulos, mono no código</h2><div class="t1">Grafos e buscas</div><p>Matriz e listas de adjacência, BFS e DFS. Desenhe o seu próprio grafo e veja a busca andar.</p><div class="mono">dist[v] = dist[u] + 1;</div></section>
+    ${componentes()}
+    <section class="bloco cod">${codigo}</section></div>`,
+
+  b: () => {
+    const tops = [['Árvores balanceadas', '6/6', 'feito'], ['Heaps e filas de prioridade', '6/6', 'feito'], ['Trie e union-find', '4/6', ''], ['Grafos e buscas', '2/6', 'aqui'], ['Ordenação topológica', '0/6', ''], ['Caminhos mínimos', '0/6', ''], ['Árvore geradora mínima', '0/6', '']];
+    const qs = (n, f, a) => Array.from({ length: n }, (_, k) => `<i class="${k < f ? 'f' : ''}${k === a ? ' a' : ''}"></i>`).join('');
+    return `<div class="prancha d-b">
+    <header class="cab"><h1>B. Quadriculado</h1><p>Folha de caderno de engenharia: cada exercício é um quadradinho, pintado a tinta quando resolvido. Marca-texto no que você está fazendo agora.</p></header>
+    <section class="heroi" style="display:grid;grid-template-columns:400px 1fr;gap:40px">
+      <div><h2 style="margin:0 0 10px;font-size:22px;font-weight:800">Sumário de AED</h2><div class="sumario">${tops.map(([n, c, cl]) => `<div class="${cl}"><span>${n}</span><span class="p"></span><code>${c}</code></div>`).join('')}</div></div>
+      <div><h2 style="margin:0 0 12px;font-size:22px;font-weight:800">Algoritmos e Estruturas de Dados</h2><div class="qs">${qs(154, 48, 48)}</div>
+        <p style="margin:14px 0 18px;color:var(--texto-2)">48 de 154 exercícios. O contorno vermelho é o próximo.</p>
+        <table class="mesa"><tr><th>passo</th><th>v</th><th>fila</th><th>dist[B]</th><th>dist[C]</th></tr><tr><td>1</td><td>A</td><td>B C</td><td>1</td><td>1</td></tr><tr><td>2</td><td>B</td><td>C D</td><td>1</td><td>1</td></tr></table></div>
+      <div class="planta"><small>No escuro: planta azul</small><div class="qs" style="grid-template-columns:repeat(14,18px);margin-top:10px">${qs(56, 31, -1)}</div></div></section>
+    ${paleta([['Folha', [['Papel', '#fbfcfe'], ['Quadriculado', '#e1e9f4'], ['Tinta azul', '#1f3fa0'], ['Margem', '#e5484d'], ['Marca-texto', '#fff1a6']]], ['Escuro (planta azul)', [['Papel', '#0f2c52'], ['Traço', '#eef4ff'], ['Texto secundário', '#a8bfdf']]]])}
+    <section class="bloco tipo"><h2>Atkinson Hyperlegible Next e Mono</h2><div class="t1">Grafos e buscas</div><p>Matriz e listas de adjacência, BFS e DFS. Desenhe o seu próprio grafo e veja a busca andar.</p><div class="mono">dist[v] = dist[u] + 1;  l 1 I 0 O</div></section>
+    ${componentes()}
+    <section class="bloco cod">${codigo}</section></div>`;
+  },
+
+  aero: () => `<div class="prancha d-aero">
+    <header class="cab"><h1>Tema Aero</h1><p>Céu azul, morro verde, bolhas e vidro translúcido com brilho no alto, como os programas de 2008 a 2012. É um tema: vale sobre a A ou a B.</p></header>
+    <section class="heroi">${mapa(19, 58)}
+      <div class="janela-cont"><small>Linha AED, estação 21 de 27</small><div class="ex">Distâncias com BFS</div><span class="botao">Continuar exercício</span></div></section>
+    ${paleta([['Céu e natureza', [['Céu', '#3fa6ea'], ['Horizonte', '#e6f7ff'], ['Grama', '#5fbf4a'], ['Gel azul', '#1b8be0']]], ['Vidro e texto', [['Vidro', 'rgba(255,255,255,.55)'], ['Texto', '#0b3552'], ['Texto secundário', '#2f5d7c']]]])}
+    <section class="bloco tipo"><h2>Segoe UI (a fonte da época) e Consolas</h2><div class="t1">Grafos e buscas</div><p>Matriz e listas de adjacência, BFS e DFS. Desenhe o seu próprio grafo e veja a busca andar.</p><div class="mono">dist[v] = dist[u] + 1;</div></section>
+    ${componentes()}
+    <section class="bloco cod">${codigo}</section></div>`,
+};
+document.getElementById('r').innerHTML = DIR[d]();
+</script>
+</body>
+</html>

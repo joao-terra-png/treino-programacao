@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sons do Treino</title>
+<!-- Abra pelo servidor de desenvolvimento (npm run dev): importa src/sons/sons.ts, o mesmo módulo do site. -->
+<style>
+@font-face { font-family: Selawik; src: url('../../public/fontes/selawik/selawk.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: Selawik; src: url('../../public/fontes/selawik/selawksb.woff2') format('woff2'); font-weight: 600; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 14px/1.45 'Segoe UI', Selawik, sans-serif; color: #1e2a38;
+  background: radial-gradient(80% 50% at 20% 100%, rgb(127 227 107 / 60%), transparent), linear-gradient(170deg, #04234f, #0a4f9a 40%, #1489cf 75%, #4fc4e8); }
+.janela { width: min(560px, 94vw); border-radius: 8px; padding: 0 7px 7px; background: linear-gradient(rgb(255 255 255 / 50%), rgb(255 255 255 / 12%) 34px, rgb(255 255 255 / 8%)), rgb(96 160 210 / 38%);
+  backdrop-filter: blur(12px) saturate(1.6); border: 1px solid rgb(0 18 45 / 70%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 50%), 0 14px 46px rgb(0 18 50 / 60%); }
+.titulo { height: 32px; display: flex; align-items: center; padding: 0 4px; text-shadow: 0 0 9px #fff, 0 0 9px #fff, 0 0 3px #fff; color: #000; }
+.corpo { background: #fff; border: 1px solid #5f7f9f; padding: 14px 18px 18px; }
+h1 { margin: 0 0 4px; font-size: 20px; font-weight: 400; color: #0b3d91; }
+p { margin: 0 0 12px; color: #4a5a6e; }
+.linha { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-top: 1px solid #e3ebf5; }
+.linha b { font-weight: 600; } .linha small { display: block; color: #4a5a6e; }
+button { margin-left: auto; min-width: 84px; height: 28px; border-radius: 3px; font: inherit; cursor: pointer;
+  background: linear-gradient(#f2f2f2, #ebebeb 45%, #dddddd 50%, #cfcfcf); border: 1px solid #707070; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 70%); }
+button:hover { border-color: #3c7fb1; background: linear-gradient(#eaf6fd, #d9f0fc 45%, #bee6fd 50%, #a7d9f5); }
+button:focus-visible { outline: 2px solid #1b6fd0; outline-offset: 2px; }
+label { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="janela"><div class="titulo">Sons do Treino</div><div class="corpo">
+  <h1>Ouça os sons do tema Aero</h1>
+  <p>Todos são gerados na hora pelo navegador; nenhum é gravação.</p>
+  <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+  <div id="lista"></div>
+</div></div>
+<script type="module">
+import { SONS, tocar } from '/src/sons/sons.ts';
+const vol = document.getElementById('vol');
+document.getElementById('lista').innerHTML = SONS.map((s) => `<div class="linha"><div><b>${s.nome}</b><small>Quando: ${s.quando}</small></div><button data-som="${s.id}">Tocar</button></div>`).join('');
+document.getElementById('lista').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tocar(b.dataset.som, Number(vol.value)); });
+</script>
+</body>
+</html>

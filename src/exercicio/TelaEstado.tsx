@@ -16,6 +16,7 @@ import { lerEntradaTexto, lerRotulos, type LinguagemVis, type Visualizacao } fro
 import { VisualizacaoAlgoritmo } from '../visualizacao/VisualizacaoAlgoritmo';
 import { Dicas } from './Ajuda';
 import type { ContextoExercicio } from './TelaExercicio';
+import { avisarEnvio } from '../moldura/notificacoes';
 
 function lerRascunho(r: string | undefined, n: number): string[] {
   try {
@@ -87,6 +88,7 @@ function Tela({ ex, contexto, rascunho, vis, r }: { ex: Exercicio; contexto: Con
     setUltimo({ certas, aceito });
     try {
       await registrarSubmissao(local, { linguagem, codigo: comoTexto(), resultado, tempoGastoMs: Date.now() - inicio.current });
+      void avisarEnvio(resultado, ex.titulo, local);
     } finally {
       setEnviando(false);
     }

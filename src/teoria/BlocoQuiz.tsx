@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Markdown } from '../components/Markdown';
 import type { BlocoTeoria } from '../conteudo/teoria';
 import { AvisoErro } from './AvisoErro';
+import { som } from '../moldura/notificacoes';
 
 type Bloco = Extract<BlocoTeoria, { tipo: 'quiz' }>;
 
@@ -54,7 +55,7 @@ export function BlocoQuiz({ bloco }: { bloco: Bloco }) {
           <button className="botao primario" disabled={marcadas.size === 0 || conferido}
             onClick={() => { setConferido(true); setTentativas((t) => t + 1); }}>Conferir</button>
         )}
-        {!encerrado && tentativas > 0 && <button className="botao" onClick={() => setRevelado(true)}>Revelar resposta</button>}
+        {!encerrado && tentativas > 0 && <button className="botao" onClick={() => { som('dica'); setRevelado(true); }}>Revelar resposta</button>}
       </div>
       <div aria-live="polite">
         {conferido && !encerrado && (

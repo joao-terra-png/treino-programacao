@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CodigoEstatico, Markdown } from '../components/Markdown';
 import { lacunaCorreta, preencherLacunas, type BlocoTeoria, type Lacuna } from '../conteudo/teoria';
 import { AvisoErro } from './AvisoErro';
+import { som } from '../moldura/notificacoes';
 
 type Bloco = Extract<BlocoTeoria, { tipo: 'lacuna' }>;
 
@@ -52,7 +53,7 @@ export function BlocoLacuna({ bloco }: { bloco: Bloco }) {
       </pre>
       <div className="linha acoes">
         {!encerrado && <button className="botao primario" disabled={!algumaPreenchida || conferido} onClick={conferir}>Conferir</button>}
-        {!encerrado && tentativas > 0 && <button className="botao" onClick={() => setRevelado(true)}>Revelar resposta</button>}
+        {!encerrado && tentativas > 0 && <button className="botao" onClick={() => { som('dica'); setRevelado(true); }}>Revelar resposta</button>}
       </div>
       <div aria-live="polite">
         {conferido && !encerrado && <AvisoErro>Releia o código ao redor das lacunas, corrija e confira de novo.</AvisoErro>}

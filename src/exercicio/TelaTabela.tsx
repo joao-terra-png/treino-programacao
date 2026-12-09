@@ -17,6 +17,7 @@ import { aplicarNovoValor, certosVerdade, compararVF, GradeMesa, GradeVerdade, t
 import { PassoAPasso } from '../visualizacao/PassoAPasso';
 import { Dicas } from './Ajuda';
 import type { ContextoExercicio } from './TelaExercicio';
+import { avisarEnvio } from '../moldura/notificacoes';
 
 type Modelo =
   | { tipo: 'teste-de-mesa'; mesa: TesteDeMesa; certos: string[] }
@@ -115,6 +116,7 @@ function TelaTabelaModelo({ ex, contexto, rascunho, m }: { ex: Exercicio; contex
     setUltimo({ certas, aceito });
     try {
       await registrarSubmissao(local, { linguagem: 'pseudocodigo', codigo: tabelaComoTexto(m, respostas, ex), resultado: r, tempoGastoMs: Date.now() - inicio.current });
+      void avisarEnvio(r, ex.titulo, local);
     } finally {
       setEnviando(false);
     }

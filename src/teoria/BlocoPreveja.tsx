@@ -3,6 +3,7 @@ import { CodigoEstatico, Markdown } from '../components/Markdown';
 import { compararSaida } from '../conteudo/comparador';
 import type { BlocoTeoria } from '../conteudo/teoria';
 import { AvisoErro } from './AvisoErro';
+import { som } from '../moldura/notificacoes';
 
 type Bloco = Extract<BlocoTeoria, { tipo: 'preveja' }>;
 
@@ -38,7 +39,7 @@ export function BlocoPreveja({ bloco }: { bloco: Bloco }) {
         disabled={encerrado} />
       <div className="linha acoes">
         {!encerrado && <button className="botao primario" disabled={!previsao.trim() || conferido} onClick={conferir}>Conferir</button>}
-        {!encerrado && tentativas > 0 && <button className="botao" onClick={() => setRevelado(true)}>Revelar resposta</button>}
+        {!encerrado && tentativas > 0 && <button className="botao" onClick={() => { som('dica'); setRevelado(true); }}>Revelar resposta</button>}
       </div>
       <div aria-live="polite">
         {acertou && <div className="retorno certo"><strong>Isso mesmo!</strong></div>}

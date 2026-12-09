@@ -1,4 +1,4 @@
-# CLAUDE.md — Treino de Programação
+# CLAUDE.md — Linha de Código (treino de programação)
 
 > **Antes de começar qualquer sessão:** leia `docs/ESPECIFICACAO.md` (o pedido original, na íntegra)
 > e `PROGRESSO.md` (o que já foi feito, a fase atual e as pendências). Faça **uma fase por sessão**;
@@ -7,7 +7,7 @@
 
 ## Visão geral
 
-Site estático (GitHub Pages) para treinar as disciplinas de Ciência da Computação da UFSCar:
+**Linha de Código**: site estático (GitHub Pages) para treinar as disciplinas de Ciência da Computação da UFSCar:
 trilhas por linguagem, problemas gerais, lógica, AED, Web, Git, AOC, eletrônica/Arduino/robótica e
 estatísticas. Interface toda em português do Brasil. Tudo roda no navegador (sem backend, sem login)
 e funciona offline depois da primeira visita.
@@ -18,10 +18,17 @@ Publicado em: https://joao-terra-png.github.io/treino-programacao/
 
 ```
 index.html, src/main.tsx      → React 19 + HashRouter (o Pages não reescreve rotas)
-src/App.tsx                   → layout e rotas
-src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes)
+src/App.tsx                   → rotas dentro da Moldura
+src/moldura/                  → a "área de trabalho" (Fase 7): Moldura (janela de vidro, caminho, conteúdo que rola), Lateral
+                                (contextual), Tarefas (barra de tarefas e doca do celular), Busca (Ctrl+K), Gadgets, Avisos +
+                                notificacoes.ts (balões e sons), caminho.ts (rota → migalhas), progresso.ts, visual.tsx (Icone, Sigla, Logo)
+src/inicio/MapaLinhas.tsx     → mapa de metrô das trilhas (tela inicial) e a lista do celular
+src/config.ts                 → preferências no localStorage (tema, papel de parede, sons) e useConfig
+src/sons/                     → sons sintetizados com Web Audio (sem arquivos)
+src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes, Configuracoes)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
-src/conteudo/                 → schema zod, parser da teoria, comparador, correção, carregamento
+src/conteudo/                 → schema zod, parser da teoria, comparador, correção, carregamento; indice-conteudo.ts (títulos
+                                e busca a partir do módulo `virtual:indice-conteudo`, gerado no vite.config.ts)
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna; BlocosLogica; BlocosAnalise:
                                 complexidade, teorema-mestre, medicao, corrida)
 src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaTabela (teste de mesa e tabela-verdade),
@@ -40,7 +47,10 @@ src/estatisticas/             → calendário, "Revisar hoje", seus dados (backu
 src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts) e linguagens (linguagens.ts)
 src/dados/                    → Dexie (db.ts); funções puras: progresso.ts, estatisticas.ts, backup.ts (mesclar, zip das
                                 soluções), zip.ts (escritor de zip), rotas.ts; ler-backup.ts (zod, só carregado ao importar)
-src/styles/tokens.css         → design tokens (CSS variables) dos temas claro/escuro (aero na Fase 7); `--no-preto*` = nó preto da rubro-negra
+src/styles/tokens.css         → design tokens dos temas Aero, Aero Noite e Aero Básico (conteúdo, código, séries, `--linha-<trilha>`,
+                                vidro e moldura) + @font-face da Selawik; `--no-preto*` = nó preto da rubro-negra
+src/styles/moldura.css        → janela, lateral, barra de tarefas, doca, mapa, estações, configurações e acessibilidade
+public/icones, public/fundos  → ícones (WebP 96 px) e papéis de parede (WebP; `mini/` = miniaturas); public/fontes/selawik
 src/runners/                  → execução de código (ver abaixo)
 runners/csharp/               → projeto .NET (Roslyn em WebAssembly) do runner de C#
 scripts/build-csharp.mjs      → gera public/runtimes/csharp/<hash>/ (não versionado)
@@ -221,6 +231,26 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 32. **Entradas de teste pequenas** (o gerador limita cada uma a 24 KB): os `exercicios.json` viram pedaços JS que o service
     worker guarda no precache; com 10⁵ elementos por teste a trilha de AED passava de 70 MB. Os enunciados mantêm os limites
     "de verdade" (10⁵); os testes conferem a resposta, não a complexidade.
+
+33. **Nome "Linha de Código" e Aero como tema principal** (pedido na Fase 7, no lugar de Claro/Escuro/Aero da especificação):
+    Aero (padrão), Aero Noite e Aero Básico (sem vidro). "Automático" é resolvido no JS (`src/config.ts` e o script do
+    `index.html` sempre põem `data-tema`), então o CSS não repete o tema escuro numa media query. `prefers-reduced-transparency`
+    troca o vidro por cores sólidas. O antigo `localStorage.tema` (claro/escuro) é migrado.
+34. **Moldura estilo Vista/7, no meio-termo**: janela maximizada (flutua com papel de parede só a partir de 1600 px; gadgets só na
+    tela inicial a partir de 1500 px); caminho em vez de barra de endereço; a barra de tarefas troca de trilha e mostra o progresso;
+    a lateral é contextual (tópicos e exercícios dentro de uma trilha) e some na página do exercício abaixo de 1280 px. Abaixo de
+    900 px: barra de cima + doca. **O conteúdo rola dentro de `.conteudo`, não a página**: `sticky` usa `top` relativo a ela e a
+    Moldura volta a rolagem ao topo a cada rota (não use `window.scrollTo`). As migalhas das páginas só aparecem no celular.
+35. **Índice do conteúdo no build** (`virtual:indice-conteudo`, plugin no `vite.config.ts`): ids e títulos de trilhas, tópicos,
+    exercícios e problemas. Busca, mapa, barra de tarefas, lateral e títulos usam isso sem baixar os `exercicios.json` (com os
+    testes). `addWatchFile` precisa de caminho absoluto: com relativo o Vite tenta resolvê-lo como import.
+36. **Imagens geradas para o projeto** (ícones e papéis de parede, `docs/redesign/prompts-imagens.md`), em WebP: ícones e miniaturas
+    no precache; as fotos só quando escolhidas (cache primeiro em tempo de execução). Selawik (OFL) é só a reserva da Segoe UI.
+    Nada de arte da Microsoft (logo, orbe, papéis de parede, sons).
+37. **Sons sintetizados** (Web Audio), **desligados por padrão**. `notificar` mostra o balão e toca o som do tipo; os três tipos de
+    exercício chamam `avisarEnvio` depois do `registrarSubmissao` ("Tópico concluído" quando era o último que faltava).
+38. **Movimento com parcimônia**: a janela abre uma vez, os balões entram, botões e itens acendem rápido e apagam devagar (como no
+    Vista) e o brilho da barra de tarefas segue o mouse. Nada em loop; `prefers-reduced-motion` desliga tudo.
 
 ## Convenções
 

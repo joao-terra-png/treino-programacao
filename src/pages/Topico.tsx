@@ -25,7 +25,6 @@ export function Topico() {
     const { trilha, topico } = carga.valor;
     void registrarTeoriaVista(trilha.id, topico.id);
     void registrarLugar({ rota: `/trilha/${trilha.id}/${topico.id}`, titulo: `Teoria: ${topico.titulo}`, contexto: trilha.titulo });
-    window.scrollTo(0, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [titulo]);
 
