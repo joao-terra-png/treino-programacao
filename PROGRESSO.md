@@ -30,7 +30,7 @@ camadas 1 e 2** (ver `docs/ESPECIFICACAO.md`).
   ouvir cada um). As configurações do editor ficam para a Fase 8.
 - **Sons** (Web Audio, desligados por padrão): aceito, tópico concluído, erro, tempo esgotado, notificação, dica (dicas e "Revelar
   resposta"), clique ao navegar e abertura no primeiro toque do dia. **Balões** de aviso no canto, como os da bandeja do Windows 7.
-- **Imagens**: 31 ícones e 7 papéis de parede gerados pelo aluno a partir dos prompts, convertidos para WebP (ícones de 96 px;
+- **Imagens**: 32 ícones (o livro da teoria chegou depois do merge) e 7 papéis de parede gerados pelo aluno a partir dos prompts, convertidos para WebP (ícones de 96 px;
   ~140 KB no total). Ícone do app em PNG (192/512) para o PWA e o iOS. Fonte Selawik (OFL) como reserva da Segoe UI.
 - **Acessibilidade**: foco visível, "Pular para o conteúdo", contraste ≥ 4,5:1 nos textos, sigla sempre com o nome ao lado,
   `prefers-reduced-motion`, `prefers-reduced-transparency`, `forced-colors`, alvos de 40+ px no celular.
@@ -309,7 +309,7 @@ O que cada runner já trata:
 - O tamanho comprimido não é medido pela página (atrás do service worker o navegador só vê o corpo
   descomprimido); os números acima foram medidos direto no CDN e com gzip dos arquivos do .NET.
 - **Tema Aero, o que ficou de fora**: a barra de comandos e o painel de detalhes do mockup na tela do exercício (ela reaproveita a
-  tela antiga, com botões do Vista); falta o ícone `teoria` (livro aberto), que não veio no pacote de imagens (usa a pasta);
+  tela antiga, com botões do Vista);
   os papéis de parede vieram com 1344 px de largura (bons até ~1920 px, um pouco suaves em telas maiores).
 - As páginas antigas (estatísticas, visualizações, laboratório, problemas) mudaram só pelos tokens; não foram redesenhadas.
 - Editor: CodeMirror básico. Temas, fontes, configurações e autocomplete na Fase 8. O realce de C/C#/C++ é do
