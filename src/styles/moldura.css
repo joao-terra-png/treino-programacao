@@ -246,6 +246,9 @@ body { overflow: hidden; }
 .tubo-borda { stroke: rgb(0 30 70 / 30%); stroke-width: 13; }
 .tubo { stroke: var(--c); stroke-width: 10; }
 .tubo-brilho { stroke: rgb(255 255 255 / 55%); stroke-width: 2.5; transform: translateY(-2px); }
+/* Baldeação: a barra que liga o fim de uma linha ao começo das que nascem dela. */
+.baldeacao { fill: #fff; stroke: rgb(0 30 70 / 45%); stroke-width: 2; }
+:root[data-tema='noite'] .baldeacao { fill: #dfe8f2; stroke: rgb(0 0 0 / 60%); }
 .estacao circle { fill: #fff; stroke: var(--c); stroke-width: 2; transform-box: fill-box; transform-origin: center; transition: transform var(--duracao); }
 .estacao.completa circle { fill: var(--c); stroke: #fff; }
 .estacao.atual circle { fill: var(--c); stroke: var(--cor-titulo); stroke-width: 3; }
