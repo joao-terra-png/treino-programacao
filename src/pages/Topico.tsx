@@ -45,15 +45,20 @@ export function Topico() {
           <div className="linha" style={{ margin: '4px 0 16px' }}>
             <h1 style={{ margin: 0 }}>{topico.ordem + 1}. {topico.titulo}</h1>
             <span className="espaco" />
-            <a className="botao pequeno" href="#exercicios" onClick={(e) => { e.preventDefault(); document.getElementById('exercicios')?.scrollIntoView({ behavior: 'smooth' }); }}>
-              Ir para os exercícios ↓
-            </a>
+            {exercicios.length > 0 && (
+              <a className="botao pequeno" href="#exercicios" onClick={(e) => { e.preventDefault(); document.getElementById('exercicios')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                Ir para os exercícios ↓
+              </a>
+            )}
           </div>
           <Teoria blocos={blocos} />
-          <section id="exercicios" className="cartao" style={{ marginTop: 32, maxWidth: 820 }}>
-            <h2 style={{ marginTop: 0, fontSize: 20 }}>Exercícios</h2>
-            <ListaExercicios base={base} exercicios={exercicios} progresso={progresso ?? new Map()} />
-          </section>
+          {/* Os guias "rode no seu PC" são só leitura: sem a seção de exercícios. */}
+          {exercicios.length > 0 && (
+            <section id="exercicios" className="cartao" style={{ marginTop: 32, maxWidth: 820 }}>
+              <h2 style={{ marginTop: 0, fontSize: 20 }}>Exercícios</h2>
+              <ListaExercicios base={base} exercicios={exercicios} progresso={progresso ?? new Map()} />
+            </section>
+          )}
           <nav className="linha" style={{ marginTop: 20, maxWidth: 820 }}>
             {anterior && <Link className="botao" to={`/trilha/${trilha.id}/${anterior.id}`}>← {anterior.titulo}</Link>}
             <span className="espaco" />

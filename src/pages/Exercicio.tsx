@@ -7,6 +7,7 @@ import { prepararExercicio, TelaExercicio, type ContextoExercicio } from '../exe
 import { TelaTabela } from '../exercicio/TelaTabela';
 import { TelaEstado } from '../exercicio/TelaEstado';
 import { TelaWeb } from '../exercicio/TelaWeb';
+import { TelaSql } from '../exercicio/TelaSql';
 
 
 // O terminal de Git traz o isomorphic-git: só baixa nos exercícios de Git.
@@ -44,6 +45,7 @@ export function Exercicio() {
   };
   // Teste de mesa, tabela-verdade e "estado depois do passo" não têm editor: outras telas.
   if (ex.correcao === 'git') return <Suspense fallback={<p className="muted">Carregando o terminal…</p>}><TelaGit key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
+  if (ex.correcao === 'sql') return <TelaSql key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   if (ex.correcao === 'dom') return <TelaWeb key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   if (ex.correcao === 'estado') return <TelaEstado key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   return ex.correcao === 'saida'

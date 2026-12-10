@@ -1,0 +1,413 @@
+{
+  "exercicios": [
+    {
+      "id": "web-status-404",
+      "titulo": "Produto ou 404",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Complete `GET /produtos/:id`: responda o produto em JSON (status 200) se ele existir, ou",
+        "**404** com `{\"erro\": \"Produto não encontrado\"}`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "const produtos = [",
+          "  { id: 1, nome: 'Caderno', preco: 24.9 },",
+          "  { id: 2, nome: 'Caneta', preco: 3.5 },",
+          "  { id: 3, nome: 'Mochila', preco: 149 },",
+          "];",
+          "",
+          "app.get('/produtos/:id', (req, res) => {",
+          "  // req.params.id é texto: \"2\"",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /produtos/2", "GET /produtos/9"],
+          "saida": [
+            "GET /produtos/2 → 200 {\"id\":2,\"nome\":\"Caneta\",\"preco\":3.5}",
+            "GET /produtos/9 → 404 {\"erro\":\"Produto não encontrado\"}"
+          ]
+        },
+        {
+          "entrada": ["GET /produtos/3", "GET /produtos/0", "GET /produtos/abc", "GET /produtos/1"],
+          "saida": [
+            "GET /produtos/3 → 200 {\"id\":3,\"nome\":\"Mochila\",\"preco\":149}",
+            "GET /produtos/0 → 404 {\"erro\":\"Produto não encontrado\"}",
+            "GET /produtos/abc → 404 {\"erro\":\"Produto não encontrado\"}",
+            "GET /produtos/1 → 200 {\"id\":1,\"nome\":\"Caderno\",\"preco\":24.9}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`produtos.find((p) => p.id === Number(req.params.id))` devolve o produto ou `undefined`.",
+        "`return res.status(404).json({ erro: 'Produto não encontrado' });`"
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "const produtos = [",
+          "  { id: 1, nome: 'Caderno', preco: 24.9 },",
+          "  { id: 2, nome: 'Caneta', preco: 3.5 },",
+          "  { id: 3, nome: 'Mochila', preco: 149 },",
+          "];",
+          "",
+          "app.get('/produtos/:id', (req, res) => {",
+          "  const produto = produtos.find((p) => p.id === Number(req.params.id));",
+          "  if (!produto) return res.status(404).json({ erro: 'Produto não encontrado' });",
+          "  res.json(produto);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-status-201",
+      "titulo": "Criado: 201",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie `POST /mensagens`: o corpo traz `{\"texto\": \"...\"}`. Guarde a mensagem numa lista com um `id`",
+        "(1, 2, 3… na ordem em que chegam) e responda **201** com a mensagem criada: `{\"id\": 1, \"texto\": \"...\"}`.",
+        "",
+        "Crie também `GET /mensagens`, que devolve a lista (status 200)."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const mensagens = [];",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /mensagens {\"texto\": \"oi\"}",
+            "POST /mensagens {\"texto\": \"tudo bem?\"}",
+            "GET /mensagens"
+          ],
+          "saida": [
+            "POST /mensagens → 201 {\"id\":1,\"texto\":\"oi\"}",
+            "POST /mensagens → 201 {\"id\":2,\"texto\":\"tudo bem?\"}",
+            "GET /mensagens → 200 [{\"id\":1,\"texto\":\"oi\"},{\"id\":2,\"texto\":\"tudo bem?\"}]"
+          ]
+        },
+        {
+          "entrada": ["GET /mensagens", "POST /mensagens {\"texto\": \"primeira\"}", "GET /mensagens"],
+          "saida": [
+            "GET /mensagens → 200 []",
+            "POST /mensagens → 201 {\"id\":1,\"texto\":\"primeira\"}",
+            "GET /mensagens → 200 [{\"id\":1,\"texto\":\"primeira\"}]"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O próximo id é `mensagens.length + 1` (nada é apagado neste exercício).",
+        "`res.status(201).json(nova)`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const mensagens = [];",
+          "",
+          "app.get('/mensagens', (req, res) => res.json(mensagens));",
+          "",
+          "app.post('/mensagens', (req, res) => {",
+          "  const nova = { id: mensagens.length + 1, texto: req.body.texto };",
+          "  mensagens.push(nova);",
+          "  res.status(201).json(nova);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-status-204",
+      "titulo": "Apagar: 204 ou 404",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie `DELETE /contatos/:id`: se o contato existir, tire-o da lista e responda **204** com",
+        "`res.sendStatus(204)`; se não existir, responda **404** com `{\"erro\": \"Contato não encontrado\"}`.",
+        "",
+        "`GET /contatos` (já pronto) mostra a lista."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "let contatos = [",
+          "  { id: 1, nome: 'Ana' },",
+          "  { id: 2, nome: 'Bruno' },",
+          "  { id: 3, nome: 'Carla' },",
+          "];",
+          "",
+          "app.get('/contatos', (req, res) => res.json(contatos));",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["DELETE /contatos/2", "GET /contatos", "DELETE /contatos/2"],
+          "saida": [
+            "DELETE /contatos/2 → 204 No Content",
+            "GET /contatos → 200 [{\"id\":1,\"nome\":\"Ana\"},{\"id\":3,\"nome\":\"Carla\"}]",
+            "DELETE /contatos/2 → 404 {\"erro\":\"Contato não encontrado\"}"
+          ]
+        },
+        {
+          "entrada": ["DELETE /contatos/1", "DELETE /contatos/3", "DELETE /contatos/9", "GET /contatos"],
+          "saida": [
+            "DELETE /contatos/1 → 204 No Content",
+            "DELETE /contatos/3 → 204 No Content",
+            "DELETE /contatos/9 → 404 {\"erro\":\"Contato não encontrado\"}",
+            "GET /contatos → 200 [{\"id\":2,\"nome\":\"Bruno\"}]"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`findIndex` dá a posição (ou -1); `splice(i, 1)` tira o item. Ou use `filter` (por isso a lista é `let`).",
+        "Depois do 204, não envie mais nada."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "let contatos = [",
+          "  { id: 1, nome: 'Ana' },",
+          "  { id: 2, nome: 'Bruno' },",
+          "  { id: 3, nome: 'Carla' },",
+          "];",
+          "",
+          "app.get('/contatos', (req, res) => res.json(contatos));",
+          "",
+          "app.delete('/contatos/:id', (req, res) => {",
+          "  const i = contatos.findIndex((c) => c.id === Number(req.params.id));",
+          "  if (i === -1) return res.status(404).json({ erro: 'Contato não encontrado' });",
+          "  contatos.splice(i, 1);",
+          "  res.sendStatus(204);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-status-409",
+      "titulo": "Login repetido: 409",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie `POST /usuarios` com corpo `{\"login\": \"...\"}`:",
+        "",
+        "- se o login já existe (sem diferenciar maiúsculas: `Ana` e `ana` são o mesmo), responda **409** com",
+        "  `{\"erro\": \"Login já em uso\"}`;",
+        "- senão, guarde o login **em minúsculas** e responda **201** com `{\"login\": \"ana\"}`.",
+        "",
+        "Já existem os logins `admin` e `ana`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const logins = ['admin', 'ana'];",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /usuarios {\"login\": \"bia\"}",
+            "POST /usuarios {\"login\": \"ana\"}",
+            "POST /usuarios {\"login\": \"bia\"}"
+          ],
+          "saida": [
+            "POST /usuarios → 201 {\"login\":\"bia\"}",
+            "POST /usuarios → 409 {\"erro\":\"Login já em uso\"}",
+            "POST /usuarios → 409 {\"erro\":\"Login já em uso\"}"
+          ]
+        },
+        {
+          "entrada": [
+            "POST /usuarios {\"login\": \"ADMIN\"}",
+            "POST /usuarios {\"login\": \"Caio\"}",
+            "POST /usuarios {\"login\": \"caio\"}"
+          ],
+          "saida": [
+            "POST /usuarios → 409 {\"erro\":\"Login já em uso\"}",
+            "POST /usuarios → 201 {\"login\":\"caio\"}",
+            "POST /usuarios → 409 {\"erro\":\"Login já em uso\"}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Normalize primeiro: `const login = req.body.login.toLowerCase();`.",
+        "`logins.includes(login)` diz se já existe."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const logins = ['admin', 'ana'];",
+          "",
+          "app.post('/usuarios', (req, res) => {",
+          "  const login = req.body.login.toLowerCase();",
+          "  if (logins.includes(login)) return res.status(409).json({ erro: 'Login já em uso' });",
+          "  logins.push(login);",
+          "  res.status(201).json({ login });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-status-reserva",
+      "titulo": "Reserva de sala",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Uma API de reservas tem as salas `A`, `B` e `C`, livres no começo. Crie `POST /reservas` com corpo",
+        "`{\"sala\": \"A\", \"pessoa\": \"Ana\"}` e escolha o status certo:",
+        "",
+        "| Situação                                      | Status | Corpo                                   |",
+        "|-----------------------------------------------|--------|-----------------------------------------|",
+        "| faltou `sala` ou `pessoa`                     | 400    | `{\"erro\": \"Informe sala e pessoa\"}`     |",
+        "| a sala não existe                             | 404    | `{\"erro\": \"Sala não existe\"}`          |",
+        "| a sala já está reservada                      | 409    | `{\"erro\": \"Sala ocupada por <pessoa>\"}` |",
+        "| deu certo                                     | 201    | `{\"sala\": \"A\", \"pessoa\": \"Ana\"}`       |",
+        "",
+        "E `DELETE /reservas/:sala`: 404 se a sala não existe, 204 (`sendStatus`) se liberou (mesmo que já estivesse livre)."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "// sala → quem reservou (null = livre)",
+          "const salas = { A: null, B: null, C: null };",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /reservas {\"sala\": \"A\", \"pessoa\": \"Ana\"}",
+            "POST /reservas {\"sala\": \"A\", \"pessoa\": \"Bruno\"}",
+            "POST /reservas {\"sala\": \"Z\", \"pessoa\": \"Bruno\"}",
+            "POST /reservas {\"sala\": \"B\"}",
+            "DELETE /reservas/A",
+            "POST /reservas {\"sala\": \"A\", \"pessoa\": \"Bruno\"}"
+          ],
+          "saida": [
+            "POST /reservas → 201 {\"sala\":\"A\",\"pessoa\":\"Ana\"}",
+            "POST /reservas → 409 {\"erro\":\"Sala ocupada por Ana\"}",
+            "POST /reservas → 404 {\"erro\":\"Sala não existe\"}",
+            "POST /reservas → 400 {\"erro\":\"Informe sala e pessoa\"}",
+            "DELETE /reservas/A → 204 No Content",
+            "POST /reservas → 201 {\"sala\":\"A\",\"pessoa\":\"Bruno\"}"
+          ]
+        },
+        {
+          "entrada": [
+            "DELETE /reservas/C",
+            "DELETE /reservas/X",
+            "POST /reservas {\"pessoa\": \"Caio\"}",
+            "POST /reservas {\"sala\": \"C\", \"pessoa\": \"Caio\"}",
+            "POST /reservas {\"sala\": \"C\", \"pessoa\": \"Caio\"}"
+          ],
+          "saida": [
+            "DELETE /reservas/C → 204 No Content",
+            "DELETE /reservas/X → 404 {\"erro\":\"Sala não existe\"}",
+            "POST /reservas → 400 {\"erro\":\"Informe sala e pessoa\"}",
+            "POST /reservas → 201 {\"sala\":\"C\",\"pessoa\":\"Caio\"}",
+            "POST /reservas → 409 {\"erro\":\"Sala ocupada por Caio\"}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Confira na ordem da tabela: os dados, a existência da sala (`sala in salas`), a ocupação.",
+        "Ocupada é `salas[sala] !== null`; liberar é `salas[sala] = null`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const salas = { A: null, B: null, C: null };",
+          "",
+          "app.post('/reservas', (req, res) => {",
+          "  const { sala, pessoa } = req.body;",
+          "  if (!sala || !pessoa) return res.status(400).json({ erro: 'Informe sala e pessoa' });",
+          "  if (!(sala in salas)) return res.status(404).json({ erro: 'Sala não existe' });",
+          "  if (salas[sala] !== null) return res.status(409).json({ erro: `Sala ocupada por ${salas[sala]}` });",
+          "  salas[sala] = pessoa;",
+          "  res.status(201).json({ sala, pessoa });",
+          "});",
+          "",
+          "app.delete('/reservas/:sala', (req, res) => {",
+          "  const { sala } = req.params;",
+          "  if (!(sala in salas)) return res.status(404).json({ erro: 'Sala não existe' });",
+          "  salas[sala] = null;",
+          "  res.sendStatus(204);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    }
+  ]
+}

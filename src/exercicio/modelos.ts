@@ -10,6 +10,7 @@ export const MODELOS: Record<Lang, string> = {
   pseudocodigo: 'algoritmo "exercicio"\nvar\n   \ninicio\n   \nfimalgoritmo\n',
   javascript: '// Leia a entrada com prompt() (uma linha por chamada) e escreva com console.log().\n',
   git: '# Um comando por linha (como num terminal).\n',
+  sql: '-- Escreva a consulta (termine cada comando com ;).\n',
   html: '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n  <meta charset="utf-8">\n  <title>Página</title>\n</head>\n<body>\n  \n</body>\n</html>\n',
 };
 

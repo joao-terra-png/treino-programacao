@@ -4,7 +4,8 @@
 
 ## Fase atual
 
-**Fase 10 concluída** (PR aberto em 2026-12-10). **Próxima: Fase 11 — SQL + back-end simulado + guias "rode no seu PC".**
+**Fase 11 concluída** (PR aberto em 2026-12-10). **Próxima: Fase 12 — AOC parte 1: representação de dados, lógica digital e
+simulador RISC-V.**
 
 **Ajuste depois da Fase 10:** o mapa de linhas da tela inicial foi redesenhado: cada trilha na sua fileira, ramos por
 baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletrônica (prévia em
@@ -24,6 +25,36 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 11 — SQL, back-end simulado e guias "rode no seu PC" (2026-12-10)
+
+- **Dentro da trilha Web** (a especificação põe back-end e SQL na Web; nenhuma linha nova no mapa): 17 tópicos novos, de 33.
+- **Back-end simulado** (tópicos 17–23: HTTP, JSON, códigos de status, REST/CRUD, validação, middleware, autenticação):
+  o aluno escreve um servidor **Express** de verdade (`import express from 'express'`); uma simulação autocontida
+  (`src/runners/express-simulado.ts`) entra no lugar do pacote no runner de JavaScript. As requisições vêm da entrada, uma por
+  linha (`POST /tarefas {"titulo":"x"}`, cabeçalhos nas linhas recuadas logo abaixo) e cada resposta sai como
+  `POST /tarefas → 201 {...}`. Rotas com `:params`, `req.query`, `express.json()` (JSON inválido → 400), middlewares, tratadores
+  de erro (4 parâmetros), 404 e 500 padrão, "Cannot set headers after they are sent" e aviso de requisição sem resposta.
+  Os exercícios usam a correção comum por saída (requisições → respostas). Autocomplete do Express em português (tipos em
+  `src/editor/tipos-express.ts` no LanguageService). 31 exercícios.
+- **SQL** (tópicos 24–30: SELECT, filtros e ordem, agregação, junções, subconsultas e CASE, INSERT/UPDATE/DELETE, CREATE
+  TABLE): runner novo com **sql.js 1.17 (SQLite em WebAssembly)** num worker, carregado só quando usado (o `.wasm` vem do jsDelivr,
+  em cache). Resultado em tabela desenhada com caixas, mensagens de DML ("2 linhas alteradas."), erros com a linha e uma
+  explicação em português, e comandos de ponto (`.banco loja`, `.tabelas`, `.esquema`). Dois bancos de exemplo
+  (`content/bancos/loja.sql`, `escola.sql`).
+- **Correção `"sql"`** (`TelaSql.tsx`, `correcao-sql.ts`): compara a última tabela da consulta do aluno com a da solução no banco
+  do exercício e em **variações ocultas** (o banco com outros dados, contra respostas "decoradas"); nomes de coluna não contam e a
+  ordem só conta quando a solução tem `ORDER BY`. Exercícios que mudam dados ou criam tabelas usam `conferir` (uma consulta que o
+  corretor roda depois). As tabelas do banco (colunas, tipos, chaves) aparecem no enunciado. 33 exercícios.
+- **Guias "rode no seu PC"** (tópicos 31–33, `"guia": true`, só teoria): o mesmo CRUD de tarefas em Node+Express, Python+Flask e
+  C#+ASP.NET Minimal API, com instalação, `curl.exe` no Windows, erros comuns e "E o banco?" (SQLite com parâmetros, contra injeção
+  de SQL). O guia conta como estação concluída ao ser lido.
+- **SQL como linguagem** em todo lugar: editor (realce do SQLite e autocomplete), blocos `executar` da teoria (a entrada é a
+  "preparação do banco"), Laboratório (3 exemplos) e backup (`.sql` no zip).
+- Validador: roda as soluções de SQL no sql.js do Node e o Express simulado no Chrome; avisa se a solução não devolve linhas, se uma
+  variação não muda o resultado e se o código inicial passa. Trilha Web: 131 exercícios, 80 blocos.
+- Testes novos (núcleo do SQL: tabelas, mensagens, erros, comandos de ponto, comparação; Express simulado): 446 no total.
+- **Decisões novas**: 59–65 no `CLAUDE.md`.
 
 ### Fase 10 — Guia de Git interativo (2026-12-10)
 
@@ -458,4 +489,8 @@ O que cada runner já trata:
   o `git commit` sem `-m` não abre editor (pede a mensagem); `stash` só com arquivos rastreados (sem `-u`); `revert` de commit de
   merge não é aceito; o diff não detecta renomeação; o `.gitignore` aceita os padrões comuns (os do isomorphic-git). O terminal
   recomeça do zero a cada visita (o estado não é salvo, só os comandos do exercício).
-- O pedaço do editor tem ≈ 560 kB (186 kB gzip); dá para enxugar carregando só as linguagens usadas.
+- O pedaço do editor tem ≈ 610 kB (o build avisa); dá para enxugar carregando só as linguagens usadas.
+- **Fase 11, o que ficou de fora**: o **projeto integrador opcional** (front + API simulada + SQL ao longo de vários exercícios); o
+  Express simulado não tem `express.static`, `Router`, cookies nem `res.redirect`, e o back-end simulado não fala com o SQLite (os
+  dados ficam em variáveis, como nos guias antes do "E o banco?"). Teoria de SQL sem `preveja` (a saída em caixas é ruim de
+  digitar): usa quizzes. Sem transações (`BEGIN`/`COMMIT`) nem `JOIN` além de INNER/LEFT na teoria.

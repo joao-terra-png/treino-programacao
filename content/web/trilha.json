@@ -1,6 +1,6 @@
 {
   "titulo": "Web",
-  "descricao": "HTML, CSS e JavaScript com a página aparecendo enquanto você digita.",
+  "descricao": "HTML, CSS e JavaScript com a página aparecendo enquanto você digita; depois o servidor (back-end simulado) e o banco de dados (SQL).",
   "linguagem": "html",
   "topicos": [
     { "pasta": "01-estrutura-html", "titulo": "Estrutura de uma página", "resumo": "DOCTYPE, head e body, títulos, parágrafos, listas, links e imagens." },
@@ -18,6 +18,23 @@
     { "pasta": "13-dom", "titulo": "DOM", "resumo": "querySelector, textContent, classList, atributos, createElement e append." },
     { "pasta": "14-eventos", "titulo": "Eventos", "resumo": "addEventListener, click, input, submit, preventDefault e delegação." },
     { "pasta": "15-fetch-e-async", "titulo": "fetch e async/await", "resumo": "Promises, async/await, fetch numa API simulada, JSON e erros." },
-    { "pasta": "16-modulos", "titulo": "Módulos", "resumo": "export, import, import padrão, import * as e type=\"module\"." }
+    { "pasta": "16-modulos", "titulo": "Módulos", "resumo": "export, import, import padrão, import * as e type=\"module\"." },
+    { "pasta": "17-http", "titulo": "HTTP e o primeiro servidor", "resumo": "Cliente e servidor, requisição e resposta, métodos, URL e cabeçalhos; rotas no Express." },
+    { "pasta": "18-json", "titulo": "JSON", "resumo": "JSON.stringify e JSON.parse, res.json, express.json() e req.body." },
+    { "pasta": "19-status-codes", "titulo": "Códigos de status", "resumo": "200, 201, 204, 400, 401, 403, 404, 409 e 500: o que cada resposta diz." },
+    { "pasta": "20-rest", "titulo": "REST e CRUD", "resumo": "Recursos, rotas com :id, query string e as quatro operações do CRUD." },
+    { "pasta": "21-validacao", "titulo": "Validação", "resumo": "Nunca confiar na entrada: campos obrigatórios, tipos, limites e a resposta 400." },
+    { "pasta": "22-middleware", "titulo": "Middleware", "resumo": "app.use, next(), logs, rotas protegidas e o tratamento de erros." },
+    { "pasta": "23-autenticacao", "titulo": "Autenticação (conceito)", "resumo": "Login, tokens, o cabeçalho Authorization, 401 × 403, senhas com hash e HTTPS." },
+    { "pasta": "24-sql-select", "titulo": "Bancos de dados e SELECT", "resumo": "Tabelas, linhas e colunas; SELECT, FROM, AS, contas e DISTINCT." },
+    { "pasta": "25-sql-filtrar", "titulo": "Filtrar e ordenar", "resumo": "WHERE, AND/OR/NOT, IN, BETWEEN, LIKE, IS NULL, ORDER BY e LIMIT." },
+    { "pasta": "26-sql-agregar", "titulo": "Agregação", "resumo": "COUNT, SUM, AVG, MIN, MAX, ROUND, GROUP BY e HAVING." },
+    { "pasta": "27-sql-juncoes", "titulo": "Junções", "resumo": "Chaves estrangeiras, INNER JOIN, LEFT JOIN e consultas em várias tabelas." },
+    { "pasta": "28-sql-subconsultas", "titulo": "Subconsultas e CASE", "resumo": "Consulta dentro de consulta, IN, EXISTS, NOT EXISTS e CASE." },
+    { "pasta": "29-sql-modificar", "titulo": "Inserir, alterar e apagar", "resumo": "INSERT, UPDATE, DELETE, o WHERE esquecido e transações." },
+    { "pasta": "30-sql-criar-tabelas", "titulo": "Criar tabelas", "resumo": "CREATE TABLE, tipos, PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK e DEFAULT." },
+    { "pasta": "31-rode-node", "titulo": "Rode no seu PC: Node e Express", "resumo": "Guia: o CRUD de tarefas num servidor de verdade com Node.js e Express.", "guia": true },
+    { "pasta": "32-rode-flask", "titulo": "Rode no seu PC: Python e Flask", "resumo": "Guia: o mesmo CRUD em Python com Flask.", "guia": true },
+    { "pasta": "33-rode-aspnet", "titulo": "Rode no seu PC: C# e ASP.NET", "resumo": "Guia: o mesmo CRUD em C# com a Minimal API do ASP.NET Core.", "guia": true }
   ]
 }

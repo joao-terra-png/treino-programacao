@@ -86,7 +86,9 @@ export function validarEstrutura(brutas: TrilhaBruta[], problemasBrutos?: unknow
       }
 
       let exercicios: Exercicio[] = [];
-      if (arquivos.exercicios === undefined) erros.push(`${caminho}/exercicios.json: arquivo não encontrado`);
+      if (info.guia) {
+        if (arquivos.exercicios !== undefined) erros.push(`${caminho}/exercicios.json: um guia ("guia": true) não tem exercícios`);
+      } else if (arquivos.exercicios === undefined) erros.push(`${caminho}/exercicios.json: arquivo não encontrado`);
       else {
         const r = ArquivoExerciciosSchema.safeParse(arquivos.exercicios);
         if (!r.success) erros.push(`${caminho}/exercicios.json:\n${formatarErroZod(r.error)}`);

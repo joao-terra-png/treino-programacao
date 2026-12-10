@@ -1,0 +1,74 @@
+{
+  "exercicios": [
+    {
+      "id": "web-sql-juncoes-categoria",
+      "titulo": "Produto e categoria",
+      "dificuldade": "facil",
+      "enunciado": "Liste o nome de cada produto e o **nome da categoria** dele (duas colunas: produto, categoria).",
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["INSERT INTO categorias VALUES (5, 'Esportes');\nINSERT INTO produtos VALUES (13, 'Bola de vôlei', 5, 89.9, 10);\nUPDATE produtos SET categoria_id = 4 WHERE id = 1;"],
+      "dicas": ["`JOIN categorias ON categorias.id = produtos.categoria_id`.", "As duas tabelas têm `nome`: escreva `produtos.nome` e `categorias.nome`."],
+      "solucao": { "sql": "SELECT p.nome AS produto, c.nome AS categoria\nFROM produtos AS p\nJOIN categorias AS c ON c.id = p.categoria_id;\n" }
+    },
+    {
+      "id": "web-sql-juncoes-pedidos-sp",
+      "titulo": "Pedidos de São Carlos",
+      "dificuldade": "facil",
+      "enunciado": "Liste `id` e `data` dos pedidos feitos por clientes que moram em **São Carlos**, junto com o **nome** do cliente. Ordene pela data.",
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE clientes SET cidade = 'São Carlos' WHERE id = 5;\nUPDATE clientes SET cidade = 'Ibaté' WHERE id = 7;"],
+      "dicas": ["Junte `pedidos` com `clientes` e filtre por `clientes.cidade` no `WHERE`."],
+      "solucao": { "sql": "SELECT p.id, p.data, c.nome\nFROM pedidos AS p\nJOIN clientes AS c ON c.id = p.cliente_id\nWHERE c.cidade = 'São Carlos'\nORDER BY p.data;\n" }
+    },
+    {
+      "id": "web-sql-juncoes-sem-pedido",
+      "titulo": "Nunca compraram",
+      "dificuldade": "medio",
+      "enunciado": "Liste o `nome` e o `email` dos clientes que **nunca fizeram nenhum pedido**.",
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["INSERT INTO pedidos VALUES (11, 6, '2025-09-20', 'pendente');\nINSERT INTO clientes VALUES (9, 'Iara', 'Londrina', 'PR', 'iara@exemplo.com', '2025-09-01');"],
+      "dicas": ["`LEFT JOIN pedidos` mantém os clientes sem par, com as colunas do pedido em NULL.", "Depois, `WHERE pedidos.id IS NULL`."],
+      "solucao": { "sql": "SELECT c.nome, c.email\nFROM clientes AS c\nLEFT JOIN pedidos AS p ON p.cliente_id = c.id\nWHERE p.id IS NULL;\n" }
+    },
+    {
+      "id": "web-sql-juncoes-total-gasto",
+      "titulo": "Quanto cada um gastou",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Para cada cliente que tem pedidos **não cancelados**, mostre o `nome` e o total gasto (`total`, soma de",
+        "`quantidade * preco_unitario` dos itens desses pedidos), arredondado para 2 casas. Do maior total para o menor."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE pedidos SET status = 'cancelado' WHERE id = 1;\nUPDATE itens SET quantidade = 10 WHERE pedido_id = 9 AND produto_id = 8;"],
+      "dicas": [
+        "São três tabelas: `clientes` → `pedidos` → `itens`.",
+        "Agrupe pelo cliente (`GROUP BY c.id, c.nome`) e some `i.quantidade * i.preco_unitario`."
+      ],
+      "solucao": { "sql": "SELECT c.nome, ROUND(SUM(i.quantidade * i.preco_unitario), 2) AS total\nFROM clientes AS c\nJOIN pedidos AS p ON p.cliente_id = c.id\nJOIN itens AS i ON i.pedido_id = p.id\nWHERE p.status <> 'cancelado'\nGROUP BY c.id, c.nome\nORDER BY total DESC;\n" }
+    },
+    {
+      "id": "web-sql-juncoes-professores",
+      "titulo": "Quem dá cada disciplina",
+      "dificuldade": "medio",
+      "enunciado": [
+        "No banco **escola**, liste o `codigo` e o `nome` de **todas** as disciplinas e o nome do professor",
+        "responsável (`professor`). Disciplinas ainda sem professor também aparecem (com o professor vazio).",
+        "Ordene pelo código."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "escola",
+      "variacoes": ["INSERT INTO disciplinas VALUES (7, 'MA201', 'Álgebra Linear', 4, NULL);\nUPDATE disciplinas SET professor_id = 2 WHERE id = 6;"],
+      "dicas": ["Um `JOIN` comum some com a disciplina sem professor: use `LEFT JOIN professores`."],
+      "solucao": { "sql": "SELECT d.codigo, d.nome, pr.nome AS professor\nFROM disciplinas AS d\nLEFT JOIN professores AS pr ON pr.id = d.professor_id\nORDER BY d.codigo;\n" }
+    }
+  ]
+}

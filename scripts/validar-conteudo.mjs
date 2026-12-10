@@ -24,6 +24,8 @@
 // também (src/conteudo/correcao-dom.ts). CHROME_CANAL=chrome|msedge escolhe o navegador.
 // Git roda no MESMO terminal simulado do site (src/git: isomorphic-git sobre um sistema de arquivos em memória):
 // a preparação de cada exercício, a solução (comandos) e as verificações do repositório.
+// SQL roda no MESMO sql.js do site (pacote npm; o site baixa o .wasm da mesma versão) com o mesmo código
+// (src/runners/sql-nucleo.ts) e os bancos de content/bancos; o back-end usa o mesmo Express simulado.
 import { readdir, readFile } from 'node:fs/promises';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
@@ -48,6 +50,9 @@ import { apiSimulada, montarDocumento, resultadoDoIframe, rodarNoIframe } from '
 import { corrigirDom } from '../src/conteudo/correcao-dom.ts';
 import { prepararSessao, rodarScript } from '../src/git/rodar.ts';
 import { corrigirGit } from '../src/git/verificar.ts';
+import { compararTabelas, executarSql } from '../src/runners/sql-nucleo.ts';
+import { casosSql, corrigirSql } from '../src/conteudo/correcao-sql.ts';
+import { BIBLIOTECAS } from '../src/runners/express-simulado.ts';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filtro = process.argv[2] ?? '';
@@ -217,8 +222,14 @@ async function runnerPara(lang) {
   if (lang === 'git') return async (_l, code) => { const { sessao: _s, ...r } = await rodarScript(code); return r; };
   if (lang === 'javascript') {
     return async (_l, codigo, entrada, timeoutMs, modulos = {}) =>
-      comTempo((await paginaWeb()).evaluate(executarJs, { codigo, entrada, modulos, api }), timeoutMs, 'JavaScript')
+      comTempo((await paginaWeb()).evaluate(executarJs, { codigo, entrada, modulos, api, bibliotecas: BIBLIOTECAS }), timeoutMs, 'JavaScript')
         .catch((e) => ({ status: 'timeout', stdout: '', stderr: e.message, timeMs: timeoutMs }));
+  }
+  if (lang === 'sql') {
+    runners.sql ??= (await import('sql.js')).default();
+    const SQL = await runners.sql;
+    const lerBanco = (nome) => lerSeExistir(path.join(raiz, 'content', 'bancos', `${nome}.sql`));
+    return async (_l, code, stdin) => executarSql(SQL, code, stdin, lerBanco);
   }
   if (lang === 'html') {
     return async (_l, codigo, entrada, timeoutMs, modulos) => {
@@ -285,6 +296,26 @@ async function validarExercicio(ex, caminho, contagem) {
     if (depois.veredito !== 'aceito') {
       const falhas = depois.casos.filter((c) => c.veredito !== 'aceito').map((c) => `      "${c.entrada}": ${VEREDITO_TEXTO[c.veredito]}\n        ${c.obtido}`).join('\n');
       erros.push(`${caminho} ${ex.id} (git): a solução de referência falhou\n${falhas}`);
+    }
+    return;
+  }
+  if (ex.correcao === 'sql') {
+    contagem.solucoes++;
+    const executar = await runnerPara('sql');
+    let r;
+    try { r = await corrigirSql(ex, ex.solucao.sql, executar, true); } catch (e) { erros.push(`${caminho} ${ex.id} (sql): ${e.message}`); return; }
+    if (r.veredito !== 'aceito') erros.push(`${caminho} ${ex.id} (sql): a solução não bate com ela mesma (usa RANDOM()?)`);
+    // A tabela do enunciado precisa ter linhas, e cada variação precisa mudar o resultado (senão não testa nada).
+    const conferir = (c) => (ex.conferir ? `${c}\n;\n${ex.conferir}` : c);
+    const tabelas = [];
+    for (const caso of casosSql(ex)) tabelas.push((await executar('sql', conferir(ex.solucao.sql), caso.entrada)).tabelas.at(-1));
+    if (!tabelas[0].linhas.length) avisos.push(`${caminho} ${ex.id}: a solução não devolve nenhuma linha no banco do enunciado`);
+    tabelas.slice(1).forEach((t, i) => {
+      if (compararTabelas(tabelas[0], t, false) === null) avisos.push(`${caminho} ${ex.id}: a variação ${i + 1} não muda o resultado da solução`);
+    });
+    if (ex.codigoInicial.sql !== undefined) {
+      const ri = await corrigirSql(ex, ex.codigoInicial.sql, executar, true);
+      if (ri.veredito === 'aceito') avisos.push(`${caminho} ${ex.id}: o código inicial já passa`);
     }
     return;
   }

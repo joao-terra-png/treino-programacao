@@ -3,7 +3,7 @@ import { hostFor, LANG_LABEL, run, runtimeOf, type RuntimeId } from '../runners'
 import type { Lang, LoadInfo, LoadProgress, RunResult } from '../runners/types';
 import { EXEMPLOS } from './exemplos';
 
-const LANGS: Lang[] = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git'];
+const LANGS: Lang[] = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql'];
 const STATUS_TEXTO: Record<RunResult['status'], string> = {
   ok: 'Executou sem erros',
   compile_error: 'Erro de compilação',
@@ -204,7 +204,7 @@ export function Laboratorio() {
 function Resultado({ r }: { r: RunResult }) {
   const cor = r.status === 'ok' ? 'ok' : r.status === 'timeout' ? 'aviso' : 'erro';
   return (
-    <div style={{ display: 'grid', gap: 8 }}>
+    <div className={r.tabelas ? 'tabelas-sql' : undefined} style={{ display: 'grid', gap: 8 }}>
       <div>
         <strong className={cor}>{STATUS_TEXTO[r.status]}</strong>
         <span className="muted" style={{ fontSize: 14 }}>

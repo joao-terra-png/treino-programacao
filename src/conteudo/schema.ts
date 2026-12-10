@@ -12,7 +12,7 @@ export const Texto = z
   .transform((v) => (Array.isArray(v) ? v.join('\n') : v));
 
 /** Linguagens com runner (mesmos nomes de src/runners/types.ts). */
-export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git'] as const;
+export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql'] as const;
 export const LinguagemSchema = z.enum(LINGUAGENS);
 export type Linguagem = z.infer<typeof LinguagemSchema>;
 
@@ -36,7 +36,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -109,6 +109,12 @@ export const ExercicioSchema = z
     pasta: z.string().regex(/^~(\/[\w.-]+)*$/, 'use um caminho como "~/projeto"').optional(),
     /** JavaScript e HTML: módulos prontos que o código pode importar (mostrados no enunciado). */
     modulos: Modulos.optional(),
+    /** sql: banco de exemplo (content/bancos/<banco>.sql) onde a consulta roda; sem ele, o banco começa vazio. */
+    banco: Slug.optional(),
+    /** sql: consulta que roda depois do código do aluno e da solução (exercícios de INSERT/UPDATE/CREATE…). */
+    conferir: Texto.optional(),
+    /** sql: SQL que muda os dados do banco; cada uma vira um caso oculto (pega a consulta que só serve para os dados do exemplo). */
+    variacoes: z.array(Texto).min(1).optional(),
     /** teste-de-mesa: o programa em pseudocódigo. */
     algoritmo: Texto.optional(),
     /** teste-de-mesa: a entrada (stdin) do programa; estado: a entrada da visualização (como na cerca ```entrada). */
@@ -131,6 +137,16 @@ export const ExercicioSchema = z
     const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
     if (ex.correcao !== 'dom' && ex.correcao !== 'git' && ex.verificacoes) erro('verificacoes', '"verificacoes" só vale nas correções "dom" e "git"');
     for (const c of ['preparacao', 'pasta'] as const) if (ex.correcao !== 'git' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "git"`);
+    for (const c of ['banco', 'conferir', 'variacoes'] as const) if (ex.correcao !== 'sql' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "sql"`);
+    if (ex.correcao === 'sql') {
+      if (ex.linguagens.join() !== 'sql') erro('linguagens', 'exercícios de sql são em ["sql"]');
+      if (ex.solucao.sql === undefined) erro('solucao', 'falta a solução em sql');
+      if (ex.testes.length) erro('testes', 'exercícios de sql comparam com a solução: use "variacoes", não "testes"');
+      for (const c of ['verificacoes', 'algoritmo', 'entrada', 'colunas', 'expressao', 'visualizacao', 'perguntas', 'modulos'] as const) {
+        if (ex[c] !== undefined) erro(c, `"${c}" não vale na correção "sql"`);
+      }
+      return;
+    }
     if (ex.correcao === 'git') {
       if (!ex.verificacoes) erro('verificacoes', 'faltam as verificações');
       else if (!ex.verificacoes.some((v) => !v.oculto)) erro('verificacoes', 'precisa de pelo menos uma verificação visível');
@@ -201,6 +217,8 @@ export const TopicoSchema = z.strictObject({
   pasta: z.string().regex(/^\d{2}-[a-z0-9]+(-[a-z0-9]+)*$/, 'use o formato "03-nome-do-topico"'),
   titulo: z.string().min(1),
   resumo: z.string().min(1),
+  /** Guia só de leitura (sem exercicios.json): a estação conta como completa quando a teoria é lida. */
+  guia: z.boolean().optional(),
 });
 export type TopicoInfo = z.infer<typeof TopicoSchema>;
 

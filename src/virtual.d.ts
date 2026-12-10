@@ -8,3 +8,9 @@ declare module 'virtual:indice-conteudo' {
   };
   export default indice;
 }
+
+// sql.js não traz tipos: só a função que inicia o SQLite (o resto está em src/runners/sql-nucleo.ts).
+declare module 'sql.js' {
+  const iniciar: (opcoes?: { locateFile?: (arquivo: string) => string }) => Promise<import('./runners/sql-nucleo').SqlJs>;
+  export default iniciar;
+}

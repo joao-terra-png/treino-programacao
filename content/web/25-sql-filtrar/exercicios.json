@@ -1,0 +1,76 @@
+{
+  "exercicios": [
+    {
+      "id": "web-sql-filtrar-baratos",
+      "titulo": "Até 50 reais",
+      "dificuldade": "facil",
+      "enunciado": "Liste `nome` e `preco` dos produtos que custam **menos de 50 reais**.",
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE produtos SET preco = 49.99 WHERE id = 5;\nUPDATE produtos SET preco = 50 WHERE id = 7;"],
+      "dicas": ["`WHERE preco < 50` logo depois do `FROM`."],
+      "solucao": { "sql": "SELECT nome, preco\nFROM produtos\nWHERE preco < 50;\n" }
+    },
+    {
+      "id": "web-sql-filtrar-sem-email",
+      "titulo": "Quem não deixou o e-mail",
+      "dificuldade": "facil",
+      "enunciado": "Liste o `nome` e a `cidade` dos clientes de **SP** que **não** têm e-mail cadastrado.",
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE clientes SET email = NULL WHERE id IN (2, 4);\nUPDATE clientes SET email = 'carla@exemplo.com' WHERE id = 3;"],
+      "dicas": ["Duas condições: o estado e o e-mail, juntas com `AND`.", "Para \"sem valor\" use `IS NULL` (não `= NULL`)."],
+      "solucao": { "sql": "SELECT nome, cidade\nFROM clientes\nWHERE estado = 'SP' AND email IS NULL;\n" }
+    },
+    {
+      "id": "web-sql-filtrar-like",
+      "titulo": "Busca por nome",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A busca da loja procura a palavra digitada **em qualquer parte** do nome. Liste `id` e `nome` dos produtos",
+        "cujo nome contém **`de`** (por exemplo \"Estruturas **de** Dados\", \"Fone **de** ouvido\")."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["INSERT INTO produtos VALUES (13, 'Bolsa de lona', 3, 39.9, 4);\nINSERT INTO produtos VALUES (14, 'Monitor', 2, 899, 2);"],
+      "dicas": ["`LIKE` com `%` dos dois lados: `'%texto%'`."],
+      "solucao": { "sql": "SELECT id, nome\nFROM produtos\nWHERE nome LIKE '%de%';\n" }
+    },
+    {
+      "id": "web-sql-filtrar-top3",
+      "titulo": "Os três mais caros com estoque",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Liste `nome` e `preco` dos **três produtos mais caros que têm estoque** (estoque maior que zero), do mais caro",
+        "para o mais barato."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE produtos SET estoque = 0 WHERE id = 4;\nUPDATE produtos SET estoque = 3, preco = 500 WHERE id = 10;"],
+      "dicas": ["Filtre com `WHERE`, ordene com `ORDER BY ... DESC` e corte com `LIMIT`.", "A ordem das cláusulas é `WHERE`, `ORDER BY`, `LIMIT`."],
+      "solucao": { "sql": "SELECT nome, preco\nFROM produtos\nWHERE estoque > 0\nORDER BY preco DESC\nLIMIT 3;\n" }
+    },
+    {
+      "id": "web-sql-filtrar-pedidos",
+      "titulo": "Pedidos do segundo trimestre",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Liste `id`, `data` e `status` dos pedidos feitos **de abril a junho de 2025** (as duas pontas incluídas) que",
+        "**não** foram cancelados, do mais recente para o mais antigo."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["INSERT INTO pedidos VALUES (11, 2, '2025-06-30', 'pendente');\nINSERT INTO pedidos VALUES (12, 3, '2025-04-01', 'entregue');\nINSERT INTO pedidos VALUES (13, 4, '2025-07-01', 'entregue');\nUPDATE pedidos SET status = 'cancelado' WHERE id = 5;"],
+      "dicas": [
+        "`data BETWEEN '2025-04-01' AND '2025-06-30'` pega o trimestre inteiro.",
+        "\"Não cancelado\": `status <> 'cancelado'`. Ordem: `ORDER BY data DESC`."
+      ],
+      "solucao": { "sql": "SELECT id, data, status\nFROM pedidos\nWHERE data BETWEEN '2025-04-01' AND '2025-06-30'\n  AND status <> 'cancelado'\nORDER BY data DESC;\n" }
+    }
+  ]
+}

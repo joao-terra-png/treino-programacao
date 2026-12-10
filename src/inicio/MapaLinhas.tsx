@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { indice, totalDaTrilha } from '../conteudo/indice-conteudo';
 import { trilhaDisponivel } from '../conteudo/indice';
 import { ORDEM_DE_ESTUDO as ORDEM, TRILHAS } from '../trilhas';
-import { resolvidosNaTrilha } from '../moldura/progresso';
+import { resolvidosNaTrilha, topicoCompleto } from '../moldura/progresso';
 import { Sigla } from '../moldura/visual';
 import { layoutMapa } from './layout-mapa';
 
@@ -32,7 +32,7 @@ function estacoes(trilha: string, resolvidos: Set<string>): Estacao[] {
   if (trilha === 'problemas') return indice.problemas.map(([id, titulo]) => ({ rota: `/problemas/${id}`, titulo, completa: resolvidos.has(id) }));
   return (indice.trilhas[trilha]?.topicos ?? []).map((tp) => ({
     rota: `/trilha/${trilha}/${tp.id}`, titulo: tp.titulo,
-    completa: tp.exercicios.length > 0 && tp.exercicios.every(([id]) => resolvidos.has(id)),
+    completa: topicoCompleto(resolvidos, trilha, tp),
   }));
 }
 

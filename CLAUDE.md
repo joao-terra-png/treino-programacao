@@ -28,13 +28,13 @@ src/sons/                     → sons sintetizados com Web Audio (sem arquivos)
 src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes, Configuracoes,
                                 GuiaGit: terminal livre + cola)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
-src/conteudo/                 → schema zod, parser da teoria, comparador, correção (+ correcao-dom.ts), carregamento; indice-conteudo.ts (títulos
+src/conteudo/                 → schema zod, parser da teoria, comparador, correção (+ correcao-dom.ts, correcao-sql.ts), carregamento; indice-conteudo.ts (títulos
                                 e busca a partir do módulo `virtual:indice-conteudo`, gerado no vite.config.ts)
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna; BlocosLogica; BlocosAnalise:
                                 complexidade, teorema-mestre, medicao, corrida); BlocoWeb (HTML com prévia); BlocoTerminal (Git); PainelTopico
                                 ("Nesta página" e "Minhas notas")
 src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaWeb (correção pelo DOM, com prévia),
-                                ModulosProntos, TelaTabela (teste de mesa e tabela-verdade),
+                                TelaSql (consulta, tabelas do banco no enunciado), ModulosProntos, TelaTabela (teste de mesa e tabela-verdade),
                                 TelaEstado ("qual o estado depois do passo X?"), TelaGit (terminal; correção pelo estado do repositório),
                                 modelos de código, resultado, dicas e solução
 src/git/                      → Guia de Git: fs-memoria.ts (sistema de arquivos em memória), sessao.ts (shell simulado), git.ts
@@ -55,7 +55,7 @@ src/visualizacao/             → motor de visualização: tipos.ts (+ lerGrafo)
 src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
 src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts), linguagens (linguagens.ts),
                                 autocomplete da camada 1 (completar.ts) e camada 2 de JavaScript (ts.ts + ts.worker.ts:
-                                TypeScript LanguageService num worker; ts-protocolo.ts)
+                                TypeScript LanguageService num worker; ts-protocolo.ts; tipos-express.ts: o módulo 'express' em pt-BR)
 src/dados/                    → Dexie (db.ts, inclusive as notas da teoria); funções puras: progresso.ts, estatisticas.ts, backup.ts
                                 (mesclar, zip das soluções e das notas), zip.ts (escritor de zip), rotas.ts; ler-backup.ts (zod,
                                 só carregado ao importar)
@@ -71,7 +71,8 @@ scripts/build-csharp.mjs      → gera public/runtimes/csharp/<hash>/ (não vers
 scripts/validar-conteudo.mjs  → roda as soluções de referência e os blocos da teoria (Pyodide e .NET WASM no Node; JS e DOM
                                 no Chrome/Edge instalado, via playwright-core)
 scripts/csharp-worker.mjs     → worker_thread do validador que carrega o runtime de C# do site
-content/                      → conteúdo (formato documentado no README, "Adicionar conteúdo"); problemas em content/problemas/,
+content/                      → conteúdo (formato documentado no README, "Adicionar conteúdo"); bancos do SQL em content/bancos/*.sql;
+                                problemas em content/problemas/,
                                 Lógica em content/logica/ (linguagem padrão: pseudocódigo)
 .github/workflows/deploy.yml  → CI: typecheck, testes, build do .NET e do site, deploy no Pages
 ```
@@ -107,6 +108,11 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
   módulos prontos trocados por URLs `data:`) e `rodarNoIframe` (iframe escondido, `sandbox="allow-scripts allow-forms"`,
   `postMessage` com `canal`). `harnessPagina`, `apiSimulada`, `rodarNoIframe` e `executarJs` são **autocontidas** (`String(fn)`):
   entram no iframe e no `page.evaluate` do validador. `Host` é a interface comum de `WorkerHost` e `IframeHost`.
+- `sql.worker.ts` + `sql-nucleo.ts` — SQL: sql.js (SQLite WASM; a cola JS vem no pedaço do worker, o `.wasm` do jsDelivr);
+  `executarSql` roda a "preparação" (entrada) calada e depois o código, com comandos de ponto (`.banco`, `.tabelas`, `.esquema`);
+  devolve o texto em caixas e também `tabelas` (as do código) no `RunResult`. `compararTabelas` é a comparação da correção.
+- `express-simulado.ts` — `moduloExpress` (autocontida, vira o módulo `'express'` no `js-nucleo` por `bibliotecas`): lê as
+  requisições da entrada e imprime as respostas.
 - `git-host.ts` — Git: roda o script em `src/git/rodar.ts` (carregado sob demanda) numa sessão nova; sem worker (é rápido e
   não trava em laço: não há laços no shell).
 - `diagnostics.ts` — leitura das mensagens do clang e tradução dos traps do WebAssembly.
@@ -328,6 +334,27 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     da mãe, ligada por uma baldeação vertical; as fileiras seguem a árvore em profundidade, então dentro de uma baldeação só há
     descendentes (que começam nela ou à direita) e nada se cruza, com qualquer número de linhas. O nome fica no fim da linha.
     `LINHAS` em `MapaLinhas.tsx` já lista todas as trilhas previstas; as sem conteúdo somem e as filhas sobem para a avó.
+59. **SQL = sql.js 1.17 num worker**: a cola JS entra no pedaço do worker (o pacote npm, mesma versão no validador; um teste compara
+    `SQLJS_VERSION` com o `package.json`) e o `.wasm` (≈ 690 KB) vem do jsDelivr com `locateFile`, no cache primeiro da decisão 1.
+    `PRAGMA foreign_keys = ON` sempre. Os bancos de exemplo são `content/bancos/*.sql` (`import.meta.glob` com `?raw`).
+60. **Comandos de ponto são nossos** (`.banco`, `.tabelas`, `.esquema`, com os nomes em inglês do sqlite3 como sinônimos): a entrada
+    dos blocos e dos exercícios é a "preparação do banco" e roda calada antes do código; erros nela aparecem como "Erro ao preparar
+    o banco". A saída é texto (tabela em caixas, números à direita, 100 linhas no máximo) para servir a `executar`, Laboratório e
+    correção comum; as tabelas brutas vão em `RunResult.tabelas`.
+61. **Correção "sql" contra a solução de referência**, não contra saídas escritas: compara a **última** tabela (sem nomes de coluna;
+    números com 12 algarismos) no banco do exercício e em cada `variacao` (SQL rodado depois do banco, casos ocultos no envio). A
+    ordem só conta se a solução (ou o `conferir`) tem `ORDER BY`. DML/DDL usam `conferir` (rodado depois do código do aluno).
+    A submissão grava a consulta com linguagem `sql`.
+62. **Back-end = Express simulado dentro do runner de JavaScript**: `bibliotecas` no `js-nucleo` troca o import `'express'` por um
+    Blob com `moduloExpress` (autocontida, como as funções da decisão 44), só quando o código cita o nome. As requisições chegam
+    pela entrada (`prompt()`), então os exercícios usam a correção comum por saída e o validador não precisou de nada novo.
+    Cada requisição espera a resposta por até 1 s. Express 5: `req.body` é `undefined` sem `express.json()`.
+63. **Tipos do Express no LanguageService** (`tipos-express.ts`, `declare module 'express'` com documentação em português) em
+    vez de `@types/express`: só a parte simulada, e o aluno vê nas dicas exatamente o que funciona.
+64. **SQL e back-end dentro da trilha Web**, não linhas novas (a especificação lista os dois na Web). **Guias são tópicos com
+    `"guia": true`**: sem `exercicios.json` (o schema exige a ausência) e concluídos quando a teoria foi vista (`topicoCompleto` em
+    `src/moldura/progresso.ts`, usado no mapa, na lateral e na página da trilha).
+65. **Tabelas em caixas não quebram linha** (`.tabelas-sql pre.saida`, rolam de lado): quebrar desmonta o desenho, mais ainda no celular.
 
 ## Convenções
 

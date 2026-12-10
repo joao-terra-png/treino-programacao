@@ -1,0 +1,336 @@
+{
+  "exercicios": [
+    {
+      "id": "web-http-ola",
+      "titulo": "Olá, servidor",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie um servidor Express que responda `GET /` com o texto `Olá, servidor!`.",
+        "",
+        "A entrada são as requisições que chegam (uma por linha); a saída são as respostas, que o `app.listen` imprime",
+        "sozinho. Você só precisa criar a rota."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "// crie a rota GET / aqui",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "GET /",
+          "saida": "GET / → 200 Olá, servidor!"
+        },
+        {
+          "entrada": ["GET /", "GET /", "GET /outra"],
+          "saida": [
+            "GET / → 200 Olá, servidor!",
+            "GET / → 200 Olá, servidor!",
+            "GET /outra → 404 Cannot GET /outra"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Uma rota é `app.get(caminho, (req, res) => { ... })`.",
+        "Dentro do handler, `res.send('Olá, servidor!')` envia a resposta."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.get('/', (req, res) => {",
+          "  res.send('Olá, servidor!');",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-http-paginas",
+      "titulo": "Três páginas",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie três rotas `GET`:",
+        "",
+        "| Caminho     | Resposta                  |",
+        "|-------------|---------------------------|",
+        "| `/`         | `Página inicial`          |",
+        "| `/sobre`    | `Sobre nós`               |",
+        "| `/contato`  | `Escreva para nós`        |",
+        "",
+        "Qualquer outro caminho deve continuar dando o 404 padrão do Express."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.get('/', (req, res) => {",
+          "  res.send('Página inicial');",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /", "GET /sobre", "GET /contato"],
+          "saida": [
+            "GET / → 200 Página inicial",
+            "GET /sobre → 200 Sobre nós",
+            "GET /contato → 200 Escreva para nós"
+          ]
+        },
+        {
+          "entrada": ["GET /contato", "GET /blog", "POST /sobre"],
+          "saida": [
+            "GET /contato → 200 Escreva para nós",
+            "GET /blog → 404 Cannot GET /blog",
+            "POST /sobre → 404 Cannot POST /sobre"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Cada página é mais um `app.get(...)` com outro caminho.",
+        "Não precisa fazer nada para o 404: sem rota, o Express já responde `Cannot GET /blog`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.get('/', (req, res) => res.send('Página inicial'));",
+          "app.get('/sobre', (req, res) => res.send('Sobre nós'));",
+          "app.get('/contato', (req, res) => res.send('Escreva para nós'));",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-http-saudacao",
+      "titulo": "Saudação pela query string",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie `GET /ola` que responda `Olá, <nome>!` usando o parâmetro `nome` da query string.",
+        "Sem o parâmetro (ou com ele vazio), responda `Olá, visitante!`.",
+        "",
+        "Exemplos: `GET /ola?nome=Bia` → `Olá, Bia!`; `GET /ola` → `Olá, visitante!`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /ola?nome=Bia", "GET /ola"],
+          "saida": ["GET /ola?nome=Bia → 200 Olá, Bia!", "GET /ola → 200 Olá, visitante!"]
+        },
+        {
+          "entrada": ["GET /ola?nome=", "GET /ola?nome=Jo%C3%A3o", "GET /ola?idade=3"],
+          "saida": [
+            "GET /ola?nome= → 200 Olá, visitante!",
+            "GET /ola?nome=Jo%C3%A3o → 200 Olá, João!",
+            "GET /ola?idade=3 → 200 Olá, visitante!"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "A query string vira o objeto `req.query`: em `/ola?nome=Bia`, `req.query.nome === 'Bia'`.",
+        "Sem o parâmetro, `req.query.nome` é `undefined`; vazio, é `''`. `req.query.nome || 'visitante'` cobre os dois."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.get('/ola', (req, res) => {",
+          "  const nome = req.query.nome || 'visitante';",
+          "  res.send(`Olá, ${nome}!`);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-http-eco",
+      "titulo": "Eco da requisição",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie **um único handler** que responda a **qualquer** método em **qualquer** caminho com o texto",
+        "`<MÉTODO> em <caminho>`, sem a query string.",
+        "",
+        "Exemplo: `DELETE /fotos/7?x=1` → `DELETE em /fotos/7`.",
+        "",
+        "`app.use(handler)` registra um handler que vale para todas as requisições."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /", "POST /fotos", "DELETE /fotos/7?x=1"],
+          "saida": [
+            "GET / → 200 GET em /",
+            "POST /fotos → 200 POST em /fotos",
+            "DELETE /fotos/7?x=1 → 200 DELETE em /fotos/7"
+          ]
+        },
+        {
+          "entrada": ["PUT /a/b/c", "PATCH /perfil?campo=nome", "GET /x?y=z"],
+          "saida": [
+            "PUT /a/b/c → 200 PUT em /a/b/c",
+            "PATCH /perfil?campo=nome → 200 PATCH em /perfil",
+            "GET /x?y=z → 200 GET em /x"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`app.use((req, res) => { ... })` roda para tudo que chega.",
+        "`req.method` é o método e `req.path` é o caminho **sem** a query (`req.url` traz a query junto)."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.use((req, res) => {",
+          "  res.send(`${req.method} em ${req.path}`);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-http-calculadora",
+      "titulo": "Calculadora na URL",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Crie `GET /calcular` que lê `a`, `b` e `op` da query string e responde com o texto `<a> <op> <b> = <resultado>`.",
+        "",
+        "- `op` pode ser `soma`, `sub`, `mult` ou `div` (mostre `+`, `-`, `*` ou `/` na resposta);",
+        "- se `op` for outra coisa, responda `Operação inválida`;",
+        "- se `a` ou `b` não forem números, responda `Números inválidos`;",
+        "- divisão por zero: `Não dá para dividir por zero`.",
+        "",
+        "Exemplo: `GET /calcular?a=7&b=2&op=div` → `7 / 2 = 3.5`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.get('/calcular', (req, res) => {",
+          "  const a = Number(req.query.a);",
+          "  const b = Number(req.query.b);",
+          "  // ...",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "GET /calcular?a=7&b=2&op=div",
+            "GET /calcular?a=3&b=4&op=mult",
+            "GET /calcular?a=1&b=2&op=pot"
+          ],
+          "saida": [
+            "GET /calcular?a=7&b=2&op=div → 200 7 / 2 = 3.5",
+            "GET /calcular?a=3&b=4&op=mult → 200 3 * 4 = 12",
+            "GET /calcular?a=1&b=2&op=pot → 200 Operação inválida"
+          ]
+        },
+        {
+          "entrada": [
+            "GET /calcular?a=10&b=0&op=div",
+            "GET /calcular?a=x&b=1&op=soma",
+            "GET /calcular?a=-5&b=8&op=sub",
+            "GET /calcular?a=1.5&b=2&op=soma"
+          ],
+          "saida": [
+            "GET /calcular?a=10&b=0&op=div → 200 Não dá para dividir por zero",
+            "GET /calcular?a=x&b=1&op=soma → 200 Números inválidos",
+            "GET /calcular?a=-5&b=8&op=sub → 200 -5 - 8 = -13",
+            "GET /calcular?a=1.5&b=2&op=soma → 200 1.5 + 2 = 3.5"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Um objeto mapeia a operação para o símbolo: `{ soma: '+', sub: '-', mult: '*', div: '/' }`.",
+        "`Number('x')` dá `NaN`; confira com `Number.isNaN(a)`. Sem o parâmetro, `Number(undefined)` também é `NaN`.",
+        "Teste os erros na ordem do enunciado e use `return res.send(...)` para parar ali."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "const SIMBOLO = { soma: '+', sub: '-', mult: '*', div: '/' };",
+          "",
+          "app.get('/calcular', (req, res) => {",
+          "  const a = Number(req.query.a);",
+          "  const b = Number(req.query.b);",
+          "  const op = req.query.op;",
+          "  if (!(op in SIMBOLO)) return res.send('Operação inválida');",
+          "  if (Number.isNaN(a) || Number.isNaN(b)) return res.send('Números inválidos');",
+          "  if (op === 'div' && b === 0) return res.send('Não dá para dividir por zero');",
+          "  const r = op === 'soma' ? a + b : op === 'sub' ? a - b : op === 'mult' ? a * b : a / b;",
+          "  res.send(`${a} ${SIMBOLO[op]} ${b} = ${r}`);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    }
+  ]
+}

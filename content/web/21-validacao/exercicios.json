@@ -1,0 +1,328 @@
+{
+  "exercicios": [
+    {
+      "id": "web-valida-obrigatorio",
+      "titulo": "Campo obrigatório",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Em `POST /contatos`, o corpo precisa ter `nome` (texto, sem contar os espaços das pontas, não vazio).",
+        "",
+        "- Faltou ou vazio: **400** com `{\"erro\": \"nome é obrigatório\"}`.",
+        "- Senão: **201** com `{\"nome\": <nome sem os espaços das pontas>}`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "app.post('/contatos', (req, res) => {",
+          "  res.status(201).json({ nome: req.body.nome });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /contatos {\"nome\": \"Ana\"}",
+            "POST /contatos {}",
+            "POST /contatos {\"nome\": \"  Bia  \"}"
+          ],
+          "saida": [
+            "POST /contatos → 201 {\"nome\":\"Ana\"}",
+            "POST /contatos → 400 {\"erro\":\"nome é obrigatório\"}",
+            "POST /contatos → 201 {\"nome\":\"Bia\"}"
+          ]
+        },
+        {
+          "entrada": [
+            "POST /contatos {\"nome\": \"   \"}",
+            "POST /contatos {\"nome\": 42}",
+            "POST /contatos {\"nome\": \"\"}",
+            "POST /contatos {\"nome\": \"Caio\"}"
+          ],
+          "saida": [
+            "POST /contatos → 400 {\"erro\":\"nome é obrigatório\"}",
+            "POST /contatos → 400 {\"erro\":\"nome é obrigatório\"}",
+            "POST /contatos → 400 {\"erro\":\"nome é obrigatório\"}",
+            "POST /contatos → 201 {\"nome\":\"Caio\"}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`typeof nome !== 'string'` pega o campo que faltou (undefined) e o número.",
+        "`nome.trim() === ''` pega o vazio e o só-espaços."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "app.post('/contatos', (req, res) => {",
+          "  const { nome } = req.body;",
+          "  if (typeof nome !== 'string' || nome.trim() === '') return res.status(400).json({ erro: 'nome é obrigatório' });",
+          "  res.status(201).json({ nome: nome.trim() });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-valida-id",
+      "titulo": "Id inválido ou inexistente",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Em `GET /pedidos/:id`:",
+        "",
+        "- id que não é um inteiro positivo (`abc`, `2.5`, `0`, `-3`): **400** com `{\"erro\": \"id inválido\"}`;",
+        "- id válido que não está na lista: **404** com `{\"erro\": \"pedido não encontrado\"}`;",
+        "- senão, **200** com o pedido."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "const pedidos = [",
+          "  { id: 10, cliente: 'Ana', total: 59.9 },",
+          "  { id: 11, cliente: 'Bruno', total: 120 },",
+          "];",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /pedidos/10", "GET /pedidos/abc", "GET /pedidos/12"],
+          "saida": [
+            "GET /pedidos/10 → 200 {\"id\":10,\"cliente\":\"Ana\",\"total\":59.9}",
+            "GET /pedidos/abc → 400 {\"erro\":\"id inválido\"}",
+            "GET /pedidos/12 → 404 {\"erro\":\"pedido não encontrado\"}"
+          ]
+        },
+        {
+          "entrada": ["GET /pedidos/2.5", "GET /pedidos/0", "GET /pedidos/-3", "GET /pedidos/11"],
+          "saida": [
+            "GET /pedidos/2.5 → 400 {\"erro\":\"id inválido\"}",
+            "GET /pedidos/0 → 400 {\"erro\":\"id inválido\"}",
+            "GET /pedidos/-3 → 400 {\"erro\":\"id inválido\"}",
+            "GET /pedidos/11 → 200 {\"id\":11,\"cliente\":\"Bruno\",\"total\":120}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`Number.isInteger(Number('2.5'))` é `false`, e `Number.isInteger(Number('abc'))` também (NaN).",
+        "Confira o formato (400) antes de procurar (404)."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "const pedidos = [",
+          "  { id: 10, cliente: 'Ana', total: 59.9 },",
+          "  { id: 11, cliente: 'Bruno', total: 120 },",
+          "];",
+          "",
+          "app.get('/pedidos/:id', (req, res) => {",
+          "  const id = Number(req.params.id);",
+          "  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ erro: 'id inválido' });",
+          "  const pedido = pedidos.find((p) => p.id === id);",
+          "  if (!pedido) return res.status(404).json({ erro: 'pedido não encontrado' });",
+          "  res.json(pedido);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-valida-tipos",
+      "titulo": "Tipos e limites",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Em `POST /produtos`, o corpo tem `nome`, `preco` e `estoque`. Confira **nesta ordem** e pare no primeiro",
+        "problema, respondendo **400** com `{\"erro\": <mensagem>}`:",
+        "",
+        "1. `nome` é texto com pelo menos 2 letras (sem contar espaços das pontas) → `nome inválido`;",
+        "2. `preco` é número maior que zero → `preco inválido`;",
+        "3. `estoque` é um inteiro maior ou igual a zero → `estoque inválido`.",
+        "",
+        "Tudo certo: **201** com `{\"nome\", \"preco\", \"estoque\"}` (nome sem os espaços das pontas)."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /produtos {\"nome\": \"Caderno\", \"preco\": 24.9, \"estoque\": 10}",
+            "POST /produtos {\"nome\": \"C\", \"preco\": 24.9, \"estoque\": 10}",
+            "POST /produtos {\"nome\": \"Caneta\", \"preco\": \"3\", \"estoque\": 10}",
+            "POST /produtos {\"nome\": \"Lápis\", \"preco\": 2, \"estoque\": 1.5}"
+          ],
+          "saida": [
+            "POST /produtos → 201 {\"nome\":\"Caderno\",\"preco\":24.9,\"estoque\":10}",
+            "POST /produtos → 400 {\"erro\":\"nome inválido\"}",
+            "POST /produtos → 400 {\"erro\":\"preco inválido\"}",
+            "POST /produtos → 400 {\"erro\":\"estoque inválido\"}"
+          ]
+        },
+        {
+          "entrada": [
+            "POST /produtos {\"nome\": \" Régua \", \"preco\": 5, \"estoque\": 0}",
+            "POST /produtos {\"preco\": 5, \"estoque\": 1}",
+            "POST /produtos {\"nome\": \"Borracha\", \"preco\": 0, \"estoque\": 1}",
+            "POST /produtos {\"nome\": \"Cola\", \"preco\": 4}",
+            "POST /produtos {\"nome\": \"Tesoura\", \"preco\": 12, \"estoque\": -1}"
+          ],
+          "saida": [
+            "POST /produtos → 201 {\"nome\":\"Régua\",\"preco\":5,\"estoque\":0}",
+            "POST /produtos → 400 {\"erro\":\"nome inválido\"}",
+            "POST /produtos → 400 {\"erro\":\"preco inválido\"}",
+            "POST /produtos → 400 {\"erro\":\"estoque inválido\"}",
+            "POST /produtos → 400 {\"erro\":\"estoque inválido\"}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Para o estoque, `Number.isInteger(estoque) && estoque >= 0` (falta = `undefined`, que não é inteiro).",
+        "Cada conferência com `return res.status(400).json(...)` para parar ali."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "app.post('/produtos', (req, res) => {",
+          "  const { nome, preco, estoque } = req.body;",
+          "  if (typeof nome !== 'string' || nome.trim().length < 2) return res.status(400).json({ erro: 'nome inválido' });",
+          "  if (typeof preco !== 'number' || !(preco > 0)) return res.status(400).json({ erro: 'preco inválido' });",
+          "  if (!Number.isInteger(estoque) || estoque < 0) return res.status(400).json({ erro: 'estoque inválido' });",
+          "  res.status(201).json({ nome: nome.trim(), preco, estoque });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-valida-todos",
+      "titulo": "Todos os erros de uma vez",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Em `POST /inscricoes`, o corpo tem `nome`, `email`, `idade` e `curso`. Junte **todos** os problemas numa lista,",
+        "nesta ordem, e responda **400** com `{\"erros\": [...]}` se houver algum:",
+        "",
+        "- `nome`: texto com 2 ou mais caracteres (sem os espaços das pontas) → `\"nome\"`;",
+        "- `email`: texto no formato `algo@algo.algo` (sem espaços) → `\"email\"`;",
+        "- `idade`: inteiro entre 16 e 120 → `\"idade\"`;",
+        "- `curso`: um destes: `BCC`, `EnC`, `Estatística` → `\"curso\"`.",
+        "",
+        "Sem erros: **201** com `{\"inscrito\": <nome sem os espaços das pontas>, \"curso\": <curso>}`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const CURSOS = ['BCC', 'EnC', 'Estatística'];",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /inscricoes {\"nome\": \"Ana\", \"email\": \"ana@ufscar.br\", \"idade\": 19, \"curso\": \"BCC\"}",
+            "POST /inscricoes {\"nome\": \"A\", \"email\": \"ana.ufscar.br\", \"idade\": 19, \"curso\": \"Medicina\"}",
+            "POST /inscricoes {}"
+          ],
+          "saida": [
+            "POST /inscricoes → 201 {\"inscrito\":\"Ana\",\"curso\":\"BCC\"}",
+            "POST /inscricoes → 400 {\"erros\":[\"nome\",\"email\",\"curso\"]}",
+            "POST /inscricoes → 400 {\"erros\":[\"nome\",\"email\",\"idade\",\"curso\"]}"
+          ]
+        },
+        {
+          "entrada": [
+            "POST /inscricoes {\"nome\": \" Bruno \", \"email\": \"b@x.io\", \"idade\": 16, \"curso\": \"EnC\"}",
+            "POST /inscricoes {\"nome\": \"Caio\", \"email\": \"caio @x.com\", \"idade\": 15, \"curso\": \"BCC\"}",
+            "POST /inscricoes {\"nome\": \"Dani\", \"email\": \"d@x.com\", \"idade\": \"20\", \"curso\": \"Estatística\"}",
+            "POST /inscricoes {\"nome\": \"Eva\", \"email\": \"e@x.com\", \"idade\": 120, \"curso\": \"bcc\"}"
+          ],
+          "saida": [
+            "POST /inscricoes → 201 {\"inscrito\":\"Bruno\",\"curso\":\"EnC\"}",
+            "POST /inscricoes → 400 {\"erros\":[\"email\",\"idade\"]}",
+            "POST /inscricoes → 400 {\"erros\":[\"idade\"]}",
+            "POST /inscricoes → 400 {\"erros\":[\"curso\"]}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Comece com `const erros = [];` e faça um `if` para cada campo, sempre com `erros.push(...)` (sem return).",
+        "Formato do e-mail: `/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)` (confira antes se `email` é texto).",
+        "`CURSOS.includes(curso)` diz se o curso é um dos permitidos."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const CURSOS = ['BCC', 'EnC', 'Estatística'];",
+          "",
+          "app.post('/inscricoes', (req, res) => {",
+          "  const { nome, email, idade, curso } = req.body;",
+          "  const erros = [];",
+          "  if (typeof nome !== 'string' || nome.trim().length < 2) erros.push('nome');",
+          "  if (typeof email !== 'string' || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) erros.push('email');",
+          "  if (!Number.isInteger(idade) || idade < 16 || idade > 120) erros.push('idade');",
+          "  if (!CURSOS.includes(curso)) erros.push('curso');",
+          "  if (erros.length) return res.status(400).json({ erros });",
+          "  res.status(201).json({ inscrito: nome.trim(), curso });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import { javascript } from '@codemirror/lang-javascript';
 import { html } from '@codemirror/lang-html';
 import { camada2 } from './ts';
 import { classHighlighter } from '@lezer/highlight';
-import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, shellLanguage } from './linguagens';
+import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, shellLanguage, sqlLanguage } from './linguagens';
 import { completar } from './completar';
 import { useConfig, type Config } from '../config';
 import type { Diagnostic, Lang } from '../runners/types';
@@ -52,6 +52,7 @@ function linguagemExt(l: Lang, modulos?: Record<string, string>): Extension[] {
     case 'javascript': return [javascript(), camada2(false, modulos)];
     case 'html': return [html(), camada2(true, modulos)];
     case 'git': return [new LanguageSupport(shellLanguage)];
+    case 'sql': return [new LanguageSupport(sqlLanguage), completar(l)];
   }
 }
 

@@ -16,6 +16,8 @@ const hosts = {
   html: new IframeHost(),
   // Git: terminal simulado na própria página (src/git), carregado só quando usado.
   git: new GitHost(),
+  // SQL: SQLite em WebAssembly (sql.js), baixado na primeira consulta.
+  sql: new WorkerHost(() => new Worker(new URL('./sql.worker.ts', import.meta.url), { type: 'module', name: 'sql' })),
 };
 
 export type RuntimeId = keyof typeof hosts;
@@ -42,6 +44,7 @@ export const LANG_LABEL: Record<Lang, string> = {
   javascript: 'JavaScript',
   html: 'HTML',
   git: 'Git (terminal)',
+  sql: 'SQL',
 };
 
 export type { Lang, RunResult } from './types';

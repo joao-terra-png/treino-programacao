@@ -1,0 +1,102 @@
+{
+  "exercicios": [
+    {
+      "id": "web-sql-criar-tarefas",
+      "titulo": "Lista de tarefas",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O banco começa **vazio**. Crie a tabela `tarefas` com:",
+        "",
+        "- `id`: inteiro, chave primária;",
+        "- `titulo`: texto, obrigatório;",
+        "- `feita`: inteiro, obrigatório, valendo **0** quando não for informado.",
+        "",
+        "Depois inclua as tarefas `Estudar SQL` (não feita) e `Ler o guia` (feita, `1`).",
+        "",
+        "O corretor confere com: `INSERT INTO tarefas (titulo) VALUES ('Teste do corretor'); SELECT * FROM tarefas;`"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "conferir": "INSERT INTO tarefas (titulo) VALUES ('Teste do corretor');\nSELECT * FROM tarefas;",
+      "dicas": ["`feita INTEGER NOT NULL DEFAULT 0`.", "No `INSERT`, liste as colunas: `INSERT INTO tarefas (titulo, feita) VALUES ('Ler o guia', 1);`"],
+      "solucao": { "sql": "CREATE TABLE tarefas (\n  id     INTEGER PRIMARY KEY,\n  titulo TEXT    NOT NULL,\n  feita  INTEGER NOT NULL DEFAULT 0\n);\n\nINSERT INTO tarefas (titulo) VALUES ('Estudar SQL');\nINSERT INTO tarefas (titulo, feita) VALUES ('Ler o guia', 1);\n" }
+    },
+    {
+      "id": "web-sql-criar-livros",
+      "titulo": "Tabela de livros",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O banco começa **vazio**. Crie a tabela `livros`, nesta ordem de colunas:",
+        "",
+        "| coluna | tipo    | regra              |",
+        "|--------|---------|--------------------|",
+        "| id     | INTEGER | chave primária     |",
+        "| titulo | TEXT    | obrigatório        |",
+        "| autor  | TEXT    | obrigatório        |",
+        "| ano    | INTEGER | opcional           |",
+        "| preco  | REAL    | obrigatório        |",
+        "",
+        "O corretor confere com: `SELECT name, upper(type), \"notnull\", pk FROM pragma_table_info('livros');`"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "conferir": "SELECT name, upper(type), \"notnull\", pk FROM pragma_table_info('livros');",
+      "dicas": ["Obrigatório = `NOT NULL`. A chave primária não precisa de `NOT NULL`.", "Colunas separadas por vírgula, sem vírgula depois da última."],
+      "solucao": { "sql": "CREATE TABLE livros (\n  id     INTEGER PRIMARY KEY,\n  titulo TEXT    NOT NULL,\n  autor  TEXT    NOT NULL,\n  ano    INTEGER,\n  preco  REAL    NOT NULL\n);\n" }
+    },
+    {
+      "id": "web-sql-criar-ativo",
+      "titulo": "Produtos ativos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A loja quer esconder produtos sem estoque. Acrescente à tabela `produtos` a coluna `ativo` (inteiro,",
+        "obrigatório, **1** por padrão) e depois marque como inativos (`0`) os produtos com estoque zero.",
+        "",
+        "O corretor confere com: `SELECT id, ativo FROM produtos;`"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "conferir": "SELECT id, ativo FROM produtos;",
+      "variacoes": ["UPDATE produtos SET estoque = 0 WHERE id IN (1, 5);\nUPDATE produtos SET estoque = 3 WHERE id = 2;"],
+      "dicas": ["`ALTER TABLE produtos ADD COLUMN ...` e depois um `UPDATE` com `WHERE estoque = 0`."],
+      "solucao": { "sql": "ALTER TABLE produtos ADD COLUMN ativo INTEGER NOT NULL DEFAULT 1;\nUPDATE produtos SET ativo = 0 WHERE estoque = 0;\n" }
+    },
+    {
+      "id": "web-sql-criar-avaliacoes",
+      "titulo": "Avaliações de produtos",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "No banco **loja**, crie a tabela `avaliacoes`:",
+        "",
+        "- `produto_id` e `cliente_id`: inteiros obrigatórios, chaves estrangeiras para `produtos(id)` e `clientes(id)`;",
+        "- `nota`: inteiro obrigatório, **de 1 a 5**;",
+        "- `comentario`: texto opcional;",
+        "- cada cliente avalia cada produto **uma vez só** (chave primária das duas colunas).",
+        "",
+        "O corretor tenta incluir avaliações certas e erradas (repetida, nota 0, nota 6, sem nota) com",
+        "`INSERT OR IGNORE`, que pula as que quebram uma regra, e mostra o que ficou na tabela e as chaves estrangeiras."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "conferir": [
+        "INSERT OR IGNORE INTO avaliacoes (produto_id, cliente_id, nota) VALUES (1, 1, 5);",
+        "INSERT OR IGNORE INTO avaliacoes (produto_id, cliente_id, nota) VALUES (1, 1, 4);",
+        "INSERT OR IGNORE INTO avaliacoes (produto_id, cliente_id, nota) VALUES (3, 2, 0);",
+        "INSERT OR IGNORE INTO avaliacoes (produto_id, cliente_id, nota) VALUES (3, 2, 6);",
+        "INSERT OR IGNORE INTO avaliacoes (produto_id, cliente_id) VALUES (5, 2);",
+        "INSERT OR IGNORE INTO avaliacoes (produto_id, cliente_id, nota, comentario) VALUES (3, 2, 1, 'Parou em 1 semana');",
+        "SELECT 'linha' AS o_que, produto_id || '/' || cliente_id || '/' || nota AS valor FROM avaliacoes",
+        "UNION ALL",
+        "SELECT 'chave', \"from\" || ' -> ' || \"table\" || '.' || \"to\" FROM pragma_foreign_key_list('avaliacoes')",
+        "ORDER BY 1, 2;"
+      ],
+      "dicas": [
+        "Chave primária de duas colunas: `PRIMARY KEY (produto_id, cliente_id)` numa linha própria, no fim.",
+        "`nota INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5)`; chave estrangeira: `produto_id INTEGER NOT NULL REFERENCES produtos(id)`."
+      ],
+      "solucao": { "sql": "CREATE TABLE avaliacoes (\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  nota       INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5),\n  comentario TEXT,\n  PRIMARY KEY (produto_id, cliente_id)\n);\n" }
+    }
+  ]
+}
