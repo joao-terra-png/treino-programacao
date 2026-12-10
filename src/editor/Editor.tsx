@@ -8,6 +8,9 @@ import { indentWithTab } from '@codemirror/commands';
 import { indentUnit, LanguageSupport, syntaxHighlighting } from '@codemirror/language';
 import { lintGutter, setDiagnostics, type Diagnostic as DiagnosticoCM } from '@codemirror/lint';
 import { python } from '@codemirror/lang-python';
+import { javascript } from '@codemirror/lang-javascript';
+import { html } from '@codemirror/lang-html';
+import { camada2 } from './ts';
 import { classHighlighter } from '@lezer/highlight';
 import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage } from './linguagens';
 import { completar } from './completar';
@@ -30,19 +33,24 @@ interface Props {
   /** Ctrl+Shift+Enter */
   aoEnviar?: () => void;
   diagnosticos?: Diagnostic[];
+  /** JavaScript/HTML: módulos prontos que o código importa (o autocomplete conhece os nomes). */
+  modulos?: Record<string, string>;
   alturaMin?: string;
   alturaMax?: string;
   ref?: Ref<EditorHandle>;
 }
 
 /** Realce, indentação e autocomplete por linguagem (C, C++ e C# pelo modo clike: ver linguagens.ts). */
-function linguagemExt(l: Lang): Extension[] {
+function linguagemExt(l: Lang, modulos?: Record<string, string>): Extension[] {
   switch (l) {
     case 'python': return [python()];
     case 'csharp': return [new LanguageSupport(csharpLanguage), completar(l)];
     case 'c': return [new LanguageSupport(cLanguage), completar(l)];
     case 'cpp': return [new LanguageSupport(cppLanguage), completar(l)];
     case 'pseudocodigo': return [new LanguageSupport(pseudoLanguage), completar(l)];
+    // Camada 2 (TypeScript num worker); dentro do HTML, o CSS do <style> e as tags completam pelo lang-html.
+    case 'javascript': return [javascript(), camada2(false, modulos)];
+    case 'html': return [html(), camada2(true, modulos)];
   }
 }
 
@@ -112,7 +120,7 @@ export function paraIntervalo(doc: Text, d: Diagnostic): { from: number; to: num
   return { from, to };
 }
 
-export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEnviar, diagnosticos, alturaMin = '120px', alturaMax, ref }: Props) {
+export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEnviar, diagnosticos, modulos, alturaMin = '120px', alturaMax, ref }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   // Callbacks em refs: o editor é criado uma vez e sempre chama a versão mais nova.
@@ -135,7 +143,7 @@ export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEn
           basicSetup,
           atalhos,
           keymap.of([indentWithTab]),
-          linguagemExt(linguagem),
+          linguagemExt(linguagem, modulos),
           ajustes.current.of(preferencias(config, linguagem)),
           syntaxHighlighting(classHighlighter),
           // Sugestões e erros no body: dentro do .editor (overflow: hidden) a lista era cortada na última linha.

@@ -1,0 +1,352 @@
+{
+  "exercicios": [
+    {
+      "id": "web-fetch-01",
+      "titulo": "Lista de usuários",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Busque `GET /api/usuarios` e, para cada usuário, crie um `<li>` na `#usuarios` com o **nome** dele.",
+        "A API simulada devolve um array de objetos `{ id, nome, email, cidade }`."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Usuários</title>",
+          "</head>",
+          "<body>",
+          "  <h1>Usuários</h1>",
+          "  <ul id=\"usuarios\"></ul>",
+          "  <script>",
+          "    async function carregar() {",
+          "      ",
+          "    }",
+          "    carregar();",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "Um <li> com o nome de cada usuário",
+          "codigo": "await esperarAte(() => $$('#usuarios li').length > 0, 'A lista continuou vazia.'); const n = $$('#usuarios li').map((li) => texto(li)); afirmar(n.join() === 'Ana Souza,Bruno Lima,Carla Dias', `A lista ficou: ${n.join(', ')}.`);"
+        }
+      ],
+      "dicas": [
+        "`const usuarios = await (await fetch('/api/usuarios')).json();`",
+        "Depois é o mesmo laço do tópico de DOM: `createElement` + `textContent` + `append`."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Usuários</title>",
+          "</head>",
+          "<body>",
+          "  <h1>Usuários</h1>",
+          "  <ul id=\"usuarios\"></ul>",
+          "  <script>",
+          "    async function carregar() {",
+          "      const r = await fetch('/api/usuarios');",
+          "      const usuarios = await r.json();",
+          "      const lista = document.querySelector('#usuarios');",
+          "      for (const u of usuarios) {",
+          "        const li = document.createElement('li');",
+          "        li.textContent = u.nome;",
+          "        lista.append(li);",
+          "      }",
+          "    }",
+          "    carregar();",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-fetch-02",
+      "titulo": "Carregando e erro",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Ao clicar em **Buscar**, busque o usuário cujo número está no campo (`GET /api/usuarios/<id>`) e mostre no",
+        "`#resultado`:",
+        "",
+        "- `Carregando…` enquanto espera a resposta;",
+        "- o texto `Nome — cidade` (com travessão `—`) quando der certo, por exemplo `Ana Souza — São Carlos`;",
+        "- `Usuário não encontrado` quando a resposta não for `ok` (a API responde 404)."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Busca</title>",
+          "</head>",
+          "<body>",
+          "  <label for=\"id\">Número do usuário</label>",
+          "  <input id=\"id\" type=\"number\" value=\"1\">",
+          "  <button id=\"buscar\">Buscar</button>",
+          "  <p id=\"resultado\"></p>",
+          "  <script>",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "Mostra Carregando… logo depois do clique",
+          "codigo": "await clicar('#buscar'); afirmar(texto('#resultado') === 'Carregando…', `Logo depois do clique aparece \"${texto('#resultado')}\".`);"
+        },
+        {
+          "descricao": "Mostra o usuário quando a resposta chega",
+          "codigo": "await digitar('#id', '2'); await clicar('#buscar'); await esperarAte(() => texto('#resultado') !== 'Carregando…', 'A resposta nunca apareceu.'); afirmar(texto('#resultado') === 'Bruno Lima — Araraquara', `Apareceu \"${texto('#resultado')}\".`);"
+        },
+        {
+          "descricao": "Mostra o erro para um usuário que não existe",
+          "codigo": "await digitar('#id', '42'); await clicar('#buscar'); await esperarAte(() => texto('#resultado') !== 'Carregando…', 'A resposta nunca apareceu.'); afirmar(texto('#resultado') === 'Usuário não encontrado', `Apareceu \"${texto('#resultado')}\".`);"
+        }
+      ],
+      "dicas": [
+        "A função do clique pode ser `async`: `addEventListener('click', async () => { ... })`.",
+        "Escreva `Carregando…` **antes** do `await fetch(...)`; confira `r.ok` antes de ler o JSON."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Busca</title>",
+          "</head>",
+          "<body>",
+          "  <label for=\"id\">Número do usuário</label>",
+          "  <input id=\"id\" type=\"number\" value=\"1\">",
+          "  <button id=\"buscar\">Buscar</button>",
+          "  <p id=\"resultado\"></p>",
+          "  <script>",
+          "    const resultado = document.querySelector('#resultado');",
+          "    document.querySelector('#buscar').addEventListener('click', async () => {",
+          "      resultado.textContent = 'Carregando…';",
+          "      const r = await fetch(`/api/usuarios/${document.querySelector('#id').value}`);",
+          "      if (!r.ok) {",
+          "        resultado.textContent = 'Usuário não encontrado';",
+          "        return;",
+          "      }",
+          "      const u = await r.json();",
+          "      resultado.textContent = `${u.nome} — ${u.cidade}`;",
+          "    });",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-fetch-03",
+      "titulo": "Só as pendentes",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Busque as tarefas **não feitas** com `GET /api/tarefas?feita=false` e mostre na `#pendentes` um `<li>` com o",
+        "título de cada uma. Depois, escreva no `#resumo` o texto `2 pendentes` (com o número certo)."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Pendentes</title>",
+          "</head>",
+          "<body>",
+          "  <ul id=\"pendentes\"></ul>",
+          "  <p id=\"resumo\"></p>",
+          "  <script>",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "Só as tarefas não feitas aparecem",
+          "codigo": "await esperarAte(() => $$('#pendentes li').length > 0, 'A lista continuou vazia.'); const t = $$('#pendentes li').map((li) => texto(li)); afirmar(t.join() === 'Praticar CSS,Aprender fetch', `A lista ficou: ${t.join(', ')}.`);"
+        },
+        {
+          "descricao": "O resumo mostra quantas são",
+          "codigo": "await esperarAte(() => texto('#resumo'), 'O resumo continuou vazio.'); afirmar(texto('#resumo') === '2 pendentes', `O resumo diz \"${texto('#resumo')}\".`);"
+        }
+      ],
+      "dicas": [
+        "O filtro vai na URL: `fetch('/api/tarefas?feita=false')`."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Pendentes</title>",
+          "</head>",
+          "<body>",
+          "  <ul id=\"pendentes\"></ul>",
+          "  <p id=\"resumo\"></p>",
+          "  <script>",
+          "    async function carregar() {",
+          "      const tarefas = await (await fetch('/api/tarefas?feita=false')).json();",
+          "      for (const t of tarefas) {",
+          "        const li = document.createElement('li');",
+          "        li.textContent = t.titulo;",
+          "        document.querySelector('#pendentes').append(li);",
+          "      }",
+          "      document.querySelector('#resumo').textContent = `${tarefas.length} pendentes`;",
+          "    }",
+          "    carregar();",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-fetch-04",
+      "titulo": "Cadastro de tarefa",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Ao enviar o formulário:",
+        "",
+        "1. não recarregue a página e **desabilite o botão** enquanto espera;",
+        "2. mande `POST /api/tarefas` com o corpo JSON `{ \"titulo\": \"<texto do campo>\" }`;",
+        "3. se a resposta for `ok`, acrescente na `#lista` um `<li>` com o **título que a API devolveu** e limpe o campo;",
+        "4. se não for `ok` (a API responde 400 para título vazio), escreva no `#erro` a mensagem que vem no campo `erro`",
+        "   do JSON da resposta;",
+        "5. no fim, reabilite o botão.",
+        "",
+        "O campo não tem `required` de propósito: a validação aqui é a do servidor."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Nova tarefa</title>",
+          "</head>",
+          "<body>",
+          "  <form id=\"form\">",
+          "    <label for=\"titulo\">Tarefa</label>",
+          "    <input id=\"titulo\">",
+          "    <button id=\"salvar\">Salvar</button>",
+          "  </form>",
+          "  <p id=\"erro\" role=\"alert\"></p>",
+          "  <ul id=\"lista\"></ul>",
+          "  <script>",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "O botão fica desabilitado durante o envio",
+          "codigo": "await digitar('#titulo', 'Ler'); await enviar('#form'); afirmar($('#salvar').disabled, 'O botão não foi desabilitado durante o envio.'); await esperarAte(() => !$('#salvar').disabled, 'O botão nunca foi reabilitado.');"
+        },
+        {
+          "descricao": "Cria a tarefa com o título devolvido pela API",
+          "codigo": "await digitar('#titulo', '  Revisar fetch  '); await enviar('#form'); await esperarAte(() => $$('#lista li').length > 0, 'Nenhuma tarefa apareceu na lista.'); afirmar(texto('#lista li') === 'Revisar fetch', `A tarefa apareceu como \"${texto('#lista li')}\" (a API tira os espaços das pontas).`); afirmar($('#titulo').value === '', 'O campo não foi limpo.');"
+        },
+        {
+          "descricao": "Mostra o erro do servidor para título vazio",
+          "codigo": "await enviar('#form'); await esperarAte(() => texto('#erro'), 'Nenhum erro apareceu.'); afirmar(texto('#erro') === 'o campo \"titulo\" é obrigatório', `O erro mostrado foi \"${texto('#erro')}\".`); afirmar($$('#lista li').length === 0, 'Uma tarefa vazia entrou na lista.');"
+        },
+        {
+          "descricao": "A tarefa foi mesmo gravada na API",
+          "codigo": "await digitar('#titulo', 'Gravada'); await enviar('#form'); await esperarAte(() => $$('#lista li').length > 0); const todas = await (await fetch('/api/tarefas')).json(); afirmar(todas.some((t) => t.titulo === 'Gravada'), 'A tarefa não está no GET /api/tarefas: confira o method e o body.');",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O `fetch` com corpo: `{ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ titulo }) }`.",
+        "Leia o JSON da resposta nos dois casos: no sucesso ele é a tarefa criada; no erro, `{ erro: '...' }`."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Nova tarefa</title>",
+          "</head>",
+          "<body>",
+          "  <form id=\"form\">",
+          "    <label for=\"titulo\">Tarefa</label>",
+          "    <input id=\"titulo\">",
+          "    <button id=\"salvar\">Salvar</button>",
+          "  </form>",
+          "  <p id=\"erro\" role=\"alert\"></p>",
+          "  <ul id=\"lista\"></ul>",
+          "  <script>",
+          "    const form = document.querySelector('#form');",
+          "    const botao = document.querySelector('#salvar');",
+          "    const campo = document.querySelector('#titulo');",
+          "    form.addEventListener('submit', async (e) => {",
+          "      e.preventDefault();",
+          "      botao.disabled = true;",
+          "      document.querySelector('#erro').textContent = '';",
+          "      const r = await fetch('/api/tarefas', {",
+          "        method: 'POST',",
+          "        headers: { 'Content-Type': 'application/json' },",
+          "        body: JSON.stringify({ titulo: campo.value }),",
+          "      });",
+          "      const dados = await r.json();",
+          "      if (r.ok) {",
+          "        const li = document.createElement('li');",
+          "        li.textContent = dados.titulo;",
+          "        document.querySelector('#lista').append(li);",
+          "        campo.value = '';",
+          "      } else {",
+          "        document.querySelector('#erro').textContent = dados.erro;",
+          "      }",
+          "      botao.disabled = false;",
+          "    });",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    }
+  ]
+}

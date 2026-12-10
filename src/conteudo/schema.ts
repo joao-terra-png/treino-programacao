@@ -12,7 +12,7 @@ export const Texto = z
   .transform((v) => (Array.isArray(v) ? v.join('\n') : v));
 
 /** Linguagens com runner (mesmos nomes de src/runners/types.ts). */
-export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo'] as const;
+export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html'] as const;
 export const LinguagemSchema = z.enum(LINGUAGENS);
 export type Linguagem = z.infer<typeof LinguagemSchema>;
 
@@ -36,7 +36,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -52,6 +52,25 @@ export const CasoTesteSchema = z.strictObject({
 export type CasoTeste = z.infer<typeof CasoTesteSchema>;
 
 const PorLinguagem = z.partialRecord(LinguagemSchema, Texto);
+
+/**
+ * Verificação de um exercício Web (correção "dom"): corpo de uma função assíncrona que roda dentro da
+ * página do aluno, depois de ela carregar, com os ajudantes de src/runners/web-nucleo.ts ($, $$, afirmar,
+ * texto, estilo, clicar, digitar, tecla, enviar, esperar, esperarAte, saida). Cada uma roda numa página nova.
+ */
+export const VerificacaoSchema = z.strictObject({
+  /** O que é conferido, do jeito que o aluno lê ("Existe um <form> com 2 campos"). */
+  descricao: z.string().min(1),
+  codigo: Texto,
+  /** Largura da janela em px (responsividade); padrão 800. */
+  largura: z.number().int().min(280).max(1600).optional(),
+  /** Ocultas só rodam no "Enviar" e não mostram a descrição. */
+  oculto: z.boolean().default(false),
+});
+export type Verificacao = z.infer<typeof VerificacaoSchema>;
+
+/** Módulos prontos que o código JavaScript pode importar: "./nome.js" → código. */
+const Modulos = z.record(z.string().regex(/^\.\/[\w-]+\.js$/, 'use "./nome.js"'), Texto);
 
 export const ExercicioSchema = z
   .strictObject({
@@ -77,9 +96,14 @@ export const ExercicioSchema = z
      * Tipo de correção: "saida" (roda o código e compara a saída), "teste-de-mesa" (o aluno preenche a
      * tabela de execução de `algoritmo` com `entrada`) ou "tabela-verdade" (o aluno completa a tabela de
      * `expressao`) ou "estado" (qual o estado da `visualizacao` depois de cada marco das `perguntas`).
-     * Os especiais não usam testes nem solução: a resposta é calculada.
+     * Os especiais não usam testes nem solução: a resposta é calculada. "dom" (Web) tem solução, mas no lugar
+     * dos testes tem `verificacoes` do DOM da página.
      */
     correcao: z.enum(CORRECOES).default('saida'),
+    /** dom: as verificações da página (no lugar dos testes de entrada e saída). */
+    verificacoes: z.array(VerificacaoSchema).min(1).optional(),
+    /** JavaScript e HTML: módulos prontos que o código pode importar (mostrados no enunciado). */
+    modulos: Modulos.optional(),
     /** teste-de-mesa: o programa em pseudocódigo. */
     algoritmo: Texto.optional(),
     /** teste-de-mesa: a entrada (stdin) do programa; estado: a entrada da visualização (como na cerca ```entrada). */
@@ -100,6 +124,19 @@ export const ExercicioSchema = z
   })
   .superRefine((ex, ctx) => {
     const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
+    if (ex.correcao !== 'dom' && ex.verificacoes) erro('verificacoes', '"verificacoes" só vale na correção "dom"');
+    if (ex.modulos && !ex.linguagens.every((l) => l === 'javascript' || l === 'html')) erro('modulos', '"modulos" só vale em JavaScript e HTML');
+    if (ex.correcao === 'dom') {
+      if (!ex.verificacoes) erro('verificacoes', 'faltam as verificações');
+      else if (!ex.verificacoes.some((v) => !v.oculto)) erro('verificacoes', 'precisa de pelo menos uma verificação visível');
+      if (ex.testes.length) erro('testes', 'exercícios de dom usam "verificacoes", não "testes"');
+      if (ex.linguagens.join() !== 'html') erro('linguagens', 'exercícios de dom são em ["html"]');
+      if (ex.solucao.html === undefined) erro('solucao', 'falta a solução em html');
+      for (const c of ['algoritmo', 'entrada', 'colunas', 'expressao', 'visualizacao', 'perguntas'] as const) {
+        if (ex[c] !== undefined) erro(c, `"${c}" não vale na correção "dom"`);
+      }
+      return;
+    }
     if (ex.correcao !== 'saida') {
       if (ex.testes.length) erro('testes', `exercícios de ${ex.correcao} não têm testes`);
       if (Object.keys(ex.solucao).length) erro('solucao', `exercícios de ${ex.correcao} não têm solução (a resposta é calculada)`);

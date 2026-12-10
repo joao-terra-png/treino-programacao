@@ -8,6 +8,8 @@ export const MODELOS: Record<Lang, string> = {
   c: '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',
   cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    \n}\n',
   pseudocodigo: 'algoritmo "exercicio"\nvar\n   \ninicio\n   \nfimalgoritmo\n',
+  javascript: '// Leia a entrada com prompt() (uma linha por chamada) e escreva com console.log().\n',
+  html: '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n  <meta charset="utf-8">\n  <title>Página</title>\n</head>\n<body>\n  \n</body>\n</html>\n',
 };
 
 export function codigoInicialDe(ex: Exercicio, lang: Lang): string {

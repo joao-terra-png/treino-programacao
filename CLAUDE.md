@@ -27,11 +27,13 @@ src/config.ts                 → preferências no localStorage (tema, papel de 
 src/sons/                     → sons sintetizados com Web Audio (sem arquivos)
 src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes, Configuracoes)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
-src/conteudo/                 → schema zod, parser da teoria, comparador, correção, carregamento; indice-conteudo.ts (títulos
+src/conteudo/                 → schema zod, parser da teoria, comparador, correção (+ correcao-dom.ts), carregamento; indice-conteudo.ts (títulos
                                 e busca a partir do módulo `virtual:indice-conteudo`, gerado no vite.config.ts)
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna; BlocosLogica; BlocosAnalise:
-                                complexidade, teorema-mestre, medicao, corrida); PainelTopico ("Nesta página" e "Minhas notas")
-src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaTabela (teste de mesa e tabela-verdade),
+                                complexidade, teorema-mestre, medicao, corrida); BlocoWeb (HTML com prévia); PainelTopico
+                                ("Nesta página" e "Minhas notas")
+src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaWeb (correção pelo DOM, com prévia),
+                                ModulosProntos, TelaTabela (teste de mesa e tabela-verdade),
                                 TelaEstado ("qual o estado depois do passo X?"), modelos de código, resultado, dicas e solução
 src/analise/                  → complexidade.ts (funções de crescimento, Teorema Mestre, níveis da árvore de recursão) e
                                 medicao.ts (algoritmos instrumentados, ajuste da constante); puros e testados
@@ -45,8 +47,9 @@ src/visualizacao/             → motor de visualização: tipos.ts (+ lerGrafo)
                                 exercícios de estado), sonorizar.ts (nota de cada passo), Visualizador.tsx, Fluxograma.tsx,
                                 PassoAPasso.tsx, Grades.tsx
 src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
-src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts), linguagens (linguagens.ts) e
-                                autocomplete da camada 1 (completar.ts)
+src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts), linguagens (linguagens.ts),
+                                autocomplete da camada 1 (completar.ts) e camada 2 de JavaScript (ts.ts + ts.worker.ts:
+                                TypeScript LanguageService num worker; ts-protocolo.ts)
 src/dados/                    → Dexie (db.ts, inclusive as notas da teoria); funções puras: progresso.ts, estatisticas.ts, backup.ts
                                 (mesclar, zip das soluções e das notas), zip.ts (escritor de zip), rotas.ts; ler-backup.ts (zod,
                                 só carregado ao importar)
@@ -59,7 +62,8 @@ public/icones, public/fundos  → ícones (WebP 96 px) e papéis de parede (WebP
 src/runners/                  → execução de código (ver abaixo)
 runners/csharp/               → projeto .NET (Roslyn em WebAssembly) do runner de C#
 scripts/build-csharp.mjs      → gera public/runtimes/csharp/<hash>/ (não versionado)
-scripts/validar-conteudo.mjs  → roda as soluções de referência e os blocos da teoria (Pyodide e .NET WASM no Node)
+scripts/validar-conteudo.mjs  → roda as soluções de referência e os blocos da teoria (Pyodide e .NET WASM no Node; JS e DOM
+                                no Chrome/Edge instalado, via playwright-core)
 scripts/csharp-worker.mjs     → worker_thread do validador que carrega o runtime de C# do site
 content/                      → conteúdo (formato documentado no README, "Adicionar conteúdo"); problemas em content/problemas/,
                                 Lógica em content/logica/ (linguagem padrão: pseudocódigo)
@@ -91,6 +95,12 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
   Se o runtime morre (pilha estourada é fatal no .NET WASM), o worker responde com `reiniciar: true`
   e o host recria o worker.
 - `pseudo.worker.ts` — o interpretador de `src/pseudo` num worker (o timeout do host e um limite de passos).
+- `js.worker.ts` + `js-nucleo.ts` — JavaScript de console: o código vira um módulo (Blob URL: `import`/`export` e `await` no topo),
+  `prompt()` lê as linhas da entrada, `console.*` vai para stdout/stderr, espera timers e `fetch` pendentes; `explicarErroJs`.
+- `iframe-host.ts` + `web-nucleo.ts` — HTML: `montarDocumento` (harness na linha do DOCTYPE, guarda nos laços, imports dos
+  módulos prontos trocados por URLs `data:`) e `rodarNoIframe` (iframe escondido, `sandbox="allow-scripts allow-forms"`,
+  `postMessage` com `canal`). `harnessPagina`, `apiSimulada`, `rodarNoIframe` e `executarJs` são **autocontidas** (`String(fn)`):
+  entram no iframe e no `page.evaluate` do validador. `Host` é a interface comum de `WorkerHost` e `IframeHost`.
 - `diagnostics.ts` — leitura das mensagens do clang e tradução dos traps do WebAssembly.
 - `globalThis.__treinoRun` — gancho de depuração/testes no navegador (mesma assinatura de `run`).
 

@@ -1,0 +1,333 @@
+{
+  "exercicios": [
+    {
+      "id": "web-dom-01",
+      "titulo": "Troque o texto",
+      "dificuldade": "facil",
+      "enunciado": [
+        "No `<script>`, usando o DOM (sem mudar o HTML):",
+        "",
+        "- troque o texto do `#saudacao` para **Bem-vinda, Ana!**;",
+        "- acrescente a classe `ativo` no `#status`."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Perfil</title>",
+          "  <style>.ativo { color: green; }</style>",
+          "</head>",
+          "<body>",
+          "  <h1 id=\"saudacao\">Olá</h1>",
+          "  <p id=\"status\">online</p>",
+          "  <script>",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "O título diz \"Bem-vinda, Ana!\"",
+          "codigo": "afirmar(texto('#saudacao') === 'Bem-vinda, Ana!', `O título diz \"${texto('#saudacao')}\".`);"
+        },
+        {
+          "descricao": "O #status tem a classe ativo",
+          "codigo": "afirmar($('#status').classList.contains('ativo'), 'O #status não tem a classe ativo.');"
+        }
+      ],
+      "dicas": [
+        "`document.querySelector('#saudacao').textContent = '...';`",
+        "`document.querySelector('#status').classList.add('ativo');`"
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Perfil</title>",
+          "  <style>.ativo { color: green; }</style>",
+          "</head>",
+          "<body>",
+          "  <h1 id=\"saudacao\">Olá</h1>",
+          "  <p id=\"status\">online</p>",
+          "  <script>",
+          "    document.querySelector('#saudacao').textContent = 'Bem-vinda, Ana!';",
+          "    document.querySelector('#status').classList.add('ativo');",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-dom-02",
+      "titulo": "Lista a partir de dados",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O array `frutas` já está no script. Usando um laço, crie um `<li>` para cada fruta, **na ordem**, dentro da",
+        "`<ul id=\"lista\">`. Não escreva as frutas no HTML: se o array mudar, a lista muda junto."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Frutas</title>",
+          "</head>",
+          "<body>",
+          "  <ul id=\"lista\"></ul>",
+          "  <script>",
+          "    const frutas = ['maçã', 'banana', 'uva'];",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "Um <li> para cada fruta, na ordem",
+          "codigo": "const t = $$('#lista li').map((li) => texto(li)); afirmar(t.join() === frutas.join(), `A lista ficou: ${t.join(', ') || 'vazia'}.`);"
+        },
+        {
+          "descricao": "Os itens foram criados pelo script",
+          "codigo": "afirmar(!$$('script').some((s) => s.textContent.includes('<li>')), 'Crie os itens com createElement e textContent, a partir do array.');",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`for (const f of frutas) { const li = document.createElement('li'); li.textContent = f; lista.append(li); }`"
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Frutas</title>",
+          "</head>",
+          "<body>",
+          "  <ul id=\"lista\"></ul>",
+          "  <script>",
+          "    const frutas = ['maçã', 'banana', 'uva'];",
+          "    const lista = document.querySelector('#lista');",
+          "    for (const f of frutas) {",
+          "      const li = document.createElement('li');",
+          "      li.textContent = f;",
+          "      lista.append(li);",
+          "    }",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-dom-03",
+      "titulo": "Marque os caros",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Cada `<li>` da lista tem o preço no atributo `data-preco`. Com JavaScript:",
+        "",
+        "- acrescente a classe `caro` nos itens com preço **acima de 50**;",
+        "- escreva no `#total` a soma de todos os preços, no formato `Total: R$ 245` (sem casas decimais).",
+        "",
+        "`el.dataset.preco` lê o atributo `data-preco` (como texto)."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Carrinho</title>",
+          "  <style>.caro { color: crimson; font-weight: bold; }</style>",
+          "</head>",
+          "<body>",
+          "  <ul id=\"carrinho\">",
+          "    <li data-preco=\"30\">Livro</li>",
+          "    <li data-preco=\"120\">Fone</li>",
+          "    <li data-preco=\"15\">Caneta</li>",
+          "    <li data-preco=\"80\">Mochila</li>",
+          "  </ul>",
+          "  <p id=\"total\"></p>",
+          "  <script>",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "Só os itens acima de 50 têm a classe caro",
+          "codigo": "const c = $$('li.caro').map((li) => texto(li)); afirmar(c.join() === 'Fone,Mochila', `Os itens com a classe caro são: ${c.join(', ') || 'nenhum'}.`);"
+        },
+        {
+          "descricao": "O total aparece no formato certo",
+          "codigo": "afirmar(texto('#total') === 'Total: R$ 245', `O #total diz \"${texto('#total')}\".`);"
+        }
+      ],
+      "dicas": [
+        "Percorra `document.querySelectorAll('#carrinho li')` e converta `Number(li.dataset.preco)`.",
+        "Some numa variável `let soma = 0` dentro do mesmo laço."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Carrinho</title>",
+          "  <style>.caro { color: crimson; font-weight: bold; }</style>",
+          "</head>",
+          "<body>",
+          "  <ul id=\"carrinho\">",
+          "    <li data-preco=\"30\">Livro</li>",
+          "    <li data-preco=\"120\">Fone</li>",
+          "    <li data-preco=\"15\">Caneta</li>",
+          "    <li data-preco=\"80\">Mochila</li>",
+          "  </ul>",
+          "  <p id=\"total\"></p>",
+          "  <script>",
+          "    let soma = 0;",
+          "    for (const li of document.querySelectorAll('#carrinho li')) {",
+          "      const preco = Number(li.dataset.preco);",
+          "      soma += preco;",
+          "      if (preco > 50) li.classList.add('caro');",
+          "    }",
+          "    document.querySelector('#total').textContent = `Total: R$ ${soma}`;",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-dom-04",
+      "titulo": "Tabela gerada",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "O array `alunos` tem objetos `{ nome, nota }`. Gere as linhas do `<tbody>`, uma por aluno, **em ordem",
+        "decrescente de nota**, com duas células: o nome e a nota com uma casa decimal (`toFixed(1)`). As linhas de quem",
+        "tem nota menor que 6 recebem a classe `reprovado`.",
+        "",
+        "Um dos nomes tem `<b>`: ele deve aparecer como texto, não virar HTML."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Notas</title>",
+          "  <style>.reprovado { background: #fdd; }</style>",
+          "</head>",
+          "<body>",
+          "  <table>",
+          "    <thead><tr><th>Nome</th><th>Nota</th></tr></thead>",
+          "    <tbody></tbody>",
+          "  </table>",
+          "  <script>",
+          "    const alunos = [",
+          "      { nome: 'Ana', nota: 7 },",
+          "      { nome: 'Bruno <b>', nota: 4.5 },",
+          "      { nome: 'Carla', nota: 9.25 },",
+          "      { nome: 'Davi', nota: 5.9 },",
+          "    ];",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "Uma linha por aluno, em ordem decrescente de nota",
+          "codigo": "const n = $$('tbody tr').map((tr) => texto(tr.cells[0])); afirmar(n.join() === 'Carla,Ana,Davi,Bruno <b>', `A ordem ficou: ${n.join(', ') || 'vazia'}.`);"
+        },
+        {
+          "descricao": "Notas com uma casa decimal",
+          "codigo": "const n = $$('tbody tr').map((tr) => texto(tr.cells[1])); afirmar(n.join() === '9.3,7.0,5.9,4.5', `As notas ficaram: ${n.join(', ')}.`);"
+        },
+        {
+          "descricao": "Reprovados com a classe reprovado",
+          "codigo": "const r = $$('tbody tr.reprovado').map((tr) => texto(tr.cells[0])); afirmar(r.join() === 'Davi,Bruno <b>', `Têm a classe reprovado: ${r.join(', ') || 'ninguém'}.`);"
+        },
+        {
+          "descricao": "O nome com <b> aparece como texto",
+          "codigo": "afirmar(!$('tbody b'), 'O <b> do nome virou HTML: use textContent.');",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Ordene uma cópia: `[...alunos].sort((a, b) => b.nota - a.nota)`.",
+        "Para cada aluno: `const tr = document.createElement('tr');` e depois `tr.insertCell().textContent = ...` duas vezes."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Notas</title>",
+          "  <style>.reprovado { background: #fdd; }</style>",
+          "</head>",
+          "<body>",
+          "  <table>",
+          "    <thead><tr><th>Nome</th><th>Nota</th></tr></thead>",
+          "    <tbody></tbody>",
+          "  </table>",
+          "  <script>",
+          "    const alunos = [",
+          "      { nome: 'Ana', nota: 7 },",
+          "      { nome: 'Bruno <b>', nota: 4.5 },",
+          "      { nome: 'Carla', nota: 9.25 },",
+          "      { nome: 'Davi', nota: 5.9 },",
+          "    ];",
+          "    const corpo = document.querySelector('tbody');",
+          "    for (const a of [...alunos].sort((x, y) => y.nota - x.nota)) {",
+          "      const tr = document.createElement('tr');",
+          "      tr.insertCell().textContent = a.nome;",
+          "      tr.insertCell().textContent = a.nota.toFixed(1);",
+          "      if (a.nota < 6) tr.classList.add('reprovado');",
+          "      corpo.append(tr);",
+          "    }",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    }
+  ]
+}

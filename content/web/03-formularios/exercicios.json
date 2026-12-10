@@ -1,0 +1,119 @@
+{
+  "exercicios": [
+    {
+      "id": "web-form-01",
+      "titulo": "Formulário de login",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie um `<form>` com:",
+        "",
+        "- um campo de **e-mail** (`type=\"email\"`, `id=\"email\"`) com o rótulo **E-mail**;",
+        "- um campo de **senha** (`type=\"password\"`, `id=\"senha\"`) com o rótulo **Senha**;",
+        "- um botão de envio com o texto **Entrar**.",
+        "",
+        "Os rótulos precisam estar ligados aos campos (`for` = `id`)."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Login</title>", "</head>", "<body>", "  <h1>Entrar</h1>", "  ", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Existe um <form>", "codigo": "afirmar($('form'), 'Não achei nenhum <form>.');" },
+        { "descricao": "Campo de e-mail com o rótulo \"E-mail\"", "codigo": "const c = $('form #email'); afirmar(c, 'Não achei o campo com id=\"email\" dentro do form.'); afirmar(c.type === 'email', `O campo de e-mail é type=\"${c.type}\".`); afirmar(c.labels.length && texto(c.labels[0]) === 'E-mail', 'O campo de e-mail não tem um <label> \"E-mail\" ligado a ele.');" },
+        { "descricao": "Campo de senha com o rótulo \"Senha\"", "codigo": "const c = $('form #senha'); afirmar(c, 'Não achei o campo com id=\"senha\" dentro do form.'); afirmar(c.type === 'password', `O campo de senha é type=\"${c.type}\".`); afirmar(c.labels.length && texto(c.labels[0]) === 'Senha', 'O campo de senha não tem um <label> \"Senha\" ligado a ele.');" },
+        { "descricao": "Botão de envio \"Entrar\"", "codigo": "const b = $('form button, form input[type=submit]'); afirmar(b, 'Não achei um botão dentro do form.'); afirmar((b.textContent || b.value).trim() === 'Entrar', 'O botão deveria dizer Entrar.'); afirmar(b.type === 'submit', 'O botão deveria ser de envio (type=\"submit\", o padrão do <button>).');" }
+      ],
+      "dicas": ["`<label for=\"email\">E-mail</label>` e `<input type=\"email\" id=\"email\">`.", "`<button>Entrar</button>` dentro do form já é de envio."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Login</title>", "</head>", "<body>", "  <h1>Entrar</h1>", "  <form>", "    <label for=\"email\">E-mail</label>", "    <input type=\"email\" id=\"email\" name=\"email\">", "    <label for=\"senha\">Senha</label>", "    <input type=\"password\" id=\"senha\" name=\"senha\">", "    <button>Entrar</button>", "  </form>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-form-02",
+      "titulo": "Validação do navegador",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O formulário de cadastro aceita qualquer coisa. Use só atributos do HTML (sem JavaScript) para que o navegador",
+        "recuse:",
+        "",
+        "- **nome** vazio;",
+        "- **idade** que não seja número ou que seja menor que 16;",
+        "- **e-mail** vazio ou sem formato de e-mail."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Cadastro</title>", "</head>", "<body>", "  <form>", "    <label for=\"nome\">Nome</label>", "    <input type=\"text\" id=\"nome\" name=\"nome\">", "    <label for=\"idade\">Idade</label>", "    <input type=\"text\" id=\"idade\" name=\"idade\">", "    <label for=\"email\">E-mail</label>", "    <input type=\"text\" id=\"email\" name=\"email\">", "    <button>Cadastrar</button>", "  </form>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Nome vazio é recusado", "codigo": "const c = $('#nome'); c.value = ''; afirmar(!c.checkValidity(), 'O nome vazio passou: falta o required.'); c.value = 'Ana'; afirmar(c.checkValidity(), 'Um nome preenchido foi recusado.');" },
+        { "descricao": "Idade é um número de no mínimo 16", "codigo": "const c = $('#idade'); afirmar(c.type === 'number', `A idade é type=\"${c.type}\"; use number.`); c.value = '15'; afirmar(!c.checkValidity(), 'A idade 15 passou: falta o min.'); c.value = '16'; afirmar(c.checkValidity(), 'A idade 16 foi recusada.');" },
+        { "descricao": "E-mail é obrigatório e precisa ter formato de e-mail", "codigo": "const c = $('#email'); c.value = ''; afirmar(!c.checkValidity(), 'O e-mail vazio passou.'); c.value = 'ana'; afirmar(!c.checkValidity(), '\"ana\" passou como e-mail: use type=\"email\".'); c.value = 'ana@exemplo.com'; afirmar(c.checkValidity(), 'Um e-mail válido foi recusado.');" },
+        { "descricao": "O formulário inteiro só é válido com tudo certo", "codigo": "$('#nome').value = 'Ana'; $('#idade').value = '20'; $('#email').value = 'x'; afirmar(!$('form').checkValidity(), 'O formulário aceitou um e-mail inválido.'); $('#email').value = 'ana@exemplo.com'; afirmar($('form').checkValidity(), 'O formulário recusou dados certos.');", "oculto": true }
+      ],
+      "dicas": ["`required` torna o campo obrigatório.", "Para a idade: `type=\"number\" min=\"16\"`; para o e-mail: `type=\"email\" required`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Cadastro</title>", "</head>", "<body>", "  <form>", "    <label for=\"nome\">Nome</label>", "    <input type=\"text\" id=\"nome\" name=\"nome\" required>", "    <label for=\"idade\">Idade</label>", "    <input type=\"number\" id=\"idade\" name=\"idade\" min=\"16\">", "    <label for=\"email\">E-mail</label>", "    <input type=\"email\" id=\"email\" name=\"email\" required>", "    <button>Cadastrar</button>", "  </form>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-form-03",
+      "titulo": "Fale conosco",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie um formulário de contato com:",
+        "",
+        "- um `<select>` com `id=\"assunto\"` e rótulo **Assunto**, com as opções **Dúvida**, **Sugestão** e",
+        "  **Reclamação** (valores `duvida`, `sugestao` e `reclamacao`);",
+        "- um `<textarea>` com `id=\"mensagem\"`, rótulo **Mensagem** e obrigatório;",
+        "- um botão **Enviar**."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Contato</title>", "</head>", "<body>", "  <form>", "    ", "  </form>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O <select> de assunto tem as 3 opções com os valores certos", "codigo": "const s = $('select#assunto'); afirmar(s, 'Não achei o <select id=\"assunto\">.'); const o = [...s.options].map((x) => `${x.value}=${x.textContent.trim()}`); afirmar(o.join() === 'duvida=Dúvida,sugestao=Sugestão,reclamacao=Reclamação', `As opções são: ${o.join(', ')}.`);" },
+        { "descricao": "O assunto tem o rótulo \"Assunto\"", "codigo": "afirmar($('#assunto').labels.length && texto($('#assunto').labels[0]) === 'Assunto', 'O <select> não tem um <label> \"Assunto\" ligado a ele.');" },
+        { "descricao": "Existe o <textarea> obrigatório com o rótulo \"Mensagem\"", "codigo": "const t = $('textarea#mensagem'); afirmar(t, 'Não achei o <textarea id=\"mensagem\">.'); afirmar(t.required, 'A mensagem deveria ser obrigatória.'); afirmar(t.labels.length && texto(t.labels[0]) === 'Mensagem', 'O <textarea> não tem um <label> \"Mensagem\".');" },
+        { "descricao": "Existe o botão Enviar", "codigo": "afirmar($$('form button').some((b) => texto(b) === 'Enviar'), 'Não achei o botão Enviar no form.');" }
+      ],
+      "dicas": ["`<option value=\"duvida\">Dúvida</option>`: o value é o que vai no envio, o texto é o que aparece.", "O `<textarea>` tem tag de fechamento: `<textarea id=\"mensagem\" required></textarea>`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Contato</title>", "</head>", "<body>", "  <form>", "    <label for=\"assunto\">Assunto</label>", "    <select id=\"assunto\" name=\"assunto\">", "      <option value=\"duvida\">Dúvida</option>", "      <option value=\"sugestao\">Sugestão</option>", "      <option value=\"reclamacao\">Reclamação</option>", "    </select>", "    <label for=\"mensagem\">Mensagem</label>", "    <textarea id=\"mensagem\" name=\"mensagem\" required></textarea>", "    <button>Enviar</button>", "  </form>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-form-04",
+      "titulo": "Pizza do jeito certo",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Monte o pedido de pizza:",
+        "",
+        "- um `<fieldset>` com a `<legend>` **Tamanho** e três rádios `name=\"tamanho\"` com valores `p`, `m` e `g`",
+        "  (rótulos **Pequena**, **Média** e **Grande**), com a **Média** já marcada;",
+        "- um `<fieldset>` com a `<legend>` **Adicionais** e pelo menos três checkboxes `name=\"adicional\"`;",
+        "- um botão **Pedir**.",
+        "",
+        "Cada rádio e checkbox precisa de um rótulo ligado a ele."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Pizzaria</title>", "</head>", "<body>", "  <form>", "    ", "  </form>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Três rádios de tamanho no fieldset \"Tamanho\"", "codigo": "const f = $$('fieldset').find((x) => x.querySelector('legend') && texto(x.querySelector('legend')) === 'Tamanho'); afirmar(f, 'Não achei o <fieldset> com a <legend> Tamanho.'); const r = [...f.querySelectorAll('input[type=radio][name=tamanho]')]; afirmar(r.map((x) => x.value).join() === 'p,m,g', `Os rádios têm os valores: ${r.map((x) => x.value).join(', ') || 'nenhum'}.`);" },
+        { "descricao": "Só um tamanho pode ser marcado, e a Média já vem marcada", "codigo": "const r = $$('input[name=tamanho]'); afirmar(r.filter((x) => x.checked).map((x) => x.value).join() === 'm', 'A Média (valor m) deveria ser a única marcada no começo.'); await clicar(r[0]); afirmar(r.filter((x) => x.checked).length === 1, 'Dá para marcar dois tamanhos: confira se todos têm o mesmo name.');" },
+        { "descricao": "Pelo menos 3 adicionais no fieldset \"Adicionais\"", "codigo": "const f = $$('fieldset').find((x) => x.querySelector('legend') && texto(x.querySelector('legend')) === 'Adicionais'); afirmar(f, 'Não achei o <fieldset> com a <legend> Adicionais.'); afirmar(f.querySelectorAll('input[type=checkbox][name=adicional]').length >= 3, 'Faltam checkboxes name=\"adicional\" (pelo menos 3).');" },
+        { "descricao": "Todo rádio e checkbox tem rótulo; existe o botão Pedir", "codigo": "for (const c of $$('input[type=radio], input[type=checkbox]')) afirmar(c.labels.length && texto(c.labels[0]), `O campo de valor \"${c.value}\" está sem rótulo.`); const textos = $$('input[name=tamanho]').map((x) => texto(x.labels[0])); afirmar(textos.join() === 'Pequena,Média,Grande', `Os rótulos dos tamanhos são: ${textos.join(', ')}.`); afirmar($$('form button').some((b) => texto(b) === 'Pedir'), 'Falta o botão Pedir.');" }
+      ],
+      "dicas": ["Rádio com rótulo em volta: `<label><input type=\"radio\" name=\"tamanho\" value=\"p\"> Pequena</label>`.", "`checked` deixa o campo marcado desde o começo."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Pizzaria</title>", "</head>", "<body>", "  <form>", "    <fieldset>", "      <legend>Tamanho</legend>", "      <label><input type=\"radio\" name=\"tamanho\" value=\"p\"> Pequena</label>", "      <label><input type=\"radio\" name=\"tamanho\" value=\"m\" checked> Média</label>", "      <label><input type=\"radio\" name=\"tamanho\" value=\"g\"> Grande</label>", "    </fieldset>", "    <fieldset>", "      <legend>Adicionais</legend>", "      <label><input type=\"checkbox\" name=\"adicional\" value=\"borda\"> Borda recheada</label>", "      <label><input type=\"checkbox\" name=\"adicional\" value=\"queijo\"> Queijo extra</label>", "      <label><input type=\"checkbox\" name=\"adicional\" value=\"azeitona\"> Azeitona</label>", "    </fieldset>", "    <button>Pedir</button>", "  </form>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

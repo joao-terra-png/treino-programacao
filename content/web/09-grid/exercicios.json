@@ -1,0 +1,107 @@
+{
+  "exercicios": [
+    {
+      "id": "web-grid-01",
+      "titulo": "Três colunas iguais",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Transforme a `.galeria` num grid de **3 colunas iguais**, com `10px` de espaço entre as células. As 6 fotos",
+        "devem formar 2 linhas de 3."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Galeria</title>", "  <style>", "    body { margin: 0; }", "    .foto { background: #bcd; height: 80px; }", "    ", "  </style>", "</head>", "<body>", "  <div class=\"galeria\">", "    <div class=\"foto\">1</div><div class=\"foto\">2</div><div class=\"foto\">3</div>", "    <div class=\"foto\">4</div><div class=\"foto\">5</div><div class=\"foto\">6</div>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "A galeria é display: grid", "codigo": "afirmar(estilo('.galeria', 'display') === 'grid', `O display é ${estilo('.galeria', 'display')}.`);" },
+        { "descricao": "Duas linhas de três fotos, da mesma largura", "codigo": "const r = $$('.foto').map((f) => f.getBoundingClientRect()); afirmar(new Set(r.map((x) => Math.round(x.top))).size === 2, 'As fotos deveriam formar 2 linhas.'); afirmar(Math.round(r[0].top) === Math.round(r[2].top), 'A primeira linha deveria ter 3 fotos.'); afirmar(new Set(r.map((x) => Math.round(x.width))).size === 1, 'As colunas não têm a mesma largura.');" },
+        { "descricao": "10px entre as células", "codigo": "const r = $$('.foto').map((f) => f.getBoundingClientRect()); afirmar(Math.round(r[1].left - r[0].right) === 10, `O espaço entre colunas é ${Math.round(r[1].left - r[0].right)}px.`); afirmar(Math.round(r[3].top - r[0].bottom) === 10, `O espaço entre linhas é ${Math.round(r[3].top - r[0].bottom)}px.`);" }
+      ],
+      "dicas": ["`grid-template-columns: repeat(3, 1fr);`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Galeria</title>", "  <style>", "    body { margin: 0; }", "    .foto { background: #bcd; height: 80px; }", "    .galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }", "  </style>", "</head>", "<body>", "  <div class=\"galeria\">", "    <div class=\"foto\">1</div><div class=\"foto\">2</div><div class=\"foto\">3</div>", "    <div class=\"foto\">4</div><div class=\"foto\">5</div><div class=\"foto\">6</div>", "  </div>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-grid-02",
+      "titulo": "Lateral fixa",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Faça o `.layout` virar um grid de duas colunas: a do `aside` com `200px` fixos e a do `main` ocupando **todo o",
+        "resto**. Os dois ficam lado a lado."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Layout</title>", "  <style>", "    body { margin: 0; }", "    aside { background: #dde; }", "    main { background: #f4f4f4; }", "    ", "  </style>", "</head>", "<body>", "  <div class=\"layout\">", "    <aside>Menu</aside>", "    <main>Conteúdo</main>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O aside tem 200px", "codigo": "afirmar(Math.round($('aside').getBoundingClientRect().width) === 200, `O aside tem ${Math.round($('aside').getBoundingClientRect().width)}px.`);" },
+        { "descricao": "O main fica ao lado e ocupa o resto", "codigo": "const a = $('aside').getBoundingClientRect(); const m = $('main').getBoundingClientRect(); afirmar(Math.round(a.top) === Math.round(m.top), 'O main não está ao lado do aside.'); afirmar(Math.round(m.right) === document.documentElement.clientWidth, 'O main não vai até o fim da janela.');" },
+        { "descricao": "Continua certo numa janela larga (1200px)", "largura": 1200, "codigo": "afirmar(Math.round($('aside').getBoundingClientRect().width) === 200, 'Numa janela larga o aside mudou de largura.'); afirmar(Math.round($('main').getBoundingClientRect().width) === document.documentElement.clientWidth - 200, 'Numa janela larga o main não ocupou o resto.');", "oculto": true }
+      ],
+      "dicas": ["`grid-template-columns: 200px 1fr;`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Layout</title>", "  <style>", "    body { margin: 0; }", "    aside { background: #dde; }", "    main { background: #f4f4f4; }", "    .layout { display: grid; grid-template-columns: 200px 1fr; }", "  </style>", "</head>", "<body>", "  <div class=\"layout\">", "    <aside>Menu</aside>", "    <main>Conteúdo</main>", "  </div>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-grid-03",
+      "titulo": "Foto em destaque",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A galeria já é um grid de 4 colunas. Faça a foto `.destaque` ocupar **2 colunas e 2 linhas**, e as outras",
+        "continuarem ocupando uma célula cada."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Destaque</title>", "  <style>", "    body { margin: 0; }", "    .galeria { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 100px; gap: 8px; }", "    .galeria div { background: #cde; }", "    .destaque { background: #fc9 !important; }", "  </style>", "</head>", "<body>", "  <div class=\"galeria\">", "    <div class=\"destaque\">★</div>", "    <div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O destaque ocupa 2 colunas", "codigo": "const d = $('.destaque').getBoundingClientRect(); const o = $$('.galeria div')[1].getBoundingClientRect(); afirmar(Math.round(d.width) === Math.round(o.width * 2 + 8), 'O destaque deveria ter a largura de 2 colunas (mais o gap).');" },
+        { "descricao": "O destaque ocupa 2 linhas", "codigo": "afirmar(Math.round($('.destaque').getBoundingClientRect().height) === 208, `O destaque tem ${Math.round($('.destaque').getBoundingClientRect().height)}px de altura; 2 linhas de 100px + gap = 208px.`);" },
+        { "descricao": "As outras fotos ocupam uma célula", "codigo": "for (const f of $$('.galeria div:not(.destaque)')) afirmar(Math.round(f.getBoundingClientRect().height) === 100, `A foto ${texto(f)} mudou de tamanho.`);" }
+      ],
+      "dicas": ["`grid-column: span 2;` e `grid-row: span 2;` no `.destaque`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Destaque</title>", "  <style>", "    body { margin: 0; }", "    .galeria { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 100px; gap: 8px; }", "    .galeria div { background: #cde; }", "    .destaque { background: #fc9 !important; grid-column: span 2; grid-row: span 2; }", "  </style>", "</head>", "<body>", "  <div class=\"galeria\">", "    <div class=\"destaque\">★</div>", "    <div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div>", "  </div>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-grid-04",
+      "titulo": "Página com áreas",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Use `grid-template-areas` no `body` para montar o layout clássico:",
+        "",
+        "```",
+        "topo    topo",
+        "lado    conteudo",
+        "rodape  rodape",
+        "```",
+        "",
+        "- `header` em cima, ocupando a largura toda; `footer` embaixo, também na largura toda;",
+        "- `aside` à esquerda com `180px`, `main` à direita com o resto;",
+        "- a página ocupa **pelo menos a altura da janela** (`min-height: 100vh`) e quem cresce é a linha do meio, para o",
+        "  rodapé ficar no fim da tela."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Layout</title>", "  <style>", "    body { margin: 0; }", "    header, footer { background: #9bd; padding: 8px; }", "    aside { background: #cde; }", "    main { background: #eef; }", "  </style>", "</head>", "<body>", "  <header>Topo</header>", "  <aside>Lado</aside>", "  <main>Conteúdo</main>", "  <footer>Rodapé</footer>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O body usa grid-template-areas", "codigo": "afirmar(estilo('body', 'display') === 'grid', 'O body precisa ser display: grid.'); afirmar(estilo('body', 'grid-template-areas') !== 'none', 'Falta o grid-template-areas.');" },
+        { "descricao": "Topo e rodapé ocupam a largura toda", "codigo": "const w = document.documentElement.clientWidth; for (const s of ['header', 'footer']) afirmar(Math.round($(s).getBoundingClientRect().width) === w, `O ${s} não ocupa a largura toda.`); afirmar($('header').getBoundingClientRect().top === 0, 'O header não está em cima.');" },
+        { "descricao": "Lado com 180px à esquerda do conteúdo", "codigo": "const a = $('aside').getBoundingClientRect(); const m = $('main').getBoundingClientRect(); afirmar(Math.round(a.width) === 180 && a.left === 0, 'O aside deveria ter 180px, colado à esquerda.'); afirmar(Math.round(m.left) === 180 && Math.round(m.top) === Math.round(a.top), 'O main deveria ficar à direita do aside.');" },
+        { "descricao": "O rodapé fica no fim da janela", "codigo": "const f = $('footer').getBoundingClientRect(); afirmar(Math.abs(f.bottom - innerHeight) <= 1, `O rodapé termina em ${Math.round(f.bottom)}px, mas a janela tem ${innerHeight}px.`); afirmar(Math.round($('header').getBoundingClientRect().height) < 60, 'O topo cresceu: quem deve crescer é a linha do meio.');" }
+      ],
+      "dicas": ["Cada elemento recebe o nome da área: `header { grid-area: topo; }`.", "As linhas: `grid-template-rows: auto 1fr auto;` (só a do meio cresce)."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Layout</title>", "  <style>", "    body {", "      margin: 0;", "      min-height: 100vh;", "      display: grid;", "      grid-template-columns: 180px 1fr;", "      grid-template-rows: auto 1fr auto;", "      grid-template-areas:", "        \"topo topo\"", "        \"lado conteudo\"", "        \"rodape rodape\";", "    }", "    header, footer { background: #9bd; padding: 8px; }", "    header { grid-area: topo; }", "    aside { background: #cde; grid-area: lado; }", "    main { background: #eef; grid-area: conteudo; }", "    footer { grid-area: rodape; }", "  </style>", "</head>", "<body>", "  <header>Topo</header>", "  <aside>Lado</aside>", "  <main>Conteúdo</main>", "  <footer>Rodapé</footer>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

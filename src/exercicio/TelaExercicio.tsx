@@ -12,6 +12,7 @@ import { Editor, type EditorHandle } from '../editor/Editor';
 import { Dicas, Solucao } from './Ajuda';
 import { PainelResultado } from './PainelResultado';
 import { codigoInicialDe } from './modelos';
+import { ModulosProntos } from './ModulosProntos';
 import {
   apagarRascunho, db, lerLinguagemPreferida, lerRascunho, registrarDicas, registrarLugar, registrarSolucaoVista,
   registrarSubmissao, salvarLinguagemPreferida, salvarRascunho, useConsulta,
@@ -106,7 +107,7 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
       if (!(await exec.preparar())) return;
       const casos = envio ? ex.testes : ex.testes.filter((t) => !t.oculto);
       const enviado = codigo.current;
-      const r = await corrigir(casos, enviado, lang, run, ex.tempoLimiteMs);
+      const r = await corrigir(casos, enviado, lang, run, ex.tempoLimiteMs, ex.modulos);
       setResultado({ tipo: 'correcao', envio, r });
       if (envio) {
         const agora = Date.now();
@@ -123,7 +124,7 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
     if (ocupado) return;
     setOcupado('livre');
     try {
-      const r = await exec.executar(codigo.current, entradaLivre, ex.tempoLimiteMs);
+      const r = await exec.executar(codigo.current, entradaLivre, ex.tempoLimiteMs, ex.modulos);
       if (r) setResultado({ tipo: 'livre', r });
     } finally {
       setOcupado(null);
@@ -178,6 +179,7 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
       <div className="exercicio">
         <section className="painel cartao" data-ativo={aba === 'enunciado'} aria-label="Enunciado">
           <Markdown texto={ex.enunciado} />
+          {ex.modulos && <ModulosProntos modulos={ex.modulos} />}
           {exemplos.length > 0 && (
             <>
               <h2 style={{ fontSize: 17, marginTop: 20 }}>Exemplos</h2>
@@ -215,6 +217,7 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
           <Editor key={lang} ref={editor} valorInicial={codigo.current} linguagem={lang} rotulo={`Código em ${LANG_LABEL[lang]}`}
             aoMudar={aoMudar} aoRodar={() => void corrigirCasos(false)} aoEnviar={() => void corrigirCasos(true)}
             diagnosticos={resultado?.tipo === 'correcao' ? resultado.r.diagnostics : resultado?.r.diagnostics}
+            {...(ex.modulos ? { modulos: ex.modulos } : {})}
             alturaMin="260px" alturaMax="60vh" />
           <div className="linha" style={{ marginTop: 8 }}>
             <button className="botao" onClick={() => void corrigirCasos(false)} disabled={!!ocupado} aria-keyshortcuts="Control+Enter">

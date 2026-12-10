@@ -15,6 +15,7 @@ const LINHAS = [
   { id: 'logica', fileira: 3 },
   { id: 'c', fileira: 4, de: 'logica' },
   { id: 'aed', fileira: 5, de: 'c' },
+  { id: 'web', fileira: 6, de: 'logica' },
 ] as { id: string; fileira: number; de?: string }[];
 
 const G = 15, DY = 52, X0 = 24, Y0 = 22;

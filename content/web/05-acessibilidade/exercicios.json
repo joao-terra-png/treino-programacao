@@ -1,0 +1,113 @@
+{
+  "exercicios": [
+    {
+      "id": "web-a11y-01",
+      "titulo": "Texto alternativo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A página tem três imagens sem `alt`. Acrescente:",
+        "",
+        "- no logo: **Logo da Cantina** (pode descrever com outras palavras, mas o texto precisa mencionar \"Cantina\");",
+        "- na foto do prato: uma descrição com pelo menos 10 letras;",
+        "- no enfeite (`onda.svg`): `alt` vazio, porque ele é só decoração."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Cantina</title>", "</head>", "<body>", "  <img src=\"logo.png\" id=\"logo\">", "  <h1>Prato do dia</h1>", "  <img src=\"prato.jpg\" id=\"prato\">", "  <img src=\"onda.svg\" id=\"enfeite\">", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O logo tem alt mencionando \"Cantina\"", "codigo": "const a = $('#logo').getAttribute('alt'); afirmar(a !== null, 'O logo está sem alt.'); afirmar(a.includes('Cantina'), `O alt do logo é \"${a}\".`);" },
+        { "descricao": "A foto do prato tem uma descrição de verdade", "codigo": "const a = $('#prato').getAttribute('alt') ?? ''; afirmar(a.replace(/[^\\p{L}]/gu, '').length >= 10, `O alt da foto (\"${a}\") é curto demais para descrever o prato.`); afirmar(!/\\.(jpg|png)|imagem|foto$/i.test(a.trim()), 'Descreva o prato, não o arquivo.');" },
+        { "descricao": "O enfeite tem alt vazio", "codigo": "afirmar($('#enfeite').getAttribute('alt') === '', 'O enfeite precisa de alt=\"\" (vazio, mas presente).');" }
+      ],
+      "dicas": ["`alt=\"\"` (vazio) não é o mesmo que não ter `alt`: ele avisa que a imagem é decorativa."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Cantina</title>", "</head>", "<body>", "  <img src=\"logo.png\" id=\"logo\" alt=\"Logo da Cantina\">", "  <h1>Prato do dia</h1>", "  <img src=\"prato.jpg\" id=\"prato\" alt=\"Arroz, feijão, bife acebolado e salada\">", "  <img src=\"onda.svg\" id=\"enfeite\" alt=\"\">", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-a11y-02",
+      "titulo": "Títulos em ordem",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Os títulos desta página foram escolhidos pelo tamanho e pulam níveis. Troque as tags para que:",
+        "",
+        "- exista só um `<h1>` (o primeiro título);",
+        "- nenhum título pule nível (depois de um `h2` pode vir `h2` ou `h3`, mas não `h4`).",
+        "",
+        "Os textos dos títulos continuam iguais, na mesma ordem."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Guia</title>", "</head>", "<body>", "  <h1>Guia do calouro</h1>", "  <h3>Moradia</h3>", "  <p>Repúblicas e alojamento.</p>", "  <h5>Preços</h5>", "  <p>De R$ 400 a R$ 900.</p>", "  <h1>Transporte</h1>", "  <p>Ônibus circular.</p>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Só um <h1>, e é o primeiro título", "codigo": "afirmar($$('h1').length === 1, `Há ${$$('h1').length} <h1>.`); afirmar(texto('h1') === 'Guia do calouro', 'O <h1> deveria ser \"Guia do calouro\".');" },
+        { "descricao": "Nenhum título pula nível", "codigo": "const n = $$('h1,h2,h3,h4,h5,h6').map((h) => Number(h.tagName[1])); for (let i = 1; i < n.length; i++) afirmar(n[i] <= n[i - 1] + 1, `Depois de um h${n[i - 1]} veio um h${n[i]}.`);" },
+        { "descricao": "Os títulos têm os mesmos textos, na ordem", "codigo": "const t = $$('h1,h2,h3,h4,h5,h6').map((h) => texto(h)).join(' | '); afirmar(t === 'Guia do calouro | Moradia | Preços | Transporte', `Os títulos ficaram: ${t}.`);" }
+      ],
+      "dicas": ["Moradia e Transporte são seções do guia (h2); Preços é uma parte de Moradia (h3)."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Guia</title>", "</head>", "<body>", "  <h1>Guia do calouro</h1>", "  <h2>Moradia</h2>", "  <p>Repúblicas e alojamento.</p>", "  <h3>Preços</h3>", "  <p>De R$ 400 a R$ 900.</p>", "  <h2>Transporte</h2>", "  <p>Ônibus circular.</p>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-a11y-03",
+      "titulo": "Botões de verdade",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Os dois \"botões\" desta página são `<div>` e não funcionam pelo teclado. Troque cada um por um `<button>`",
+        "(mantendo o `id`), e dê ao botão **×** o nome acessível **Fechar** com `aria-label`.",
+        "",
+        "O script continua funcionando, porque ele usa os `id`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Aviso</title>", "</head>", "<body>", "  <section id=\"aviso\">", "    <div id=\"fechar\">×</div>", "    <p>As inscrições terminam sexta.</p>", "    <div id=\"lembrar\">Lembrar depois</div>", "  </section>", "  <script>", "    document.querySelector('#fechar').addEventListener('click', () => {", "      document.querySelector('#aviso').hidden = true;", "    });", "    document.querySelector('#lembrar').addEventListener('click', (e) => {", "      e.target.textContent = 'Vou lembrar!';", "    });", "  </script>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "#fechar e #lembrar são <button>", "codigo": "afirmar($('#fechar')?.tagName === 'BUTTON', '#fechar não é um <button>.'); afirmar($('#lembrar')?.tagName === 'BUTTON', '#lembrar não é um <button>.');" },
+        { "descricao": "O botão × tem aria-label \"Fechar\"", "codigo": "afirmar($('#fechar').getAttribute('aria-label') === 'Fechar', 'Falta aria-label=\"Fechar\" no botão ×.');" },
+        { "descricao": "Os botões continuam funcionando", "codigo": "await clicar('#lembrar'); afirmar(texto('#lembrar') === 'Vou lembrar!', 'Clicar em Lembrar depois não mudou o texto.'); await clicar('#fechar'); afirmar($('#aviso').hidden, 'Clicar em × não escondeu o aviso.');" },
+        { "descricao": "Os botões recebem foco pelo teclado", "codigo": "afirmar($('#lembrar').tabIndex === 0 && $('#fechar').tabIndex === 0, 'Os botões não entram na ordem do Tab.');", "oculto": true }
+      ],
+      "dicas": ["`<button id=\"fechar\" aria-label=\"Fechar\">×</button>`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Aviso</title>", "</head>", "<body>", "  <section id=\"aviso\">", "    <button id=\"fechar\" aria-label=\"Fechar\">×</button>", "    <p>As inscrições terminam sexta.</p>", "    <button id=\"lembrar\">Lembrar depois</button>", "  </section>", "  <script>", "    document.querySelector('#fechar').addEventListener('click', () => {", "      document.querySelector('#aviso').hidden = true;", "    });", "    document.querySelector('#lembrar').addEventListener('click', (e) => {", "      e.target.textContent = 'Vou lembrar!';", "    });", "  </script>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-a11y-04",
+      "titulo": "Auditoria",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Esta página tem cinco problemas de acessibilidade. Encontre e conserte:",
+        "",
+        "1. o idioma da página não está declarado (é português do Brasil);",
+        "2. os campos do formulário não têm rótulo (use **Nome** e **E-mail**);",
+        "3. a imagem do mapa não tem texto alternativo;",
+        "4. o link diz só \"clique aqui\" (ele deve dizer **Baixe o edital**);",
+        "5. o CSS apaga o contorno do foco (`outline: none`): tire essa regra."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html>", "<head>", "  <meta charset=\"utf-8\">", "  <title>Inscrição</title>", "  <style>", "    input, button, a { font-size: 16px; }", "    *:focus { outline: none; }", "  </style>", "</head>", "<body>", "  <h1>Inscrição no curso de férias</h1>", "  <img src=\"mapa.png\" id=\"mapa\">", "  <p>Para ver as regras, <a href=\"edital.pdf\">clique aqui</a>.</p>", "  <form>", "    <input type=\"text\" id=\"nome\" placeholder=\"Nome\">", "    <input type=\"email\" id=\"email\" placeholder=\"E-mail\">", "    <button>Inscrever</button>", "  </form>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "A página declara lang=\"pt-BR\"", "codigo": "afirmar(document.documentElement.lang === 'pt-BR', 'Falta lang=\"pt-BR\" no <html>.');" },
+        { "descricao": "Os campos têm os rótulos Nome e E-mail", "codigo": "afirmar($('#nome').labels.length && texto($('#nome').labels[0]) === 'Nome', 'O campo #nome não tem um <label> \"Nome\".'); afirmar($('#email').labels.length && texto($('#email').labels[0]) === 'E-mail', 'O campo #email não tem um <label> \"E-mail\".');" },
+        { "descricao": "O mapa tem um alt descritivo", "codigo": "const a = $('#mapa').getAttribute('alt') ?? ''; afirmar(a.trim().length >= 5, 'O mapa precisa de um alt que descreva o que ele mostra.');" },
+        { "descricao": "O link diz para onde vai", "codigo": "afirmar(texto('a') === 'Baixe o edital', `O link diz \"${texto('a')}\".`);" },
+        { "descricao": "O foco do teclado aparece", "codigo": "const regras = [...document.styleSheets].flatMap((s) => [...s.cssRules]); const ruim = regras.find((r) => r.selectorText?.includes(':focus') && (r.style.outlineStyle === 'none' || r.style.outlineWidth === '0px')); afirmar(!ruim, `A regra \"${ruim?.selectorText}\" apaga o contorno do foco.`);" }
+      ],
+      "dicas": ["Comece pelo `<html lang=\"pt-BR\">` e pela regra do CSS, que são uma linha cada.", "O texto do link pode virar a frase toda: `<p><a href=\"edital.pdf\">Baixe o edital</a> para ver as regras.</p>`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Inscrição</title>", "  <style>", "    input, button, a { font-size: 16px; }", "  </style>", "</head>", "<body>", "  <h1>Inscrição no curso de férias</h1>", "  <img src=\"mapa.png\" id=\"mapa\" alt=\"Mapa do campus com o prédio do curso marcado\">", "  <p><a href=\"edital.pdf\">Baixe o edital</a> para ver as regras.</p>", "  <form>", "    <label for=\"nome\">Nome</label>", "    <input type=\"text\" id=\"nome\">", "    <label for=\"email\">E-mail</label>", "    <input type=\"email\" id=\"email\">", "    <button>Inscrever</button>", "  </form>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

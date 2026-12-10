@@ -5,11 +5,16 @@ import { SaidaExecucao } from '../components/SaidaExecucao';
 import { Carregando, useExecucao } from '../components/useExecucao';
 import type { BlocoTeoria } from '../conteudo/teoria';
 import type { RunResult } from '../runners/types';
+import { BlocoWeb } from './BlocoWeb';
 
 type Bloco = Extract<BlocoTeoria, { tipo: 'executar' }>;
 
-/** Trecho de código editável e executável. */
+/** Trecho de código editável e executável (HTML: com a prévia da página). */
 export function BlocoExecutar({ bloco }: { bloco: Bloco }) {
+  return bloco.linguagem === 'html' ? <BlocoWeb bloco={bloco} /> : <BlocoCodigo bloco={bloco} />;
+}
+
+function BlocoCodigo({ bloco }: { bloco: Bloco }) {
   const editor = useRef<EditorHandle>(null);
   const [entrada, setEntrada] = useState(bloco.entrada);
   const [resultado, setResultado] = useState<RunResult | null>(null);
@@ -37,7 +42,7 @@ export function BlocoExecutar({ bloco }: { bloco: Bloco }) {
       </div>
       {bloco.entrada !== '' && (
         <>
-          <label className="rotulo" htmlFor={`entrada-${bloco.linha}`}>Entrada (o que o programa lê com input())</label>
+          <label className="rotulo" htmlFor={`entrada-${bloco.linha}`}>Entrada (o que o programa lê{bloco.linguagem === 'javascript' ? ' com prompt()' : bloco.linguagem === 'python' ? ' com input()' : ''})</label>
           <textarea id={`entrada-${bloco.linha}`} className="entrada" rows={Math.min(6, entrada.split('\n').length + 1)}
             value={entrada} onChange={(e) => setEntrada(e.target.value)} />
         </>

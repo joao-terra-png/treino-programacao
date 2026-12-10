@@ -49,9 +49,12 @@ Cada linguagem roda num Web Worker carregado só quando é usada (`src/runners/`
 | C e C++ | [clang/LLD do YoWASP](https://yowasp.org) compilando para WASI, do jsDelivr | ≈ 20 MB |
 | C# | .NET 10 WebAssembly + Roslyn, gerado neste repositório (`runners/csharp`) | ≈ 9 MB |
 | Pseudocódigo | interpretador próprio em TypeScript (`src/pseudo/`) | — (vem com o site) |
+| JavaScript | módulo num Web Worker (`prompt()` lê a entrada, `console.log` escreve) | — (o próprio navegador) |
+| HTML/CSS/JS | página num iframe isolado (`sandbox="allow-scripts allow-forms"`), com console e API simulada | — |
 
 Interface comum: `run(lang, code, stdin, timeoutMs)` → `{ status, stdout, stderr, timeMs }`.
-Laço infinito: o worker é encerrado no tempo limite e recriado na próxima execução.
+Laço infinito: o worker é encerrado no tempo limite e recriado na próxima execução. No iframe (que pode rodar na mesma
+thread da página) os laços ganham uma guarda que para o script depois de 1 s, com a linha do laço.
 A página `#/laboratorio` testa e mede os runners. Detalhes e decisões em [`CLAUDE.md`](CLAUDE.md).
 
 ### Pseudocódigo
@@ -149,6 +152,9 @@ A seção **Editor** das Configurações tem prévia ao vivo: cores do código (
 JetBrains Mono, Fira Code com ligaduras, Cascadia Code), tamanho, altura da linha, tab de 2 ou 4 espaços e quebra de linha.
 O autocomplete sugere palavras-chave, trechos prontos (`for`, `if`, `main`, `Main`, `cw`, `printf`, `algoritmo`…) e os nomes
 do próprio código; Ctrl+Espaço abre as sugestões, Enter aceita e Tab pula para o próximo campo do trecho.
+Em JavaScript e nos `<script>` do HTML há também a **camada 2**: o TypeScript (baixado do jsDelivr na primeira vez, alguns MB,
+num worker) sugere métodos do DOM e dos objetos com a assinatura e a documentação, mostra o tipo ao passar o mouse e
+sublinha erros (mensagens em português).
 **Ctrl+K** (ou `/`) abre a busca de trilhas, tópicos, exercícios e problemas. O índice da busca é gerado no build a partir de
 `content/` (`virtual:indice-conteudo` no `vite.config.ts`), então conteúdo novo aparece sozinho.
 
@@ -184,7 +190,8 @@ Uma trilha nova também precisa de uma entrada em `src/trilhas.ts` (título e de
 }
 ```
 
-`linguagem` é a linguagem padrão dos trechos de código da teoria (`python`, `c`, `cpp` ou `csharp`).
+`linguagem` é a linguagem padrão dos trechos de código da teoria (`python`, `c`, `cpp`, `csharp`, `pseudocodigo`,
+`javascript` ou `html`).
 Toda pasta de tópico precisa estar listada, com `teoria.md` e `exercicios.json`.
 
 ### `exercicios.json` (exemplo completo)
@@ -251,6 +258,44 @@ Um único arquivo `{ "exercicios": [ … ] }` com o mesmo formato acima, mais o 
 - entrada e saída simples, sem nada específico de uma linguagem (ex.: números com ponto decimal, sem `locale`).
 
 As URLs ficam `#/problemas/<id>`.
+
+### Exercícios Web (`correcao: "dom"`) e módulos prontos
+
+Na trilha Web (`content/web/`, `linguagem: "html"` no `trilha.json`) o aluno escreve **uma página inteira** (HTML com
+`<style>` e `<script>`) e vê a prévia ao vivo. A correção roda cada **verificação** numa página nova (iframe isolado, 800×600
+por padrão), depois de ela carregar, com estes ajudantes: `$`, `$$` (array), `afirmar(condição, mensagem)`, `texto(alvo)`,
+`estilo(alvo, propriedade)` (valor calculado: cores sempre em `rgb(…)`), `clicar`, `digitar(alvo, valor)`, `tecla(alvo, key)`,
+`enviar(form)`, `esperar(ms)`, `esperarAte(() => condição, mensagem)`, `saida()` (o console) e `calmo()` (espera timers e fetch).
+
+```json
+{
+  "id": "web-ev-01", "titulo": "Contador", "dificuldade": "facil", "enunciado": "…",
+  "correcao": "dom",
+  "linguagens": ["html"],
+  "codigoInicial": { "html": ["<!DOCTYPE html>", "…"] },
+  "verificacoes": [
+    { "descricao": "+ soma 1", "codigo": "await clicar('#mais'); afirmar(texto('#valor') === '1', `O valor é ${texto('#valor')}.`);" },
+    { "descricao": "Funciona no celular", "largura": 375, "codigo": "…", "oculto": true }
+  ],
+  "solucao": { "html": ["…"] }
+}
+```
+
+- `linguagens` é sempre `["html"]`, sem `testes`; pelo menos uma verificação visível. A mensagem do `afirmar` é o que o aluno vê:
+  diga o que foi encontrado, não a resposta.
+- `largura` (280–1600) testa a página numa janela daquele tamanho (responsividade).
+- Na página há uma **API REST simulada** em `fetch('/api/…')`: `usuarios` (leitura), `tarefas` (GET com `?feita=`, POST, PUT,
+  DELETE), `lento` (1 s) e `erro` (500). Ela recomeça a cada execução.
+- **Exercícios de JavaScript "de console"** usam `linguagens: ["javascript"]` e `testes` normais: `prompt()` lê uma linha da entrada
+  e `console.log` escreve na saída.
+- **`modulos`** (JavaScript e HTML): arquivos prontos que o código importa com `import { x } from './nome.js'`. O nome segue
+  `./[letras-e-hifens].js`; um módulo pode importar os anteriores da lista. Eles aparecem acima do editor.
+
+```json
+"modulos": { "./dinheiro.js": ["export function formatarPreco(v) {", "  return 'R$ ' + v.toFixed(2).replace('.', ',');", "}"] }
+```
+
+Na teoria, ` ```html ` num bloco `executar` mostra o código com a prévia ao lado; ` ```javascript ` roda no console.
 
 ### Exercícios de teste de mesa e tabela-verdade
 
@@ -445,7 +490,8 @@ npm run validar-conteudo -- 03-condicionais   # só o que tiver esse trecho no c
 O validador usa o pacote npm `pyodide` (mesma versão e mesmo *harness* do runner do navegador) para Python,
 o pacote npm `@yowasp/clang` (mesma versão da URL do navegador e as mesmas flags) para C e C++ e,
 para C#, o próprio runtime WebAssembly do site (`public/runtimes/csharp/`, gerado por `npm run build:csharp`)
-num *worker thread* do Node; pseudocódigo roda no próprio interpretador. Ele falha
+num *worker thread* do Node; pseudocódigo roda no próprio interpretador; JavaScript e as verificações de DOM rodam no
+Google Chrome ou no Edge já instalados (`playwright-core`, sem baixar navegador; `CHROME_CANAL=chrome|msedge` escolhe). Ele falha
 se uma solução não passar em todos os casos, se a saída de um `preveja` ou `lacuna` não bater, ou se um
 `executar` der erro (ou não der, no caso de `executar erro`), se um bloco `visualizar`/`passo-a-passo`/
 `teste-de-mesa`/`tabela-verdade` ou um exercício especial não montar (id inexistente, erro no programa, tabela
@@ -459,12 +505,13 @@ todos os testes. Roda no CI a cada push.
 | React, React DOM, React Router | interface | MIT |
 | Vite, @vitejs/plugin-react, Vitest | build e testes | MIT |
 | vite-plugin-pwa, Workbox | service worker | MIT |
-| TypeScript | linguagem | Apache-2.0 |
+| TypeScript | linguagem; autocomplete de JavaScript (camada 2, do jsDelivr) | Apache-2.0 |
+| playwright-core | validador: JavaScript e testes de DOM no Chrome/Edge instalado | Apache-2.0 |
 | Pyodide | runner de Python | MPL-2.0 (CPython: PSF) |
 | @yowasp/clang (LLVM/Clang/LLD, wasi-libc, libc++) | runner de C/C++ (navegador e validador) | ISC (empacotamento); Apache-2.0 com exceção LLVM |
 | @bjorn3/browser_wasi_shim | WASI para os programas em C/C++ | MIT ou Apache-2.0 |
 | .NET runtime (WebAssembly) | runner de C# | MIT |
-| CodeMirror 6, Lezer, @codemirror/legacy-modes | editor e realce de código | MIT |
+| CodeMirror 6, Lezer, @codemirror/legacy-modes, lang-javascript/html/css | editor e realce de código | MIT |
 | Dexie | IndexedDB (progresso e submissões) | Apache-2.0 |
 | zod | schema do conteúdo | MIT |
 | marked | Markdown da teoria e dos enunciados | MIT |

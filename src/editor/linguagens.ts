@@ -2,6 +2,9 @@
 // usam o modo "clike" do @codemirror/legacy-modes (tokenizador simples, sem árvore sintática): não
 // existe pacote oficial de C# para o CodeMirror 6, e o realce por tokens basta para colorir e indentar.
 import { pythonLanguage } from '@codemirror/lang-python';
+import { javascriptLanguage } from '@codemirror/lang-javascript';
+import { htmlLanguage } from '@codemirror/lang-html';
+import { cssLanguage } from '@codemirror/lang-css';
 import { StreamLanguage, type Language } from '@codemirror/language';
 import { c, clike, cpp } from '@codemirror/legacy-modes/mode/clike';
 
@@ -114,3 +117,9 @@ export const pseudoLanguage = StreamLanguage.define<Record<string, never>>({
 LINGUAGENS_REALCE.pseudocodigo = pseudoLanguage;
 LINGUAGENS_REALCE.pseudo = pseudoLanguage;
 LINGUAGENS_REALCE.portugol = pseudoLanguage;
+
+// Web (realce estático dos blocos ```html, ```css e ```javascript; o HTML colore o <style> e o <script> dentro dele).
+LINGUAGENS_REALCE.javascript = javascriptLanguage;
+LINGUAGENS_REALCE.js = javascriptLanguage;
+LINGUAGENS_REALCE.html = htmlLanguage;
+LINGUAGENS_REALCE.css = cssLanguage;

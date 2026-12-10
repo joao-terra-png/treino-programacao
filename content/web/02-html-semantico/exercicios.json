@@ -1,0 +1,109 @@
+{
+  "exercicios": [
+    {
+      "id": "web-sem-01",
+      "titulo": "Troque as divs",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A página abaixo só usa `<div>`. Troque cada uma pela tag semântica certa, sem mudar o texto:",
+        "",
+        "- a `div` do topo vira `<header>`;",
+        "- a do meio vira `<main>`;",
+        "- a do fim vira `<footer>`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Loja</title>", "</head>", "<body>", "  <div class=\"topo\">", "    <h1>Loja do Bairro</h1>", "  </div>", "  <div class=\"meio\">", "    <p>Promoções da semana.</p>", "  </div>", "  <div class=\"fim\">", "    <p>Aberto das 8h às 18h.</p>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O <h1> está dentro de um <header>", "codigo": "afirmar($('header h1'), 'Não achei um <h1> dentro de <header>.');" },
+        { "descricao": "As promoções estão dentro de <main>", "codigo": "afirmar($('main') && texto('main').includes('Promoções'), 'Não achei o texto das promoções dentro de <main>.');" },
+        { "descricao": "O horário está dentro de <footer>", "codigo": "afirmar($('footer') && texto('footer').includes('8h'), 'Não achei o horário dentro de <footer>.');" },
+        { "descricao": "Não sobrou nenhuma <div>", "codigo": "afirmar($$('div').length === 0, `Ainda há ${$$('div').length} <div>.`);" }
+      ],
+      "dicas": ["Troque as duas pontas: `<div class=\"topo\">` … `</div>` vira `<header>` … `</header>` (a classe pode ficar ou sair)."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Loja</title>", "</head>", "<body>", "  <header>", "    <h1>Loja do Bairro</h1>", "  </header>", "  <main>", "    <p>Promoções da semana.</p>", "  </main>", "  <footer>", "    <p>Aberto das 8h às 18h.</p>", "  </footer>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-sem-02",
+      "titulo": "Menu de navegação",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Dentro do `<header>`, logo depois do `<h1>`, crie um `<nav>` com três links: **Início** (`#inicio`),",
+        "**Cardápio** (`#cardapio`) e **Contato** (`#contato`), nessa ordem."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Cantina</title>", "</head>", "<body>", "  <header>", "    <h1>Cantina da Computação</h1>", "  </header>", "  <main id=\"inicio\">", "    <h2 id=\"cardapio\">Cardápio</h2>", "    <p>Pão de queijo, café e suco.</p>", "    <h2 id=\"contato\">Contato</h2>", "    <p>Prédio do DC, térreo.</p>", "  </main>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Existe um <nav> dentro do <header>", "codigo": "afirmar($('header nav'), 'Não achei um <nav> dentro do <header>.');" },
+        { "descricao": "O <nav> tem 3 links", "codigo": "afirmar($$('nav a').length === 3, `O <nav> tem ${$$('nav a').length} link(s).`);" },
+        { "descricao": "Os links têm os textos e destinos certos, na ordem", "codigo": "const e = [['Início', '#inicio'], ['Cardápio', '#cardapio'], ['Contato', '#contato']]; $$('nav a').forEach((a, i) => { afirmar(texto(a) === e[i][0], `O link ${i + 1} diz \"${texto(a)}\".`); afirmar(a.getAttribute('href') === e[i][1], `O link \"${texto(a)}\" vai para \"${a.getAttribute('href')}\".`); });" }
+      ],
+      "dicas": ["`<nav>` envolve os links: `<nav><a href=\"#inicio\">Início</a> ... </nav>`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Cantina</title>", "</head>", "<body>", "  <header>", "    <h1>Cantina da Computação</h1>", "    <nav>", "      <a href=\"#inicio\">Início</a>", "      <a href=\"#cardapio\">Cardápio</a>", "      <a href=\"#contato\">Contato</a>", "    </nav>", "  </header>", "  <main id=\"inicio\">", "    <h2 id=\"cardapio\">Cardápio</h2>", "    <p>Pão de queijo, café e suco.</p>", "    <h2 id=\"contato\">Contato</h2>", "    <p>Prédio do DC, térreo.</p>", "  </main>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-sem-03",
+      "titulo": "Posts como artigos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O `<main>` tem dois posts. Coloque **cada post** num `<article>` (com o `<h2>` e o parágrafo dele dentro), e",
+        "troque o `<b>` por `<strong>` e o `<i>` por `<em>`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Blog</title>", "</head>", "<body>", "  <main>", "    <h2>Primeiro post</h2>", "    <p>Hoje aprendi <b>HTML semântico</b>.</p>", "    <h2>Segundo post</h2>", "    <p>CSS é <i>muito</i> divertido.</p>", "  </main>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Há 2 <article> dentro do <main>", "codigo": "afirmar($$('main > article').length === 2, `Há ${$$('main > article').length} <article> no <main>.`);" },
+        { "descricao": "Cada <article> tem um <h2> e um <p>", "codigo": "$$('article').forEach((a, i) => { afirmar(a.querySelector('h2') && a.querySelector('p'), `O artigo ${i + 1} precisa ter o <h2> e o <p> dele.`); }); afirmar(texto($$('article')[0].querySelector('h2')) === 'Primeiro post', 'O primeiro artigo deveria ser o \"Primeiro post\".');" },
+        { "descricao": "\"HTML semântico\" está em <strong> e \"muito\" em <em>", "codigo": "afirmar(texto('strong') === 'HTML semântico', 'Não achei <strong>HTML semântico</strong>.'); afirmar(texto('em') === 'muito', 'Não achei <em>muito</em>.'); afirmar(!$('b, i'), 'Ainda há <b> ou <i> na página.');" }
+      ],
+      "dicas": ["`<article>` abre antes do `<h2>` do post e fecha depois do `<p>` dele."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Blog</title>", "</head>", "<body>", "  <main>", "    <article>", "      <h2>Primeiro post</h2>", "      <p>Hoje aprendi <strong>HTML semântico</strong>.</p>", "    </article>", "    <article>", "      <h2>Segundo post</h2>", "      <p>CSS é <em>muito</em> divertido.</p>", "    </article>", "  </main>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-sem-04",
+      "titulo": "Página completa",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Monte do zero a página de um evento, com esta estrutura:",
+        "",
+        "- `<header>` com um `<h1>` **Semana da Computação** e um `<nav>` com pelo menos 2 links;",
+        "- `<main>` com duas `<section>`, cada uma com um `<h2>`: **Programação** e **Inscrições**;",
+        "- dentro de **Programação**, uma lista `<ul>` com pelo menos 3 palestras;",
+        "- um `<aside>` (dentro ou fora do `<main>`) com um aviso qualquer;",
+        "- `<footer>` no fim.",
+        "",
+        "Só um `<h1>` e só um `<main>`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Semana da Computação</title>", "</head>", "<body>", "  ", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "<header> com o <h1> \"Semana da Computação\" e um <nav> com 2+ links", "codigo": "afirmar(texto('header h1') === 'Semana da Computação', `O <h1> diz \"${texto('header h1')}\".`); afirmar($$('header nav a').length >= 2, 'O <nav> do <header> precisa de pelo menos 2 links.');" },
+        { "descricao": "<main> com as seções \"Programação\" e \"Inscrições\"", "codigo": "const t = $$('main section > h2').map((h) => texto(h)); afirmar(t.includes('Programação') && t.includes('Inscrições'), `Os <h2> das seções são: ${t.join(', ') || 'nenhum'}.`);" },
+        { "descricao": "A seção Programação tem uma lista com 3+ itens", "codigo": "const s = $$('main section').find((x) => texto(x.querySelector('h2') ?? x).startsWith('Programação')); afirmar(s, 'Não achei a seção Programação.'); afirmar(s.querySelectorAll('ul > li').length >= 3, 'A lista da Programação precisa de pelo menos 3 itens.');" },
+        { "descricao": "Existe um <aside> e um <footer>", "codigo": "afirmar($('aside') && texto('aside'), 'Falta o <aside> (com algum texto).'); afirmar($('footer'), 'Falta o <footer>.');" },
+        { "descricao": "Só um <h1> e só um <main>", "codigo": "afirmar($$('h1').length === 1, `Há ${$$('h1').length} <h1>.`); afirmar($$('main').length === 1, `Há ${$$('main').length} <main>.`);", "oculto": true }
+      ],
+      "dicas": ["Comece pelo esqueleto das regiões: `<header>`, `<main>`, `<aside>`, `<footer>`. Depois encha cada uma.", "Cada `<section>` começa com o seu `<h2>`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Semana da Computação</title>", "</head>", "<body>", "  <header>", "    <h1>Semana da Computação</h1>", "    <nav>", "      <a href=\"#programacao\">Programação</a>", "      <a href=\"#inscricoes\">Inscrições</a>", "    </nav>", "  </header>", "  <main>", "    <section id=\"programacao\">", "      <h2>Programação</h2>", "      <ul>", "        <li>Abertura</li>", "        <li>Palestra sobre compiladores</li>", "        <li>Maratona de programação</li>", "      </ul>", "    </section>", "    <section id=\"inscricoes\">", "      <h2>Inscrições</h2>", "      <p>Gratuitas, pelo site do departamento.</p>", "    </section>", "  </main>", "  <aside>", "    <p>Traga sua garrafinha!</p>", "  </aside>", "  <footer>", "    <p>DC · UFSCar</p>", "  </footer>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

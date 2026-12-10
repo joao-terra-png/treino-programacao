@@ -1,0 +1,105 @@
+{
+  "exercicios": [
+    {
+      "id": "web-var-01",
+      "titulo": "A cor da marca",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A cor `#3366cc` aparece repetida em três regras. Crie a variável `--cor-marca` no `:root` com esse valor e use",
+        "`var(--cor-marca)` nas três regras, no lugar da cor escrita."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Marca</title>", "  <style>", "    h1 { color: #3366cc; }", "    a { color: #3366cc; }", "    button { background: #3366cc; color: white; }", "  </style>", "</head>", "<body>", "  <h1>Editora</h1>", "  <p><a href=\"#\">Catálogo</a></p>", "  <button>Comprar</button>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "--cor-marca está definida no :root", "codigo": "afirmar(getComputedStyle(document.documentElement).getPropertyValue('--cor-marca').trim().toLowerCase() === '#3366cc', 'Não achei --cor-marca: #3366cc no :root.');" },
+        { "descricao": "As três regras usam var(--cor-marca)", "codigo": "const css = $$('style').map((s) => s.textContent).join(''); afirmar((css.match(/var\\(--cor-marca\\)/g) ?? []).length >= 3, 'As três regras precisam usar var(--cor-marca).'); afirmar((css.match(/#3366cc/gi) ?? []).length === 1, 'A cor #3366cc deveria aparecer só uma vez (na variável).');" },
+        { "descricao": "As cores continuam as mesmas", "codigo": "afirmar(estilo('h1', 'color') === 'rgb(51, 102, 204)' && estilo('a', 'color') === 'rgb(51, 102, 204)' && estilo('button', 'background-color') === 'rgb(51, 102, 204)', 'Alguma cor mudou.');" }
+      ],
+      "dicas": ["`:root { --cor-marca: #3366cc; }`", "`h1 { color: var(--cor-marca); }`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Marca</title>", "  <style>", "    :root { --cor-marca: #3366cc; }", "    h1 { color: var(--cor-marca); }", "    a { color: var(--cor-marca); }", "    button { background: var(--cor-marca); color: white; }", "  </style>", "</head>", "<body>", "  <h1>Editora</h1>", "  <p><a href=\"#\">Catálogo</a></p>", "  <button>Comprar</button>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-var-02",
+      "titulo": "Escala de espaços",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Defina no `:root` as variáveis `--espaco-p: 4px`, `--espaco-m: 8px` e `--espaco-g: 16px`. Depois:",
+        "",
+        "- o `.cartao` tem padding `--espaco-g` e margem de baixo `--espaco-m`;",
+        "- as `.etiqueta` têm padding `--espaco-p` em cima/embaixo e `--espaco-m` dos lados."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Espaços</title>", "  <style>", "    .cartao { background: #f2f2f2; }", "    .etiqueta { background: #cde; display: inline-block; }", "  </style>", "</head>", "<body>", "  <div class=\"cartao\">Algoritmos <span class=\"etiqueta\">AED</span></div>", "  <div class=\"cartao\">Redes <span class=\"etiqueta\">REDES</span></div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "As três variáveis existem no :root", "codigo": "const r = getComputedStyle(document.documentElement); const v = ['p', 'm', 'g'].map((t) => r.getPropertyValue(`--espaco-${t}`).trim()); afirmar(v.join() === '4px,8px,16px', `As variáveis valem: ${v.join(', ')}.`);" },
+        { "descricao": "O cartão usa os espaços certos", "codigo": "afirmar(estilo('.cartao', 'padding-top') === '16px' && estilo('.cartao', 'padding-left') === '16px', 'O padding do cartão deveria ser 16px.'); afirmar(estilo('.cartao', 'margin-bottom') === '8px', 'A margem de baixo do cartão deveria ser 8px.');" },
+        { "descricao": "A etiqueta usa os espaços certos", "codigo": "afirmar(estilo('.etiqueta', 'padding-top') === '4px' && estilo('.etiqueta', 'padding-bottom') === '4px', 'O padding vertical da etiqueta deveria ser 4px.'); afirmar(estilo('.etiqueta', 'padding-left') === '8px' && estilo('.etiqueta', 'padding-right') === '8px', 'O padding lateral da etiqueta deveria ser 8px.');" },
+        { "descricao": "Os valores vêm das variáveis", "codigo": "const css = $$('style').map((s) => s.textContent).join(''); afirmar(/var\\(--espaco-g\\)/.test(css) && /var\\(--espaco-m\\)/.test(css) && /var\\(--espaco-p\\)/.test(css), 'Use var(--espaco-…) nas regras.');", "oculto": true }
+      ],
+      "dicas": ["`padding: var(--espaco-p) var(--espaco-m);` (vertical, depois lateral)."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Espaços</title>", "  <style>", "    :root { --espaco-p: 4px; --espaco-m: 8px; --espaco-g: 16px; }", "    .cartao { background: #f2f2f2; padding: var(--espaco-g); margin-bottom: var(--espaco-m); }", "    .etiqueta { background: #cde; display: inline-block; padding: var(--espaco-p) var(--espaco-m); }", "  </style>", "</head>", "<body>", "  <div class=\"cartao\">Algoritmos <span class=\"etiqueta\">AED</span></div>", "  <div class=\"cartao\">Redes <span class=\"etiqueta\">REDES</span></div>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-var-03",
+      "titulo": "Botão de perigo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O `.botao` usa `var(--cor)` no fundo. Sem mexer na regra do `.botao`, faça:",
+        "",
+        "- a cor padrão (`--cor` no `:root`) ser `seagreen`;",
+        "- dentro de `.perigo`, a cor ser `crimson`, **redefinindo só a variável**."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Botões</title>", "  <style>", "    .botao { background: var(--cor, gray); color: white; border: none; padding: 8px 12px; }", "    ", "  </style>", "</head>", "<body>", "  <button class=\"botao\" id=\"salvar\">Salvar</button>", "  <div class=\"perigo\">", "    <button class=\"botao\" id=\"apagar\">Apagar conta</button>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O botão comum é seagreen", "codigo": "afirmar(estilo('#salvar', 'background-color') === 'rgb(46, 139, 87)', `O fundo de Salvar é ${estilo('#salvar', 'background-color')}.`);" },
+        { "descricao": "O botão dentro de .perigo é crimson", "codigo": "afirmar(estilo('#apagar', 'background-color') === 'rgb(220, 20, 60)', `O fundo de Apagar é ${estilo('#apagar', 'background-color')}.`);" },
+        { "descricao": "A regra do .botao não mudou e .perigo só mexe na variável", "codigo": "const css = $$('style').map((s) => s.textContent).join(''); afirmar(css.includes('.botao { background: var(--cor, gray);'), 'A regra do .botao foi alterada.'); afirmar(/\\.perigo\\s*\\{[^}]*--cor\\s*:/.test(css), 'Redefina --cor dentro de .perigo.');" }
+      ],
+      "dicas": ["`.perigo { --cor: crimson; }`: os botões dentro dele herdam o novo valor."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Botões</title>", "  <style>", "    .botao { background: var(--cor, gray); color: white; border: none; padding: 8px 12px; }", "    :root { --cor: seagreen; }", "    .perigo { --cor: crimson; }", "  </style>", "</head>", "<body>", "  <button class=\"botao\" id=\"salvar\">Salvar</button>", "  <div class=\"perigo\">", "    <button class=\"botao\" id=\"apagar\">Apagar conta</button>", "  </div>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-var-04",
+      "titulo": "Tema por classe",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "A página usa `--fundo` e `--texto` no `body`. Crie dois temas:",
+        "",
+        "- o **claro**, padrão, no `:root`: fundo `white` e texto `#222222`;",
+        "- o **escuro**, quando o `<html>` tem a classe `escuro`: fundo `#111111` e texto `#eeeeee`.",
+        "",
+        "O botão já troca a classe. Não mexa no script nem na regra do `body`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Tema</title>", "  <style>", "    body { background: var(--fundo); color: var(--texto); }", "    ", "  </style>", "</head>", "<body>", "  <p>Olá! Experimente trocar o tema.</p>", "  <button id=\"trocar\">Trocar tema</button>", "  <script>", "    document.querySelector('#trocar').addEventListener('click', () => {", "      document.documentElement.classList.toggle('escuro');", "    });", "  </script>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Tema claro por padrão", "codigo": "afirmar(estilo('body', 'background-color') === 'rgb(255, 255, 255)', `O fundo é ${estilo('body', 'background-color')}.`); afirmar(estilo('body', 'color') === 'rgb(34, 34, 34)', `O texto é ${estilo('body', 'color')}.`);" },
+        { "descricao": "Clicar no botão liga o tema escuro", "codigo": "await clicar('#trocar'); afirmar(estilo('body', 'background-color') === 'rgb(17, 17, 17)', `Depois do clique o fundo é ${estilo('body', 'background-color')}.`); afirmar(estilo('body', 'color') === 'rgb(238, 238, 238)', `Depois do clique o texto é ${estilo('body', 'color')}.`);" },
+        { "descricao": "Clicar de novo volta ao claro", "codigo": "await clicar('#trocar'); await clicar('#trocar'); afirmar(estilo('body', 'background-color') === 'rgb(255, 255, 255)', 'O segundo clique não voltou para o tema claro.');" }
+      ],
+      "dicas": ["O seletor do tema escuro é `:root.escuro` (ou `html.escuro`).", "Dentro dele, redefina só `--fundo` e `--texto`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Tema</title>", "  <style>", "    body { background: var(--fundo); color: var(--texto); }", "    :root { --fundo: white; --texto: #222222; }", "    :root.escuro { --fundo: #111111; --texto: #eeeeee; }", "  </style>", "</head>", "<body>", "  <p>Olá! Experimente trocar o tema.</p>", "  <button id=\"trocar\">Trocar tema</button>", "  <script>", "    document.querySelector('#trocar').addEventListener('click', () => {", "      document.documentElement.classList.toggle('escuro');", "    });", "  </script>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

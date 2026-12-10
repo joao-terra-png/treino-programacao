@@ -27,6 +27,8 @@
   --cor-erro: #c0391b;
   --cor-aviso: #8a5a00;
   --cor-codigo-fundo: #f7fafd;
+  /* Fundo da prévia das páginas Web: branco, como num navegador (a página do aluno não conhece o tema do site). */
+  --cor-previa-fundo: #ffffff;
   --cor-sucesso-fundo: #eaf8e4;
   --cor-erro-fundo: #fdeeea;
   --cor-aviso-fundo: #fff8dc;

@@ -1,0 +1,356 @@
+{
+  "exercicios": [
+    {
+      "id": "web-ev-01",
+      "titulo": "Contador",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Faça o contador funcionar: **+** soma 1, **−** subtrai 1 e **Zerar** volta a 0. O número aparece no `#valor`."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Contador</title>",
+          "</head>",
+          "<body>",
+          "  <button id=\"menos\">−</button>",
+          "  <span id=\"valor\">0</span>",
+          "  <button id=\"mais\">+</button>",
+          "  <button id=\"zerar\">Zerar</button>",
+          "  <script>",
+          "    let n = 0;",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "+ soma 1",
+          "codigo": "await clicar('#mais'); await clicar('#mais'); afirmar(texto('#valor') === '2', `Depois de 2 cliques em + o valor é ${texto('#valor')}.`);"
+        },
+        {
+          "descricao": "− subtrai 1 (pode ficar negativo)",
+          "codigo": "await clicar('#menos'); afirmar(texto('#valor') === '-1', `Depois de um clique em − o valor é ${texto('#valor')}.`);"
+        },
+        {
+          "descricao": "Zerar volta a 0",
+          "codigo": "await clicar('#mais'); await clicar('#mais'); await clicar('#zerar'); afirmar(texto('#valor') === '0', 'Zerar não voltou a 0.'); await clicar('#mais'); afirmar(texto('#valor') === '1', 'Depois de zerar, + deveria dar 1.');"
+        }
+      ],
+      "dicas": [
+        "Uma função `mostrar()` que escreve `n` no `#valor` evita repetir código nos três botões."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Contador</title>",
+          "</head>",
+          "<body>",
+          "  <button id=\"menos\">−</button>",
+          "  <span id=\"valor\">0</span>",
+          "  <button id=\"mais\">+</button>",
+          "  <button id=\"zerar\">Zerar</button>",
+          "  <script>",
+          "    let n = 0;",
+          "    const valor = document.querySelector('#valor');",
+          "    const mostrar = () => { valor.textContent = n; };",
+          "    document.querySelector('#mais').addEventListener('click', () => { n++; mostrar(); });",
+          "    document.querySelector('#menos').addEventListener('click', () => { n--; mostrar(); });",
+          "    document.querySelector('#zerar').addEventListener('click', () => { n = 0; mostrar(); });",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-ev-02",
+      "titulo": "Contador de caracteres",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Enquanto a pessoa digita no `<textarea>`, mostre no `#restam` quantos caracteres ainda cabem, no formato",
+        "`restam 140` (o limite é 140). Quando passar do limite, o `#restam` ganha a classe `estourou`."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Post</title>",
+          "  <style>.estourou { color: crimson; }</style>",
+          "</head>",
+          "<body>",
+          "  <label for=\"post\">O que você está pensando?</label>",
+          "  <textarea id=\"post\"></textarea>",
+          "  <p id=\"restam\">restam 140</p>",
+          "  <script>",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "Atualiza enquanto digita",
+          "codigo": "await digitar('#post', 'olá'); afirmar(texto('#restam') === 'restam 137', `Depois de digitar \"olá\" aparece \"${texto('#restam')}\".`);"
+        },
+        {
+          "descricao": "Fica negativo e ganha a classe estourou",
+          "codigo": "await digitar('#post', 'x'.repeat(150)); afirmar(texto('#restam') === 'restam -10', `Com 150 letras aparece \"${texto('#restam')}\".`); afirmar($('#restam').classList.contains('estourou'), 'Passou do limite e o #restam não ganhou a classe estourou.');"
+        },
+        {
+          "descricao": "Perde a classe ao voltar para o limite",
+          "codigo": "await digitar('#post', 'x'.repeat(150)); await digitar('#post', 'x'.repeat(140)); afirmar(texto('#restam') === 'restam 0', 'Com 140 letras deveria aparecer restam 0.'); afirmar(!$('#restam').classList.contains('estourou'), 'Voltou ao limite e a classe estourou continuou.');"
+        }
+      ],
+      "dicas": [
+        "O evento `input` dispara a cada mudança.",
+        "`classList.toggle('estourou', condicao)` põe ou tira a classe conforme a condição."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Post</title>",
+          "  <style>.estourou { color: crimson; }</style>",
+          "</head>",
+          "<body>",
+          "  <label for=\"post\">O que você está pensando?</label>",
+          "  <textarea id=\"post\"></textarea>",
+          "  <p id=\"restam\">restam 140</p>",
+          "  <script>",
+          "    const post = document.querySelector('#post');",
+          "    const restam = document.querySelector('#restam');",
+          "    post.addEventListener('input', () => {",
+          "      const r = 140 - post.value.length;",
+          "      restam.textContent = `restam ${r}`;",
+          "      restam.classList.toggle('estourou', r < 0);",
+          "    });",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-ev-03",
+      "titulo": "Lista de tarefas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Ao enviar o formulário (botão **Adicionar** ou Enter no campo):",
+        "",
+        "- crie um `<li>` com o texto digitado (sem espaços nas pontas) no fim da `#lista`;",
+        "- limpe o campo;",
+        "- **não recarregue a página** e ignore texto vazio (ou só com espaços)."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Tarefas</title>",
+          "</head>",
+          "<body>",
+          "  <form id=\"form\">",
+          "    <label for=\"tarefa\">Nova tarefa</label>",
+          "    <input id=\"tarefa\">",
+          "    <button>Adicionar</button>",
+          "  </form>",
+          "  <ul id=\"lista\"></ul>",
+          "  <script>",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "Enviar acrescenta a tarefa e limpa o campo",
+          "codigo": "await digitar('#tarefa', '  Lavar a louça '); await enviar('#form'); afirmar(texto('#lista') === 'Lavar a louça', `A lista ficou: \"${texto('#lista')}\".`); afirmar($('#tarefa').value === '', 'O campo não foi limpo.');"
+        },
+        {
+          "descricao": "As tarefas entram na ordem",
+          "codigo": "await digitar('#tarefa', 'A'); await enviar('#form'); await digitar('#tarefa', 'B'); await enviar('#form'); const t = $$('#lista li').map((li) => texto(li)); afirmar(t.join() === 'A,B', `A lista ficou: ${t.join(', ')}.`);"
+        },
+        {
+          "descricao": "Texto vazio é ignorado",
+          "codigo": "await digitar('#tarefa', '   '); await enviar('#form'); afirmar($$('#lista li').length === 0, 'Uma tarefa vazia entrou na lista.');"
+        }
+      ],
+      "dicas": [
+        "Escute o `submit` do `<form>` e chame `evento.preventDefault()`.",
+        "`campo.value.trim()` tira os espaços das pontas; texto vazio é falso no `if`."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Tarefas</title>",
+          "</head>",
+          "<body>",
+          "  <form id=\"form\">",
+          "    <label for=\"tarefa\">Nova tarefa</label>",
+          "    <input id=\"tarefa\">",
+          "    <button>Adicionar</button>",
+          "  </form>",
+          "  <ul id=\"lista\"></ul>",
+          "  <script>",
+          "    const campo = document.querySelector('#tarefa');",
+          "    document.querySelector('#form').addEventListener('submit', (e) => {",
+          "      e.preventDefault();",
+          "      const t = campo.value.trim();",
+          "      if (t) {",
+          "        const li = document.createElement('li');",
+          "        li.textContent = t;",
+          "        document.querySelector('#lista').append(li);",
+          "      }",
+          "      campo.value = '';",
+          "    });",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-ev-04",
+      "titulo": "Apagar e marcar com delegação",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "A lista já vem com tarefas e o botão **Nova** cria outras. Com **um único** ouvinte de `click` na `#lista`",
+        "(delegação), faça:",
+        "",
+        "- clicar no botão **✕** de um item (classe `apagar`) remover esse item;",
+        "- clicar no **texto** de um item (`span`) alternar a classe `feita` no `<li>`.",
+        "",
+        "Tem que funcionar também para os itens criados pelo botão **Nova**."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Tarefas</title>",
+          "  <style>.feita span { text-decoration: line-through; }</style>",
+          "</head>",
+          "<body>",
+          "  <ul id=\"lista\">",
+          "    <li><span>Ler o capítulo 3</span> <button class=\"apagar\" aria-label=\"Apagar\">✕</button></li>",
+          "    <li><span>Lista de exercícios</span> <button class=\"apagar\" aria-label=\"Apagar\">✕</button></li>",
+          "  </ul>",
+          "  <button id=\"nova\">Nova</button>",
+          "  <script>",
+          "    let n = 1;",
+          "    document.querySelector('#nova').addEventListener('click', () => {",
+          "      const li = document.createElement('li');",
+          "      li.innerHTML = '<span></span> <button class=\"apagar\" aria-label=\"Apagar\">✕</button>';",
+          "      li.querySelector('span').textContent = `Tarefa nova ${n++}`;",
+          "      document.querySelector('#lista').append(li);",
+          "    });",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "✕ remove o item",
+          "codigo": "await clicar($$('#lista .apagar')[0]); const t = $$('#lista span').map((s) => texto(s)); afirmar(t.join() === 'Lista de exercícios', `Sobrou: ${t.join(', ') || 'nada'}.`);"
+        },
+        {
+          "descricao": "Clicar no texto alterna a classe feita",
+          "codigo": "const li = $$('#lista li')[1]; await clicar(li.querySelector('span')); afirmar(li.classList.contains('feita'), 'Clicar no texto não marcou a tarefa.'); await clicar(li.querySelector('span')); afirmar(!li.classList.contains('feita'), 'Clicar de novo não desmarcou.');"
+        },
+        {
+          "descricao": "Funciona nos itens criados depois",
+          "codigo": "await clicar('#nova'); const li = $$('#lista li').at(-1); await clicar(li.querySelector('span')); afirmar(li.classList.contains('feita'), 'O item novo não marca ao clicar no texto.'); await clicar(li.querySelector('.apagar')); afirmar(!li.isConnected, 'O ✕ do item novo não remove.');"
+        },
+        {
+          "descricao": "Clicar no ✕ não marca o item",
+          "codigo": "const li = $$('#lista li')[0]; const outro = $$('#lista li')[1]; await clicar(li.querySelector('.apagar')); afirmar(!outro.classList.contains('feita') && $$('#lista li').length === 1, 'O ✕ fez mais do que remover.');",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`e.target` é onde o clique aconteceu; `e.target.closest('li')` sobe até o item.",
+        "Teste primeiro se o clique foi no botão (`e.target.closest('.apagar')`), depois no `span`."
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Tarefas</title>",
+          "  <style>.feita span { text-decoration: line-through; }</style>",
+          "</head>",
+          "<body>",
+          "  <ul id=\"lista\">",
+          "    <li><span>Ler o capítulo 3</span> <button class=\"apagar\" aria-label=\"Apagar\">✕</button></li>",
+          "    <li><span>Lista de exercícios</span> <button class=\"apagar\" aria-label=\"Apagar\">✕</button></li>",
+          "  </ul>",
+          "  <button id=\"nova\">Nova</button>",
+          "  <script>",
+          "    let n = 1;",
+          "    document.querySelector('#nova').addEventListener('click', () => {",
+          "      const li = document.createElement('li');",
+          "      li.innerHTML = '<span></span> <button class=\"apagar\" aria-label=\"Apagar\">✕</button>';",
+          "      li.querySelector('span').textContent = `Tarefa nova ${n++}`;",
+          "      document.querySelector('#lista').append(li);",
+          "    });",
+          "    document.querySelector('#lista').addEventListener('click', (e) => {",
+          "      const li = e.target.closest('li');",
+          "      if (!li) return;",
+          "      if (e.target.closest('.apagar')) li.remove();",
+          "      else if (e.target.closest('span')) li.classList.toggle('feita');",
+          "    });",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    }
+  ]
+}

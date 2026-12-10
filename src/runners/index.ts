@@ -1,5 +1,6 @@
-import { WorkerHost } from './host';
-import type { Lang, RunResult } from './types';
+import { WorkerHost, type Host } from './host';
+import { IframeHost } from './iframe-host';
+import type { Lang, Modulos, RunResult } from './types';
 
 // Um worker por runtime. C e C++ compartilham o mesmo clang.
 const hosts = {
@@ -8,6 +9,10 @@ const hosts = {
   csharp: new WorkerHost(() => new Worker(new URL('./csharp.worker.ts', import.meta.url), { type: 'module', name: 'csharp' })),
   // Pseudocódigo: interpretador próprio (src/pseudo), sem download; o worker só existe para o timeout.
   pseudocodigo: new WorkerHost(() => new Worker(new URL('./pseudo.worker.ts', import.meta.url), { type: 'module', name: 'pseudocodigo' })),
+  // JavaScript de console: o próprio navegador; o worker também só existe para o timeout.
+  javascript: new WorkerHost(() => new Worker(new URL('./js.worker.ts', import.meta.url), { type: 'module', name: 'javascript' })),
+  // HTML: iframe isolado (o DOM não existe num worker).
+  html: new IframeHost(),
 };
 
 export type RuntimeId = keyof typeof hosts;
@@ -16,13 +21,13 @@ export function runtimeOf(lang: Lang): RuntimeId {
   return lang === 'c' || lang === 'cpp' ? 'clang' : lang;
 }
 
-export function hostFor(lang: Lang): WorkerHost {
+export function hostFor(lang: Lang): Host {
   return hosts[runtimeOf(lang)];
 }
 
 /** run(lang, code, stdin, timeoutMs) -> { status, stdout, stderr, timeMs } */
-export function run(lang: Lang, code: string, stdin: string, timeoutMs: number): Promise<RunResult> {
-  return hostFor(lang).run(lang, code, stdin, timeoutMs);
+export function run(lang: Lang, code: string, stdin: string, timeoutMs: number, modulos?: Modulos): Promise<RunResult> {
+  return hostFor(lang).run(lang, code, stdin, timeoutMs, modulos);
 }
 
 export const LANG_LABEL: Record<Lang, string> = {
@@ -31,6 +36,8 @@ export const LANG_LABEL: Record<Lang, string> = {
   cpp: 'C++',
   csharp: 'C#',
   pseudocodigo: 'Pseudocódigo',
+  javascript: 'JavaScript',
+  html: 'HTML',
 };
 
 export type { Lang, RunResult } from './types';

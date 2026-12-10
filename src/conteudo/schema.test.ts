@@ -42,6 +42,34 @@ describe('ExercicioSchema', () => {
   });
 });
 
+describe('exercícios Web', () => {
+  const dom = {
+    id: 'web-teste-01', titulo: 'Título', enunciado: 'x', dificuldade: 'facil', correcao: 'dom', linguagens: ['html'],
+    verificacoes: [{ descricao: 'tem h1', codigo: "afirmar($('h1'), 'falta');" }],
+    solucao: { html: '<h1>oi</h1>' },
+  };
+
+  it('aceita a correção pelo DOM', () => {
+    expect(ExercicioSchema.parse(dom).verificacoes?.[0]?.oculto).toBe(false);
+  });
+
+  it.each([
+    ['dom sem verificações', { verificacoes: [] }],
+    ['dom com testes', { testes: [{ saida: '1' }] }],
+    ['dom em outra linguagem', { linguagens: ['javascript'], solucao: { javascript: 'x' } }],
+    ['só verificações ocultas', { verificacoes: [{ descricao: 'a', codigo: 'b', oculto: true }] }],
+    ['módulo com nome fora do formato', { modulos: { 'util.js': 'export const a = 1;' } }],
+  ])('rejeita: %s', (_nome, mudanca) => {
+    expect(ExercicioSchema.safeParse({ ...dom, ...mudanca }).success).toBe(false);
+  });
+
+  it('verificações só na correção pelo DOM, módulos só em JavaScript/HTML', () => {
+    expect(ExercicioSchema.safeParse({ ...exercicio, verificacoes: dom.verificacoes }).success).toBe(false);
+    expect(ExercicioSchema.safeParse({ ...exercicio, modulos: { './a.js': 'x' } }).success).toBe(false);
+    expect(ExercicioSchema.safeParse({ ...dom, modulos: { './a.js': ['export const a = 1;'] } }).success).toBe(true);
+  });
+});
+
 describe('TrilhaSchema', () => {
   it('exige pastas no formato "NN-nome"', () => {
     const base = { titulo: 'Python', descricao: 'x', linguagem: 'python' };
