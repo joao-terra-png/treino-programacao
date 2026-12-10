@@ -101,6 +101,12 @@ describe('lerTeoria', () => {
     expect(() => lerTeoria(md(linhas), 'python')).toThrow(ErroTeoria);
   });
 
+  it('lê o terminal de Git com a preparação', () => {
+    const [b] = lerTeoria(md([':::terminal', 'Rode `git status`.', '```preparacao', 'git init -q projeto', 'cd projeto', '```', ':::']), 'git');
+    expect(b).toMatchObject({ tipo: 'terminal', texto: 'Rode `git status`.', preparacao: 'git init -q projeto\ncd projeto' });
+    expect(() => lerTeoria(md([':::terminal', '```git', 'x', '```', ':::']), 'git')).toThrow(ErroTeoria);
+  });
+
   it('informa a linha do erro', () => {
     try {
       lerTeoria(md(['a', 'b', ':::quiz', '- [ ] x', ':::']), 'python');

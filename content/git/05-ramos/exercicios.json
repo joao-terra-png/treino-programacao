@@ -1,0 +1,129 @@
+{
+  "exercicios": [
+    {
+      "id": "git-ramo-01",
+      "titulo": "Um ramo para a novidade",
+      "dificuldade": "facil",
+      "enunciado": [
+        "No `~/projeto`, crie o ramo `contato` e faça nele um commit com um arquivo novo `contato.html` (conteúdo livre).",
+        "",
+        "O `main` não pode mudar: o commit novo fica só no `contato`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": ["git init -q projeto", "cd projeto", "echo \"<h1>Loja</h1>\" > index.html", "git add .", "git commit -qm \"Página inicial\""],
+      "verificacoes": [
+        { "descricao": "O ramo contato existe", "codigo": "afirmar((await ramos()).includes('contato'), `Não há ramo contato (ramos: ${(await ramos()).join(', ')}).`);" },
+        { "descricao": "O contato tem um commit novo com o contato.html", "codigo": "const n = await exclusivos('contato', 'main'); afirmar(n.length >= 1, 'O ramo contato não tem commits além dos do main.'); afirmar(await noCommit('contato', 'contato.html') !== null, 'O contato.html não está no ramo contato.');" },
+        { "descricao": "O main continua como estava", "codigo": "afirmar((await commits('main')).length === 1, 'O main ganhou commits: o trabalho deveria ficar só no contato.');" }
+      ],
+      "dicas": ["`git switch -c contato` cria o ramo e já troca para ele."],
+      "solucao": { "git": ["git switch -c contato", "echo \"<p>fale conosco</p>\" > contato.html", "git add .", "git commit -m \"Cria a página de contato\""] }
+    },
+    {
+      "id": "git-ramo-02",
+      "titulo": "Nome errado",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Você criou o ramo `fetaure-busca` (com erro de digitação) e já está nele. Renomeie-o para `feature-busca`.",
+        "Depois, apague o ramo `teste`, que já não serve para nada (ele não tem commits próprios)."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"x\" > a.txt", "git add .", "git commit -qm \"Início\"",
+        "git branch teste", "git switch -qc fetaure-busca", "echo \"busca\" > busca.py", "git add .", "git commit -qm \"Começa a busca\""
+      ],
+      "verificacoes": [
+        { "descricao": "O ramo se chama feature-busca e tem o commit", "codigo": "const r = await ramos(); afirmar(!r.includes('fetaure-busca'), 'O ramo com o nome errado ainda existe.'); afirmar(r.includes('feature-busca'), 'Não há ramo feature-busca.'); afirmar((await commits('feature-busca'))[0]?.titulo === 'Começa a busca', 'O feature-busca deveria ter o commit \"Começa a busca\".');" },
+        { "descricao": "O ramo teste foi apagado", "codigo": "afirmar(!(await ramos()).includes('teste'), 'O ramo teste ainda existe.');" }
+      ],
+      "dicas": ["`git branch -m novo-nome` renomeia o ramo atual; `git branch -d teste` apaga."],
+      "solucao": { "git": ["git branch -m feature-busca", "git branch -d teste"] }
+    },
+    {
+      "id": "git-ramo-03",
+      "titulo": "Dois caminhos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Monte esta história no `~/projeto`, que hoje tem um commit no `main`:",
+        "",
+        "1. Crie o ramo `modo-escuro` e faça **dois** commits nele (arquivos e mensagens livres).",
+        "2. Volte para o `main` e faça **um** commit nele também.",
+        "",
+        "No fim, os dois ramos têm de ter divergido (cada um com commits que o outro não tem), e você tem de estar no `main`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": ["git init -q projeto", "cd projeto", "echo \"body { color: black; }\" > estilo.css", "git add .", "git commit -qm \"Estilo inicial\""],
+      "verificacoes": [
+        { "descricao": "modo-escuro tem 2 commits próprios", "codigo": "afirmar((await ramos()).includes('modo-escuro'), 'Não há ramo modo-escuro.'); const n = await exclusivos('modo-escuro', 'main'); afirmar(n.length === 2, `O modo-escuro tem ${n.length} commit(s) que o main não tem; deveriam ser 2.`);" },
+        { "descricao": "main tem 1 commit próprio", "codigo": "const n = await exclusivos('main', 'modo-escuro'); afirmar(n.length === 1, `O main tem ${n.length} commit(s) que o modo-escuro não tem; deveria ser 1.`);" },
+        { "descricao": "Você está no main", "codigo": "afirmar(await ramoAtual() === 'main', `Você está em ${await ramoAtual() ?? 'HEAD destacado'}.`);" }
+      ],
+      "dicas": ["Olhe o grafo: depois do passo 2 ele tem de se abrir em dois caminhos a partir de \"Estilo inicial\"."],
+      "solucao": {
+        "git": [
+          "git switch -c modo-escuro", "echo \"body { color: white; }\" > escuro.css", "git add .", "git commit -m \"Cria o tema escuro\"",
+          "echo \"body { background: black; }\" >> escuro.css", "git commit -am \"Escurece o fundo\"",
+          "git switch main", "echo \"# Loja\" > README.md", "git add .", "git commit -m \"Escreve o README\""
+        ]
+      }
+    },
+    {
+      "id": "git-ramo-04",
+      "titulo": "O commit no lugar errado",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Você fez um commit `Começa o carrinho` direto no `main`, mas ele deveria estar num ramo `carrinho`.",
+        "",
+        "Deixe o commit no ramo `carrinho` e volte o `main` para o commit anterior (`Página inicial`). No fim, fique no",
+        "`carrinho`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"<h1>Loja</h1>\" > index.html", "git add .", "git commit -qm \"Página inicial\"",
+        "echo \"carrinho = []\" > carrinho.js", "git add .", "git commit -qm \"Começa o carrinho\""
+      ],
+      "verificacoes": [
+        { "descricao": "O carrinho tem o commit", "codigo": "afirmar((await commits('carrinho'))[0]?.titulo === 'Começa o carrinho', 'O ramo carrinho deveria apontar para o commit \"Começa o carrinho\".');" },
+        { "descricao": "O main voltou para \"Página inicial\"", "codigo": "afirmar((await commits('main'))[0]?.titulo === 'Página inicial', `O main aponta para \"${(await commits('main'))[0]?.titulo}\".`);" },
+        { "descricao": "Você está no carrinho, sem mudanças pendentes", "codigo": "afirmar(await ramoAtual() === 'carrinho', `Você está em ${await ramoAtual() ?? 'HEAD destacado'}.`); afirmar((await estado()).limpo, 'Há mudanças pendentes no git status.');" }
+      ],
+      "dicas": [
+        "Primeiro crie o ramo onde você está (`git branch carrinho`): ele guarda o commit.",
+        "Depois, no `main`, `git reset --hard HEAD~1` volta o ramo um commit (o commit continua salvo no `carrinho`)."
+      ],
+      "solucao": { "git": ["git branch carrinho", "git reset --hard HEAD~1", "git switch carrinho"] }
+    },
+    {
+      "id": "git-ramo-05",
+      "titulo": "Resgate do HEAD destacado",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Para testar uma ideia, você foi até um commit antigo com `git checkout` e fez dois commits lá, sem perceber",
+        "que estava com o **HEAD destacado** (veja o prompt).",
+        "",
+        "Salve esses dois commits num ramo chamado `experimento`, sem perder nada. O `main` não pode mudar."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto",
+        "echo \"v1\" > app.txt", "git add .", "git commit -qm \"Versão 1\"",
+        "echo \"v2\" > app.txt", "git commit -qam \"Versão 2\"",
+        "echo \"v3\" > app.txt", "git commit -qam \"Versão 3\"",
+        "git checkout -q HEAD~2",
+        "echo \"ideia\" > ideia.txt", "git add .", "git commit -qm \"Testa uma ideia\"",
+        "echo \"mais ideia\" >> ideia.txt", "git commit -qam \"Melhora a ideia\""
+      ],
+      "verificacoes": [
+        { "descricao": "O ramo experimento tem os dois commits", "codigo": "afirmar((await ramos()).includes('experimento'), 'Não há ramo experimento.'); const t = (await commits('experimento')).map((x) => x.titulo); afirmar(t[0] === 'Melhora a ideia' && t[1] === 'Testa uma ideia' && t[2] === 'Versão 1', `O experimento tem: ${t.join(' ← ')}.`);" },
+        { "descricao": "O main continua na Versão 3", "codigo": "afirmar((await commits('main'))[0]?.titulo === 'Versão 3', 'O main mudou.');" }
+      ],
+      "dicas": ["Enquanto você ainda está no commit destacado, `git switch -c experimento` cria um ramo ali mesmo."],
+      "solucao": { "git": ["git switch -c experimento"] }
+    }
+  ]
+}

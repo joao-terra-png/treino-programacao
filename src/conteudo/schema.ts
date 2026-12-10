@@ -12,7 +12,7 @@ export const Texto = z
   .transform((v) => (Array.isArray(v) ? v.join('\n') : v));
 
 /** Linguagens com runner (mesmos nomes de src/runners/types.ts). */
-export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html'] as const;
+export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git'] as const;
 export const LinguagemSchema = z.enum(LINGUAGENS);
 export type Linguagem = z.infer<typeof LinguagemSchema>;
 
@@ -36,7 +36,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -57,6 +57,7 @@ const PorLinguagem = z.partialRecord(LinguagemSchema, Texto);
  * Verificação de um exercício Web (correção "dom"): corpo de uma função assíncrona que roda dentro da
  * página do aluno, depois de ela carregar, com os ajudantes de src/runners/web-nucleo.ts ($, $$, afirmar,
  * texto, estilo, clicar, digitar, tecla, enviar, esperar, esperarAte, saida). Cada uma roda numa página nova.
+ * Na correção "git", o corpo olha o repositório com os ajudantes de src/git/verificar.ts (commits, ramoAtual…).
  */
 export const VerificacaoSchema = z.strictObject({
   /** O que é conferido, do jeito que o aluno lê ("Existe um <form> com 2 campos"). */
@@ -100,8 +101,12 @@ export const ExercicioSchema = z
      * dos testes tem `verificacoes` do DOM da página.
      */
     correcao: z.enum(CORRECOES).default('saida'),
-    /** dom: as verificações da página (no lugar dos testes de entrada e saída). */
+    /** dom e git: as verificações da página ou do repositório (no lugar dos testes de entrada e saída). */
     verificacoes: z.array(VerificacaoSchema).min(1).optional(),
+    /** git: comandos que montam o repositório antes de o aluno começar (o aluno não os vê). */
+    preparacao: Texto.optional(),
+    /** git: a pasta do repositório que as verificações olham (padrão ~/projeto). */
+    pasta: z.string().regex(/^~(\/[\w.-]+)*$/, 'use um caminho como "~/projeto"').optional(),
     /** JavaScript e HTML: módulos prontos que o código pode importar (mostrados no enunciado). */
     modulos: Modulos.optional(),
     /** teste-de-mesa: o programa em pseudocódigo. */
@@ -124,7 +129,21 @@ export const ExercicioSchema = z
   })
   .superRefine((ex, ctx) => {
     const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
-    if (ex.correcao !== 'dom' && ex.verificacoes) erro('verificacoes', '"verificacoes" só vale na correção "dom"');
+    if (ex.correcao !== 'dom' && ex.correcao !== 'git' && ex.verificacoes) erro('verificacoes', '"verificacoes" só vale nas correções "dom" e "git"');
+    for (const c of ['preparacao', 'pasta'] as const) if (ex.correcao !== 'git' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "git"`);
+    if (ex.correcao === 'git') {
+      if (!ex.verificacoes) erro('verificacoes', 'faltam as verificações');
+      else if (!ex.verificacoes.some((v) => !v.oculto)) erro('verificacoes', 'precisa de pelo menos uma verificação visível');
+      if (ex.verificacoes?.some((v) => v.largura !== undefined)) erro('verificacoes', '"largura" só vale na correção "dom"');
+      if (ex.testes.length) erro('testes', 'exercícios de git usam "verificacoes", não "testes"');
+      if (ex.linguagens.join() !== 'git') erro('linguagens', 'exercícios de git são em ["git"]');
+      if (ex.solucao.git === undefined) erro('solucao', 'falta a solução (os comandos) em git');
+      if (Object.keys(ex.codigoInicial).length) erro('codigoInicial', 'exercícios de git não têm código inicial (use "preparacao")');
+      for (const c of ['algoritmo', 'entrada', 'colunas', 'expressao', 'visualizacao', 'perguntas', 'modulos'] as const) {
+        if (ex[c] !== undefined) erro(c, `"${c}" não vale na correção "git"`);
+      }
+      return;
+    }
     if (ex.modulos && !ex.linguagens.every((l) => l === 'javascript' || l === 'html')) erro('modulos', '"modulos" só vale em JavaScript e HTML');
     if (ex.correcao === 'dom') {
       if (!ex.verificacoes) erro('verificacoes', 'faltam as verificações');

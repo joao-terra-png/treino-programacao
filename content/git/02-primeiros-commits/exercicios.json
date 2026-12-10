@@ -1,0 +1,142 @@
+{
+  "exercicios": [
+    {
+      "id": "git-commit-01",
+      "titulo": "O primeiro commit",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A pasta `~/projeto` já tem um `README.md`, mas ainda não é um repositório.",
+        "",
+        "1. Transforme a pasta num repositório Git.",
+        "2. Coloque o `README.md` no stage.",
+        "3. Faça um commit com a mensagem `Primeiro commit`.",
+        "",
+        "Use o `git status` entre um passo e outro para ver o arquivo mudando de lugar."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": ["mkdir projeto", "cd projeto", "echo \"# Meu projeto\" > README.md"],
+      "verificacoes": [
+        { "descricao": "~/projeto é um repositório Git", "codigo": "afirmar(existeRepo(), 'A pasta ~/projeto ainda não é um repositório (falta o git init).');" },
+        { "descricao": "Existe um commit com o README.md", "codigo": "afirmar(await noCommit('HEAD', 'README.md') !== null, 'O README.md não está em nenhum commit.');" },
+        { "descricao": "A mensagem do commit é \"Primeiro commit\"", "codigo": "const c = await commits(); afirmar(c.some((x) => x.titulo === 'Primeiro commit'), `As mensagens são: ${c.map((x) => '\"' + x.titulo + '\"').join(', ') || '(nenhum commit)'}.`);" }
+      ],
+      "dicas": ["Os comandos são `git init`, `git add README.md` e `git commit -m \"...\"`, nessa ordem."],
+      "solucao": { "git": ["git init", "git add README.md", "git commit -m \"Primeiro commit\""] }
+    },
+    {
+      "id": "git-commit-02",
+      "titulo": "Só o que importa",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Você mexeu em dois arquivos: corrigiu um erro em `soma.py` e deixou um `print` de teste em `rascunho.py`.",
+        "",
+        "Faça um commit **só com o `soma.py`**, com a mensagem `Corrige a soma`. O `rascunho.py` tem de continuar",
+        "modificado, fora do commit."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto",
+        "echo \"def soma(a, b): return a - b\" > soma.py", "echo \"x = 1\" > rascunho.py",
+        "git add .", "git commit -qm \"Primeira versão\"",
+        "echo \"def soma(a, b): return a + b\" > soma.py", "echo \"print('teste')\" >> rascunho.py"
+      ],
+      "verificacoes": [
+        { "descricao": "O último commit tem a soma corrigida", "codigo": "afirmar((await noCommit('HEAD', 'soma.py') ?? '').includes('a + b'), 'O soma.py do último commit ainda tem a - b.');" },
+        { "descricao": "A mensagem é \"Corrige a soma\"", "codigo": "afirmar((await commits())[0]?.titulo === 'Corrige a soma', `A mensagem do último commit é \"${(await commits())[0]?.titulo}\".`);" },
+        { "descricao": "O rascunho.py ficou fora do commit, ainda modificado", "codigo": "afirmar(!(await noCommit('HEAD', 'rascunho.py') ?? '').includes('teste'), 'O print de teste do rascunho.py entrou no commit.'); afirmar((await estado()).naoPreparados.some((x) => x.caminho === 'rascunho.py'), 'O rascunho.py deveria continuar modificado (fora do stage).');" }
+      ],
+      "dicas": ["`git add soma.py` coloca só esse arquivo no stage. Confira com `git status` antes do commit."],
+      "solucao": { "git": ["git add soma.py", "git commit -m \"Corrige a soma\""] }
+    },
+    {
+      "id": "git-commit-03",
+      "titulo": "Dois commits, dois assuntos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "No repositório `~/projeto` há dois arquivos novos: `index.html` e `estilo.css`.",
+        "",
+        "Faça **dois commits**: o primeiro só com o `index.html` (mensagem `Cria a página`) e o segundo só com o",
+        "`estilo.css` (mensagem `Adiciona o estilo`). No fim, o `git status` precisa dizer que a árvore está limpa."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"# Site\" > README.md", "git add .", "git commit -qm \"Começo\"",
+        "echo \"<h1>Oi</h1>\" > index.html", "echo \"h1 { color: blue; }\" > estilo.css"
+      ],
+      "verificacoes": [
+        { "descricao": "O penúltimo commit é \"Cria a página\" e só traz o index.html", "codigo": "const [b, a] = await commits(); afirmar(a?.titulo === 'Cria a página', `O penúltimo commit é \"${a?.titulo}\".`); afirmar(await noCommit(a.oid, 'index.html') !== null && await noCommit(a.oid, 'estilo.css') === null, 'O commit \"Cria a página\" deveria ter o index.html e não o estilo.css.');" },
+        { "descricao": "O último commit é \"Adiciona o estilo\"", "codigo": "const [b] = await commits(); afirmar(b?.titulo === 'Adiciona o estilo', `O último commit é \"${b?.titulo}\".`); afirmar(await noCommit('HEAD', 'estilo.css') !== null, 'O estilo.css não está no último commit.');" },
+        { "descricao": "Árvore de trabalho limpa", "codigo": "afirmar((await estado()).limpo, 'Ainda há mudanças fora de commits (veja o git status).');" }
+      ],
+      "dicas": ["Um `add` e um `commit` para cada arquivo: `git add index.html`, commit; `git add estilo.css`, commit."],
+      "solucao": { "git": ["git add index.html", "git commit -m \"Cria a página\"", "git add estilo.css", "git commit -m \"Adiciona o estilo\""] }
+    },
+    {
+      "id": "git-commit-04",
+      "titulo": "Opa, isso não era para ir",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Alguém rodou `git add .` e colocou no stage também o arquivo `senhas.txt`, que **não pode** entrar no repositório.",
+        "",
+        "Tire o `senhas.txt` do stage (sem apagar o arquivo) e faça o commit do resto com a mensagem `Adiciona o login`.",
+        "O `senhas.txt` tem de continuar na pasta, **não rastreado**."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"# App\" > README.md", "git add .", "git commit -qm \"Começo\"",
+        "echo \"def login(): pass\" > login.py", "echo \"admin: 1234\" > senhas.txt", "git add ."
+      ],
+      "verificacoes": [
+        { "descricao": "O último commit tem o login.py", "codigo": "afirmar(await noCommit('HEAD', 'login.py') !== null, 'O login.py não está no último commit.');" },
+        { "descricao": "O senhas.txt não está em nenhum commit", "codigo": "afirmar(await noCommit('HEAD', 'senhas.txt') === null, 'O senhas.txt entrou no commit! (Para desfazer: git reset --soft HEAD~1.)');" },
+        { "descricao": "O senhas.txt continua na pasta, não rastreado", "codigo": "afirmar(await arquivo('senhas.txt') !== null, 'O senhas.txt sumiu da pasta.'); afirmar((await estado()).naoRastreados.includes('senhas.txt'), 'O senhas.txt deveria estar como não rastreado.');" },
+        { "descricao": "A mensagem é \"Adiciona o login\"", "codigo": "afirmar((await commits())[0]?.titulo === 'Adiciona o login', `A mensagem do último commit é \"${(await commits())[0]?.titulo}\".`);" }
+      ],
+      "dicas": [
+        "O próprio `git status` ensina como tirar um arquivo do stage.",
+        "`git restore --staged senhas.txt` tira do stage e deixa o arquivo como estava na pasta."
+      ],
+      "solucao": { "git": ["git restore --staged senhas.txt", "git commit -m \"Adiciona o login\""] }
+    },
+    {
+      "id": "git-commit-05",
+      "titulo": "Do zero ao histórico",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Comece do nada: dentro da pasta `~/receitas` (que ainda não existe), monte um repositório com **três commits**:",
+        "",
+        "1. `bolo.md` com a linha `# Bolo de cenoura` — mensagem `Adiciona o bolo`;",
+        "2. acrescente a linha `3 cenouras` ao `bolo.md` — mensagem `Lista os ingredientes`;",
+        "3. `pudim.md` com a linha `# Pudim` — mensagem `Adiciona o pudim`.",
+        "",
+        "Configure também o seu nome no Git (`user.name`) para que os commits saiam com ele — qualquer nome que não seja o",
+        "padrão `Aluno`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/receitas",
+      "verificacoes": [
+        { "descricao": "~/receitas é um repositório com 3 commits", "codigo": "afirmar(existeRepo(), 'A pasta ~/receitas não é um repositório.'); const c = await commits(); afirmar(c.length === 3, `O repositório tem ${c.length} commit(s).`);" },
+        { "descricao": "As mensagens estão na ordem certa", "codigo": "const t = (await commits()).map((x) => x.titulo).reverse(); afirmar(JSON.stringify(t) === JSON.stringify(['Adiciona o bolo', 'Lista os ingredientes', 'Adiciona o pudim']), `As mensagens (do mais velho ao mais novo) são: ${t.join(' | ')}.`);" },
+        { "descricao": "O bolo.md do segundo commit tem os ingredientes", "codigo": "const c = (await commits()).reverse(); afirmar((await noCommit(c[0].oid, 'bolo.md') ?? '').trim() === '# Bolo de cenoura', 'No primeiro commit, o bolo.md deveria ter só o título.'); afirmar((await noCommit(c[1].oid, 'bolo.md') ?? '').includes('3 cenouras'), 'No segundo commit, o bolo.md deveria ter a linha \"3 cenouras\".');" },
+        { "descricao": "Os commits têm o seu nome", "codigo": "const c = await commits(); afirmar(c.length && c.every((x) => x.autor !== 'Aluno'), 'Os commits saíram com o autor \"Aluno\": configure o git config user.name antes dos commits.');" }
+      ],
+      "dicas": [
+        "Comece com `mkdir receitas`, `cd receitas` e `git init`. O nome vem de `git config --global user.name \"Seu Nome\"`.",
+        "Para acrescentar uma linha sem apagar o que já tem, use `>>`: `echo \"3 cenouras\" >> bolo.md`."
+      ],
+      "solucao": {
+        "git": [
+          "git config --global user.name \"Ana\"", "mkdir receitas", "cd receitas", "git init",
+          "echo \"# Bolo de cenoura\" > bolo.md", "git add bolo.md", "git commit -m \"Adiciona o bolo\"",
+          "echo \"3 cenouras\" >> bolo.md", "git commit -am \"Lista os ingredientes\"",
+          "echo \"# Pudim\" > pudim.md", "git add pudim.md", "git commit -m \"Adiciona o pudim\""
+        ]
+      }
+    }
+  ]
+}

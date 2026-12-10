@@ -1,0 +1,105 @@
+{
+  "exercicios": [
+    {
+      "id": "git-msg-01",
+      "titulo": "Título no imperativo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Faça o commit da mudança pendente no `~/projeto` (ela acrescenta a função `media`) com uma boa mensagem:",
+        "",
+        "- começando com um verbo no imperativo, com letra maiúscula (`Acrescenta`, `Cria`, `Calcula`…);",
+        "- com até 50 caracteres;",
+        "- sem ponto final;",
+        "- que diga o assunto (cite a média)."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": ["git init -q projeto", "cd projeto", "echo \"def soma(v): return sum(v)\" > estat.py", "git add .", "git commit -qm \"Cria a soma\"", "echo \"def media(v): return soma(v) / len(v)\" >> estat.py"],
+      "verificacoes": [
+        { "descricao": "O commit foi feito", "codigo": "afirmar((await commits()).length === 2, 'Falta o commit.'); afirmar((await estado()).limpo, 'A mudança não entrou toda no commit.');" },
+        { "descricao": "O título tem até 50 caracteres, sem ponto final", "codigo": "const t = (await commits())[0].titulo; afirmar(t.length <= 50, `O título tem ${t.length} caracteres.`); afirmar(!t.endsWith('.'), 'Tire o ponto final do título.');" },
+        { "descricao": "Começa com um verbo no imperativo e fala da média", "codigo": "const t = (await commits())[0].titulo; afirmar(/^[A-ZÁÉÍÓÚ]/.test(t), 'Comece com letra maiúscula.'); afirmar(/^\\S+[aei]\\b/.test(t) && !/^\\S+(ado|ido|ando|endo|indo|ei|ou|ar|er|ir)\\b/i.test(t), `\"${t.split(' ')[0]}\" não parece um verbo no imperativo (ex.: Acrescenta, Calcula).`); afirmar(/m[ée]dia/i.test(t), 'O título deveria dizer que o assunto é a média.');" }
+      ],
+      "dicas": ["Algo como `Acrescenta o cálculo da média`."],
+      "solucao": { "git": ["git commit -am \"Acrescenta o cálculo da média\""] }
+    },
+    {
+      "id": "git-msg-02",
+      "titulo": "Título e corpo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A mudança pendente no `~/banco` impede saques maiores que o saldo. Faça o commit com:",
+        "",
+        "- o título `Impede saque maior que o saldo`;",
+        "- um corpo (separado por uma linha em branco) explicando **por que**, com pelo menos 20 caracteres."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/banco",
+      "preparacao": ["git init -q banco", "cd banco", "echo \"def sacar(c, v): c.saldo -= v\" > conta.py", "git add .", "git commit -qm \"Cria o saque\"", "echo \"def sacar(c, v): c.saldo -= v if v <= c.saldo else 0\" > conta.py"],
+      "verificacoes": [
+        { "descricao": "O título está certo", "codigo": "const [c] = await commits(); afirmar(c.titulo === 'Impede saque maior que o saldo', `O título é \"${c.titulo}\".`);" },
+        { "descricao": "Há um corpo, separado por linha em branco", "codigo": "const [c] = await commits(); const partes = c.mensagem.split('\\n'); afirmar(partes.length >= 3 && partes[1] === '', 'Falta o corpo, separado do título por uma linha em branco (use um segundo -m).'); afirmar(partes.slice(2).join(' ').trim().length >= 20, 'O corpo está curto demais: explique por que a mudança foi feita.');" }
+      ],
+      "dicas": ["Dois `-m`: `git commit -am \"título\" -m \"corpo\"`."],
+      "solucao": { "git": ["git commit -am \"Impede saque maior que o saldo\" -m \"Clientes conseguiam deixar o saldo negativo com um saque grande.\""] }
+    },
+    {
+      "id": "git-msg-03",
+      "titulo": "Emenda",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Você acabou de fazer o commit `coisas` no `~/agenda`, mas esqueceu de incluir o `testes.py` — e a mensagem",
+        "ficou ruim. Refaça o **último** commit (nada foi enviado) para que ele:",
+        "",
+        "- inclua o `testes.py`;",
+        "- tenha a mensagem `Acrescenta a busca por nome`.",
+        "",
+        "O histórico tem de continuar com 2 commits."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/agenda",
+      "preparacao": [
+        "git init -q agenda", "cd agenda", "echo \"contatos = []\" > agenda.py", "git add .", "git commit -qm \"Cria a agenda\"",
+        "echo \"def buscar(nome): pass\" >> agenda.py", "echo \"import agenda\" > testes.py", "git commit -qam \"coisas\""
+      ],
+      "verificacoes": [
+        { "descricao": "Ainda são 2 commits", "codigo": "const t = (await commits()).map((x) => x.titulo); afirmar(t.length === 2, `Há ${t.length} commits: ${t.join(' ← ')} (use git commit --amend).`);" },
+        { "descricao": "O último commit tem a mensagem e o testes.py", "codigo": "const [c] = await commits(); afirmar(c.titulo === 'Acrescenta a busca por nome', `A mensagem é \"${c.titulo}\".`); afirmar(await noCommit('HEAD', 'testes.py') !== null, 'O testes.py não está no commit.'); afirmar((await noCommit('HEAD', 'agenda.py') ?? '').includes('buscar'), 'A busca sumiu do commit.');" }
+      ],
+      "dicas": ["`git add testes.py` e `git commit --amend -m \"...\"`."],
+      "solucao": { "git": ["git add testes.py", "git commit --amend -m \"Acrescenta a busca por nome\""] }
+    },
+    {
+      "id": "git-msg-04",
+      "titulo": "Um assunto por commit",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "No `~/site`, você mudou dois assuntos de uma vez: corrigiu um link quebrado no `index.html` e trocou a cor",
+        "principal no `estilo.css`. Faça **dois commits**, um para cada assunto, com títulos que digam o que mudou:",
+        "",
+        "- o do `index.html` cita o link;",
+        "- o do `estilo.css` cita a cor.",
+        "",
+        "Os dois títulos no imperativo, sem ponto final."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/site",
+      "preparacao": [
+        "git init -q site", "cd site", "echo \"<a href='cotnato.html'>Contato</a>\" > index.html", "echo \"h1 { color: red; }\" > estilo.css", "git add .", "git commit -qm \"Primeira versão\"",
+        "echo \"<a href='contato.html'>Contato</a>\" > index.html", "echo \"h1 { color: teal; }\" > estilo.css"
+      ],
+      "verificacoes": [
+        { "descricao": "Dois commits novos, um arquivo em cada", "codigo": "const c = await commits(); afirmar(c.length === 3, `Há ${c.length - 1} commit(s) novo(s); deveriam ser 2.`); const um = async (i) => { const o = c[i].oid; const p = c[i].pais[0]; const a = []; for (const f of ['index.html', 'estilo.css']) if (await noCommit(o, f) !== await noCommit(p, f)) a.push(f); return a; }; const a0 = await um(0), a1 = await um(1); afirmar(a0.length === 1 && a1.length === 1 && a0[0] !== a1[0], 'Cada commit deveria mudar só um dos arquivos.');" },
+        { "descricao": "Cada título diz o assunto", "codigo": "const c = await commits(); for (const x of c.slice(0, 2)) { const mudouIndex = await noCommit(x.oid, 'index.html') !== await noCommit(x.pais[0], 'index.html'); afirmar(mudouIndex ? /link/i.test(x.titulo) : /cor/i.test(x.titulo), `O título \"${x.titulo}\" não diz o assunto (${mudouIndex ? 'o link' : 'a cor'}).`); afirmar(!x.titulo.endsWith('.'), `Tire o ponto final de \"${x.titulo}\".`); }" },
+        { "descricao": "Nada pendente", "codigo": "afirmar((await estado()).limpo, 'Ainda há mudanças fora de commit.');" }
+      ],
+      "dicas": ["`git add index.html` e um commit; depois `git add estilo.css` e outro."],
+      "solucao": {
+        "git": ["git add index.html", "git commit -m \"Corrige o link do contato\"", "git add estilo.css", "git commit -m \"Troca a cor dos títulos para verde-azulado\""]
+      }
+    }
+  ]
+}

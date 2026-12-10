@@ -1,5 +1,6 @@
 import { WorkerHost, type Host } from './host';
 import { IframeHost } from './iframe-host';
+import { GitHost } from './git-host';
 import type { Lang, Modulos, RunResult } from './types';
 
 // Um worker por runtime. C e C++ compartilham o mesmo clang.
@@ -13,6 +14,8 @@ const hosts = {
   javascript: new WorkerHost(() => new Worker(new URL('./js.worker.ts', import.meta.url), { type: 'module', name: 'javascript' })),
   // HTML: iframe isolado (o DOM não existe num worker).
   html: new IframeHost(),
+  // Git: terminal simulado na própria página (src/git), carregado só quando usado.
+  git: new GitHost(),
 };
 
 export type RuntimeId = keyof typeof hosts;
@@ -38,6 +41,7 @@ export const LANG_LABEL: Record<Lang, string> = {
   pseudocodigo: 'Pseudocódigo',
   javascript: 'JavaScript',
   html: 'HTML',
+  git: 'Git (terminal)',
 };
 
 export type { Lang, RunResult } from './types';

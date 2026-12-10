@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Markdown } from '../components/Markdown';
 import type { BlocoTeoria } from '../conteudo/teoria';
 import { BlocoExecutar } from './BlocoExecutar';
@@ -6,6 +7,9 @@ import { BlocoPreveja } from './BlocoPreveja';
 import { BlocoQuiz } from './BlocoQuiz';
 import { BlocoPassoAPasso, BlocoTabelaVerdade, BlocoTesteDeMesa, BlocoVisualizar } from './BlocosLogica';
 import { BlocoComplexidade, BlocoCorrida, BlocoMedicao, BlocoTeoremaMestre } from './BlocosAnalise';
+
+// O terminal de Git traz o isomorphic-git: só baixa nas páginas que têm um.
+const BlocoTerminal = lazy(() => import('./BlocoTerminal').then((m) => ({ default: m.BlocoTerminal })));
 
 const ICONE = { 'erro-comum': '⚠️', comparacao: '⇄', nota: 'ℹ️' } as const;
 
@@ -28,6 +32,7 @@ export function Teoria({ blocos }: { blocos: BlocoTeoria[] }) {
           case 'teorema-mestre': return <BlocoTeoremaMestre key={i} bloco={b} />;
           case 'medicao': return <BlocoMedicao key={i} bloco={b} />;
           case 'corrida': return <BlocoCorrida key={i} bloco={b} />;
+          case 'terminal': return <Suspense key={i} fallback={<p className="muted">Carregando o terminal…</p>}><BlocoTerminal bloco={b} /></Suspense>;
           case 'caixa':
             return (
               <aside key={i} className={`bloco caixa-${b.variante}`}>

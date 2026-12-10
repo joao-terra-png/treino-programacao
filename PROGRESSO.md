@@ -4,7 +4,7 @@
 
 ## Fase atual
 
-**Fase 9 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 10 — Guia de Git interativo.**
+**Fase 10 concluída** (PR aberto em 2026-12-10). **Próxima: Fase 11 — SQL + back-end simulado + guias "rode no seu PC".**
 
 ## Ideias pedidas depois da Fase 7 (onde cada uma entra)
 
@@ -20,6 +20,39 @@
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 10 — Guia de Git interativo (2026-12-10)
+
+- **Terminal com Git de verdade** (`src/git/`): isomorphic-git 1.45 num sistema de arquivos em memória (`fs-memoria.ts`) e um
+  shell simulado (`sessao.ts`: `ls`, `cd`, `pwd`, `cat`, `echo > / >>`, `touch`, `mkdir -p`, `rm -r`, `mv`, `cp`, `nano`, `&&`,
+  `||`, `;`, aspas e `*`). O Git (`git.ts`) traduz a saída para o português e cobre init, config, status (`-s`, à frente/atrás),
+  add, rm, commit (`-a`, `--amend`, vários `-m`), log (`--oneline`, `--all`, `-n`, `-p`, `--author`, por arquivo), show
+  (`rev:arquivo`), diff (`--staged`, entre commits), branch, switch, checkout, restore, reset (soft/mixed/hard), revert, merge
+  (avanço rápido, `--no-ff`, `--ff-only`, conflitos de verdade com marcadores, `--abort`), stash, tag, remote (add, set-url,
+  rename…), clone, fetch, pull e push (recusa sem `-f` quando o remoto andou). O "GitHub" é simulado: repositórios *bare* em
+  `/github/usuario/repo.git`, acessados por URL HTTPS ou SSH.
+- **Grafo de commits ao vivo** (`src/visualizacao/GrafoCommits.tsx`, layout em `grafo.ts`): faixas coloridas, merge com dois pais,
+  rótulos de ramos/HEAD/origin/tags; ao lado, o grafo do remoto e os arquivos com o estado (salvo, no stage, modificado, não
+  rastreado, conflito). O editor `nano` abre na própria tela (Ctrl+S salva). Atalhos de teclas no celular.
+- **Trilha de Git** (`content/git/`, linha vermelha no mapa saindo de Lógica, depois da Web na ordem de estudo): 12 estações —
+  controle de versão e terminal; primeiros commits; histórico (log, show, diff); .gitignore; ramos; merge e conflitos; desfazendo
+  (restore, reset, revert); stash; remotos; fluxo no GitHub (fork, PR, issues, README, Pages, Actions — teoria ilustrada);
+  mensagens de commit; SSH, HTTPS e tokens. **57 exercícios** (4–5 por tópico, fácil a difícil) e 23 blocos interativos
+  (`:::terminal`, preveja com ```git, quizzes).
+- **Correção pelo estado do repositório** (`correcao: "git"`, `TelaGit.tsx`, `verificar.ts`): uma preparação oculta monta o
+  cenário (até colegas que enviam commits ao "GitHub"); as verificações olham commits, ramos, pais dos merges, arquivos em cada
+  commit, stage, stash, remotos e o que chegou ao GitHub. O rascunho é a lista de comandos e edições, refeita ao abrir a página
+  (o relógio dos commits é fixo, então os hashes se repetem). A submissão guarda os comandos (linguagem `git`): progresso,
+  estatísticas, histórico e backup funcionam sem mudança.
+- **Guia de Git** (`#/git`, na lateral e no topo da trilha): terminal livre com um repositório de exemplo (ramo `feature` e remoto)
+  e a **cola de comandos** pesquisável (sem acento), com exemplos que vão para o terminal num clique e os erros comuns.
+- **`git` como linguagem** dos runners (`git-host.ts`): blocos `executar`/`preveja` com ```git rodam o script como `bash -e`; também
+  no Laboratório. isomorphic-git, o terminal e o grafo só baixam onde são usados (≈ 80 KB gzip).
+- **Validador**: roda as soluções de Git no mesmo motor (Node), confere que são aceitas e avisa se a preparação sozinha já passa.
+  Total do site: 537 exercícios, 834 soluções e 428 blocos, tudo certo.
+- Testes novos (motor do Git: commits, merge e conflitos, desfazer, stash, remotos, shell; diff; layout do grafo; correção; cola;
+  schema e teoria): 427 no total.
+- **Decisões novas**: 50–57 no `CLAUDE.md`.
 
 ### Fase 9 — Trilha Web e camada 2 do autocomplete (2026-12-09)
 
@@ -417,4 +450,8 @@ O que cada runner já trata:
 - O validador não tem timeout real para Python nem C/C++ no Node (só o `timeout-minutes` do passo no CI).
 - Dados só no navegador: limpar os dados do site apaga o progresso. Exporte de vez em quando (Estatísticas → Seus dados).
 - O validador de C# precisa do runtime gerado (`npm run build:csharp`, que exige o SDK .NET 10 e o workload `wasm-tools`).
+- **Git simulado, o que ficou de fora**: rebase, cherry-pick, bisect, blame, reflog e `git clean` (o terminal avisa que não tem);
+  o `git commit` sem `-m` não abre editor (pede a mensagem); `stash` só com arquivos rastreados (sem `-u`); `revert` de commit de
+  merge não é aceito; o diff não detecta renomeação; o `.gitignore` aceita os padrões comuns (os do isomorphic-git). O terminal
+  recomeça do zero a cada visita (o estado não é salvo, só os comandos do exercício).
 - O pedaço do editor tem ≈ 560 kB (186 kB gzip); dá para enxugar carregando só as linguagens usadas.

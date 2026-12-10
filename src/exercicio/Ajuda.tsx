@@ -28,7 +28,8 @@ interface PropsSolucao {
   resolvido: boolean;
   vista: boolean;
   aoVer: () => void;
-  aoCopiar: (codigo: string) => void;
+  /** Sem isto (Git), não há botão de copiar. */
+  aoCopiar?: (codigo: string) => void;
 }
 
 /** Solução de referência: liberada ao acertar ou depois de N tentativas. Ver fica registrado. */
@@ -54,7 +55,7 @@ export function Solucao({ codigo, linguagem, faltam, resolvido, vista, aoVer, ao
       {faltam === 0 && mostrar && (
         <>
           <CodigoEstatico codigo={codigo} linguagem={linguagem} />
-          {!resolvido && <button className="botao pequeno" onClick={() => aoCopiar(codigo)}>Copiar para o editor</button>}
+          {!resolvido && aoCopiar && <button className="botao pequeno" onClick={() => aoCopiar(codigo)}>Copiar para o editor</button>}
         </>
       )}
     </section>

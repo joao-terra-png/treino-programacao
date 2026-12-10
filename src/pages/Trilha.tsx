@@ -34,6 +34,9 @@ export function Trilha() {
           <p className="muted">{trilha.descricao}</p>
         </div>
       </header>
+      {trilha.id === 'git' && (
+        <p><Link className="botao" to="/git"><Icone nome="trilha-git" tamanho={16} />Guia de Git: terminal livre e cola de comandos</Link></p>
+      )}
       <div className="trilha-progresso">
         <span className="barra-prog" role="progressbar" aria-valuenow={resolvidos} aria-valuemax={total} aria-label="Exercícios resolvidos"><i style={{ width: `${total ? (100 * resolvidos) / total : 0}%` }} /></span>
         <span className="muted">{resolvidos} de {total} exercícios resolvidos</span>

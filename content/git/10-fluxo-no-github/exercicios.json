@@ -1,0 +1,173 @@
+{
+  "exercicios": [
+    {
+      "id": "git-github-01",
+      "titulo": "Um ramo para o PR",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Você vai abrir um pull request corrigindo o título do site. Prepare a parte do Git:",
+        "",
+        "1. crie o ramo `corrige-titulo`;",
+        "2. troque o conteúdo do `index.html` por `<h1>Site da Turma</h1>` e faça um commit;",
+        "3. envie o ramo para o `origin`, seguindo o `origin/corrige-titulo`.",
+        "",
+        "O `main` (local e do GitHub) não pode mudar."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/site",
+      "preparacao": [
+        "git init -q --bare /github/voce/site.git",
+        "git clone -q https://github.com/voce/site.git site", "cd site", "echo \"<h1>Site da Trma</h1>\" > index.html", "git add .", "git commit -qm \"Página\"", "git push -q -u origin main"
+      ],
+      "verificacoes": [
+        { "descricao": "O ramo foi enviado com o commit", "codigo": "afirmar((await ramos()).includes('corrige-titulo'), 'Não há ramo corrige-titulo.'); afirmar(await remoto('corrige-titulo') === await oid('corrige-titulo'), 'O ramo corrige-titulo não chegou ao GitHub (ou está desatualizado lá).'); afirmar((await noCommit('corrige-titulo', 'index.html'))?.trim() === '<h1>Site da Turma</h1>', 'O index.html do ramo não tem o título corrigido.');" },
+        { "descricao": "O ramo segue o origin", "codigo": "afirmar(await config('branch.corrige-titulo.remote') === 'origin', 'Use git push -u origin corrige-titulo.');" },
+        { "descricao": "O main não mudou", "codigo": "afirmar((await commits('main')).length === 1 && await remoto('main') === await oid('main'), 'O main mudou: o commit deveria ficar só no ramo.');" }
+      ],
+      "dicas": ["`git switch -c corrige-titulo`, o commit, e `git push -u origin corrige-titulo`."],
+      "solucao": {
+        "git": ["git switch -c corrige-titulo", "echo \"<h1>Site da Turma</h1>\" > index.html", "git commit -am \"Corrige o título\"", "git push -u origin corrige-titulo"]
+      }
+    },
+    {
+      "id": "git-github-02",
+      "titulo": "Um README de verdade",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O `~/jogo` não tem README. Crie um `README.md` com:",
+        "",
+        "- um título (linha começando com `# `);",
+        "- uma seção `## Como rodar` com o comando `python jogo.py` logo abaixo.",
+        "",
+        "Faça o commit e envie para o `origin`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/jogo",
+      "preparacao": [
+        "git init -q --bare /github/voce/jogo.git",
+        "git clone -q https://github.com/voce/jogo.git jogo", "cd jogo", "echo \"print('jogo')\" > jogo.py", "git add .", "git commit -qm \"Jogo\"", "git push -q -u origin main"
+      ],
+      "verificacoes": [
+        { "descricao": "O README tem título e a seção Como rodar", "codigo": "const t = (await noCommit('HEAD', 'README.md')) ?? ''; afirmar(t, 'O README.md não está no último commit.'); afirmar(/^# \\S/m.test(t), 'Falta o título (uma linha começando com \"# \").'); const l = t.split('\\n'); const k = l.findIndex((x) => x.trim() === '## Como rodar'); afirmar(k >= 0, 'Falta a linha \"## Como rodar\".'); afirmar(l.slice(k + 1).some((x) => x.includes('python jogo.py')), 'Depois de \"## Como rodar\", escreva o comando python jogo.py.');" },
+        { "descricao": "Enviado para o GitHub", "codigo": "afirmar(await remoto('main') === await oid('main'), 'O commit do README não foi enviado (git push).');" }
+      ],
+      "dicas": ["Use `echo \"...\" > README.md` e `>>` para as outras linhas, ou o `nano README.md`."],
+      "solucao": { "git": ["echo \"# Jogo da Cobrinha\" > README.md", "echo \"## Como rodar\" >> README.md", "echo \"python jogo.py\" >> README.md", "git add README.md", "git commit -m \"Escreve o README\"", "git push"] }
+    },
+    {
+      "id": "git-github-03",
+      "titulo": "Testes automáticos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Configure o GitHub Actions no `~/calc` para rodar os testes a cada push. Crie o arquivo",
+        "`.github/workflows/testes.yml` com este conteúdo:",
+        "",
+        "```",
+        "name: Testes",
+        "on: push",
+        "jobs:",
+        "  testes:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "      - run: python -m unittest",
+        "```",
+        "",
+        "Faça o commit e envie. (O `nano` é o jeito mais fácil de escrever várias linhas; ele cria o arquivo, mas as",
+        "pastas têm de existir antes.)"
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/calc",
+      "preparacao": [
+        "git init -q --bare /github/voce/calc.git",
+        "git clone -q https://github.com/voce/calc.git calc", "cd calc", "echo \"def soma(a, b): return a + b\" > calc.py", "echo \"import unittest\" > test_calc.py",
+        "git add .", "git commit -qm \"Calculadora\"", "git push -q -u origin main"
+      ],
+      "verificacoes": [
+        { "descricao": "O workflow está no lugar certo", "codigo": "const a = await arquivosNoCommit(); afirmar(a.includes('.github/workflows/testes.yml'), `O commit não tem .github/workflows/testes.yml (arquivos: ${a.join(', ')}).`);" },
+        { "descricao": "O workflow roda no push, no Ubuntu, e chama os testes", "codigo": "const t = (await noCommit('HEAD', '.github/workflows/testes.yml')) ?? ''; afirmar(/^on:\\s*(push|\\[.*push.*\\])\\s*$/m.test(t), 'Falta a linha \"on: push\".'); afirmar(/runs-on:\\s*ubuntu-latest/.test(t), 'Falta o runs-on: ubuntu-latest.'); afirmar(t.includes('actions/checkout') && t.includes('python -m unittest'), 'Faltam os passos (checkout e python -m unittest).'); afirmar(!/\\t/.test(t), 'O YAML não aceita tabulação: use espaços.');" },
+        { "descricao": "Enviado para o GitHub", "codigo": "afirmar(await remoto('main') === await oid('main'), 'O commit não foi enviado (git push).');" }
+      ],
+      "dicas": ["`mkdir -p .github/workflows` e depois `nano .github/workflows/testes.yml`."],
+      "solucao": {
+        "git": [
+          "mkdir -p .github/workflows",
+          "echo \"name: Testes\" > .github/workflows/testes.yml",
+          "echo \"on: push\" >> .github/workflows/testes.yml",
+          "echo \"jobs:\" >> .github/workflows/testes.yml",
+          "echo \"  testes:\" >> .github/workflows/testes.yml",
+          "echo \"    runs-on: ubuntu-latest\" >> .github/workflows/testes.yml",
+          "echo \"    steps:\" >> .github/workflows/testes.yml",
+          "echo \"      - uses: actions/checkout@v4\" >> .github/workflows/testes.yml",
+          "echo \"      - run: python -m unittest\" >> .github/workflows/testes.yml",
+          "git add .", "git commit -m \"Roda os testes no GitHub Actions\"", "git push"
+        ]
+      }
+    },
+    {
+      "id": "git-github-04",
+      "titulo": "Depois do merge do PR",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O seu PR do ramo `placar` foi aceito e juntado no `main` do GitHub. Arrume a sua cópia local:",
+        "",
+        "1. volte para o `main` e traga o merge do GitHub;",
+        "2. apague o ramo local `placar`, que já não é necessário."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/jogo",
+      "preparacao": [
+        "git init -q --bare /github/voce/jogo.git",
+        "git clone -q https://github.com/voce/jogo.git jogo", "cd jogo", "echo \"print('jogo')\" > jogo.py", "git add .", "git commit -qm \"Jogo\"", "git push -q -u origin main",
+        "git switch -qc placar", "echo \"pontos = 0\" > placar.py", "git add .", "git commit -qm \"Cria o placar\"", "git push -q -u origin placar",
+        "git clone -q https://github.com/voce/jogo.git /tmp/github", "cd /tmp/github", "git config user.name \"Revisora\"",
+        "git merge -q --no-ff origin/placar -m \"Merge pull request #1 from voce/placar\"", "git push -q", "cd ~/jogo", "rm -rf /tmp/github"
+      ],
+      "verificacoes": [
+        { "descricao": "O main local tem o merge do PR", "codigo": "afirmar(await ramoAtual() === 'main', 'Você não está no main.'); afirmar(await oid('main') === await remoto('main'), 'O main local não está igual ao do GitHub (faltou o git pull).'); afirmar((await commits('main'))[0]?.titulo.startsWith('Merge pull request'), 'O main não tem o merge do PR.');" },
+        { "descricao": "O ramo placar foi apagado", "codigo": "afirmar(!(await ramos()).includes('placar'), 'O ramo local placar ainda existe.');" }
+      ],
+      "dicas": ["`git switch main`, `git pull` e `git branch -d placar` (o `-d` aceita porque o ramo já foi juntado)."],
+      "solucao": { "git": ["git switch main", "git pull", "git branch -d placar"] }
+    },
+    {
+      "id": "git-github-05",
+      "titulo": "Fork atualizado",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "O `~/jogo` é o clone do **seu fork** (`origin` = `https://github.com/voce/jogo.git`). O repositório original,",
+        "`https://github.com/turma/jogo.git`, ganhou commits novos depois do fork.",
+        "",
+        "1. Cadastre o original como o remoto `upstream`.",
+        "2. Traga as novidades do `upstream/main` para o seu `main`.",
+        "3. Envie o `main` atualizado para o seu fork (`origin`)."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/jogo",
+      "preparacao": [
+        "git init -q --bare /github/turma/jogo.git", "git init -q --bare /github/voce/jogo.git",
+        "git clone -q https://github.com/turma/jogo.git /tmp/turma", "cd /tmp/turma", "git config user.name \"Prof\"",
+        "echo \"print('jogo')\" > jogo.py", "git add .", "git commit -qm \"Jogo\"", "git push -q -u origin main",
+        "git remote add fork https://github.com/voce/jogo.git", "git push -q fork main",
+        "echo \"vidas = 3\" > vidas.py", "git add .", "git commit -qm \"Acrescenta vidas\"",
+        "echo \"som = True\" > som.py", "git add .", "git commit -qm \"Acrescenta som\"", "git push -q",
+        "cd ~", "rm -rf /tmp/turma", "git clone -q https://github.com/voce/jogo.git jogo", "cd jogo"
+      ],
+      "verificacoes": [
+        { "descricao": "O remoto upstream aponta para o original", "codigo": "const r = await remotos(); afirmar(r.some((x) => x.nome === 'upstream' && x.url.includes('turma/jogo')), `Remotos: ${r.map((x) => x.nome + ' ' + x.url).join(', ')}.`); afirmar(r.some((x) => x.nome === 'origin' && x.url.includes('voce/jogo')), 'O origin deveria continuar sendo o seu fork.');" },
+        { "descricao": "O main local tem as novidades do original", "codigo": "afirmar(await ancestral(await remoto('main', 'upstream'), 'main'), 'O seu main ainda não tem os commits do upstream.');" },
+        { "descricao": "O fork no GitHub foi atualizado", "codigo": "afirmar(await remoto('main', 'origin') === await oid('main'), 'O main do seu fork (origin) não foi atualizado (git push origin main).');" }
+      ],
+      "dicas": [
+        "`git remote add upstream https://github.com/turma/jogo.git` e `git fetch upstream`.",
+        "`git merge upstream/main` e depois `git push origin main`."
+      ],
+      "solucao": { "git": ["git remote add upstream https://github.com/turma/jogo.git", "git fetch upstream", "git merge upstream/main", "git push origin main"] }
+    }
+  ]
+}

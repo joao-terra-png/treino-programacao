@@ -1,0 +1,19 @@
+{
+  "titulo": "Git e GitHub",
+  "descricao": "Controle de versão com o git de verdade num terminal do navegador, com o grafo de commits mudando a cada comando.",
+  "linguagem": "git",
+  "topicos": [
+    { "pasta": "01-controle-de-versao", "titulo": "O que é controle de versão", "resumo": "Por que versionar, repositório, commit, o terminal e o git config." },
+    { "pasta": "02-primeiros-commits", "titulo": "init, status, add e commit", "resumo": "Área de trabalho, stage e repositório; o ciclo editar → add → commit." },
+    { "pasta": "03-historico", "titulo": "Histórico: log, diff e show", "resumo": "Ler o histórico, comparar versões e ver o que um commit mudou." },
+    { "pasta": "04-gitignore", "titulo": ".gitignore", "resumo": "Arquivos que não entram no repositório: padrões, pastas, exceções e git rm --cached." },
+    { "pasta": "05-ramos", "titulo": "Ramos: branch e switch", "resumo": "Criar, listar, trocar e apagar ramos; HEAD; checkout e HEAD destacado." },
+    { "pasta": "06-merge-e-conflitos", "titulo": "Merge e conflitos", "resumo": "Fast-forward, commit de merge, --no-ff e resolver um conflito de verdade." },
+    { "pasta": "07-desfazendo", "titulo": "Desfazendo: restore, reset e revert", "resumo": "Descartar mudanças, tirar do stage, voltar commits e desfazer sem reescrever o histórico." },
+    { "pasta": "08-stash", "titulo": "Stash", "resumo": "Guardar o trabalho pela metade para trocar de ramo e trazer de volta depois." },
+    { "pasta": "09-remotos", "titulo": "Remotos: clone, fetch, pull e push", "resumo": "Trabalhar com uma cópia no GitHub: enviar, buscar, push rejeitado e pull com conflito." },
+    { "pasta": "10-fluxo-no-github", "titulo": "Fluxo no GitHub", "resumo": "Fork, pull request, issues, README, GitHub Pages e GitHub Actions." },
+    { "pasta": "11-mensagens-de-commit", "titulo": "Boas mensagens de commit", "resumo": "Título curto no imperativo, corpo explicando o porquê, commits pequenos e --amend." },
+    { "pasta": "12-ssh-https-e-tokens", "titulo": "SSH, HTTPS e tokens", "resumo": "Como o GitHub sabe que é você: token pessoal, chave SSH e a URL do remoto." }
+  ]
+}

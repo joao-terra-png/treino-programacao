@@ -1,0 +1,140 @@
+{
+  "exercicios": [
+    {
+      "id": "git-remoto-01",
+      "titulo": "Clonando",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A turma tem um repositório em `https://github.com/turma/calculadora.git`. Clone-o na sua pasta pessoal (ele vai",
+        "virar `~/calculadora`)."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/calculadora",
+      "preparacao": [
+        "git init -q --bare /github/turma/calculadora.git",
+        "git clone -q https://github.com/turma/calculadora.git /tmp/colega", "cd /tmp/colega", "git config user.name \"Bia\"",
+        "echo \"def soma(a, b): return a + b\" > calc.py", "git add .", "git commit -qm \"Soma\"",
+        "echo \"def sub(a, b): return a - b\" >> calc.py", "git commit -qam \"Subtração\"",
+        "git push -q -u origin main", "cd ~", "rm -rf /tmp/colega"
+      ],
+      "verificacoes": [
+        { "descricao": "~/calculadora é um repositório com os commits do remoto", "codigo": "afirmar(existeRepo(), 'A pasta ~/calculadora não existe (ou não é um repositório).'); afirmar((await commits()).length === 2, 'O clone não tem os 2 commits do remoto.');" },
+        { "descricao": "O remoto origin aponta para o GitHub", "codigo": "const r = await remotos(); afirmar(r.some((x) => x.nome === 'origin' && x.url.includes('turma/calculadora')), 'O remoto origin não aponta para turma/calculadora.');" }
+      ],
+      "dicas": ["`git clone https://github.com/turma/calculadora.git`."],
+      "solucao": { "git": ["git clone https://github.com/turma/calculadora.git"] }
+    },
+    {
+      "id": "git-remoto-02",
+      "titulo": "Primeiro push",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Você criou um repositório vazio no GitHub, `https://github.com/aluno/portfolio.git`. O `~/portfolio` local já",
+        "tem commits.",
+        "",
+        "Ligue o local ao remoto com o nome `origin` e envie o `main`, fazendo-o seguir o `origin/main` (para que os",
+        "próximos `git push` funcionem sem argumentos)."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/portfolio",
+      "preparacao": [
+        "git init -q --bare /github/aluno/portfolio.git",
+        "git init -q portfolio", "cd portfolio", "echo \"# Portfólio\" > README.md", "git add .", "git commit -qm \"README\"",
+        "echo \"<h1>Projetos</h1>\" > index.html", "git add .", "git commit -qm \"Página de projetos\""
+      ],
+      "verificacoes": [
+        { "descricao": "O remoto origin existe", "codigo": "const r = await remotos(); afirmar(r.some((x) => x.nome === 'origin' && x.url.includes('aluno/portfolio')), `Remotos: ${r.map((x) => x.nome + ' ' + x.url).join(', ') || 'nenhum'}.`);" },
+        { "descricao": "O main chegou ao GitHub", "codigo": "afirmar(await remoto('main') === await oid('main'), 'O main do GitHub não tem os seus commits.');" },
+        { "descricao": "O main segue o origin/main", "codigo": "afirmar(await config('branch.main.remote') === 'origin', 'O main não segue o origin/main (use git push -u origin main).');" }
+      ],
+      "dicas": ["`git remote add origin <url>` e depois `git push -u origin main`."],
+      "solucao": { "git": ["git remote add origin https://github.com/aluno/portfolio.git", "git push -u origin main"] }
+    },
+    {
+      "id": "git-remoto-03",
+      "titulo": "Novidades do colega",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Enquanto você dormia, a Bia enviou commits para o `origin`. Traga o trabalho dela para o seu `main` (sem commit",
+        "de merge: você não fez nada desde o último pull)."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/site",
+      "preparacao": [
+        "git init -q --bare /github/turma/site.git",
+        "git clone -q https://github.com/turma/site.git site", "cd site", "echo \"<h1>Oi</h1>\" > index.html", "git add .", "git commit -qm \"Página\"", "git push -q -u origin main",
+        "git clone -q https://github.com/turma/site.git /tmp/bia", "cd /tmp/bia", "git config user.name \"Bia\"",
+        "echo \"body { margin: 0; }\" > estilo.css", "git add .", "git commit -qm \"Cria o estilo\"",
+        "echo \"<p>sobre</p>\" > sobre.html", "git add .", "git commit -qm \"Página sobre\"", "git push -q",
+        "cd ~/site", "rm -rf /tmp/bia"
+      ],
+      "verificacoes": [
+        { "descricao": "O seu main tem os commits da Bia", "codigo": "afirmar(await oid('main') === await remoto('main'), 'O seu main ainda não chegou ao main do GitHub.'); afirmar(existe('sobre.html') && existe('estilo.css'), 'Os arquivos da Bia não estão na pasta.');" },
+        { "descricao": "Sem commit de merge", "codigo": "afirmar((await commits()).every((x) => x.pais.length < 2), 'Há um commit de merge: aqui o pull deveria só avançar.');" }
+      ],
+      "dicas": ["`git pull` (ou `git fetch` e depois `git merge origin/main`)."],
+      "solucao": { "git": ["git pull"] }
+    },
+    {
+      "id": "git-remoto-04",
+      "titulo": "Push recusado",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Você fez um commit no `~/app` e tentou enviar, mas o push foi recusado: o Caio enviou um commit antes (em outro",
+        "arquivo). Junte o trabalho dele com o seu e envie. No fim, o GitHub tem de ter os dois commits."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/app",
+      "preparacao": [
+        "git init -q --bare /github/turma/app.git",
+        "git clone -q https://github.com/turma/app.git app", "cd app", "echo \"app\" > README.md", "git add .", "git commit -qm \"Início\"", "git push -q -u origin main",
+        "git clone -q https://github.com/turma/app.git /tmp/caio", "cd /tmp/caio", "git config user.name \"Caio\"",
+        "echo \"teste = True\" > testes.py", "git add .", "git commit -qm \"Cria os testes\"", "git push -q",
+        "cd ~/app", "rm -rf /tmp/caio",
+        "echo \"print('app')\" > app.py", "git add .", "git commit -qm \"Cria o app\"",
+        "git push || true"
+      ],
+      "verificacoes": [
+        { "descricao": "O GitHub tem o seu commit e o do Caio", "codigo": "const r = await remoto('main'); afirmar(r === await oid('main'), 'O seu main e o do GitHub são diferentes (faltou o push?).'); const t = (await commits('main')).map((x) => x.titulo); afirmar(t.includes('Cria o app') && t.includes('Cria os testes'), `O main tem: ${t.join(', ')}.`);" },
+        { "descricao": "Nada foi forçado", "codigo": "afirmar(!comandos.some((c) => /push\\s.*(-f\\b|--force)/.test(c)), 'Nada de push -f: ele apagaria o commit do Caio.'); afirmar(existe('testes.py') && existe('app.py'), 'Falta um dos arquivos na pasta.');" }
+      ],
+      "dicas": ["`git pull` junta o commit do Caio (um commit de merge); depois, `git push`."],
+      "solucao": { "git": ["git pull --no-edit", "git push"] }
+    },
+    {
+      "id": "git-remoto-05",
+      "titulo": "Pull com conflito",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Você e a Bia mudaram a mesma linha do `horario.txt`: no seu commit (ainda não enviado) a loja abre às `9h`; no",
+        "dela (já no GitHub), às `10h`. Combinaram que vale o horário da Bia.",
+        "",
+        "Traga o commit dela, resolva o conflito com `abre às 10h` e envie o resultado."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/loja",
+      "preparacao": [
+        "git init -q --bare /github/turma/loja.git",
+        "git clone -q https://github.com/turma/loja.git loja", "cd loja", "echo \"abre às 8h\" > horario.txt", "git add .", "git commit -qm \"Horário\"", "git push -q -u origin main",
+        "git clone -q https://github.com/turma/loja.git /tmp/bia", "cd /tmp/bia", "git config user.name \"Bia\"",
+        "echo \"abre às 10h\" > horario.txt", "git commit -qam \"Abre às 10h\"", "git push -q",
+        "cd ~/loja", "rm -rf /tmp/bia",
+        "echo \"abre às 9h\" > horario.txt", "git commit -qam \"Abre às 9h\""
+      ],
+      "verificacoes": [
+        { "descricao": "O merge terminou e foi enviado", "codigo": "afirmar(!(await emMerge()), 'O merge ainda não terminou.'); afirmar(await remoto('main') === await oid('main'), 'O resultado não foi enviado para o GitHub.'); afirmar((await commits())[0]?.pais.length === 2, 'O último commit deveria ser o merge.');" },
+        { "descricao": "Vale o horário da Bia, sem marcadores", "codigo": "afirmar((await noCommit('HEAD', 'horario.txt'))?.trim() === 'abre às 10h', `O horario.txt ficou: ${JSON.stringify(await noCommit('HEAD', 'horario.txt'))}`);" }
+      ],
+      "dicas": [
+        "`git pull` vai parar no conflito. Resolva o `horario.txt` com o `nano`, `git add horario.txt` e `git commit --no-edit`.",
+        "Por fim, `git push`."
+      ],
+      "solucao": { "git": ["git pull || true", "echo \"abre às 10h\" > horario.txt", "git add horario.txt", "git commit --no-edit", "git push"] }
+    }
+  ]
+}

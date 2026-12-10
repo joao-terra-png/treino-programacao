@@ -72,7 +72,7 @@ export function Tarefas({ resolvidos }: { resolvidos: Set<string> | undefined })
 
 /** Doca do celular: os atalhos principais ao alcance do polegar. */
 export function Doca() {
-  const itens = [{ rota: '/', nome: 'Início', icone: 'inicio' }, FERRAMENTAS[0]!, FERRAMENTAS[1]!, { rota: '/estatisticas', nome: 'Estatísticas', icone: 'estatisticas' }, FERRAMENTAS[3]!];
+  const itens = [{ rota: '/', nome: 'Início', icone: 'inicio' }, FERRAMENTAS[0]!, FERRAMENTAS[1]!, { rota: '/estatisticas', nome: 'Estatísticas', icone: 'estatisticas' }, FERRAMENTAS.find((f) => f.rota === '/configuracoes')!];
   return (
     <nav className="doca" aria-label="Atalhos">
       {itens.map((i) => (

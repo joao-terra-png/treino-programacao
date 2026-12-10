@@ -1,0 +1,137 @@
+{
+  "exercicios": [
+    {
+      "id": "git-merge-01",
+      "titulo": "Avanço rápido",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O ramo `rodape` tem um commit pronto, e o `main` não mudou desde que ele foi criado. Junte o `rodape` no `main`",
+        "(o `main` deve chegar ao mesmo commit do `rodape`, sem commit de merge) e depois apague o ramo `rodape`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"<h1>Blog</h1>\" > index.html", "git add .", "git commit -qm \"Página inicial\"",
+        "git switch -qc rodape", "echo \"<footer>2026</footer>\" >> index.html", "git commit -qam \"Cria o rodapé\""
+      ],
+      "verificacoes": [
+        { "descricao": "O main tem o commit do rodapé", "codigo": "const c = await commits('main'); afirmar(c.some((x) => x.titulo === 'Cria o rodapé'), 'O commit \"Cria o rodapé\" não está no main.');" },
+        { "descricao": "Sem commit de merge", "codigo": "const c = await commits('main'); afirmar(c.every((x) => x.pais.length < 2), 'Há um commit de merge: aqui o avanço rápido bastava (sem --no-ff).');" },
+        { "descricao": "O ramo rodape foi apagado e você está no main", "codigo": "afirmar(!(await ramos()).includes('rodape'), 'O ramo rodape ainda existe.'); afirmar(await ramoAtual() === 'main', 'Você não está no main.');" }
+      ],
+      "dicas": ["Vá para o ramo que recebe: `git switch main`, depois `git merge rodape`."],
+      "solucao": { "git": ["git switch main", "git merge rodape", "git branch -d rodape"] }
+    },
+    {
+      "id": "git-merge-02",
+      "titulo": "Feature com --no-ff",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie a branch `feature`, faça **2 commits** nela e faça merge na `main` **sem fast-forward** (o histórico tem de",
+        "mostrar um commit de merge, mesmo que o avanço rápido fosse possível)."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": ["git init -q projeto", "cd projeto", "echo \"# Projeto\" > README.md", "git add .", "git commit -qm \"Primeiro commit\""],
+      "verificacoes": [
+        { "descricao": "A feature tem 2 commits próprios", "codigo": "afirmar((await ramos()).includes('feature'), 'Não há ramo feature.'); const base = (await commits('main')).at(-1).oid; const n = await exclusivos('feature', base); afirmar(n.length === 2, `A feature tem ${n.length} commit(s) depois do primeiro; deveriam ser 2.`);" },
+        { "descricao": "O último commit da main é um merge da feature", "codigo": "const [m] = await commits('main'); afirmar(m && m.pais.length === 2, 'O último commit da main não é um commit de merge (use git merge --no-ff feature).'); afirmar(m.pais[1] === await oid('feature'), 'O merge não é da feature (ou a feature mudou depois do merge).');" },
+        { "descricao": "Você está na main", "codigo": "afirmar(await ramoAtual() === 'main', 'Você não está na main.');" }
+      ],
+      "dicas": ["O merge sai da `main`: `git switch main` e depois `git merge --no-ff feature`."],
+      "solucao": {
+        "git": [
+          "git switch -c feature", "echo \"a\" > a.txt", "git add .", "git commit -m \"Cria a\"",
+          "echo \"b\" > b.txt", "git add .", "git commit -m \"Cria b\"",
+          "git switch main", "git merge --no-ff feature -m \"Merge da feature\""
+        ]
+      }
+    },
+    {
+      "id": "git-merge-03",
+      "titulo": "Seu primeiro conflito",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O ramo `promocao` e o `main` mudaram a mesma linha do `preco.txt`. Faça o merge do `promocao` no `main` e",
+        "resolva o conflito ficando com o preço da **promoção** (`preço = 25`). Termine o merge com um commit."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"produto = pizza\" > preco.txt", "echo \"preço = 30\" >> preco.txt", "git add .", "git commit -qm \"Preço da pizza\"",
+        "git switch -qc promocao", "echo \"produto = pizza\" > preco.txt", "echo \"preço = 25\" >> preco.txt", "git commit -qam \"Promoção\"",
+        "git switch -q main", "echo \"produto = pizza\" > preco.txt", "echo \"preço = 35\" >> preco.txt", "git commit -qam \"Reajuste\""
+      ],
+      "verificacoes": [
+        { "descricao": "O merge terminou", "codigo": "afirmar(!(await emMerge()), 'O merge ainda não terminou: falta git add e git commit.'); const [m] = await commits('main'); afirmar(m && m.pais.length === 2 && m.pais[1] === await oid('promocao'), 'O último commit do main deveria ser o merge do promocao.');" },
+        { "descricao": "O preço é o da promoção, sem marcadores", "codigo": "const t = (await noCommit('HEAD', 'preco.txt')) ?? ''; afirmar(!/^(<<<<<<<|=======|>>>>>>>)/m.test(t), 'O arquivo do commit ainda tem marcadores de conflito.'); afirmar(t.trim() === 'produto = pizza\\npreço = 25', `O preco.txt do commit ficou: ${JSON.stringify(t)}`);" }
+      ],
+      "dicas": [
+        "Depois do `git merge promocao`, abra com `nano preco.txt` e deixe só as duas linhas finais (produto e preço 25).",
+        "Arquivo pronto: `git add preco.txt` e `git commit --no-edit`."
+      ],
+      "solucao": {
+        "git": ["git merge promocao || true", "echo \"produto = pizza\" > preco.txt", "echo \"preço = 25\" >> preco.txt", "git add preco.txt", "git commit --no-edit"]
+      }
+    },
+    {
+      "id": "git-merge-04",
+      "titulo": "Dois arquivos em conflito",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Ana (ramo `ana`) e você (`main`) mudaram o `titulo.txt` e o `cores.txt`. Faça o merge do `ana` no `main` e",
+        "resolva assim:",
+        "",
+        "- `titulo.txt`: fique com a versão da Ana;",
+        "- `cores.txt`: fique com as **duas** cores, primeiro a sua (`azul`) e depois a da Ana (`verde`), uma por linha.",
+        "",
+        "O `logo.txt`, que só a Ana mudou, o Git junta sozinho."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto",
+        "echo \"Meu site\" > titulo.txt", "echo \"preto\" > cores.txt", "echo \"(sem logo)\" > logo.txt", "git add .", "git commit -qm \"Começo\"",
+        "git switch -qc ana", "git config user.name \"Ana\"", "echo \"Site da turma\" > titulo.txt", "echo \"verde\" > cores.txt", "echo \"logo.png\" > logo.txt", "git commit -qam \"Ajustes da Ana\"",
+        "git config --unset user.name", "git switch -q main", "echo \"Site do grupo\" > titulo.txt", "echo \"azul\" > cores.txt", "git commit -qam \"Meus ajustes\""
+      ],
+      "verificacoes": [
+        { "descricao": "O merge terminou com um commit de merge", "codigo": "afirmar(!(await emMerge()), 'O merge ainda não terminou.'); const [m] = await commits(); afirmar(m && m.pais.length === 2, 'O último commit não é um merge.');" },
+        { "descricao": "titulo.txt é o da Ana", "codigo": "afirmar((await noCommit('HEAD', 'titulo.txt'))?.trim() === 'Site da turma', `O titulo.txt ficou: ${JSON.stringify(await noCommit('HEAD', 'titulo.txt'))}`);" },
+        { "descricao": "cores.txt tem azul e verde", "codigo": "afirmar((await noCommit('HEAD', 'cores.txt'))?.trim() === 'azul\\nverde', `O cores.txt ficou: ${JSON.stringify(await noCommit('HEAD', 'cores.txt'))}`);" },
+        { "descricao": "O logo da Ana chegou", "codigo": "afirmar((await noCommit('HEAD', 'logo.txt'))?.trim() === 'logo.png', 'O logo.txt deveria ter a versão da Ana.');" }
+      ],
+      "dicas": [
+        "O `git status` lista os dois arquivos em conflito. Resolva um de cada vez com o `nano`.",
+        "Depois de `git add` nos dois, `git commit --no-edit`."
+      ],
+      "solucao": {
+        "git": ["git merge ana || true", "echo \"Site da turma\" > titulo.txt", "echo \"azul\" > cores.txt", "echo \"verde\" >> cores.txt", "git add titulo.txt cores.txt", "git commit --no-edit"]
+      }
+    },
+    {
+      "id": "git-merge-05",
+      "titulo": "Melhor desistir",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Você começou o merge do ramo `experimento` no `main` e caiu num conflito enorme. Melhor desistir por agora:",
+        "volte o `main` ao estado de antes do merge, sem perder o ramo `experimento`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"versão 1\" > app.txt", "git add .", "git commit -qm \"Versão 1\"",
+        "git switch -qc experimento", "echo \"versão maluca\" > app.txt", "git commit -qam \"Experimento\"",
+        "git switch -q main", "echo \"versão 2\" > app.txt", "git commit -qam \"Versão 2\"",
+        "git merge experimento || true"
+      ],
+      "verificacoes": [
+        { "descricao": "Não há mais merge em andamento", "codigo": "afirmar(!(await emMerge()), 'O merge ainda está em andamento.');" },
+        { "descricao": "O main está como antes, sem mudanças", "codigo": "afirmar((await commits('main'))[0]?.titulo === 'Versão 2', 'O main mudou: o último commit deveria ser \"Versão 2\".'); afirmar((await arquivo('app.txt'))?.trim() === 'versão 2', 'O app.txt não voltou ao que era.'); afirmar((await estado()).limpo, 'Ainda há mudanças no git status.');" },
+        { "descricao": "O experimento continua lá", "codigo": "afirmar((await commits('experimento'))[0]?.titulo === 'Experimento', 'O ramo experimento sumiu ou mudou.');" }
+      ],
+      "dicas": ["Há um comando só para isso: `git merge --abort`."],
+      "solucao": { "git": ["git merge --abort"] }
+    }
+  ]
+}
