@@ -1,0 +1,109 @@
+{
+  "exercicios": [
+    {
+      "id": "web-tab-01",
+      "titulo": "Tabela de preços",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie uma tabela com um cabeçalho de duas colunas, **Produto** e **Preço** (células `<th>`), e três linhas de dados:",
+        "",
+        "| Produto | Preço |",
+        "|---|---|",
+        "| Café | R$ 4,00 |",
+        "| Pão de queijo | R$ 3,50 |",
+        "| Suco | R$ 6,00 |"
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Preços</title>", "</head>", "<body>", "  ", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Existe uma <table>", "codigo": "afirmar($('table'), 'Não achei nenhuma <table>.');" },
+        { "descricao": "A primeira linha tem os cabeçalhos Produto e Preço em <th>", "codigo": "const th = $$('table tr')[0].querySelectorAll('th'); afirmar([...th].map((x) => texto(x)).join() === 'Produto,Preço', 'A primeira linha deveria ter <th>Produto</th><th>Preço</th>.');" },
+        { "descricao": "Há 3 linhas de dados com os valores da tabela", "codigo": "const linhas = $$('table tr').slice(1).map((tr) => [...tr.querySelectorAll('td')].map((td) => texto(td)).join('|')); afirmar(linhas.join(';') === 'Café|R$ 4,00;Pão de queijo|R$ 3,50;Suco|R$ 6,00', `As linhas de dados são: ${linhas.join(' ; ')}.`);" }
+      ],
+      "dicas": ["Cada linha é um `<tr>`; no cabeçalho as células são `<th>`, nas outras `<td>`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Preços</title>", "</head>", "<body>", "  <table>", "    <tr><th>Produto</th><th>Preço</th></tr>", "    <tr><td>Café</td><td>R$ 4,00</td></tr>", "    <tr><td>Pão de queijo</td><td>R$ 3,50</td></tr>", "    <tr><td>Suco</td><td>R$ 6,00</td></tr>", "  </table>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-tab-02",
+      "titulo": "Tabela completa",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Organize a tabela de notas: acrescente o título **Notas da turma** (`<caption>`), coloque a linha de cabeçalho",
+        "num `<thead>` e as linhas dos alunos num `<tbody>`. Os cabeçalhos devem ser `<th scope=\"col\">`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Notas</title>", "</head>", "<body>", "  <table>", "    <tr><td>Aluno</td><td>Nota</td></tr>", "    <tr><td>Ana</td><td>9,0</td></tr>", "    <tr><td>Bruno</td><td>7,5</td></tr>", "  </table>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "A tabela tem o <caption> \"Notas da turma\"", "codigo": "afirmar($('table caption') && texto('table caption') === 'Notas da turma', 'Falta o <caption>Notas da turma</caption>.');" },
+        { "descricao": "O cabeçalho está num <thead> com <th scope=\"col\">", "codigo": "const th = $$('thead tr th'); afirmar(th.length === 2, 'O <thead> deveria ter uma linha com 2 <th>.'); afirmar(th.every((x) => x.getAttribute('scope') === 'col'), 'Os <th> precisam de scope=\"col\".'); afirmar(th.map((x) => texto(x)).join() === 'Aluno,Nota', 'Os cabeçalhos deveriam ser Aluno e Nota.');" },
+        { "descricao": "Os alunos estão no <tbody>", "codigo": "const l = $$('tbody tr'); afirmar(l.length === 2, `O <tbody> tem ${l.length} linha(s).`); afirmar(texto(l[0].querySelector('td')) === 'Ana', 'A primeira linha do <tbody> deveria ser a da Ana.');" }
+      ],
+      "dicas": ["O `<caption>` vem logo depois de `<table>`.", "`<thead><tr><th scope=\"col\">Aluno</th>...</tr></thead>`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Notas</title>", "</head>", "<body>", "  <table>", "    <caption>Notas da turma</caption>", "    <thead>", "      <tr><th scope=\"col\">Aluno</th><th scope=\"col\">Nota</th></tr>", "    </thead>", "    <tbody>", "      <tr><td>Ana</td><td>9,0</td></tr>", "      <tr><td>Bruno</td><td>7,5</td></tr>", "    </tbody>", "  </table>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-tab-03",
+      "titulo": "Total com colspan",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A tabela da compra tem três colunas (Item, Quantidade, Valor). Acrescente uma última linha, num `<tfoot>`,",
+        "com uma célula **Total** que ocupe as duas primeiras colunas (`colspan`) e uma célula **R$ 23,00**."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Compra</title>", "</head>", "<body>", "  <table>", "    <thead>", "      <tr><th>Item</th><th>Quantidade</th><th>Valor</th></tr>", "    </thead>", "    <tbody>", "      <tr><td>Caderno</td><td>2</td><td>R$ 15,00</td></tr>", "      <tr><td>Caneta</td><td>4</td><td>R$ 8,00</td></tr>", "    </tbody>", "  </table>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Existe um <tfoot> com uma linha", "codigo": "afirmar($$('tfoot tr').length === 1, 'O <tfoot> deveria ter exatamente uma linha.');" },
+        { "descricao": "A célula Total ocupa 2 colunas", "codigo": "const c = $('tfoot tr').cells; afirmar(c.length === 2, `A linha do total tem ${c.length} células; com o colspan, são 2.`); afirmar(texto(c[0]) === 'Total' && c[0].colSpan === 2, 'A primeira célula deveria ser Total com colspan=\"2\".');" },
+        { "descricao": "O valor total é R$ 23,00", "codigo": "afirmar(texto($('tfoot tr').cells[1]) === 'R$ 23,00', 'A segunda célula deveria ser R$ 23,00.');" }
+      ],
+      "dicas": ["`<tfoot><tr><td colspan=\"2\">Total</td><td>R$ 23,00</td></tr></tfoot>`, depois do `</tbody>`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Compra</title>", "</head>", "<body>", "  <table>", "    <thead>", "      <tr><th>Item</th><th>Quantidade</th><th>Valor</th></tr>", "    </thead>", "    <tbody>", "      <tr><td>Caderno</td><td>2</td><td>R$ 15,00</td></tr>", "      <tr><td>Caneta</td><td>4</td><td>R$ 8,00</td></tr>", "    </tbody>", "    <tfoot>", "      <tr><td colspan=\"2\">Total</td><td>R$ 23,00</td></tr>", "    </tfoot>", "  </table>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-tab-04",
+      "titulo": "Grade de horários",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Monte esta grade (as células vazias são `<td></td>`; os cabeçalhos são `<th>`):",
+        "",
+        "|  | Segunda | Terça | Quarta |",
+        "|---|---|---|---|",
+        "| **8h** | Cálculo (2 linhas) | Física | Cálculo |",
+        "| **10h** | ↑ | Programação (2 colunas) | ← |",
+        "",
+        "Ou seja: a célula **Cálculo** de segunda ocupa as duas linhas (`rowspan`), e **Programação** ocupa terça e",
+        "quarta às 10h (`colspan`)."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Horário</title>", "  <style>table { border-collapse: collapse; } th, td { border: 1px solid #999; padding: 4px; }</style>", "</head>", "<body>", "  <table>", "    <tr><th></th><th>Segunda</th><th>Terça</th><th>Quarta</th></tr>", "    ", "  </table>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "A tabela tem 3 linhas", "codigo": "afirmar($$('table tr').length === 3, `A tabela tem ${$$('table tr').length} linhas.`);" },
+        { "descricao": "Linha das 8h: cabeçalho 8h, Cálculo com rowspan 2, Física e Cálculo", "codigo": "const c = $$('table tr')[1].cells; afirmar(c.length === 4, `A linha das 8h tem ${c.length} células.`); afirmar(c[0].tagName === 'TH' && texto(c[0]) === '8h', 'A primeira célula da linha deveria ser <th>8h</th>.'); afirmar(texto(c[1]) === 'Cálculo' && c[1].rowSpan === 2, 'Cálculo de segunda deveria ter rowspan=\"2\".'); afirmar(texto(c[2]) === 'Física' && texto(c[3]) === 'Cálculo', 'Terça e quarta às 8h: Física e Cálculo.');" },
+        { "descricao": "Linha das 10h: cabeçalho 10h e Programação com colspan 2", "codigo": "const c = $$('table tr')[2].cells; afirmar(c.length === 2, `A linha das 10h tem ${c.length} células (com rowspan e colspan, são 2).`); afirmar(c[0].tagName === 'TH' && texto(c[0]) === '10h', 'A primeira célula deveria ser <th>10h</th>.'); afirmar(texto(c[1]) === 'Programação' && c[1].colSpan === 2, 'Programação deveria ter colspan=\"2\".');" },
+        { "descricao": "Programação fica embaixo de Terça (posição na tela)", "codigo": "const terca = $$('table tr')[0].cells[2].getBoundingClientRect(); const prog = $$('table tr')[2].cells[1].getBoundingClientRect(); afirmar(Math.abs(prog.left - terca.left) < 2, 'Programação não começou na coluna de Terça.');", "oculto": true }
+      ],
+      "dicas": ["Na linha das 10h, a coluna de segunda já está ocupada pelo rowspan: não escreva célula para ela.", "Linha das 10h: `<tr><th>10h</th><td colspan=\"2\">Programação</td></tr>`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Horário</title>", "  <style>table { border-collapse: collapse; } th, td { border: 1px solid #999; padding: 4px; }</style>", "</head>", "<body>", "  <table>", "    <tr><th></th><th>Segunda</th><th>Terça</th><th>Quarta</th></tr>", "    <tr><th>8h</th><td rowspan=\"2\">Cálculo</td><td>Física</td><td>Cálculo</td></tr>", "    <tr><th>10h</th><td colspan=\"2\">Programação</td></tr>", "  </table>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

@@ -1,6 +1,9 @@
 // Interface comum dos runners (ver docs/ESPECIFICACAO.md, "Execução de código").
 
-export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo';
+export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo' | 'javascript' | 'html';
+
+/** Módulos prontos que o código JavaScript pode importar ("./util.js" → código). */
+export type Modulos = Record<string, string>;
 
 export type RunStatus = 'ok' | 'compile_error' | 'runtime_error' | 'timeout';
 
@@ -48,7 +51,7 @@ export interface LoadInfo {
 
 export type ToWorker =
   | { type: 'init' }
-  | { type: 'run'; id: number; lang: Lang; code: string; stdin: string };
+  | { type: 'run'; id: number; lang: Lang; code: string; stdin: string; modulos?: Modulos };
 
 export type FromWorker =
   | { type: 'progress'; progress: LoadProgress }

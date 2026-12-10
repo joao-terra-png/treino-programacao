@@ -1,0 +1,108 @@
+{
+  "exercicios": [
+    {
+      "id": "web-resp-01",
+      "titulo": "Sem rolagem lateral",
+      "dificuldade": "facil",
+      "enunciado": [
+        "No celular, esta página tem rolagem para o lado: o `main` tem `width: 700px` e a imagem é maior que a tela.",
+        "Conserte para que:",
+        "",
+        "- o `main` tenha **no máximo** 700px (e menos, se a tela for menor), centralizado;",
+        "- a imagem nunca passe da largura do `main`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "  <title>Notícia</title>", "  <style>", "    body { margin: 0; }", "    main { width: 700px; margin: 0 auto; }", "    img { display: block; background: #bcd; }", "  </style>", "</head>", "<body>", "  <main>", "    <h1>Calouros chegam ao campus</h1>", "    <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='200'/%3E\" width=\"640\" height=\"200\" alt=\"Calouros no gramado\">", "    <p>A semana de recepção começou nesta segunda.</p>", "  </main>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Sem rolagem lateral no celular (375px)", "largura": 375, "codigo": "afirmar(document.documentElement.scrollWidth <= 375, `A página tem ${document.documentElement.scrollWidth}px de largura numa tela de 375px.`);" },
+        { "descricao": "A imagem cabe no main", "largura": 375, "codigo": "afirmar($('img').getBoundingClientRect().width <= $('main').getBoundingClientRect().width, 'A imagem é mais larga que o main: use max-width: 100%.'); afirmar(estilo('img', 'height') !== '200px' || $('img').getBoundingClientRect().width === 640, 'A imagem encolheu mas ficou achatada: use height: auto.');" },
+        { "descricao": "No computador, o main continua com 700px e centralizado", "largura": 1200, "codigo": "const r = $('main').getBoundingClientRect(); afirmar(Math.round(r.width) === 700, `O main tem ${Math.round(r.width)}px numa tela de 1200px.`); afirmar(Math.abs(r.left - (document.documentElement.clientWidth - r.right)) <= 1, 'O main não está centralizado.');" }
+      ],
+      "dicas": ["`max-width: 700px` no lugar de `width: 700px`.", "Na imagem: `max-width: 100%; height: auto;`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "  <title>Notícia</title>", "  <style>", "    body { margin: 0; }", "    main { max-width: 700px; margin: 0 auto; }", "    img { display: block; background: #bcd; max-width: 100%; height: auto; }", "  </style>", "</head>", "<body>", "  <main>", "    <h1>Calouros chegam ao campus</h1>", "    <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='200'/%3E\" width=\"640\" height=\"200\" alt=\"Calouros no gramado\">", "    <p>A semana de recepção começou nesta segunda.</p>", "  </main>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-resp-02",
+      "titulo": "Uma, duas, três colunas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Faça os cartões (`.lista`) ficarem em:",
+        "",
+        "- **1 coluna** em telas com menos de 600px;",
+        "- **2 colunas** a partir de 600px;",
+        "- **3 colunas** a partir de 1000px.",
+        "",
+        "Use media queries com `min-width` (mobile first)."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "  <title>Cursos</title>", "  <style>", "    body { margin: 0; }", "    .lista { display: grid; gap: 8px; }", "    .lista div { background: #cde; padding: 12px; }", "    ", "  </style>", "</head>", "<body>", "  <div class=\"lista\">", "    <div>HTML</div><div>CSS</div><div>JavaScript</div>", "    <div>Git</div><div>Python</div><div>C</div>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "1 coluna no celular (375px)", "largura": 375, "codigo": "const l = $$('.lista div').map((d) => Math.round(d.getBoundingClientRect().left)); afirmar(new Set(l).size === 1, `Há ${new Set(l).size} colunas numa tela de 375px.`);" },
+        { "descricao": "2 colunas no tablet (768px)", "largura": 768, "codigo": "const l = $$('.lista div').map((d) => Math.round(d.getBoundingClientRect().left)); afirmar(new Set(l).size === 2, `Há ${new Set(l).size} colunas numa tela de 768px.`);" },
+        { "descricao": "3 colunas no computador (1200px)", "largura": 1200, "codigo": "const l = $$('.lista div').map((d) => Math.round(d.getBoundingClientRect().left)); afirmar(new Set(l).size === 3, `Há ${new Set(l).size} colunas numa tela de 1200px.`);" },
+        { "descricao": "Os limites são 600px e 1000px", "largura": 600, "codigo": "const l = $$('.lista div').map((d) => Math.round(d.getBoundingClientRect().left)); afirmar(new Set(l).size === 2, 'Com exatamente 600px já deveriam ser 2 colunas.');", "oculto": true }
+      ],
+      "dicas": ["`@media (min-width: 600px) { .lista { grid-template-columns: 1fr 1fr; } }`", "Outra media query, depois dessa, para `min-width: 1000px`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "  <title>Cursos</title>", "  <style>", "    body { margin: 0; }", "    .lista { display: grid; gap: 8px; }", "    .lista div { background: #cde; padding: 12px; }", "    @media (min-width: 600px) { .lista { grid-template-columns: repeat(2, 1fr); } }", "    @media (min-width: 1000px) { .lista { grid-template-columns: repeat(3, 1fr); } }", "  </style>", "</head>", "<body>", "  <div class=\"lista\">", "    <div>HTML</div><div>CSS</div><div>JavaScript</div>", "    <div>Git</div><div>Python</div><div>C</div>", "  </div>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-resp-03",
+      "titulo": "Menu que empilha",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O cabeçalho tem o logo e o menu lado a lado (flex). Em telas **menores que 600px**, faça o logo e o menu",
+        "ficarem **um embaixo do outro**, e os links do menu também empilhados. De 600px para cima, tudo continua como está."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "  <title>Topo</title>", "  <style>", "    body { margin: 0; }", "    header { display: flex; justify-content: space-between; background: #224; color: white; padding: 8px; }", "    nav { display: flex; gap: 12px; }", "    nav a { color: #9cf; }", "    ", "  </style>", "</head>", "<body>", "  <header>", "    <strong class=\"logo\">Centro Acadêmico</strong>", "    <nav><a href=\"#\">Eventos</a><a href=\"#\">Provas antigas</a><a href=\"#\">Contato</a></nav>", "  </header>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "No celular, o menu fica embaixo do logo", "largura": 375, "codigo": "afirmar($('nav').getBoundingClientRect().top >= $('.logo').getBoundingClientRect().bottom, 'No celular o menu deveria ficar embaixo do logo.');" },
+        { "descricao": "No celular, os links ficam empilhados", "largura": 375, "codigo": "const t = $$('nav a').map((a) => Math.round(a.getBoundingClientRect().top)); afirmar(new Set(t).size === 3, 'No celular cada link deveria ficar numa linha.');" },
+        { "descricao": "No computador, tudo continua numa linha", "largura": 1000, "codigo": "const t = [$('.logo'), ...$$('nav a')].map((a) => Math.round(a.getBoundingClientRect().top)); afirmar(new Set(t).size === 1, 'No computador o logo e os links deveriam ficar na mesma linha.');" }
+      ],
+      "dicas": ["`@media (max-width: 599px) { … }` vale só abaixo de 600px.", "Lá dentro, `flex-direction: column` no `header` e no `nav`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "  <title>Topo</title>", "  <style>", "    body { margin: 0; }", "    header { display: flex; justify-content: space-between; background: #224; color: white; padding: 8px; }", "    nav { display: flex; gap: 12px; }", "    nav a { color: #9cf; }", "    @media (max-width: 599px) {", "      header, nav { flex-direction: column; }", "    }", "  </style>", "</head>", "<body>", "  <header>", "    <strong class=\"logo\">Centro Acadêmico</strong>", "    <nav><a href=\"#\">Eventos</a><a href=\"#\">Provas antigas</a><a href=\"#\">Contato</a></nav>", "  </header>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-resp-04",
+      "titulo": "Grade automática",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "**Sem nenhuma media query**, faça a `.grade` ter quantas colunas couberem, cada uma com **pelo menos 180px**,",
+        "dividindo o espaço que sobra igualmente. Com `16px` de gap.",
+        "",
+        "Exemplos: numa janela de 375px cabe 1 coluna; numa de 800px, 4."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "  <title>Produtos</title>", "  <style>", "    body { margin: 0; padding: 0; }", "    .grade div { background: #e4ecf4; height: 60px; }", "    ", "  </style>", "</head>", "<body>", "  <div class=\"grade\">", "    <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "1 coluna em 375px", "largura": 375, "codigo": "const l = new Set($$('.grade div').map((d) => Math.round(d.getBoundingClientRect().left))); afirmar(l.size === 1, `Há ${l.size} colunas em 375px.`);" },
+        { "descricao": "4 colunas em 800px, ocupando a largura toda", "largura": 800, "codigo": "const r = $$('.grade div').map((d) => d.getBoundingClientRect()); afirmar(new Set(r.map((x) => Math.round(x.left))).size === 4, `Há ${new Set(r.map((x) => Math.round(x.left))).size} colunas em 800px.`); afirmar(Math.round(r[3].right) === document.documentElement.clientWidth, 'As colunas não dividiram o espaço que sobra (use 1fr no máximo do minmax).');" },
+        { "descricao": "16px de gap", "largura": 800, "codigo": "const r = $$('.grade div').map((d) => d.getBoundingClientRect()); afirmar(Math.round(r[1].left - r[0].right) === 16, 'O gap não é de 16px.');" },
+        { "descricao": "Sem media query", "codigo": "afirmar(!$$('style').some((s) => s.textContent.includes('@media')), 'Este exercício é para resolver sem @media.');", "oculto": true }
+      ],
+      "dicas": ["`repeat(auto-fill, …)` repete as colunas enquanto couberem.", "`grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "  <title>Produtos</title>", "  <style>", "    body { margin: 0; padding: 0; }", "    .grade div { background: #e4ecf4; height: 60px; }", "    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }", "  </style>", "</head>", "<body>", "  <div class=\"grade\">", "    <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div>", "  </div>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

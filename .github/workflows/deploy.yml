@@ -34,7 +34,8 @@ jobs:
       - run: npm test
       # O runtime do C# vem antes do validador: ele roda as soluções de C# nesse mesmo runtime.
       - run: npm run build:csharp
-      # Roda todas as soluções de referência e os blocos da teoria (Pyodide, clang do YoWASP e .NET WebAssembly no Node).
+      # Roda todas as soluções de referência e os blocos da teoria (Pyodide, clang do YoWASP e .NET WebAssembly no Node;
+      # JavaScript e as verificações de DOM da trilha Web no Google Chrome que já vem no runner, via playwright-core).
       - run: npm run validar-conteudo
         timeout-minutes: 15
       - run: npm run build

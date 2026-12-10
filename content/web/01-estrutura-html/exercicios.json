@@ -1,0 +1,146 @@
+{
+  "exercicios": [
+    {
+      "id": "web-est-01",
+      "titulo": "Minha primeira página",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Complete o esqueleto da página:",
+        "",
+        "- o idioma da página é português do Brasil (`lang=\"pt-BR\"`);",
+        "- o título da aba é **Sobre mim**;",
+        "- a página tem um `<h1>` com o texto **Olá!** e, logo depois, um parágrafo `<p>` dizendo algo sobre você."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html>", "<head>", "  <meta charset=\"utf-8\">", "  <title></title>", "</head>", "<body>", "  ", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O <html> tem lang=\"pt-BR\"", "codigo": "afirmar(document.documentElement.lang === 'pt-BR', `O lang é \"${document.documentElement.lang}\", esperava \"pt-BR\".`);" },
+        { "descricao": "O título da aba é \"Sobre mim\"", "codigo": "afirmar(document.title.trim() === 'Sobre mim', `O <title> diz \"${document.title}\".`);" },
+        { "descricao": "Existe um <h1> com o texto \"Olá!\"", "codigo": "afirmar(texto('h1') === 'Olá!', `O <h1> diz \"${texto('h1')}\".`);" },
+        { "descricao": "Logo depois do <h1> vem um <p> com algum texto", "codigo": "const p = $('h1').nextElementSibling; afirmar(p && p.tagName === 'P', 'O elemento logo depois do <h1> não é um <p>.'); afirmar(texto(p).length > 0, 'O parágrafo está vazio.');" },
+        { "descricao": "Só existe um <h1>", "codigo": "afirmar($$('h1').length === 1, `Há ${$$('h1').length} <h1>: a página deve ter um só.`);", "oculto": true }
+      ],
+      "dicas": [
+        "O `lang` é um atributo da tag `<html>`: `<html lang=\"pt-BR\">`.",
+        "O texto da aba vai entre `<title>` e `</title>`.",
+        "Dentro do `<body>`: `<h1>Olá!</h1>` e depois `<p>...</p>`."
+      ],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Sobre mim</title>", "</head>", "<body>", "  <h1>Olá!</h1>", "  <p>Estudo Ciência da Computação e gosto de café.</p>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-est-02",
+      "titulo": "Lista de compras",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Faça uma página com um título `<h2>` **Lista de compras** e, abaixo dele, uma lista **sem ordem** (`<ul>`) com",
+        "pelo menos 3 itens."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Compras</title>", "</head>", "<body>", "  ", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Existe um <h2> \"Lista de compras\"", "codigo": "afirmar(texto('h2') === 'Lista de compras', `O <h2> diz \"${texto('h2')}\".`);" },
+        { "descricao": "Depois do <h2> vem uma <ul>", "codigo": "const u = $('h2').nextElementSibling; afirmar(u && u.tagName === 'UL', 'O elemento logo depois do <h2> não é uma <ul>.');" },
+        { "descricao": "A lista tem pelo menos 3 itens <li>", "codigo": "const n = $$('ul > li').length; afirmar(n >= 3, `A lista tem ${n} item(ns).`);" },
+        { "descricao": "Nenhum item está vazio", "codigo": "afirmar($$('ul > li').every((li) => texto(li).length > 0), 'Há um <li> sem texto.');", "oculto": true }
+      ],
+      "dicas": ["Cada item é um `<li>` dentro da `<ul>`.", "`<ul>\\n  <li>Arroz</li>\\n  <li>Feijão</li>\\n  <li>Café</li>\\n</ul>`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Compras</title>", "</head>", "<body>", "  <h2>Lista de compras</h2>", "  <ul>", "    <li>Arroz</li>", "    <li>Feijão</li>", "    <li>Café</li>", "  </ul>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-est-03",
+      "titulo": "Passo a passo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Transforme o texto da página numa lista **numerada** (`<ol>`) com os quatro passos, um por item, na ordem:",
+        "",
+        "1. Ferver a água",
+        "2. Colocar o café no filtro",
+        "3. Despejar a água",
+        "4. Servir",
+        "",
+        "Os parágrafos soltos devem sumir: a página fica só com o título e a lista."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Café</title>", "</head>", "<body>", "  <h1>Como passar café</h1>", "  <p>Ferver a água</p>", "  <p>Colocar o café no filtro</p>", "  <p>Despejar a água</p>", "  <p>Servir</p>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Existe uma lista numerada <ol>", "codigo": "afirmar($('ol'), 'Não achei nenhuma <ol>.');" },
+        { "descricao": "A lista tem exatamente 4 itens", "codigo": "afirmar($$('ol > li').length === 4, `A lista tem ${$$('ol > li').length} itens.`);" },
+        { "descricao": "Os itens estão na ordem certa", "codigo": "const esperado = ['Ferver a água', 'Colocar o café no filtro', 'Despejar a água', 'Servir']; $$('ol > li').forEach((li, i) => afirmar(texto(li) === esperado[i], `O item ${i + 1} diz \"${texto(li)}\", esperava \"${esperado[i]}\".`));" },
+        { "descricao": "Não sobrou nenhum <p>", "codigo": "afirmar($$('p').length === 0, `Ainda há ${$$('p').length} parágrafo(s) na página.`);" }
+      ],
+      "dicas": ["Troque cada `<p>` por `<li>` e envolva os quatro com `<ol>` e `</ol>`.", "O número de cada passo o navegador põe sozinho: não escreva \"1.\" no texto."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Café</title>", "</head>", "<body>", "  <h1>Como passar café</h1>", "  <ol>", "    <li>Ferver a água</li>", "    <li>Colocar o café no filtro</li>", "    <li>Despejar a água</li>", "    <li>Servir</li>", "  </ol>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-est-04",
+      "titulo": "Links e imagem",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Na página abaixo:",
+        "",
+        "1. transforme a palavra **UFSCar** num link para `https://www.ufscar.br`;",
+        "2. acrescente a imagem `campus.jpg` com o texto alternativo **Vista aérea do campus**;",
+        "3. faça o texto **Fale comigo** virar um link que pula para a seção de contato, que é o `<h2>` do fim (dê a ele",
+        "   o `id=\"contato\"`)."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Meu curso</title>", "</head>", "<body>", "  <h1>Meu curso</h1>", "  <p>Estudo na UFSCar, em São Carlos.</p>", "  ", "  <p>Fale comigo</p>", "  <h2>Contato</h2>", "  <p>email@exemplo.com</p>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "\"UFSCar\" é um link para https://www.ufscar.br", "codigo": "const a = $$('a').find((x) => texto(x) === 'UFSCar'); afirmar(a, 'Não achei um <a> com o texto UFSCar.'); afirmar(a.getAttribute('href').replace(/\\/$/, '') === 'https://www.ufscar.br', `O link vai para \"${a.getAttribute('href')}\".`);" },
+        { "descricao": "Existe a imagem campus.jpg com o alt certo", "codigo": "const img = $('img'); afirmar(img, 'Não achei nenhuma <img>.'); afirmar(img.getAttribute('src') === 'campus.jpg', `O src é \"${img.getAttribute('src')}\".`); afirmar(img.getAttribute('alt') === 'Vista aérea do campus', `O alt é \"${img.getAttribute('alt')}\".`);" },
+        { "descricao": "O <h2> tem id=\"contato\"", "codigo": "afirmar($('h2').id === 'contato', `O id do <h2> é \"${$('h2').id}\".`);" },
+        { "descricao": "\"Fale comigo\" é um link para #contato", "codigo": "const a = $$('a').find((x) => texto(x) === 'Fale comigo'); afirmar(a, 'Não achei um <a> com o texto Fale comigo.'); afirmar(a.getAttribute('href') === '#contato', `O link vai para \"${a.getAttribute('href')}\".`);" }
+      ],
+      "dicas": ["Um link: `<a href=\"https://www.ufscar.br\">UFSCar</a>`, no meio do parágrafo mesmo.", "Uma imagem: `<img src=\"campus.jpg\" alt=\"...\">` (sem tag de fechamento).", "Um link interno aponta para o id com `#`: `href=\"#contato\"`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Meu curso</title>", "</head>", "<body>", "  <h1>Meu curso</h1>", "  <p>Estudo na <a href=\"https://www.ufscar.br\">UFSCar</a>, em São Carlos.</p>", "  <img src=\"campus.jpg\" alt=\"Vista aérea do campus\">", "  <p><a href=\"#contato\">Fale comigo</a></p>", "  <h2 id=\"contato\">Contato</h2>", "  <p>email@exemplo.com</p>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-est-05",
+      "titulo": "Conserte o HTML",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Esta página tem três erros de marcação. O navegador até mostra alguma coisa, mas a estrutura (o DOM) fica",
+        "diferente do que o autor queria. Conserte para que:",
+        "",
+        "- o parágrafo de aviso tenha a palavra **importante** em `<strong>`, e só ela;",
+        "- os três itens fiquem **dentro** da mesma `<ul>`;",
+        "- o link **Voltar ao topo** fique dentro do `<footer>` e leve para `#topo`, o `id` do `<h1>`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Avisos</title>", "</head>", "<body>", "  <h1 id=\"topo\">Avisos</h1>", "  <p>Leia este aviso <strong>importante antes de começar.</p>", "  <ul>", "    <li>Traga caderno</li>", "  </ul>", "    <li>Traga caneta</li>", "    <li>Chegue cedo</li>", "  <footer>", "    <a href=\"topo\">Voltar ao topo</a>", "  </footer>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Só a palavra \"importante\" está em <strong>", "codigo": "const s = $$('strong'); afirmar(s.length === 1, `Há ${s.length} <strong> na página.`); afirmar(texto(s[0]) === 'importante', `O <strong> contém \"${texto(s[0])}\".`); afirmar(s[0].closest('p'), 'O <strong> deveria estar dentro do parágrafo.');" },
+        { "descricao": "Os 3 itens estão dentro da mesma <ul>", "codigo": "afirmar($$('ul').length === 1, `Há ${$$('ul').length} listas.`); afirmar($$('ul > li').length === 3, `A lista tem ${$$('ul > li').length} item(ns).`); afirmar($$('li').every((li) => li.parentElement.tagName === 'UL'), 'Há um <li> fora da <ul>.');" },
+        { "descricao": "\"Voltar ao topo\" está no <footer> e vai para #topo", "codigo": "const a = $('footer a'); afirmar(a, 'Não achei um link dentro do <footer>.'); afirmar(a.getAttribute('href') === '#topo', `O link vai para \"${a.getAttribute('href')}\"; para pular até um id use #.`);" },
+        { "descricao": "O <footer> não ficou dentro do parágrafo nem do <strong>", "codigo": "afirmar(!$('footer').closest('p, strong'), 'O <footer> foi parar dentro de outro elemento: algum elemento ficou sem fechar.');", "oculto": true }
+      ],
+      "dicas": ["O `<strong>` abre antes de \"importante\" e nunca fecha: feche logo depois da palavra.", "Os dois últimos `<li>` estão depois do `</ul>`: mova o `</ul>` para depois deles.", "Links internos usam `#`: `href=\"#topo\"`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Avisos</title>", "</head>", "<body>", "  <h1 id=\"topo\">Avisos</h1>", "  <p>Leia este aviso <strong>importante</strong> antes de começar.</p>", "  <ul>", "    <li>Traga caderno</li>", "    <li>Traga caneta</li>", "    <li>Chegue cedo</li>", "  </ul>", "  <footer>", "    <a href=\"#topo\">Voltar ao topo</a>", "  </footer>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

@@ -33,11 +33,11 @@ export function useExecucao(lang: Lang) {
     }
   }, [lang]);
 
-  const executar = useCallback(async (codigo: string, stdin: string, timeoutMs: number): Promise<RunResult | null> => {
+  const executar = useCallback(async (codigo: string, stdin: string, timeoutMs: number, modulos?: Record<string, string>): Promise<RunResult | null> => {
     setRodando(true);
     try {
       if (!(await preparar())) return null;
-      return await run(lang, codigo, stdin, timeoutMs);
+      return await run(lang, codigo, stdin, timeoutMs, modulos);
     } finally {
       setRodando(false);
     }

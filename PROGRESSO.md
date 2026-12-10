@@ -4,9 +4,7 @@
 
 ## Fase atual
 
-**Fase 8 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 9 — Trilha Web (HTML/CSS/JS com preview e testes de DOM)**,
-que também recebe a **camada 2 do autocomplete** (TypeScript num worker), adiada da Fase 8 porque o site ainda não tem
-editor de JavaScript/TypeScript (ver "Fase 8" abaixo).
+**Fase 9 concluída** (PR aberto em 2026-12-09). **Próxima: Fase 10 — Guia de Git interativo.**
 
 ## Ideias pedidas depois da Fase 7 (onde cada uma entra)
 
@@ -22,6 +20,34 @@ editor de JavaScript/TypeScript (ver "Fase 8" abaixo).
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 9 — Trilha Web e camada 2 do autocomplete (2026-12-09)
+
+- **Trilha Web** (`content/web/`, linha roxa no mapa saindo de Lógica, depois de AED na ordem de estudo): 16 estações —
+  estrutura HTML, HTML semântico, formulários, tabelas, acessibilidade, seletores CSS, box model, flexbox, grid, responsividade,
+  variáveis CSS, fundamentos de JavaScript, DOM, eventos, fetch e async, módulos. **67 exercícios** (4–5 por tópico, fácil a
+  difícil) e teoria com prévia ao vivo, quizzes, preveja e lacuna.
+- **Prévia ao vivo** (`src/components/Previa.tsx`): a página roda num iframe isolado (`sandbox="allow-scripts allow-forms"`),
+  atualiza 0,4 s depois de parar de digitar, com largura Inteira/768/375, "Recarregar" e o console da página (log, avisos, erros
+  com a linha e explicação em português). Laço infinito para em 1 s com a linha do laço, sem travar o site. Links externos não
+  saem da prévia. `alert`/`prompt` viram console/entrada.
+- **Correção pelo DOM** (`correcao: "dom"`, `TelaWeb.tsx`, `correcao-dom.ts`): cada verificação roda numa página nova e confere
+  elementos, estilos calculados, cliques, digitação, envio de formulário, `fetch` e larguras de tela (responsividade). Errar mostra
+  o que foi encontrado, não a resposta. "Conferir" não grava; "Enviar" grava uma submissão normal (linguagem `html`): progresso,
+  estatísticas, histórico, revisão e backup funcionam sem mudança.
+- **JavaScript de console** (`js.worker.ts`, `js-nucleo.ts`): exercícios com entrada/saída como as outras linguagens (`prompt()`
+  lê a entrada), `import`/`export`, `await` no topo, timers e `fetch`. Também no Laboratório (exemplos de JavaScript e HTML).
+- **API REST simulada** no `fetch` (`/api/usuarios`, `/api/tarefas` com GET/POST/PUT/DELETE, `/api/lento`, `/api/erro`).
+- **Módulos prontos** (`modulos`): arquivos que o exercício oferece para importar, mostrados acima do editor.
+- **Autocomplete, camada 2** (`src/editor/ts.ts`, `ts.worker.ts`): TypeScript 6.0.3 do jsDelivr num worker (só baixa ao abrir um
+  editor de JavaScript/HTML; cache primeiro; fora do precache): métodos do DOM e dos objetos com assinatura e documentação,
+  tipo ao passar o mouse e erros sublinhados em português. Funciona dentro dos `<script>` do HTML. Sem rede, fica a camada 1.
+- **Validador**: JavaScript e verificações de DOM no Chrome/Edge instalado (`playwright-core`); no CI, o Chrome do runner. Valida
+  todas as soluções e avisa se o código inicial já passa. Total: 480 exercícios, 777 soluções e 405 blocos, tudo certo.
+- Testes novos (proteção dos laços, scripts do HTML, imports dos módulos, resultado e veredito do iframe, explicações dos erros de
+  JS, schema da Web): 398 no total.
+- **Decisões novas**: 44–49 no `CLAUDE.md` (iframe isolado, verificação em página nova, API simulada, módulos como URLs,
+  LanguageService do TypeScript, validador da Web no Chrome/Edge).
 
 ### Fase 8 — Configurações do editor, autocomplete, notas da teoria e sons do player (2026-12-09)
 
@@ -364,8 +390,12 @@ O que cada runner já trata:
   os papéis de parede vieram com 1344 px de largura (bons até ~1920 px, um pouco suaves em telas maiores).
 - As páginas antigas (estatísticas, visualizações, laboratório, problemas) mudaram só pelos tokens; não foram redesenhadas.
 - Editor: o realce de C/C#/C++ é do modo `clike` (por expressões, sem árvore sintática): bom para cores e para o
-  autocomplete da camada 1, mas sem dobra de código nem indentação esperta. Autocomplete semântico de Python e C# é da Fase 19;
-  o de JS/TS, da Fase 9.
+  autocomplete da camada 1, mas sem dobra de código nem indentação esperta. Autocomplete semântico de Python e C# é da Fase 19.
+- **Web**: o balão "Você parou aqui" do mapa cobre o rótulo da linha C quando o aluno está nas primeiras estações da Web (o balão
+  sempre abre para cima). Problemas gerais ainda não aceitam JavaScript (opcional; precisaria de soluções em JS nos 18 problemas).
+  Sem Prettier/formatação automática. Num exercício de evento, enviar um formulário sem `preventDefault` às vezes aparece como
+  "a lista ficou vazia" em vez de "a página recarregou" (a navegação do iframe chega depois da verificação).
+- O validador da Web precisa de um Chrome ou Edge instalado (`CHROME_CANAL=chrome|msedge`).
 - As fontes de código têm só o subconjunto latino (acentos do português incluídos); símbolos fora dele (ex.: `←`) usam a
   fonte seguinte da lista.
 - **Renderizadores que faltam no motor**: diagramas de tempo e formas de onda (com os simuladores).

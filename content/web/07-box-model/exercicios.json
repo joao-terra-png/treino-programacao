@@ -1,0 +1,96 @@
+{
+  "exercicios": [
+    {
+      "id": "web-box-01",
+      "titulo": "Cartão com espaço",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Estilize o `.cartao`: espaço interno de `16px` em todos os lados, borda de `2px`, sólida (`solid`) e cinza (`gray`),",
+        "e cantos arredondados de `8px`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Cartão</title>", "  <style>", "    .cartao {", "      ", "    }", "  </style>", "</head>", "<body>", "  <div class=\"cartao\">", "    <h2>Ana Souza</h2>", "    <p>Monitora de Programação</p>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "padding de 16px nos quatro lados", "codigo": "for (const l of ['top', 'right', 'bottom', 'left']) afirmar(estilo('.cartao', `padding-${l}`) === '16px', `O padding-${l} é ${estilo('.cartao', `padding-${l}`)}.`);" },
+        { "descricao": "Borda 2px solid gray", "codigo": "afirmar(estilo('.cartao', 'border-top-width') === '2px', `A borda tem ${estilo('.cartao', 'border-top-width')}.`); afirmar(estilo('.cartao', 'border-left-style') === 'solid', 'A borda não é solid.'); afirmar(estilo('.cartao', 'border-bottom-color') === 'rgb(128, 128, 128)', `A cor da borda é ${estilo('.cartao', 'border-bottom-color')}.`);" },
+        { "descricao": "Cantos de 8px", "codigo": "afirmar(estilo('.cartao', 'border-top-left-radius') === '8px', `O arredondamento é ${estilo('.cartao', 'border-top-left-radius')}.`);" }
+      ],
+      "dicas": ["`padding: 16px; border: 2px solid gray; border-radius: 8px;`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Cartão</title>", "  <style>", "    .cartao {", "      padding: 16px;", "      border: 2px solid gray;", "      border-radius: 8px;", "    }", "  </style>", "</head>", "<body>", "  <div class=\"cartao\">", "    <h2>Ana Souza</h2>", "    <p>Monitora de Programação</p>", "  </div>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-box-02",
+      "titulo": "Exatamente 300px",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A `.caixa` tem `width: 300px`, `padding: 20px` e borda de `5px`, e por isso ocupa 350px na tela. Faça ela ocupar",
+        "**exatamente 300px** de largura **sem mudar** a width, o padding nem a borda."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Caixa</title>", "  <style>", "    .caixa {", "      width: 300px;", "      padding: 20px;", "      border: 5px solid teal;", "    }", "  </style>", "</head>", "<body>", "  <div class=\"caixa\">Eu deveria ter 300px.</div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "A caixa ocupa 300px na tela", "codigo": "const w = $('.caixa').getBoundingClientRect().width; afirmar(Math.round(w) === 300, `A caixa ocupa ${w}px.`);" },
+        { "descricao": "width, padding e borda continuam os mesmos", "codigo": "afirmar(estilo('.caixa', 'padding-left') === '20px', 'O padding mudou.'); afirmar(estilo('.caixa', 'border-left-width') === '5px', 'A borda mudou.'); afirmar($$('style').map((s) => s.textContent).join('').includes('width: 300px'), 'A width: 300px precisa continuar.');" }
+      ],
+      "dicas": ["Com `box-sizing: border-box`, a width inclui padding e borda."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Caixa</title>", "  <style>", "    .caixa {", "      box-sizing: border-box;", "      width: 300px;", "      padding: 20px;", "      border: 5px solid teal;", "    }", "  </style>", "</head>", "<body>", "  <div class=\"caixa\">Eu deveria ter 300px.</div>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-box-03",
+      "titulo": "Centralizado",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Faça o `<main>` ter `600px` de largura e ficar **centralizado** na horizontal (mesmo espaço dos dois lados),",
+        "com `24px` de margem em cima."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Centro</title>", "  <style>", "    body { margin: 0; }", "    main { background: #f0f0f0; }", "  </style>", "</head>", "<body>", "  <main>", "    <p>Conteúdo no meio da página.</p>", "  </main>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O main tem 600px de largura", "codigo": "afirmar(Math.round($('main').getBoundingClientRect().width) === 600, `O main tem ${$('main').getBoundingClientRect().width}px.`);" },
+        { "descricao": "O main está centralizado", "codigo": "const r = $('main').getBoundingClientRect(); const dir = document.documentElement.clientWidth - r.right; afirmar(Math.abs(r.left - dir) <= 1, `Sobram ${Math.round(r.left)}px à esquerda e ${Math.round(dir)}px à direita.`);" },
+        { "descricao": "Margem de 24px em cima", "codigo": "afirmar(estilo('main', 'margin-top') === '24px', `A margem de cima é ${estilo('main', 'margin-top')}.`);" }
+      ],
+      "dicas": ["`margin: 24px auto 0;` (cima, laterais automáticas, baixo)."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Centro</title>", "  <style>", "    body { margin: 0; }", "    main { background: #f0f0f0; width: 600px; margin: 24px auto 0; }", "  </style>", "</head>", "<body>", "  <main>", "    <p>Conteúdo no meio da página.</p>", "  </main>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-box-04",
+      "titulo": "Etiquetas em linha",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "As etiquetas (`span.tag`) precisam de largura fixa de `80px`, altura de `24px`, texto centralizado e `4px` de",
+        "margem entre elas, **continuando na mesma linha** (lado a lado). Como `<span>` ignora width e height, ajuste o",
+        "`display`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Etiquetas</title>", "  <style>", "    .tag {", "      background: #ddeeff;", "      width: 80px;", "      height: 24px;", "    }", "  </style>", "</head>", "<body>", "  <p>Assuntos: <span class=\"tag\">HTML</span><span class=\"tag\">CSS</span><span class=\"tag\">JS</span></p>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Cada etiqueta tem 80px por 24px", "codigo": "for (const t of $$('.tag')) { const r = t.getBoundingClientRect(); afirmar(Math.round(r.width) === 80 && Math.round(r.height) === 24, `A etiqueta ${texto(t)} tem ${Math.round(r.width)}×${Math.round(r.height)}px.`); }" },
+        { "descricao": "As etiquetas ficam na mesma linha", "codigo": "const tops = $$('.tag').map((t) => Math.round(t.getBoundingClientRect().top)); afirmar(new Set(tops).size === 1, 'As etiquetas não estão na mesma linha (display: block quebra a linha).');" },
+        { "descricao": "Texto centralizado e 4px de margem", "codigo": "afirmar(estilo('.tag', 'text-align') === 'center', 'O texto não está centralizado.'); afirmar(estilo('.tag', 'margin-right') === '4px' || estilo('.tag', 'margin-left') === '4px', 'Falta a margem de 4px.');" }
+      ],
+      "dicas": ["`display: inline-block` aceita width e height e continua na linha."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Etiquetas</title>", "  <style>", "    .tag {", "      background: #ddeeff;", "      display: inline-block;", "      box-sizing: border-box;", "      width: 80px;", "      height: 24px;", "      text-align: center;", "      margin: 4px;", "    }", "  </style>", "</head>", "<body>", "  <p>Assuntos: <span class=\"tag\">HTML</span><span class=\"tag\">CSS</span><span class=\"tag\">JS</span></p>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

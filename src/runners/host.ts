@@ -1,11 +1,19 @@
-import type { FromWorker, Lang, LoadInfo, LoadProgress, RunResult, ToWorker } from './types';
+import type { FromWorker, Lang, LoadInfo, LoadProgress, Modulos, RunResult, ToWorker } from './types';
+
+/** O que a página usa de um runner (WorkerHost, ou o iframe do HTML). */
+export interface Host {
+  readonly loaded: boolean;
+  load(): Promise<LoadInfo>;
+  onProgress(fn: (p: LoadProgress) => void): () => void;
+  run(lang: Lang, code: string, stdin: string, timeoutMs: number, modulos?: Modulos): Promise<RunResult>;
+}
 
 /**
  * Dono de um Web Worker de runner. Carrega o runtime sob demanda, conta o timeout só durante a
  * execução e, se o tempo estourar, encerra o worker (único jeito de parar um laço infinito) —
  * o próximo run cria outro e recarrega o runtime (do cache HTTP/service worker).
  */
-export class WorkerHost {
+export class WorkerHost implements Host {
   private worker: Worker | null = null;
   private ready: Promise<LoadInfo> | null = null;
   private nextId = 1;
@@ -43,16 +51,16 @@ export class WorkerHost {
     return this.ready;
   }
 
-  run(lang: Lang, code: string, stdin: string, timeoutMs: number): Promise<RunResult> {
+  run(lang: Lang, code: string, stdin: string, timeoutMs: number, modulos?: Modulos): Promise<RunResult> {
     const r = this.fila.then(async () => {
       await this.load();
-      return this.exec(lang, code, stdin, timeoutMs);
+      return this.exec(lang, code, stdin, timeoutMs, modulos);
     });
     this.fila = r.catch(() => {});
     return r;
   }
 
-  private exec(lang: Lang, code: string, stdin: string, timeoutMs: number): Promise<RunResult> {
+  private exec(lang: Lang, code: string, stdin: string, timeoutMs: number, modulos?: Modulos): Promise<RunResult> {
     const w = this.worker!;
     const id = this.nextId++;
     let stdout = '';
@@ -85,7 +93,7 @@ export class WorkerHost {
         }
       };
       w.addEventListener('message', onMsg);
-      w.postMessage({ type: 'run', id, lang, code, stdin } satisfies ToWorker);
+      w.postMessage({ type: 'run', id, lang, code, stdin, ...(modulos ? { modulos } : {}) } satisfies ToWorker);
     });
   }
 

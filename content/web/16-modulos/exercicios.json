@@ -1,0 +1,327 @@
+{
+  "exercicios": [
+    {
+      "id": "web-mod-01",
+      "titulo": "Importando funções",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O módulo pronto `./geometria.js` exporta `areaCirculo(r)` e `areaRetangulo(b, a)`. Importe as duas e,",
+        "para cada linha da entrada (`c r` para círculo ou `r b a` para retângulo), imprima a área com **duas casas**.",
+        "",
+        "**Entrada:** `n` e depois `n` linhas.  ",
+        "**Saída:** uma área por linha."
+      ],
+      "linguagens": [
+        "javascript"
+      ],
+      "modulos": {
+        "./geometria.js": [
+          "export const PI = 3.14159;",
+          "",
+          "export function areaCirculo(r) {",
+          "  return PI * r * r;",
+          "}",
+          "",
+          "export function areaRetangulo(b, a) {",
+          "  return b * a;",
+          "}",
+          ""
+        ]
+      },
+      "codigoInicial": {
+        "javascript": [
+          "// importe aqui",
+          "",
+          "const n = Number(prompt());",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "2",
+            "c 1",
+            "r 2 3"
+          ],
+          "saida": "3.14\n6.00"
+        },
+        {
+          "entrada": [
+            "1",
+            "c 10"
+          ],
+          "saida": "314.16"
+        },
+        {
+          "entrada": [
+            "3",
+            "r 0 5",
+            "c 2",
+            "r 1.5 1.5"
+          ],
+          "saida": "0.00\n12.57\n2.25",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`import { areaCirculo, areaRetangulo } from './geometria.js';`",
+        "`const [tipo, ...nums] = prompt().split(' ');` e `nums.map(Number)`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import { areaCirculo, areaRetangulo } from './geometria.js';",
+          "",
+          "const n = Number(prompt());",
+          "for (let i = 0; i < n; i++) {",
+          "  const [tipo, ...nums] = prompt().split(' ');",
+          "  const [x, y] = nums.map(Number);",
+          "  const area = tipo === 'c' ? areaCirculo(x) : areaRetangulo(x, y);",
+          "  console.log(area.toFixed(2));",
+          "}",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-mod-02",
+      "titulo": "Padrão e com nome",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O módulo `./texto.js` tem uma exportação **padrão** (que deixa a primeira letra maiúscula e o resto",
+        "minúsculo) e uma **com nome**, `contarVogais`. Para cada palavra da entrada (uma linha, separadas por espaço),",
+        "imprima `Palavra (n vogais)`."
+      ],
+      "linguagens": [
+        "javascript"
+      ],
+      "modulos": {
+        "./texto.js": [
+          "export default function capitalizar(s) {",
+          "  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();",
+          "}",
+          "",
+          "export function contarVogais(s) {",
+          "  return [...s.toLowerCase()].filter((c) => 'aeiou'.includes(c)).length;",
+          "}",
+          ""
+        ]
+      },
+      "codigoInicial": {
+        "javascript": [
+          "",
+          "const palavras = prompt().split(' ');",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "olá MUNDO"
+          ],
+          "saida": "Olá (1 vogais)\nMundo (2 vogais)"
+        },
+        {
+          "entrada": [
+            "javascript"
+          ],
+          "saida": "Javascript (3 vogais)"
+        },
+        {
+          "entrada": [
+            "UFSCAR sao carlos"
+          ],
+          "saida": "Ufscar (2 vogais)\nSao (2 vogais)\nCarlos (2 vogais)",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "A padrão vem sem chaves, com o nome que você quiser: `import capitalizar, { contarVogais } from './texto.js';`"
+      ],
+      "solucao": {
+        "javascript": [
+          "import capitalizar, { contarVogais } from './texto.js';",
+          "",
+          "const palavras = prompt().split(' ');",
+          "for (const p of palavras) console.log(`${capitalizar(p)} (${contarVogais(p)} vogais)`);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-mod-03",
+      "titulo": "Módulo na página",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Use o módulo pronto `./dinheiro.js` numa página: num `<script type=\"module\">`, importe `formatarPreco`",
+        "e escreva em cada `<span class=\"preco\">` o valor do atributo `data-valor` formatado (`R$ 4,50`)."
+      ],
+      "correcao": "dom",
+      "linguagens": [
+        "html"
+      ],
+      "modulos": {
+        "./dinheiro.js": [
+          "export function formatarPreco(valor) {",
+          "  return 'R$ ' + valor.toFixed(2).replace('.', ',');",
+          "}",
+          ""
+        ]
+      },
+      "codigoInicial": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Cardápio</title>",
+          "</head>",
+          "<body>",
+          "  <ul>",
+          "    <li>Café <span class=\"preco\" data-valor=\"4.5\"></span></li>",
+          "    <li>Pão de queijo <span class=\"preco\" data-valor=\"3\"></span></li>",
+          "    <li>Bolo <span class=\"preco\" data-valor=\"7.25\"></span></li>",
+          "  </ul>",
+          "  <script>",
+          "    ",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      },
+      "verificacoes": [
+        {
+          "descricao": "Os preços aparecem formatados",
+          "codigo": "const p = $$('.preco').map((s) => texto(s)); afirmar(p.join(' | ') === 'R$ 4,50 | R$ 3,00 | R$ 7,25', `Os preços ficaram: ${p.join(' | ')}.`);"
+        },
+        {
+          "descricao": "O script é um módulo (type=\"module\")",
+          "codigo": "afirmar($('script[type=module]'), 'Use <script type=\"module\">.');"
+        }
+      ],
+      "dicas": [
+        "Sem `type=\"module\"`, o `import` dá erro de sintaxe.",
+        "`for (const s of document.querySelectorAll('.preco')) s.textContent = formatarPreco(Number(s.dataset.valor));`"
+      ],
+      "solucao": {
+        "html": [
+          "<!DOCTYPE html>",
+          "<html lang=\"pt-BR\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <title>Cardápio</title>",
+          "</head>",
+          "<body>",
+          "  <ul>",
+          "    <li>Café <span class=\"preco\" data-valor=\"4.5\"></span></li>",
+          "    <li>Pão de queijo <span class=\"preco\" data-valor=\"3\"></span></li>",
+          "    <li>Bolo <span class=\"preco\" data-valor=\"7.25\"></span></li>",
+          "  </ul>",
+          "  <script type=\"module\">",
+          "    import { formatarPreco } from './dinheiro.js';",
+          "    for (const s of document.querySelectorAll('.preco')) {",
+          "      s.textContent = formatarPreco(Number(s.dataset.valor));",
+          "    }",
+          "  </script>",
+          "</body>",
+          "</html>",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-mod-04",
+      "titulo": "Carrinho em módulos",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "O módulo `./carrinho.js` guarda os itens **por dentro** (a lista não é exportada) e oferece `adicionar(nome,",
+        "preco)`, `total()` e `resumo()`. Ele mesmo importa `./dinheiro.js`.",
+        "",
+        "Leia `n` linhas `nome preço`, adicione cada uma ao carrinho e imprima o `resumo()`. Depois imprima `frete grátis`",
+        "se o total for **pelo menos 100**, ou `frete: R$ 15,00` (formatado com o `formatarPreco` de `./dinheiro.js`)",
+        "caso contrário."
+      ],
+      "linguagens": [
+        "javascript"
+      ],
+      "modulos": {
+        "./dinheiro.js": [
+          "export function formatarPreco(valor) {",
+          "  return 'R$ ' + valor.toFixed(2).replace('.', ',');",
+          "}",
+          ""
+        ],
+        "./carrinho.js": [
+          "import { formatarPreco } from './dinheiro.js';",
+          "",
+          "const itens = [];",
+          "",
+          "export function adicionar(nome, preco) {",
+          "  itens.push({ nome, preco });",
+          "}",
+          "",
+          "export function total() {",
+          "  return itens.reduce((s, i) => s + i.preco, 0);",
+          "}",
+          "",
+          "export function resumo() {",
+          "  return `${itens.length} itens, ${formatarPreco(total())}`;",
+          "}",
+          ""
+        ]
+      },
+      "codigoInicial": {
+        "javascript": [
+          "",
+          "const n = Number(prompt());",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "2",
+            "livro 60",
+            "caneta 5.5"
+          ],
+          "saida": "2 itens, R$ 65,50\nfrete: R$ 15,00"
+        },
+        {
+          "entrada": [
+            "3",
+            "fone 80",
+            "cabo 15",
+            "capa 5"
+          ],
+          "saida": "3 itens, R$ 100,00\nfrete grátis"
+        },
+        {
+          "entrada": [
+            "0"
+          ],
+          "saida": "0 itens, R$ 0,00\nfrete: R$ 15,00",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Dá para importar de dois módulos: um `import` por linha.",
+        "`total()` devolve um número; compare com `>= 100`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import { adicionar, total, resumo } from './carrinho.js';",
+          "import { formatarPreco } from './dinheiro.js';",
+          "",
+          "const n = Number(prompt());",
+          "for (let i = 0; i < n; i++) {",
+          "  const [nome, preco] = prompt().split(' ');",
+          "  adicionar(nome, Number(preco));",
+          "}",
+          "console.log(resumo());",
+          "console.log(total() >= 100 ? 'frete grátis' : `frete: ${formatarPreco(15)}`);",
+          ""
+        ]
+      }
+    }
+  ]
+}

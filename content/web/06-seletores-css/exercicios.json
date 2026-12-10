@@ -1,0 +1,124 @@
+{
+  "exercicios": [
+    {
+      "id": "web-css-01",
+      "titulo": "Primeiras regras",
+      "dificuldade": "facil",
+      "enunciado": [
+        "No `<style>`, escreva regras para que:",
+        "",
+        "- o `<h1>` fique azul-marinho (`navy`);",
+        "- os parágrafos tenham fonte de `18px`;",
+        "- a página inteira (`body`) use a fonte `sans-serif`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Estilo</title>", "  <style>", "    ", "  </style>", "</head>", "<body>", "  <h1>Meu blog</h1>", "  <p>Primeiro parágrafo.</p>", "  <p>Segundo parágrafo.</p>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O <h1> é navy", "codigo": "afirmar(estilo('h1', 'color') === 'rgb(0, 0, 128)', `A cor do <h1> é ${estilo('h1', 'color')}.`);" },
+        { "descricao": "Os parágrafos têm 18px", "codigo": "afirmar($$('p').every((p) => estilo(p, 'font-size') === '18px'), `A fonte dos parágrafos é ${estilo('p', 'font-size')}.`);" },
+        { "descricao": "O body usa sans-serif", "codigo": "afirmar(estilo('body', 'font-family').includes('sans-serif'), `A fonte do body é ${estilo('body', 'font-family')}.`);" }
+      ],
+      "dicas": ["`h1 { color: navy; }`", "`p { font-size: 18px; }` e `body { font-family: sans-serif; }`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Estilo</title>", "  <style>", "    body { font-family: sans-serif; }", "    h1 { color: navy; }", "    p { font-size: 18px; }", "  </style>", "</head>", "<body>", "  <h1>Meu blog</h1>", "  <p>Primeiro parágrafo.</p>", "  <p>Segundo parágrafo.</p>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-css-02",
+      "titulo": "Marca-texto",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie a classe `.destaque` com fundo amarelo (`yellow`) e use-a **só** nos itens **Café** e **Chocolate** da lista",
+        "(acrescente `class=\"destaque\"` neles)."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Favoritos</title>", "  <style>", "    ", "  </style>", "</head>", "<body>", "  <ul>", "    <li>Café</li>", "    <li>Chá</li>", "    <li>Chocolate</li>", "    <li>Suco</li>", "  </ul>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Café e Chocolate têm a classe destaque", "codigo": "const c = $$('li.destaque').map((li) => texto(li)); afirmar(c.join() === 'Café,Chocolate', `Os itens com a classe são: ${c.join(', ') || 'nenhum'}.`);" },
+        { "descricao": "Os destacados ficam com fundo amarelo e os outros não", "codigo": "for (const li of $$('li')) { const amarelo = estilo(li, 'background-color') === 'rgb(255, 255, 0)'; afirmar(amarelo === li.classList.contains('destaque'), `O item ${texto(li)} está com o fundo errado.`); }" }
+      ],
+      "dicas": ["`.destaque { background: yellow; }` (com ponto: é uma classe).", "No HTML a classe vai sem ponto: `<li class=\"destaque\">Café</li>`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Favoritos</title>", "  <style>", "    .destaque { background: yellow; }", "  </style>", "</head>", "<body>", "  <ul>", "    <li class=\"destaque\">Café</li>", "    <li>Chá</li>", "    <li class=\"destaque\">Chocolate</li>", "    <li>Suco</li>", "  </ul>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-css-03",
+      "titulo": "Só os links do menu",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Sem mexer no HTML (só no `<style>`):",
+        "",
+        "- os links **dentro do `<nav>`** ficam verdes (`green`) e sem sublinhado (`text-decoration: none`);",
+        "- o link do texto continua como está (azul e sublinhado);",
+        "- o **primeiro** link do menu fica em negrito (`font-weight: bold`)."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Menu</title>", "  <style>", "    ", "  </style>", "</head>", "<body>", "  <nav>", "    <a href=\"#\">Início</a>", "    <a href=\"#\">Cursos</a>", "    <a href=\"#\">Contato</a>", "  </nav>", "  <p>Leia o <a href=\"#\" id=\"texto\">regulamento</a>.</p>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Os links do nav são verdes e sem sublinhado", "codigo": "for (const a of $$('nav a')) { afirmar(estilo(a, 'color') === 'rgb(0, 128, 0)', `O link ${texto(a)} tem a cor ${estilo(a, 'color')}.`); afirmar(estilo(a, 'text-decoration-line') === 'none', `O link ${texto(a)} ainda está sublinhado.`); }" },
+        { "descricao": "O link do texto não mudou", "codigo": "afirmar(estilo('#texto', 'color') !== 'rgb(0, 128, 0)', 'O link do parágrafo também ficou verde: use um seletor que só pegue o nav.'); afirmar(estilo('#texto', 'text-decoration-line') === 'underline', 'O link do parágrafo perdeu o sublinhado.');" },
+        { "descricao": "Só o primeiro link do menu está em negrito", "codigo": "const p = $$('nav a').map((a) => Number(estilo(a, 'font-weight'))); afirmar(p[0] >= 700, 'O primeiro link não está em negrito.'); afirmar(p[1] < 700 && p[2] < 700, 'Só o primeiro link deveria ficar em negrito.');" }
+      ],
+      "dicas": ["`nav a { … }` pega só os links dentro do nav.", "`nav a:first-child { font-weight: bold; }`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Menu</title>", "  <style>", "    nav a { color: green; text-decoration: none; }", "    nav a:first-child { font-weight: bold; }", "  </style>", "</head>", "<body>", "  <nav>", "    <a href=\"#\">Início</a>", "    <a href=\"#\">Cursos</a>", "    <a href=\"#\">Contato</a>", "  </nav>", "  <p>Leia o <a href=\"#\" id=\"texto\">regulamento</a>.</p>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-css-04",
+      "titulo": "Tabela zebrada",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Deixe a tabela mais fácil de ler: as linhas **pares** do corpo (`tbody`) ficam com fundo `#eeeeee` e as ímpares",
+        "ficam sem fundo. O cabeçalho (`th`) fica com texto branco em fundo `#333333`. Use `:nth-child`, sem mudar o HTML."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Ranking</title>", "  <style>", "    table { border-collapse: collapse; }", "    td, th { padding: 4px 10px; }", "    ", "  </style>", "</head>", "<body>", "  <table>", "    <thead><tr><th>Time</th><th>Pontos</th></tr></thead>", "    <tbody>", "      <tr><td>Azul</td><td>30</td></tr>", "      <tr><td>Verde</td><td>27</td></tr>", "      <tr><td>Roxo</td><td>22</td></tr>", "      <tr><td>Laranja</td><td>19</td></tr>", "    </tbody>", "  </table>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Linhas pares do tbody com fundo #eeeeee", "codigo": "const l = $$('tbody tr'); afirmar(estilo(l[1], 'background-color') === 'rgb(238, 238, 238)' && estilo(l[3], 'background-color') === 'rgb(238, 238, 238)', `A 2ª linha tem fundo ${estilo(l[1], 'background-color')}.`);" },
+        { "descricao": "Linhas ímpares sem fundo", "codigo": "const l = $$('tbody tr'); afirmar(estilo(l[0], 'background-color') === 'rgba(0, 0, 0, 0)' && estilo(l[2], 'background-color') === 'rgba(0, 0, 0, 0)', 'As linhas ímpares não deveriam ter fundo.');" },
+        { "descricao": "Cabeçalho branco em #333333", "codigo": "afirmar(estilo('th', 'color') === 'rgb(255, 255, 255)', `O texto do th é ${estilo('th', 'color')}.`); afirmar(estilo('th', 'background-color') === 'rgb(51, 51, 51)', `O fundo do th é ${estilo('th', 'background-color')}.`);" }
+      ],
+      "dicas": ["`tbody tr:nth-child(even) { background: #eeeeee; }` (even = par, odd = ímpar)."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Ranking</title>", "  <style>", "    table { border-collapse: collapse; }", "    td, th { padding: 4px 10px; }", "    tbody tr:nth-child(even) { background: #eeeeee; }", "    th { color: white; background: #333333; }", "  </style>", "</head>", "<body>", "  <table>", "    <thead><tr><th>Time</th><th>Pontos</th></tr></thead>", "    <tbody>", "      <tr><td>Azul</td><td>30</td></tr>", "      <tr><td>Verde</td><td>27</td></tr>", "      <tr><td>Roxo</td><td>22</td></tr>", "      <tr><td>Laranja</td><td>19</td></tr>", "    </tbody>", "  </table>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-css-05",
+      "titulo": "Briga de especificidade",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "O parágrafo de aviso deveria ficar vermelho (`red`), mas a regra `.aviso` perde para `#conteudo p`.",
+        "Conserte **sem `!important`** e sem tirar a regra `#conteudo p`: os outros parágrafos continuam pretos."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Aviso</title>", "  <style>", "    #conteudo p { color: black; }", "    .aviso { color: red; }", "  </style>", "</head>", "<body>", "  <main id=\"conteudo\">", "    <p>Bem-vindo à disciplina.</p>", "    <p class=\"aviso\">A prova mudou para quinta!</p>", "    <p>Bons estudos.</p>", "  </main>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O aviso fica vermelho", "codigo": "afirmar(estilo('.aviso', 'color') === 'rgb(255, 0, 0)', `O aviso está com a cor ${estilo('.aviso', 'color')}.`);" },
+        { "descricao": "Os outros parágrafos continuam pretos", "codigo": "for (const p of $$('p:not(.aviso)')) afirmar(estilo(p, 'color') === 'rgb(0, 0, 0)', `\"${texto(p)}\" mudou de cor.`);" },
+        { "descricao": "Sem !important e com a regra #conteudo p", "codigo": "const css = $$('style').map((s) => s.textContent).join(''); afirmar(!css.includes('!important'), 'Não vale usar !important.'); afirmar(/#conteudo\\s+p\\s*\\{/.test(css), 'A regra #conteudo p precisa continuar no CSS.');" }
+      ],
+      "dicas": ["Conte: `#conteudo p` tem 1 id + 1 tag. `.aviso` tem só 1 classe.", "`#conteudo .aviso` (ou `#conteudo p.aviso`) tem 1 id + 1 classe: ganha de `#conteudo p`."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Aviso</title>", "  <style>", "    #conteudo p { color: black; }", "    #conteudo .aviso { color: red; }", "  </style>", "</head>", "<body>", "  <main id=\"conteudo\">", "    <p>Bem-vindo à disciplina.</p>", "    <p class=\"aviso\">A prova mudou para quinta!</p>", "    <p>Bons estudos.</p>", "  </main>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

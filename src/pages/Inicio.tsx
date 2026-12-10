@@ -90,7 +90,7 @@ export function Inicio() {
 
       <div className="so-celular-bloco">
         <h2 className="titulo-secao">Mais</h2>
-        <Link to="/laboratorio" className="cmdlink"><Icone nome="laboratorio" tamanho={28} /><span><b>Laboratório</b><small>Rode Python, C, C++, C# e pseudocódigo à vontade.</small></span></Link>
+        <Link to="/laboratorio" className="cmdlink"><Icone nome="laboratorio" tamanho={28} /><span><b>Laboratório</b><small>Rode Python, C, C++, C#, JavaScript, HTML e pseudocódigo à vontade.</small></span></Link>
       </div>
     </div>
   );

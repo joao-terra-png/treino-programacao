@@ -1,0 +1,104 @@
+{
+  "exercicios": [
+    {
+      "id": "web-flex-01",
+      "titulo": "Menu na horizontal",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Os links do `nav` estão um embaixo do outro porque são `<li>` de uma lista. Faça a `ul` do menu virar um",
+        "contêiner flex, com os itens **lado a lado** e `16px` de espaço entre eles (`gap`)."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Menu</title>", "  <style>", "    nav ul { list-style: none; padding: 0; }", "    ", "  </style>", "</head>", "<body>", "  <nav>", "    <ul>", "      <li><a href=\"#\">Início</a></li>", "      <li><a href=\"#\">Notícias</a></li>", "      <li><a href=\"#\">Contato</a></li>", "    </ul>", "  </nav>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "A ul do menu é display: flex", "codigo": "afirmar(estilo('nav ul', 'display') === 'flex', `O display da ul é ${estilo('nav ul', 'display')}.`);" },
+        { "descricao": "Os itens estão lado a lado", "codigo": "const tops = $$('nav li').map((li) => Math.round(li.getBoundingClientRect().top)); afirmar(new Set(tops).size === 1, 'Os itens não estão na mesma linha.');" },
+        { "descricao": "gap de 16px", "codigo": "afirmar(estilo('nav ul', 'column-gap') === '16px', `O gap é ${estilo('nav ul', 'column-gap')}.`);" }
+      ],
+      "dicas": ["`nav ul { display: flex; gap: 16px; }`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Menu</title>", "  <style>", "    nav ul { list-style: none; padding: 0; }", "    nav ul { display: flex; gap: 16px; }", "  </style>", "</head>", "<body>", "  <nav>", "    <ul>", "      <li><a href=\"#\">Início</a></li>", "      <li><a href=\"#\">Notícias</a></li>", "      <li><a href=\"#\">Contato</a></li>", "    </ul>", "  </nav>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-flex-02",
+      "titulo": "Centralize a mensagem",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A `.tela` tem `300px` de altura. Use flexbox para deixar o `.balao` **bem no centro** dela, na horizontal e na",
+        "vertical."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Centro</title>", "  <style>", "    body { margin: 0; }", "    .tela { height: 300px; background: #e8f0ff; }", "    .balao { background: white; padding: 12px; border-radius: 8px; }", "  </style>", "</head>", "<body>", "  <div class=\"tela\">", "    <div class=\"balao\">Carregando…</div>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "O balão está centralizado na horizontal", "codigo": "const t = $('.tela').getBoundingClientRect(); const b = $('.balao').getBoundingClientRect(); afirmar(Math.abs((b.left - t.left) - (t.right - b.right)) <= 1, 'O balão não está no meio na horizontal.');" },
+        { "descricao": "O balão está centralizado na vertical", "codigo": "const t = $('.tela').getBoundingClientRect(); const b = $('.balao').getBoundingClientRect(); afirmar(Math.abs((b.top - t.top) - (t.bottom - b.bottom)) <= 1, 'O balão não está no meio na vertical.');" },
+        { "descricao": "A .tela usa flexbox", "codigo": "afirmar(estilo('.tela', 'display') === 'flex', 'Use display: flex na .tela.');" }
+      ],
+      "dicas": ["`justify-content: center` centraliza no eixo principal; `align-items: center`, no cruzado."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Centro</title>", "  <style>", "    body { margin: 0; }", "    .tela { height: 300px; background: #e8f0ff; display: flex; justify-content: center; align-items: center; }", "    .balao { background: white; padding: 12px; border-radius: 8px; }", "  </style>", "</head>", "<body>", "  <div class=\"tela\">", "    <div class=\"balao\">Carregando…</div>", "  </div>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-flex-03",
+      "titulo": "Barra do topo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Monte a barra do topo com flexbox:",
+        "",
+        "- o **logo** colado à esquerda e o **botão Entrar** colado à direita;",
+        "- a **busca** (`input`) entre os dois, **crescendo** para ocupar todo o espaço que sobra;",
+        "- os três alinhados verticalmente ao centro, com `8px` de `gap`."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Barra</title>", "  <style>", "    body { margin: 0; }", "    header { background: #224; padding: 8px; }", "    .logo { color: white; font-size: 24px; }", "  </style>", "</head>", "<body>", "  <header>", "    <span class=\"logo\">◆ Loja</span>", "    <input type=\"search\" placeholder=\"Buscar\" aria-label=\"Buscar\">", "    <button>Entrar</button>", "  </header>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Os três estão na mesma linha, centralizados na vertical", "codigo": "const meio = (e) => { const r = $(e).getBoundingClientRect(); return (r.top + r.bottom) / 2; }; afirmar(Math.abs(meio('.logo') - meio('input')) <= 1 && Math.abs(meio('input') - meio('button')) <= 1, 'Os itens não estão alinhados pelo centro.');" },
+        { "descricao": "O botão fica colado à direita", "codigo": "const h = $('header').getBoundingClientRect(); const b = $('button').getBoundingClientRect(); afirmar(Math.abs(h.right - 8 - b.right) <= 1, 'O botão não está no fim da barra.');" },
+        { "descricao": "A busca cresce e ocupa o espaço do meio", "codigo": "const l = $('.logo').getBoundingClientRect(); const i = $('input').getBoundingClientRect(); const b = $('button').getBoundingClientRect(); afirmar(Math.abs(i.left - l.right - 8) <= 1 && Math.abs(b.left - i.right - 8) <= 1, 'A busca deveria ir do logo até o botão (com o gap de 8px dos dois lados).');" }
+      ],
+      "dicas": ["No `header`: `display: flex; align-items: center; gap: 8px;`", "No `input`: `flex: 1;`"],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Barra</title>", "  <style>", "    body { margin: 0; }", "    header { background: #224; padding: 8px; display: flex; align-items: center; gap: 8px; }", "    .logo { color: white; font-size: 24px; }", "    input { flex: 1; }", "  </style>", "</head>", "<body>", "  <header>", "    <span class=\"logo\">◆ Loja</span>", "    <input type=\"search\" placeholder=\"Buscar\" aria-label=\"Buscar\">", "    <button>Entrar</button>", "  </header>", "</body>", "</html>", ""]
+      }
+    },
+    {
+      "id": "web-flex-04",
+      "titulo": "Cartões que quebram linha",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "A `.vitrine` tem 6 cartões de `200px` de largura. Com flexbox, faça:",
+        "",
+        "- os cartões ficarem lado a lado e **quebrarem para a linha de baixo** quando não couberem (numa janela de 800px",
+        "  cabem 3 por linha);",
+        "- `16px` de espaço entre eles, na horizontal e na vertical;",
+        "- os cartões de uma mesma linha com a **mesma altura**, mesmo que um tenha mais texto."
+      ],
+      "correcao": "dom",
+      "linguagens": ["html"],
+      "codigoInicial": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Vitrine</title>", "  <style>", "    body { margin: 0; padding: 16px; }", "    .cartao { width: 200px; background: #f4f4f4; padding: 8px; box-sizing: border-box; }", "  </style>", "</head>", "<body>", "  <div class=\"vitrine\">", "    <div class=\"cartao\">Caneca</div>", "    <div class=\"cartao\">Camiseta com estampa de circuito, algodão, tamanhos P a GG</div>", "    <div class=\"cartao\">Adesivo</div>", "    <div class=\"cartao\">Caderno</div>", "    <div class=\"cartao\">Mochila</div>", "    <div class=\"cartao\">Boné</div>", "  </div>", "</body>", "</html>", ""]
+      },
+      "verificacoes": [
+        { "descricao": "Três cartões por linha numa janela de 800px", "codigo": "const tops = $$('.cartao').map((c) => Math.round(c.getBoundingClientRect().top)); afirmar(new Set(tops).size === 2 && tops[0] === tops[2] && tops[3] !== tops[0], 'Os cartões deveriam formar 2 linhas de 3.');" },
+        { "descricao": "Quebra de linha numa janela estreita (375px)", "largura": 375, "codigo": "const tops = $$('.cartao').map((c) => Math.round(c.getBoundingClientRect().top)); afirmar(new Set(tops).size === 6, 'Num celular, cada cartão deveria ficar numa linha (use flex-wrap: wrap).'); afirmar($$('.cartao').every((c) => Math.round(c.getBoundingClientRect().width) === 200), 'Os cartões encolheram em vez de quebrar a linha.');" },
+        { "descricao": "16px entre os cartões nas duas direções", "codigo": "const r = $$('.cartao').map((c) => c.getBoundingClientRect()); afirmar(Math.round(r[1].left - r[0].right) === 16, `O espaço horizontal é ${Math.round(r[1].left - r[0].right)}px.`); afirmar(Math.round(r[3].top - r[0].bottom) === 16, `O espaço vertical é ${Math.round(r[3].top - r[0].bottom)}px.`);" },
+        { "descricao": "Cartões da mesma linha com a mesma altura", "codigo": "const h = $$('.cartao').slice(0, 3).map((c) => Math.round(c.getBoundingClientRect().height)); afirmar(new Set(h).size === 1, `As alturas da primeira linha são ${h.join(', ')}.`);" }
+      ],
+      "dicas": ["`flex-wrap: wrap` deixa os itens irem para a próxima linha.", "`gap: 16px` vale nas duas direções; a altura igual vem do `align-items: stretch`, que já é o padrão."],
+      "solucao": {
+        "html": ["<!DOCTYPE html>", "<html lang=\"pt-BR\">", "<head>", "  <meta charset=\"utf-8\">", "  <title>Vitrine</title>", "  <style>", "    body { margin: 0; padding: 16px; }", "    .vitrine { display: flex; flex-wrap: wrap; gap: 16px; }", "    .cartao { width: 200px; background: #f4f4f4; padding: 8px; box-sizing: border-box; }", "  </style>", "</head>", "<body>", "  <div class=\"vitrine\">", "    <div class=\"cartao\">Caneca</div>", "    <div class=\"cartao\">Camiseta com estampa de circuito, algodão, tamanhos P a GG</div>", "    <div class=\"cartao\">Adesivo</div>", "    <div class=\"cartao\">Caderno</div>", "    <div class=\"cartao\">Mochila</div>", "    <div class=\"cartao\">Boné</div>", "  </div>", "</body>", "</html>", ""]
+      }
+    }
+  ]
+}

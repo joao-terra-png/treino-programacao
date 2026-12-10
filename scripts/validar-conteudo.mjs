@@ -19,6 +19,9 @@
 // C e C++ rodam no MESMO clang do YoWASP (pacote npm na versão do runner do navegador) e com o mesmo
 // código de compilação/execução (src/runners/clang-nucleo.ts); sem timeout real, como o Python.
 // Pseudocódigo roda no próprio interpretador (src/pseudo), com um limite de passos no lugar do timeout.
+// JavaScript e HTML (trilha Web) rodam num Chrome/Edge de verdade (playwright-core, sem baixar navegador: usa o
+// instalado) com as MESMAS funções do site (src/runners/js-nucleo.ts e web-nucleo.ts); as verificações de DOM
+// também (src/conteudo/correcao-dom.ts). CHROME_CANAL=chrome|msedge escolhe o navegador.
 import { readdir, readFile } from 'node:fs/promises';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
@@ -38,6 +41,9 @@ import { lerEntradaTexto, lerGrafo, lerVetor, todosOsPassos } from '../src/visua
 import { respostasEstado } from '../src/visualizacao/estado.ts';
 import { ALGORITMO_MEDIDO } from '../src/analise/medicao.ts';
 import { teoremaMestre } from '../src/analise/complexidade.ts';
+import { executarJs } from '../src/runners/js-nucleo.ts';
+import { apiSimulada, montarDocumento, resultadoDoIframe, rodarNoIframe } from '../src/runners/web-nucleo.ts';
+import { corrigirDom } from '../src/conteudo/correcao-dom.ts';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filtro = process.argv[2] ?? '';
@@ -170,12 +176,52 @@ async function criarClang() {
   };
 }
 
+/** Um Chrome/Edge sem janela com uma página em branco; o JS e os iframes rodam nela. */
+let navegador = null;
+async function paginaWeb() {
+  if (!navegador) {
+    navegador = (async () => {
+      const { chromium } = await import('playwright-core');
+      // O Chromium sem janela cai ao isolar iframes sandbox num processo próprio (Check failed: has_site_).
+      const args = ['--disable-features=IsolateSandboxedIframes'];
+      let b, ultimoErro;
+      for (const channel of process.env.CHROME_CANAL ? [process.env.CHROME_CANAL] : ['chrome', 'msedge']) {
+        try { b = await chromium.launch({ channel, args }); break; } catch (e) { ultimoErro = e; }
+      }
+      if (!b) throw new Error(`nenhum Chrome/Edge encontrado para validar a trilha Web (${ultimoErro?.message?.split('\n')[0]})`);
+      const pagina = await b.newPage();
+      await pagina.setContent('<!DOCTYPE html><html><body></body></html>');
+      return { b, pagina };
+    })();
+  }
+  return (await navegador).pagina;
+}
+let canais = 0;
+const canal = () => `validador-${++canais}`;
+const comTempo = (p, ms, oQue) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`${oQue}: passou de ${ms} ms`)), ms))]);
+const api = String(apiSimulada);
+async function rodarIframe(a) {
+  return comTempo((await paginaWeb()).evaluate(rodarNoIframe, a), a.tempoMs + 5000, 'iframe');
+}
+
 const runners = {};
 async function runnerPara(lang) {
   if (lang === 'python') return (runners.python ??= criarPython());
   if (lang === 'csharp') return (runners.csharp ??= criarCSharp());
   if (lang === 'c' || lang === 'cpp') return (runners.clang ??= criarClang());
   if (lang === 'pseudocodigo') return async (_l, code, stdin) => executarPseudo(code, stdin, { limitePassos: 5_000_000 });
+  if (lang === 'javascript') {
+    return async (_l, codigo, entrada, timeoutMs, modulos = {}) =>
+      comTempo((await paginaWeb()).evaluate(executarJs, { codigo, entrada, modulos, api }), timeoutMs, 'JavaScript')
+        .catch((e) => ({ status: 'timeout', stdout: '', stderr: e.message, timeMs: timeoutMs }));
+  }
+  if (lang === 'html') {
+    return async (_l, codigo, entrada, timeoutMs, modulos) => {
+      const c = canal();
+      const doc = montarDocumento(codigo, { canal: c, entrada, ...(modulos ? { modulos } : {}) });
+      return resultadoDoIframe(await rodarIframe({ doc, canal: c, tempoMs: timeoutMs }));
+    };
+  }
   return null;
 }
 
@@ -221,10 +267,24 @@ async function validarExercicio(ex, caminho, contagem) {
     else if (r.certas.some((c) => c.some((v) => !v.trim() || v.includes('∞')))) erros.push(`${caminho} ${ex.id}: resposta com valor vazio ou ∞`);
     return;
   }
+  if (ex.correcao === 'dom') {
+    contagem.solucoes++;
+    const opcoes = { tempoLimiteMs: ex.tempoLimiteMs, canal, ...(ex.modulos ? { modulos: ex.modulos } : {}) };
+    const r = await corrigirDom(ex.verificacoes, ex.solucao.html, rodarIframe, opcoes);
+    if (r.veredito !== 'aceito') {
+      const falhas = r.casos.filter((c) => c.veredito !== 'aceito').map((c) => `      "${c.entrada}": ${VEREDITO_TEXTO[c.veredito]}\n        ${c.obtido}`).join('\n');
+      erros.push(`${caminho} ${ex.id} (html): a solução de referência falhou\n${falhas}`);
+    }
+    if (ex.codigoInicial.html !== undefined) {
+      const ri = await corrigirDom(ex.verificacoes, ex.codigoInicial.html, rodarIframe, opcoes);
+      if (ri.veredito === 'aceito') avisos.push(`${caminho} ${ex.id}: o código inicial já passa em todas as verificações`);
+    }
+    return;
+  }
   for (const lang of ex.linguagens) {
     const executar = await runnerPara(lang);
     if (!executar) { avisos.push(`${caminho} ${ex.id}: sem runner de ${lang} no validador`); continue; }
-    const r = await corrigir(ex.testes, ex.solucao[lang], lang, executar, ex.tempoLimiteMs);
+    const r = await corrigir(ex.testes, ex.solucao[lang], lang, executar, ex.tempoLimiteMs, ex.modulos);
     contagem.solucoes++;
     if (r.veredito !== 'aceito') {
       const falhas = r.casos.filter((c) => c.veredito !== 'aceito').map(descreverFalha).join('\n');
@@ -234,7 +294,7 @@ async function validarExercicio(ex, caminho, contagem) {
     }
     const inicial = ex.codigoInicial[lang];
     if (inicial !== undefined) {
-      const ri = await corrigir(ex.testes, inicial, lang, executar, ex.tempoLimiteMs);
+      const ri = await corrigir(ex.testes, inicial, lang, executar, ex.tempoLimiteMs, ex.modulos);
       if (ri.veredito === 'aceito') avisos.push(`${caminho} ${ex.id}: o código inicial já passa em todos os testes`);
     }
   }
@@ -349,6 +409,7 @@ for (const p of problemas) {
   await validarExercicio(p, CAMINHO_PROBLEMAS, contagem);
 }
 
+if (navegador) await (await navegador).b.close();
 const seg = ((performance.now() - t0) / 1000).toFixed(1);
 for (const a of avisos) console.log(cor(33, `aviso: ${a}`));
 for (const e of erros) console.log(cor(31, `erro: ${e}`));

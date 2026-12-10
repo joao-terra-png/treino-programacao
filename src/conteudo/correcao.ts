@@ -14,7 +14,7 @@ export const VEREDITO_TEXTO: Record<Veredito, string> = {
   timeout: 'Tempo limite excedido',
 };
 
-export type Executar = (lang: Lang, code: string, stdin: string, timeoutMs: number) => Promise<RunResult>;
+export type Executar = (lang: Lang, code: string, stdin: string, timeoutMs: number, modulos?: Record<string, string>) => Promise<RunResult>;
 
 export interface ResultadoCaso {
   /** Posição do caso na lista do exercício (começa em 0). */
@@ -56,12 +56,14 @@ export async function corrigir(
   lang: Lang,
   executar: Executar,
   tempoLimiteMs: number,
+  /** JavaScript: módulos prontos que o código pode importar. */
+  modulos?: Record<string, string>,
 ): Promise<ResultadoCorrecao> {
   const resultados: ResultadoCaso[] = [];
   let diagnostics: Diagnostic[] = [];
   for (let i = 0; i < casos.length; i++) {
     const caso = casos[i]!;
-    const r = await executar(lang, codigo, caso.entrada, tempoLimiteMs);
+    const r = await executar(lang, codigo, caso.entrada, tempoLimiteMs, ...(modulos ? [modulos] : []));
     const { veredito, diferenca } = vereditoDoCaso(caso.saida, r);
     if (!diagnostics.length && r.diagnostics?.length) diagnostics = r.diagnostics;
     resultados.push({

@@ -11,7 +11,7 @@ export const MIN_EXERCICIOS = 4;
 /** Mínimo de problemas gerais (mesma seção da especificação). */
 export const MIN_PROBLEMAS = 15;
 /** Linguagens que todo problema geral precisa aceitar. */
-export const LINGUAGENS_PROBLEMAS = LINGUAGENS.filter((l) => l !== 'pseudocodigo');
+export const LINGUAGENS_PROBLEMAS = ['python', 'c', 'cpp', 'csharp'] as const satisfies readonly (typeof LINGUAGENS)[number][];
 /** Onde ficam os problemas gerais. */
 export const CAMINHO_PROBLEMAS = 'content/problemas/problemas.json';
 

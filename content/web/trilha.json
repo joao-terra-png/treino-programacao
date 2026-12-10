@@ -1,0 +1,23 @@
+{
+  "titulo": "Web",
+  "descricao": "HTML, CSS e JavaScript com a página aparecendo enquanto você digita.",
+  "linguagem": "html",
+  "topicos": [
+    { "pasta": "01-estrutura-html", "titulo": "Estrutura de uma página", "resumo": "DOCTYPE, head e body, títulos, parágrafos, listas, links e imagens." },
+    { "pasta": "02-html-semantico", "titulo": "HTML semântico", "resumo": "header, nav, main, section, article, aside, footer, strong e em." },
+    { "pasta": "03-formularios", "titulo": "Formulários", "resumo": "form, input e seus tipos, label, select, textarea, button e required." },
+    { "pasta": "04-tabelas", "titulo": "Tabelas", "resumo": "table, thead, tbody, tr, th, td, caption e colspan." },
+    { "pasta": "05-acessibilidade", "titulo": "Acessibilidade básica", "resumo": "alt, label, lang, ordem dos títulos, botões de verdade e aria-label." },
+    { "pasta": "06-seletores-css", "titulo": "CSS e seletores", "resumo": "Regras, cores, seletores de tag, classe, id, descendente, pseudo-classes e especificidade." },
+    { "pasta": "07-box-model", "titulo": "Box model", "resumo": "content, padding, border, margin, width e box-sizing." },
+    { "pasta": "08-flexbox", "titulo": "Flexbox", "resumo": "display: flex, direção, justify-content, align-items, gap e wrap." },
+    { "pasta": "09-grid", "titulo": "Grid", "resumo": "grid-template-columns, fr, repeat, gap, áreas e itens que ocupam várias células." },
+    { "pasta": "10-responsividade", "titulo": "Responsividade", "resumo": "Viewport, unidades relativas, media queries e mobile first." },
+    { "pasta": "11-variaveis-css", "titulo": "Variáveis CSS", "resumo": "Custom properties, var(), valor padrão e temas." },
+    { "pasta": "12-fundamentos-js", "titulo": "Fundamentos de JavaScript", "resumo": "let e const, tipos, funções, arrays, objetos e métodos de array." },
+    { "pasta": "13-dom", "titulo": "DOM", "resumo": "querySelector, textContent, classList, atributos, createElement e append." },
+    { "pasta": "14-eventos", "titulo": "Eventos", "resumo": "addEventListener, click, input, submit, preventDefault e delegação." },
+    { "pasta": "15-fetch-e-async", "titulo": "fetch e async/await", "resumo": "Promises, async/await, fetch numa API simulada, JSON e erros." },
+    { "pasta": "16-modulos", "titulo": "Módulos", "resumo": "export, import, import padrão, import * as e type=\"module\"." }
+  ]
+}

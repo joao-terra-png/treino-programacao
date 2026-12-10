@@ -121,4 +121,16 @@ class Programa
     { nome: 'Erro de execução', codigo: 'algoritmo "divisao"\nvar\n   a, b: inteiro\ninicio\n   a <- 10\n   escreval(a div b)\nfimalgoritmo\n', stdin: '' },
     { nome: 'Laço infinito', codigo: 'algoritmo "infinito"\nvar\n   x: inteiro\ninicio\n   enquanto verdadeiro faca\n      x <- x + 1\n   fimenquanto\nfimalgoritmo\n', stdin: '' },
   ],
+  javascript: [
+    { nome: 'Soma dos números', codigo: 'const n = Number(prompt());\nconst nums = prompt().split(" ").map(Number);\nconst soma = nums.slice(0, n).reduce((a, b) => a + b, 0);\nconsole.log(`Soma: ${soma}`);\n', stdin: '3\n10 20 30' },
+    { nome: 'Erro de sintaxe', codigo: 'function dobro(x) {\n  return x * 2;\n\nconsole.log(dobro(4));\n', stdin: '' },
+    { nome: 'Erro de execução', codigo: 'const pessoa = null;\nconsole.log("antes");\nconsole.log(pessoa.nome);\n', stdin: '' },
+    { nome: 'API simulada', codigo: 'const resposta = await fetch("/api/tarefas");\nconst tarefas = await resposta.json();\nfor (const t of tarefas) console.log(t.feita ? "[x]" : "[ ]", t.titulo);\n', stdin: '' },
+    { nome: 'Laço infinito', codigo: 'let i = 0;\nwhile (true) { i++; }\n', stdin: '' },
+  ],
+  html: [
+    { nome: 'Página com console', codigo: '<!DOCTYPE html>\n<html lang="pt-BR">\n<body>\n  <h1 id="titulo">Olá</h1>\n  <script>\n    const h1 = document.querySelector("#titulo");\n    console.log("O título diz:", h1.textContent);\n  </script>\n</body>\n</html>\n', stdin: '' },
+    { nome: 'Erro no script', codigo: '<!DOCTYPE html>\n<html lang="pt-BR">\n<body>\n  <p>Sem botão aqui.</p>\n  <script>\n    document.querySelector("button").textContent = "oi";\n  </script>\n</body>\n</html>\n', stdin: '' },
+    { nome: 'Laço infinito', codigo: '<!DOCTYPE html>\n<html lang="pt-BR">\n<body>\n  <script>\n    let i = 0;\n    while (i >= 0) { i++; }\n  </script>\n</body>\n</html>\n', stdin: '' },
+  ],
 };
