@@ -1,0 +1,83 @@
+{
+  "exercicios": [
+    {
+      "id": "web-sql-select-colunas",
+      "titulo": "Nome e preço",
+      "dificuldade": "facil",
+      "enunciado": "Liste o **nome** e o **preço** de todos os produtos da loja (nessa ordem de colunas).",
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": [
+        "INSERT INTO produtos VALUES (13, 'Régua 30 cm', 3, 4.5, 60);\nUPDATE produtos SET preco = 99.9 WHERE id = 3;"
+      ],
+      "dicas": ["`SELECT coluna1, coluna2 FROM tabela;`"],
+      "solucao": { "sql": "SELECT nome, preco\nFROM produtos;\n" }
+    },
+    {
+      "id": "web-sql-select-desconto",
+      "titulo": "Preço com desconto",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A loja vai dar **15% de desconto** em tudo. Liste o `nome`, o `preco` e uma terceira coluna `promocao` com o",
+        "preço com o desconto (preço × 0.85)."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE produtos SET preco = 100 WHERE id = 1;\nDELETE FROM itens WHERE produto_id = 2;\nDELETE FROM produtos WHERE id = 2;"],
+      "dicas": ["Contas podem ir direto no `SELECT`: `preco * 0.85`.", "O apelido vem depois de `AS`: `... AS promocao`."],
+      "solucao": { "sql": "SELECT nome, preco, preco * 0.85 AS promocao\nFROM produtos;\n" }
+    },
+    {
+      "id": "web-sql-select-distinct",
+      "titulo": "Estados dos clientes",
+      "dificuldade": "medio",
+      "enunciado": "Quais **estados** têm clientes? Liste cada estado **uma vez só** (uma coluna).",
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["INSERT INTO clientes VALUES (9, 'Iara Dias', 'Salvador', 'BA', NULL, '2025-09-01');\nINSERT INTO clientes VALUES (10, 'João Reis', 'Feira de Santana', 'BA', NULL, '2025-09-02');"],
+      "dicas": ["`DISTINCT` logo depois do `SELECT` tira as linhas repetidas do resultado."],
+      "solucao": { "sql": "SELECT DISTINCT estado\nFROM clientes;\n" }
+    },
+    {
+      "id": "web-sql-select-etiqueta",
+      "titulo": "Etiquetas de produto",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Monte uma coluna só, chamada `etiqueta`, no formato `#<id> <nome> - <estoque> un.` para cada produto.",
+        "",
+        "Exemplo: `#3 Mouse sem fio - 35 un.`"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE produtos SET estoque = 7 WHERE id = 3;\nINSERT INTO produtos VALUES (13, 'Agenda', 3, 30, 2);"],
+      "dicas": [
+        "No SQLite, `||` junta textos (e números): `'a' || 1 || 'b'` dá `a1b`.",
+        "`'#' || id || ' ' || nome || ...`: cuidado com os espaços dentro das aspas."
+      ],
+      "solucao": { "sql": "SELECT '#' || id || ' ' || nome || ' - ' || estoque || ' un.' AS etiqueta\nFROM produtos;\n" }
+    },
+    {
+      "id": "web-sql-select-anos",
+      "titulo": "Há quanto tempo na faculdade",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "No banco **escola**, liste para cada aluno: `nome`, `curso` e `anos`, que é **2026 menos o ano de ingresso**.",
+        "Depois, numa quarta coluna `sigla`, as **três primeiras letras do curso em maiúsculas**",
+        "(`SUBSTR(texto, inicio, tamanho)` e `UPPER(texto)`; o início é 1)."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "escola",
+      "variacoes": ["INSERT INTO alunos VALUES (10, 'Joana', 'Matemática', 2022, 'Rio Claro');\nUPDATE alunos SET ingresso = 2020 WHERE id = 1;"],
+      "dicas": [
+        "A coluna do ano de ingresso se chama `ingresso` (veja as tabelas no enunciado).",
+        "Funções podem ser encaixadas uma dentro da outra: `UPPER(SUBSTR(curso, 1, 3))`."
+      ],
+      "solucao": { "sql": "SELECT nome, curso, 2026 - ingresso AS anos, UPPER(SUBSTR(curso, 1, 3)) AS sigla\nFROM alunos;\n" }
+    }
+  ]
+}

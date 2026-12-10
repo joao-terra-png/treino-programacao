@@ -1,0 +1,334 @@
+{
+  "exercicios": [
+    {
+      "id": "web-mw-log",
+      "titulo": "Log de requisições",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Acrescente um middleware que, para **toda** requisição, imprima `--> <MÉTODO> <url>` com `console.log`",
+        "**antes** de a requisição seguir para as rotas (a `url` inclui a query string).",
+        "",
+        "As rotas já estão prontas: o middleware precisa vir antes delas."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "",
+          "app.get('/', (req, res) => res.send('início'));",
+          "app.get('/busca', (req, res) => res.send(`buscando ${req.query.q}`));",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /", "GET /busca?q=sql"],
+          "saida": [
+            "--> GET /",
+            "GET / → 200 início",
+            "--> GET /busca?q=sql",
+            "GET /busca?q=sql → 200 buscando sql"
+          ]
+        },
+        {
+          "entrada": ["POST /", "GET /nada", "GET /busca?q=rest&p=2"],
+          "saida": [
+            "--> POST /",
+            "POST / → 404 Cannot POST /",
+            "--> GET /nada",
+            "GET /nada → 404 Cannot GET /nada",
+            "--> GET /busca?q=rest&p=2",
+            "GET /busca?q=rest&p=2 → 200 buscando rest"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`app.use((req, res, next) => { ...; next(); })`.",
+        "`req.url` traz o caminho com a query; `req.path`, sem."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.use((req, res, next) => {",
+          "  console.log(`--> ${req.method} ${req.url}`);",
+          "  next();",
+          "});",
+          "",
+          "app.get('/', (req, res) => res.send('início'));",
+          "app.get('/busca', (req, res) => res.send(`buscando ${req.query.q}`));",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-mw-contador",
+      "titulo": "Contador de visitas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Conte **todas** as requisições que chegam ao servidor com um middleware (inclusive as que dão 404).",
+        "`GET /visitas` responde `{\"visitas\": n}`, contando também a própria requisição."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "let visitas = 0;",
+          "",
+          "",
+          "app.get('/', (req, res) => res.send('olá'));",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /", "GET /", "GET /visitas"],
+          "saida": ["GET / → 200 olá", "GET / → 200 olá", "GET /visitas → 200 {\"visitas\":3}"]
+        },
+        {
+          "entrada": ["GET /visitas", "GET /nada", "POST /", "GET /visitas"],
+          "saida": [
+            "GET /visitas → 200 {\"visitas\":1}",
+            "GET /nada → 404 Cannot GET /nada",
+            "POST / → 404 Cannot POST /",
+            "GET /visitas → 200 {\"visitas\":4}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O middleware soma 1 e chama `next()`; ele precisa estar antes de todas as rotas.",
+        "A rota `/visitas` só lê a variável."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "let visitas = 0;",
+          "",
+          "app.use((req, res, next) => {",
+          "  visitas++;",
+          "  next();",
+          "});",
+          "",
+          "app.get('/', (req, res) => res.send('olá'));",
+          "app.get('/visitas', (req, res) => res.json({ visitas }));",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-mw-chave",
+      "titulo": "Chave da API",
+      "dificuldade": "medio",
+      "enunciado": [
+        "As rotas que começam com `/api` só respondem para quem manda o cabeçalho `X-Chave: segredo123`.",
+        "Sem o cabeçalho ou com outro valor: **401** com `{\"erro\": \"chave inválida\"}`.",
+        "",
+        "A rota `/` continua aberta para todos. Nas requisições, os cabeçalhos vêm em linhas recuadas:",
+        "",
+        "```text",
+        "GET /api/dados",
+        "  X-Chave: segredo123",
+        "```"
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "",
+          "app.get('/', (req, res) => res.send('página aberta'));",
+          "app.get('/api/dados', (req, res) => res.json({ dados: [1, 2, 3] }));",
+          "app.get('/api/usuarios', (req, res) => res.json(['ana', 'bruno']));",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /", "GET /api/dados", "GET /api/dados", "  X-Chave: segredo123"],
+          "saida": [
+            "GET / → 200 página aberta",
+            "GET /api/dados → 401 {\"erro\":\"chave inválida\"}",
+            "GET /api/dados → 200 {\"dados\":[1,2,3]}"
+          ]
+        },
+        {
+          "entrada": [
+            "GET /api/usuarios",
+            "  X-Chave: errada",
+            "GET /api/usuarios",
+            "  x-chave: segredo123",
+            "GET /api/nada",
+            "  X-Chave: segredo123"
+          ],
+          "saida": [
+            "GET /api/usuarios → 401 {\"erro\":\"chave inválida\"}",
+            "GET /api/usuarios → 200 [\"ana\",\"bruno\"]",
+            "GET /api/nada → 404 Cannot GET /api/nada"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`app.use('/api', (req, res, next) => { ... })` só roda para os caminhos que começam com `/api`.",
+        "`req.get('X-Chave')` lê o cabeçalho (sem ligar para maiúsculas no nome)."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.use('/api', (req, res, next) => {",
+          "  if (req.get('X-Chave') !== 'segredo123') return res.status(401).json({ erro: 'chave inválida' });",
+          "  next();",
+          "});",
+          "",
+          "app.get('/', (req, res) => res.send('página aberta'));",
+          "app.get('/api/dados', (req, res) => res.json({ dados: [1, 2, 3] }));",
+          "app.get('/api/usuarios', (req, res) => res.json(['ana', 'bruno']));",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-mw-erros",
+      "titulo": "Tratamento de erros centralizado",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "As rotas abaixo **lançam** erros em vez de responder. Escreva um middleware de erro (4 parâmetros), no fim",
+        "da fila, que responda:",
+        "",
+        "- se o erro tem `status` (um `ErroHttp`): esse status com `{\"erro\": <mensagem do erro>}`;",
+        "- qualquer outro erro: **500** com `{\"erro\": \"Erro interno do servidor\"}` (sem mostrar a mensagem real).",
+        "",
+        "Não mude as rotas."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "class ErroHttp extends Error {",
+          "  constructor(status, mensagem) {",
+          "    super(mensagem);",
+          "    this.status = status;",
+          "  }",
+          "}",
+          "",
+          "const usuarios = { 1: 'Ana', 2: 'Bruno' };",
+          "",
+          "app.get('/usuarios/:id', (req, res) => {",
+          "  const nome = usuarios[req.params.id];",
+          "  if (!nome) throw new ErroHttp(404, `usuário ${req.params.id} não existe`);",
+          "  res.json({ nome });",
+          "});",
+          "",
+          "app.get('/admin', (req, res) => {",
+          "  throw new ErroHttp(403, 'só administradores');",
+          "});",
+          "",
+          "app.get('/bug', (req, res) => {",
+          "  const lista = undefined;",
+          "  res.json(lista.length);",
+          "});",
+          "",
+          "// seu middleware de erro aqui",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /usuarios/1", "GET /usuarios/7", "GET /admin", "GET /bug"],
+          "saida": [
+            "GET /usuarios/1 → 200 {\"nome\":\"Ana\"}",
+            "GET /usuarios/7 → 404 {\"erro\":\"usuário 7 não existe\"}",
+            "GET /admin → 403 {\"erro\":\"só administradores\"}",
+            "GET /bug → 500 {\"erro\":\"Erro interno do servidor\"}"
+          ]
+        },
+        {
+          "entrada": ["GET /bug", "GET /usuarios/2", "GET /usuarios/x", "GET /nada"],
+          "saida": [
+            "GET /bug → 500 {\"erro\":\"Erro interno do servidor\"}",
+            "GET /usuarios/2 → 200 {\"nome\":\"Bruno\"}",
+            "GET /usuarios/x → 404 {\"erro\":\"usuário x não existe\"}",
+            "GET /nada → 404 Cannot GET /nada"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`app.use((erro, req, res, next) => { ... })`: os quatro parâmetros são obrigatórios, mesmo sem usar o `next`.",
+        "`erro.status` é `undefined` nos erros comuns (o TypeError do `/bug`)."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "class ErroHttp extends Error {",
+          "  constructor(status, mensagem) {",
+          "    super(mensagem);",
+          "    this.status = status;",
+          "  }",
+          "}",
+          "",
+          "const usuarios = { 1: 'Ana', 2: 'Bruno' };",
+          "",
+          "app.get('/usuarios/:id', (req, res) => {",
+          "  const nome = usuarios[req.params.id];",
+          "  if (!nome) throw new ErroHttp(404, `usuário ${req.params.id} não existe`);",
+          "  res.json({ nome });",
+          "});",
+          "",
+          "app.get('/admin', (req, res) => {",
+          "  throw new ErroHttp(403, 'só administradores');",
+          "});",
+          "",
+          "app.get('/bug', (req, res) => {",
+          "  const lista = undefined;",
+          "  res.json(lista.length);",
+          "});",
+          "",
+          "app.use((erro, req, res, next) => {",
+          "  if (erro.status) return res.status(erro.status).json({ erro: erro.message });",
+          "  res.status(500).json({ erro: 'Erro interno do servidor' });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    }
+  ]
+}

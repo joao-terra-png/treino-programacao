@@ -51,6 +51,7 @@ Cada linguagem roda num Web Worker carregado só quando é usada (`src/runners/`
 | Pseudocódigo | interpretador próprio em TypeScript (`src/pseudo/`) | — (vem com o site) |
 | JavaScript | módulo num Web Worker (`prompt()` lê a entrada, `console.log` escreve) | — (o próprio navegador) |
 | HTML/CSS/JS | página num iframe isolado (`sandbox="allow-scripts allow-forms"`), com console e API simulada | — |
+| SQL | [sql.js](https://sql.js.org) (SQLite em WebAssembly), `.wasm` do jsDelivr | ≈ 690 KB |
 | Git (terminal) | [isomorphic-git](https://isomorphic-git.org) num sistema de arquivos em memória + shell simulado (`src/git/`) | ≈ 80 KB (gzip) |
 
 Interface comum: `run(lang, code, stdin, timeoutMs)` → `{ status, stdout, stderr, timeMs }`.
@@ -194,7 +195,8 @@ Uma trilha nova também precisa de uma entrada em `src/trilhas.ts` (título e de
 
 `linguagem` é a linguagem padrão dos trechos de código da teoria (`python`, `c`, `cpp`, `csharp`, `pseudocodigo`,
 `javascript` ou `html`).
-Toda pasta de tópico precisa estar listada, com `teoria.md` e `exercicios.json`.
+Toda pasta de tópico precisa estar listada, com `teoria.md` e `exercicios.json`. Exceção: um tópico com `"guia": true` (só
+teoria, como os guias "rode no seu PC") **não** tem `exercicios.json` e conta como concluído quando a teoria é vista.
 
 ### `exercicios.json` (exemplo completo)
 
@@ -333,6 +335,42 @@ mensagem, pais, autor }`, do mais novo ao mais antigo), `ramoAtual()`, `ramos()`
 - O relógio dos commits é fixo (cada commit soma 1 minuto), então os hashes se repetem: dá para escrever hashes nas saídas da teoria e
   nas soluções.
 - O validador roda a solução numa sessão preparada (deve ser aceita) e avisa se a preparação sozinha já passa.
+
+### Exercícios de back-end (Express simulado)
+
+Na trilha Web, um código JavaScript que faz `import express from 'express'` recebe uma simulação do Express no lugar do
+pacote. A **entrada** é a lista de requisições, uma por linha: `MÉTODO caminho [corpo]`; linhas recuadas logo abaixo são
+cabeçalhos dessa requisição; linhas vazias e `#` são ignoradas. Cada resposta sai numa linha: `MÉTODO caminho → status corpo`.
+Os exercícios usam a correção comum (`testes` com `entrada`/`saida`):
+
+```json
+{ "entrada": ["GET /tarefas/9", "POST /tarefas {\"titulo\": \"Ler\"}", "GET /privado", "  Authorization: Bearer abc"],
+  "saida": ["GET /tarefas/9 → 404 {\"erro\":\"não encontrada\"}", "POST /tarefas → 201 {\"id\":2,\"titulo\":\"Ler\"}", "GET /privado → 200 ok"] }
+```
+
+Funciona: `get/post/put/patch/delete/use`, `:params`, `req.query`, `req.headers`/`req.get`, `express.json()`, `res.status/json/send/
+sendStatus/set/end`, middlewares, tratadores de erro de 4 parâmetros, `async` (erro rejeitado vai para o tratador) e os 404/500 padrão.
+
+### Exercícios de SQL (`correcao: "sql"`)
+
+```json
+{
+  "id": "web-sql-filtrar-baratos", "titulo": "Até 50 reais", "dificuldade": "facil", "enunciado": "…",
+  "linguagens": ["sql"], "correcao": "sql",
+  "banco": "loja",
+  "variacoes": ["UPDATE produtos SET preco = 49.99 WHERE id = 5;"],
+  "solucao": { "sql": "SELECT nome, preco FROM produtos WHERE preco < 50;" }
+}
+```
+
+- `banco` é um arquivo de `content/bancos/` (`loja`, `escola`); sem ele, o banco começa vazio. As tabelas aparecem no enunciado.
+- A correção roda a solução e a consulta do aluno e compara a **última tabela** de cada uma. Nomes de coluna não contam; a
+  ordem das linhas só conta se a solução tem `ORDER BY`.
+- `variacoes`: SQL rodado depois do banco, um caso oculto cada (pega quem "decora" a resposta). O validador avisa se uma
+  variação não muda o resultado.
+- `conferir`: para exercícios que mudam dados ou criam tabelas, a consulta que o corretor roda depois do código do aluno
+  (ex.: `SELECT * FROM clientes;` ou `SELECT ... FROM pragma_table_info('livros');`). Diga no enunciado qual é.
+- Sem `testes`. Na teoria, um bloco ```sql com uma ```entrada `.banco loja` carrega o banco antes do código.
 
 ### Exercícios de teste de mesa e tabela-verdade
 
@@ -538,7 +576,8 @@ o pacote npm `@yowasp/clang` (mesma versão da URL do navegador e as mesmas flag
 para C#, o próprio runtime WebAssembly do site (`public/runtimes/csharp/`, gerado por `npm run build:csharp`)
 num *worker thread* do Node; pseudocódigo roda no próprio interpretador; JavaScript e as verificações de DOM rodam no
 Google Chrome ou no Edge já instalados (`playwright-core`, sem baixar navegador; `CHROME_CANAL=chrome|msedge` escolhe); Git roda no
-mesmo motor do terminal (isomorphic-git com o sistema de arquivos em memória). Ele falha
+mesmo motor do terminal (isomorphic-git com o sistema de arquivos em memória) e SQL no pacote npm `sql.js` (mesma versão do
+navegador). Ele falha
 se uma solução não passar em todos os casos, se a saída de um `preveja` ou `lacuna` não bater, ou se um
 `executar` der erro (ou não der, no caso de `executar erro`), se um bloco `visualizar`/`passo-a-passo`/
 `teste-de-mesa`/`tabela-verdade` ou um exercício especial não montar (id inexistente, erro no programa, tabela
@@ -560,6 +599,7 @@ todos os testes. Roda no CI a cada push.
 | .NET runtime (WebAssembly) | runner de C# | MIT |
 | CodeMirror 6, Lezer, @codemirror/legacy-modes, lang-javascript/html/css | editor e realce de código | MIT |
 | Dexie | IndexedDB (progresso e submissões) | Apache-2.0 |
+| sql.js (SQLite) | runner e correção de SQL | MIT (SQLite: domínio público) |
 | isomorphic-git | Git do terminal simulado e da correção dos exercícios de Git | MIT |
 | buffer | `Buffer` no navegador (exigido pelo isomorphic-git) | MIT |
 | zod | schema do conteúdo | MIT |

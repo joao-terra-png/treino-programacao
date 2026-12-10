@@ -1,0 +1,381 @@
+{
+  "exercicios": [
+    {
+      "id": "web-auth-token",
+      "titulo": "Rota com token fixo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "`GET /segredo` só responde `{\"segredo\": \"42\"}` para quem manda `Authorization: Bearer abc123`.",
+        "Qualquer outro caso (sem o cabeçalho, outro token, sem o `Bearer`): **401** com `{\"erro\": \"não autenticado\"}`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /segredo", "GET /segredo", "  Authorization: Bearer abc123"],
+          "saida": [
+            "GET /segredo → 401 {\"erro\":\"não autenticado\"}",
+            "GET /segredo → 200 {\"segredo\":\"42\"}"
+          ]
+        },
+        {
+          "entrada": [
+            "GET /segredo",
+            "  Authorization: abc123",
+            "GET /segredo",
+            "  Authorization: Bearer abc1234",
+            "GET /segredo",
+            "  authorization: Bearer abc123"
+          ],
+          "saida": [
+            "GET /segredo → 401 {\"erro\":\"não autenticado\"}",
+            "GET /segredo → 401 {\"erro\":\"não autenticado\"}",
+            "GET /segredo → 200 {\"segredo\":\"42\"}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": ["Compare o cabeçalho inteiro: `req.get('Authorization') === 'Bearer abc123'`."],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.get('/segredo', (req, res) => {",
+          "  if (req.get('Authorization') !== 'Bearer abc123') return res.status(401).json({ erro: 'não autenticado' });",
+          "  res.json({ segredo: '42' });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-auth-login",
+      "titulo": "Login",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie `POST /login` com corpo `{\"usuario\", \"senha\"}`, usando a tabela `contas` (usuário → senha).",
+        "",
+        "- Certo: **200** com `{\"token\": \"tk-<usuario>\"}` (um token de brinquedo).",
+        "- Usuário que não existe **ou** senha errada: **401** com `{\"erro\": \"usuário ou senha inválidos\"}` (a mesma",
+        "  mensagem nos dois casos, para não revelar quais usuários existem).",
+        "- Faltou `usuario` ou `senha`: **400** com `{\"erro\": \"informe usuário e senha\"}`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const contas = { ana: 'gatinho', bruno: 's3nh4' };   // só de exemplo: senha nunca fica assim",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /login {\"usuario\": \"ana\", \"senha\": \"gatinho\"}",
+            "POST /login {\"usuario\": \"ana\", \"senha\": \"cachorro\"}",
+            "POST /login {\"usuario\": \"ana\"}"
+          ],
+          "saida": [
+            "POST /login → 200 {\"token\":\"tk-ana\"}",
+            "POST /login → 401 {\"erro\":\"usuário ou senha inválidos\"}",
+            "POST /login → 400 {\"erro\":\"informe usuário e senha\"}"
+          ]
+        },
+        {
+          "entrada": [
+            "POST /login {\"usuario\": \"zeca\", \"senha\": \"gatinho\"}",
+            "POST /login {\"senha\": \"s3nh4\"}",
+            "POST /login {\"usuario\": \"bruno\", \"senha\": \"s3nh4\"}",
+            "POST /login {\"usuario\": \"toString\", \"senha\": \"x\"}"
+          ],
+          "saida": [
+            "POST /login → 401 {\"erro\":\"usuário ou senha inválidos\"}",
+            "POST /login → 400 {\"erro\":\"informe usuário e senha\"}",
+            "POST /login → 200 {\"token\":\"tk-bruno\"}",
+            "POST /login → 401 {\"erro\":\"usuário ou senha inválidos\"}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Primeiro o 400 (campos que faltam), depois o 401.",
+        "Cuidado com `contas[usuario]`: o objeto herda nomes como `toString`. Use `Object.hasOwn(contas, usuario)`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const contas = { ana: 'gatinho', bruno: 's3nh4' };",
+          "",
+          "app.post('/login', (req, res) => {",
+          "  const { usuario, senha } = req.body;",
+          "  if (usuario === undefined || senha === undefined) return res.status(400).json({ erro: 'informe usuário e senha' });",
+          "  if (!Object.hasOwn(contas, usuario) || contas[usuario] !== senha) {",
+          "    return res.status(401).json({ erro: 'usuário ou senha inválidos' });",
+          "  }",
+          "  res.json({ token: `tk-${usuario}` });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-auth-papeis",
+      "titulo": "401 ou 403",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva o middleware `exigirPapel(papel)`: uma função que **devolve** um middleware. Ele lê o token do cabeçalho",
+        "`Authorization: Bearer <token>` e procura em `tokens`:",
+        "",
+        "- token ausente ou desconhecido: **401** `{\"erro\": \"faça login\"}`;",
+        "- o papel da pessoa não é o pedido: **403** `{\"erro\": \"sem permissão\"}`;",
+        "- senão, guarda a pessoa em `req.pessoa` e chama `next()`.",
+        "",
+        "As rotas já usam o middleware."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "const tokens = {",
+          "  t1: { nome: 'Ana', papel: 'aluno' },",
+          "  t2: { nome: 'Lúcia', papel: 'professor' },",
+          "};",
+          "",
+          "function exigirPapel(papel) {",
+          "  return (req, res, next) => {",
+          "    // ...",
+          "  };",
+          "}",
+          "",
+          "app.get('/boletim', exigirPapel('aluno'), (req, res) => res.json({ aluno: req.pessoa.nome, media: 8.2 }));",
+          "app.post('/notas', exigirPapel('professor'), (req, res) => res.status(201).json({ lancadaPor: req.pessoa.nome }));",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "GET /boletim",
+            "GET /boletim",
+            "  Authorization: Bearer t1",
+            "POST /notas",
+            "  Authorization: Bearer t1",
+            "POST /notas",
+            "  Authorization: Bearer t2"
+          ],
+          "saida": [
+            "GET /boletim → 401 {\"erro\":\"faça login\"}",
+            "GET /boletim → 200 {\"aluno\":\"Ana\",\"media\":8.2}",
+            "POST /notas → 403 {\"erro\":\"sem permissão\"}",
+            "POST /notas → 201 {\"lancadaPor\":\"Lúcia\"}"
+          ]
+        },
+        {
+          "entrada": [
+            "GET /boletim",
+            "  Authorization: Bearer t2",
+            "POST /notas",
+            "  Authorization: Bearer t9",
+            "POST /notas"
+          ],
+          "saida": [
+            "GET /boletim → 403 {\"erro\":\"sem permissão\"}",
+            "POST /notas → 401 {\"erro\":\"faça login\"}",
+            "POST /notas → 401 {\"erro\":\"faça login\"}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O token: `(req.get('Authorization') ?? '').replace('Bearer ', '')`.",
+        "`const pessoa = tokens[token];` e depois as duas conferências, nessa ordem."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "const tokens = {",
+          "  t1: { nome: 'Ana', papel: 'aluno' },",
+          "  t2: { nome: 'Lúcia', papel: 'professor' },",
+          "};",
+          "",
+          "function exigirPapel(papel) {",
+          "  return (req, res, next) => {",
+          "    const token = (req.get('Authorization') ?? '').replace('Bearer ', '');",
+          "    const pessoa = Object.hasOwn(tokens, token) ? tokens[token] : undefined;",
+          "    if (!pessoa) return res.status(401).json({ erro: 'faça login' });",
+          "    if (pessoa.papel !== papel) return res.status(403).json({ erro: 'sem permissão' });",
+          "    req.pessoa = pessoa;",
+          "    next();",
+          "  };",
+          "}",
+          "",
+          "app.get('/boletim', exigirPapel('aluno'), (req, res) => res.json({ aluno: req.pessoa.nome, media: 8.2 }));",
+          "app.post('/notas', exigirPapel('professor'), (req, res) => res.status(201).json({ lancadaPor: req.pessoa.nome }));",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-auth-sessao",
+      "titulo": "Login, sessão e logout",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Faça um sistema de sessões completo (com tokens de brinquedo `s1`, `s2`, `s3`… na ordem dos logins):",
+        "",
+        "| Rota            | Faz                                                                                     |",
+        "|-----------------|-----------------------------------------------------------------------------------------|",
+        "| `POST /login`   | confere `usuario`/`senha` em `contas`; certo → **200** `{\"token\": \"s1\"}`; errado → **401** `{\"erro\": \"login inválido\"}` |",
+        "| `GET /eu`       | com um token válido → **200** `{\"usuario\": \"ana\"}`; senão → **401** `{\"erro\": \"não autenticado\"}`               |",
+        "| `POST /logout`  | com um token válido → apaga a sessão e responde **204**; senão → **401** como acima               |",
+        "",
+        "O token vem em `Authorization: Bearer <token>`. Depois do logout, aquele token não vale mais."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const contas = { ana: '1234', bruno: 'abcd' };",
+          "const sessoes = new Map();   // token → usuário",
+          "let proximo = 1;",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /login {\"usuario\": \"ana\", \"senha\": \"1234\"}",
+            "GET /eu",
+            "  Authorization: Bearer s1",
+            "POST /logout",
+            "  Authorization: Bearer s1",
+            "GET /eu",
+            "  Authorization: Bearer s1"
+          ],
+          "saida": [
+            "POST /login → 200 {\"token\":\"s1\"}",
+            "GET /eu → 200 {\"usuario\":\"ana\"}",
+            "POST /logout → 204 No Content",
+            "GET /eu → 401 {\"erro\":\"não autenticado\"}"
+          ]
+        },
+        {
+          "entrada": [
+            "POST /login {\"usuario\": \"ana\", \"senha\": \"errada\"}",
+            "POST /login {\"usuario\": \"bruno\", \"senha\": \"abcd\"}",
+            "POST /login {\"usuario\": \"ana\", \"senha\": \"1234\"}",
+            "GET /eu",
+            "  Authorization: Bearer s2",
+            "POST /logout",
+            "GET /eu",
+            "  Authorization: Bearer s1",
+            "POST /logout",
+            "  Authorization: Bearer s1",
+            "POST /logout",
+            "  Authorization: Bearer s1",
+            "GET /eu",
+            "  Authorization: Bearer s2"
+          ],
+          "saida": [
+            "POST /login → 401 {\"erro\":\"login inválido\"}",
+            "POST /login → 200 {\"token\":\"s1\"}",
+            "POST /login → 200 {\"token\":\"s2\"}",
+            "GET /eu → 200 {\"usuario\":\"ana\"}",
+            "POST /logout → 401 {\"erro\":\"não autenticado\"}",
+            "GET /eu → 200 {\"usuario\":\"bruno\"}",
+            "POST /logout → 204 No Content",
+            "POST /logout → 401 {\"erro\":\"não autenticado\"}",
+            "GET /eu → 200 {\"usuario\":\"ana\"}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Um middleware `exigirLogin` serve para `/eu` e `/logout`: ele acha o usuário em `sessoes` e guarda o token e o usuário em `req`.",
+        "`sessoes.set(token, usuario)`, `sessoes.get(token)` e `sessoes.delete(token)`.",
+        "O contador só avança nos logins certos."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const contas = { ana: '1234', bruno: 'abcd' };",
+          "const sessoes = new Map();",
+          "let proximo = 1;",
+          "",
+          "app.post('/login', (req, res) => {",
+          "  const { usuario, senha } = req.body;",
+          "  if (!Object.hasOwn(contas, usuario) || contas[usuario] !== senha) return res.status(401).json({ erro: 'login inválido' });",
+          "  const token = `s${proximo++}`;",
+          "  sessoes.set(token, usuario);",
+          "  res.json({ token });",
+          "});",
+          "",
+          "function exigirLogin(req, res, next) {",
+          "  const token = (req.get('Authorization') ?? '').replace('Bearer ', '');",
+          "  if (!sessoes.has(token)) return res.status(401).json({ erro: 'não autenticado' });",
+          "  req.token = token;",
+          "  req.usuario = sessoes.get(token);",
+          "  next();",
+          "}",
+          "",
+          "app.get('/eu', exigirLogin, (req, res) => res.json({ usuario: req.usuario }));",
+          "",
+          "app.post('/logout', exigirLogin, (req, res) => {",
+          "  sessoes.delete(req.token);",
+          "  res.sendStatus(204);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    }
+  ]
+}

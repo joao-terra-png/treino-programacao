@@ -1,0 +1,83 @@
+{
+  "exercicios": [
+    {
+      "id": "web-sql-agregar-resumo",
+      "titulo": "Resumo do catálogo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Numa linha só, mostre: quantos produtos existem (`produtos`), o **preço médio** arredondado para 2 casas",
+        "(`media`) e o **maior estoque** (`maior_estoque`)."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["INSERT INTO produtos VALUES (13, 'Cadeira gamer', 2, 1299, 500);"],
+      "dicas": ["`COUNT(*)`, `ROUND(AVG(preco), 2)` e `MAX(estoque)` no mesmo `SELECT`."],
+      "solucao": { "sql": "SELECT COUNT(*) AS produtos,\n       ROUND(AVG(preco), 2) AS media,\n       MAX(estoque) AS maior_estoque\nFROM produtos;\n" }
+    },
+    {
+      "id": "web-sql-agregar-por-estado",
+      "titulo": "Clientes por estado",
+      "dificuldade": "facil",
+      "enunciado": "Para cada `estado`, mostre quantos clientes ele tem (`clientes`), do estado com mais clientes para o com menos. Empate: ordem alfabética do estado.",
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["INSERT INTO clientes VALUES (9, 'Iara', 'Londrina', 'PR', NULL, '2025-09-01');\nINSERT INTO clientes VALUES (10, 'Juca', 'Maringá', 'PR', NULL, '2025-09-02');\nINSERT INTO clientes VALUES (11, 'Kátia', 'Cascavel', 'PR', NULL, '2025-09-03');"],
+      "dicas": ["`GROUP BY estado` e `COUNT(*)`.", "`ORDER BY clientes DESC, estado`."],
+      "solucao": { "sql": "SELECT estado, COUNT(*) AS clientes\nFROM clientes\nGROUP BY estado\nORDER BY clientes DESC, estado;\n" }
+    },
+    {
+      "id": "web-sql-agregar-estoque",
+      "titulo": "Valor parado no estoque",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Para cada `categoria_id`, calcule o **valor total em estoque** (soma de `preco * estoque` dos produtos",
+        "dela), arredondado para 2 casas, numa coluna `valor`. Ordene pela categoria."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE produtos SET estoque = 100 WHERE id = 4;\nUPDATE produtos SET categoria_id = 4 WHERE id = 8;"],
+      "dicas": ["A agregação aceita uma conta dentro: `SUM(preco * estoque)`."],
+      "solucao": { "sql": "SELECT categoria_id, ROUND(SUM(preco * estoque), 2) AS valor\nFROM produtos\nGROUP BY categoria_id\nORDER BY categoria_id;\n" }
+    },
+    {
+      "id": "web-sql-agregar-fieis",
+      "titulo": "Clientes fiéis",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Liste o `cliente_id` e o número de pedidos (`pedidos`) dos clientes com **mais de um pedido não cancelado**.",
+        "Ordene pelo `cliente_id`."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["INSERT INTO pedidos VALUES (11, 4, '2025-09-20', 'pendente');\nINSERT INTO pedidos VALUES (12, 4, '2025-09-21', 'cancelado');\nUPDATE pedidos SET status = 'cancelado' WHERE id = 7;"],
+      "dicas": [
+        "Os cancelados saem **antes** de contar: isso é `WHERE`.",
+        "\"Mais de um\" é sobre o grupo: `HAVING COUNT(*) > 1`."
+      ],
+      "solucao": { "sql": "SELECT cliente_id, COUNT(*) AS pedidos\nFROM pedidos\nWHERE status <> 'cancelado'\nGROUP BY cliente_id\nHAVING COUNT(*) > 1\nORDER BY cliente_id;\n" }
+    },
+    {
+      "id": "web-sql-agregar-media-aluno",
+      "titulo": "Média de cada aluno",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "No banco **escola**, para cada aluno com **pelo menos uma nota**, mostre `aluno_id`, quantas disciplinas já",
+        "têm nota (`avaliadas`) e a média dessas notas com 1 casa (`media`). Mostre só quem tem média **maior ou igual",
+        "a 7**, da maior média para a menor."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "escola",
+      "variacoes": ["UPDATE matriculas SET nota = 10 WHERE aluno_id = 2;\nUPDATE matriculas SET nota = 5 WHERE aluno_id = 5 AND disciplina_id = 4;"],
+      "dicas": [
+        "Matrículas em curso têm nota NULL: tire com `WHERE nota IS NOT NULL` (ou conte com `COUNT(nota)`).",
+        "`HAVING AVG(nota) >= 7` e `ORDER BY media DESC`."
+      ],
+      "solucao": { "sql": "SELECT aluno_id,\n       COUNT(nota) AS avaliadas,\n       ROUND(AVG(nota), 1) AS media\nFROM matriculas\nWHERE nota IS NOT NULL\nGROUP BY aluno_id\nHAVING AVG(nota) >= 7\nORDER BY media DESC;\n" }
+    }
+  ]
+}

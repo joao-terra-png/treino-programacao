@@ -1,0 +1,78 @@
+{
+  "exercicios": [
+    {
+      "id": "web-sql-mod-cliente",
+      "titulo": "Cliente novo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Cadastre a cliente **Laura Pires**, de **Ribeirão Preto (SP)**, e-mail `laura@exemplo.com`, cadastrada em",
+        "`2025-10-01`. Deixe o banco escolher o `id`.",
+        "",
+        "O corretor confere com: `SELECT * FROM clientes;`"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "conferir": "SELECT * FROM clientes;",
+      "variacoes": ["INSERT INTO clientes VALUES (20, 'Zeca', 'Bauru', 'SP', NULL, '2025-09-30');"],
+      "dicas": ["`INSERT INTO clientes (nome, cidade, estado, email, cadastro) VALUES (...);`", "Texto e datas vão entre aspas simples."],
+      "solucao": { "sql": "INSERT INTO clientes (nome, cidade, estado, email, cadastro)\nVALUES ('Laura Pires', 'Ribeirão Preto', 'SP', 'laura@exemplo.com', '2025-10-01');\n" }
+    },
+    {
+      "id": "web-sql-mod-reajuste",
+      "titulo": "Reajuste dos eletrônicos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Os produtos da **categoria 2** (Eletrônicos) ficaram **10% mais caros**. Atualize os preços, arredondando",
+        "para 2 casas (`ROUND(valor, 2)`).",
+        "",
+        "O corretor confere com: `SELECT id, preco FROM produtos;`"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "conferir": "SELECT id, preco FROM produtos;",
+      "variacoes": ["UPDATE produtos SET categoria_id = 2 WHERE id = 9;"],
+      "dicas": ["`UPDATE produtos SET preco = ... WHERE categoria_id = 2;`", "O novo preço é calculado a partir do antigo: `ROUND(preco * 1.1, 2)`."],
+      "solucao": { "sql": "UPDATE produtos\nSET preco = ROUND(preco * 1.1, 2)\nWHERE categoria_id = 2;\n" }
+    },
+    {
+      "id": "web-sql-mod-enviar",
+      "titulo": "Despachar os pendentes",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Todos os pedidos **pendentes** feitos **até 2025-08-31** foram despachados: mude o status deles para",
+        "`'enviado'`.",
+        "",
+        "O corretor confere com: `SELECT id, status FROM pedidos;`"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "conferir": "SELECT id, status FROM pedidos;",
+      "variacoes": ["INSERT INTO pedidos VALUES (11, 2, '2025-08-31', 'pendente');\nINSERT INTO pedidos VALUES (12, 3, '2025-02-01', 'pendente');\nINSERT INTO pedidos VALUES (13, 4, '2025-02-02', 'entregue');"],
+      "dicas": ["Duas condições no `WHERE`: o status e a data (`data <= '2025-08-31'`)."],
+      "solucao": { "sql": "UPDATE pedidos\nSET status = 'enviado'\nWHERE status = 'pendente' AND data <= '2025-08-31';\n" }
+    },
+    {
+      "id": "web-sql-mod-cancelados",
+      "titulo": "Limpar os cancelados",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Apague do banco os pedidos **cancelados**, junto com os **itens** deles.",
+        "",
+        "O corretor confere com: `SELECT (SELECT COUNT(*) FROM pedidos) AS pedidos, (SELECT COUNT(*) FROM itens) AS itens;`"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "conferir": "SELECT (SELECT COUNT(*) FROM pedidos) AS pedidos, (SELECT COUNT(*) FROM itens) AS itens;",
+      "variacoes": ["UPDATE pedidos SET status = 'cancelado' WHERE id IN (5, 9);"],
+      "dicas": [
+        "A chave estrangeira não deixa apagar um pedido com itens: apague os itens primeiro.",
+        "`DELETE FROM itens WHERE pedido_id IN (SELECT id FROM pedidos WHERE status = 'cancelado');`"
+      ],
+      "solucao": { "sql": "DELETE FROM itens\nWHERE pedido_id IN (SELECT id FROM pedidos WHERE status = 'cancelado');\nDELETE FROM pedidos WHERE status = 'cancelado';\n" }
+    }
+  ]
+}

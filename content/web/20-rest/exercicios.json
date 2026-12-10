@@ -1,0 +1,481 @@
+{
+  "exercicios": [
+    {
+      "id": "web-rest-ler",
+      "titulo": "Listar e detalhar",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Para o recurso **filmes**, crie:",
+        "",
+        "- `GET /filmes`: a lista inteira;",
+        "- `GET /filmes/:id`: o filme, ou **404** com `{\"erro\": \"Filme não encontrado\"}`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "const filmes = [",
+          "  { id: 1, titulo: 'Central do Brasil', ano: 1998 },",
+          "  { id: 2, titulo: 'Cidade de Deus', ano: 2002 },",
+          "  { id: 3, titulo: 'Bacurau', ano: 2019 },",
+          "];",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["GET /filmes", "GET /filmes/3", "GET /filmes/4"],
+          "saida": [
+            "GET /filmes → 200 [{\"id\":1,\"titulo\":\"Central do Brasil\",\"ano\":1998},{\"id\":2,\"titulo\":\"Cidade de Deus\",\"ano\":2002},{\"id\":3,\"titulo\":\"Bacurau\",\"ano\":2019}]",
+            "GET /filmes/3 → 200 {\"id\":3,\"titulo\":\"Bacurau\",\"ano\":2019}",
+            "GET /filmes/4 → 404 {\"erro\":\"Filme não encontrado\"}"
+          ]
+        },
+        {
+          "entrada": ["GET /filmes/1", "GET /filmes/x", "GET /filme"],
+          "saida": [
+            "GET /filmes/1 → 200 {\"id\":1,\"titulo\":\"Central do Brasil\",\"ano\":1998}",
+            "GET /filmes/x → 404 {\"erro\":\"Filme não encontrado\"}",
+            "GET /filme → 404 Cannot GET /filme"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": ["`req.params.id` é texto: compare com `Number(req.params.id)`."],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "const filmes = [",
+          "  { id: 1, titulo: 'Central do Brasil', ano: 1998 },",
+          "  { id: 2, titulo: 'Cidade de Deus', ano: 2002 },",
+          "  { id: 3, titulo: 'Bacurau', ano: 2019 },",
+          "];",
+          "",
+          "app.get('/filmes', (req, res) => res.json(filmes));",
+          "",
+          "app.get('/filmes/:id', (req, res) => {",
+          "  const filme = filmes.find((f) => f.id === Number(req.params.id));",
+          "  if (!filme) return res.status(404).json({ erro: 'Filme não encontrado' });",
+          "  res.json(filme);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-rest-filtro",
+      "titulo": "Filtros na query string",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie `GET /livros` com dois filtros opcionais na query string:",
+        "",
+        "- `autor`: só os livros desse autor (igualzinho, com maiúsculas);",
+        "- `ate`: só os livros publicados **até** esse ano (inclusive).",
+        "",
+        "Os dois podem vir juntos. Sem filtro, a lista toda. Nada encontrado: lista vazia (200)."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "const livros = [",
+          "  { id: 1, titulo: 'Dom Casmurro', autor: 'Machado de Assis', ano: 1899 },",
+          "  { id: 2, titulo: 'Vidas Secas', autor: 'Graciliano Ramos', ano: 1938 },",
+          "  { id: 3, titulo: 'Memórias Póstumas de Brás Cubas', autor: 'Machado de Assis', ano: 1881 },",
+          "  { id: 4, titulo: 'A Hora da Estrela', autor: 'Clarice Lispector', ano: 1977 },",
+          "];",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "GET /livros?autor=Machado%20de%20Assis",
+            "GET /livros?ate=1900",
+            "GET /livros?autor=Clarice%20Lispector&ate=1950"
+          ],
+          "saida": [
+            "GET /livros?autor=Machado%20de%20Assis → 200 [{\"id\":1,\"titulo\":\"Dom Casmurro\",\"autor\":\"Machado de Assis\",\"ano\":1899},{\"id\":3,\"titulo\":\"Memórias Póstumas de Brás Cubas\",\"autor\":\"Machado de Assis\",\"ano\":1881}]",
+            "GET /livros?ate=1900 → 200 [{\"id\":1,\"titulo\":\"Dom Casmurro\",\"autor\":\"Machado de Assis\",\"ano\":1899},{\"id\":3,\"titulo\":\"Memórias Póstumas de Brás Cubas\",\"autor\":\"Machado de Assis\",\"ano\":1881}]",
+            "GET /livros?autor=Clarice%20Lispector&ate=1950 → 200 []"
+          ]
+        },
+        {
+          "entrada": [
+            "GET /livros",
+            "GET /livros?ate=1938",
+            "GET /livros?autor=Machado%20de%20Assis&ate=1890"
+          ],
+          "saida": [
+            "GET /livros → 200 [{\"id\":1,\"titulo\":\"Dom Casmurro\",\"autor\":\"Machado de Assis\",\"ano\":1899},{\"id\":2,\"titulo\":\"Vidas Secas\",\"autor\":\"Graciliano Ramos\",\"ano\":1938},{\"id\":3,\"titulo\":\"Memórias Póstumas de Brás Cubas\",\"autor\":\"Machado de Assis\",\"ano\":1881},{\"id\":4,\"titulo\":\"A Hora da Estrela\",\"autor\":\"Clarice Lispector\",\"ano\":1977}]",
+            "GET /livros?ate=1938 → 200 [{\"id\":1,\"titulo\":\"Dom Casmurro\",\"autor\":\"Machado de Assis\",\"ano\":1899},{\"id\":2,\"titulo\":\"Vidas Secas\",\"autor\":\"Graciliano Ramos\",\"ano\":1938},{\"id\":3,\"titulo\":\"Memórias Póstumas de Brás Cubas\",\"autor\":\"Machado de Assis\",\"ano\":1881}]",
+            "GET /livros?autor=Machado%20de%20Assis&ate=1890 → 200 [{\"id\":3,\"titulo\":\"Memórias Póstumas de Brás Cubas\",\"autor\":\"Machado de Assis\",\"ano\":1881}]"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Comece com `let lista = livros;` e aplique um `filter` para cada filtro presente.",
+        "`req.query.ate` é texto: `Number(req.query.ate)`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "const livros = [",
+          "  { id: 1, titulo: 'Dom Casmurro', autor: 'Machado de Assis', ano: 1899 },",
+          "  { id: 2, titulo: 'Vidas Secas', autor: 'Graciliano Ramos', ano: 1938 },",
+          "  { id: 3, titulo: 'Memórias Póstumas de Brás Cubas', autor: 'Machado de Assis', ano: 1881 },",
+          "  { id: 4, titulo: 'A Hora da Estrela', autor: 'Clarice Lispector', ano: 1977 },",
+          "];",
+          "",
+          "app.get('/livros', (req, res) => {",
+          "  const { autor, ate } = req.query;",
+          "  let lista = livros;",
+          "  if (autor !== undefined) lista = lista.filter((l) => l.autor === autor);",
+          "  if (ate !== undefined) lista = lista.filter((l) => l.ano <= Number(ate));",
+          "  res.json(lista);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-rest-criar",
+      "titulo": "Criar com id que não repete",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Complete o recurso **notas** (anotações). Já existem `GET /notas` e `DELETE /notas/:id`. Crie",
+        "`POST /notas`, que recebe `{\"texto\": \"...\"}` e responde **201** com `{\"id\": n, \"texto\": \"...\"}`.",
+        "",
+        "Os ids nunca se repetem, **nem depois de apagar**: se as notas 1, 2 e 3 existiram e a 3 foi apagada, a próxima",
+        "é a 4."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "let notas = [{ id: 1, texto: 'Comprar café' }, { id: 2, texto: 'Estudar REST' }];",
+          "",
+          "app.get('/notas', (req, res) => res.json(notas));",
+          "",
+          "app.delete('/notas/:id', (req, res) => {",
+          "  notas = notas.filter((n) => n.id !== Number(req.params.id));",
+          "  res.sendStatus(204);",
+          "});",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /notas {\"texto\": \"Lavar a louça\"}",
+            "DELETE /notas/3",
+            "POST /notas {\"texto\": \"Ligar para a vó\"}",
+            "GET /notas"
+          ],
+          "saida": [
+            "POST /notas → 201 {\"id\":3,\"texto\":\"Lavar a louça\"}",
+            "DELETE /notas/3 → 204 No Content",
+            "POST /notas → 201 {\"id\":4,\"texto\":\"Ligar para a vó\"}",
+            "GET /notas → 200 [{\"id\":1,\"texto\":\"Comprar café\"},{\"id\":2,\"texto\":\"Estudar REST\"},{\"id\":4,\"texto\":\"Ligar para a vó\"}]"
+          ]
+        },
+        {
+          "entrada": [
+            "DELETE /notas/2",
+            "POST /notas {\"texto\": \"a\"}",
+            "DELETE /notas/1",
+            "DELETE /notas/3",
+            "POST /notas {\"texto\": \"b\"}",
+            "GET /notas"
+          ],
+          "saida": [
+            "DELETE /notas/2 → 204 No Content",
+            "POST /notas → 201 {\"id\":3,\"texto\":\"a\"}",
+            "DELETE /notas/1 → 204 No Content",
+            "DELETE /notas/3 → 204 No Content",
+            "POST /notas → 201 {\"id\":4,\"texto\":\"b\"}",
+            "GET /notas → 200 [{\"id\":4,\"texto\":\"b\"}]"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`notas.length + 1` repete ids depois de um DELETE. Guarde o próximo id numa variável à parte.",
+        "`let proximoId = 3;` e, ao criar, `id: proximoId++`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "let notas = [{ id: 1, texto: 'Comprar café' }, { id: 2, texto: 'Estudar REST' }];",
+          "let proximoId = 3;",
+          "",
+          "app.get('/notas', (req, res) => res.json(notas));",
+          "",
+          "app.delete('/notas/:id', (req, res) => {",
+          "  notas = notas.filter((n) => n.id !== Number(req.params.id));",
+          "  res.sendStatus(204);",
+          "});",
+          "",
+          "app.post('/notas', (req, res) => {",
+          "  const nota = { id: proximoId++, texto: req.body.texto };",
+          "  notas.push(nota);",
+          "  res.status(201).json(nota);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-rest-atualizar",
+      "titulo": "Atualizar com PUT",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie `PUT /alunos/:id`. O corpo pode trazer `nome` e/ou `nota`; só os campos que vierem mudam.",
+        "Responda o aluno atualizado (200), ou **404** com `{\"erro\": \"Aluno não encontrado\"}`.",
+        "",
+        "`GET /alunos` já está pronto."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const alunos = [",
+          "  { id: 1, nome: 'Alice', nota: 7.5 },",
+          "  { id: 2, nome: 'Bernardo', nota: 5 },",
+          "];",
+          "",
+          "app.get('/alunos', (req, res) => res.json(alunos));",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "PUT /alunos/2 {\"nota\": 6.5}",
+            "PUT /alunos/1 {\"nome\": \"Alice S.\", \"nota\": 8}",
+            "PUT /alunos/5 {\"nota\": 10}",
+            "GET /alunos"
+          ],
+          "saida": [
+            "PUT /alunos/2 → 200 {\"id\":2,\"nome\":\"Bernardo\",\"nota\":6.5}",
+            "PUT /alunos/1 → 200 {\"id\":1,\"nome\":\"Alice S.\",\"nota\":8}",
+            "PUT /alunos/5 → 404 {\"erro\":\"Aluno não encontrado\"}",
+            "GET /alunos → 200 [{\"id\":1,\"nome\":\"Alice S.\",\"nota\":8},{\"id\":2,\"nome\":\"Bernardo\",\"nota\":6.5}]"
+          ]
+        },
+        {
+          "entrada": [
+            "PUT /alunos/1 {}",
+            "PUT /alunos/2 {\"nome\": \"Bê\"}",
+            "PUT /alunos/2 {\"nota\": 0}",
+            "GET /alunos"
+          ],
+          "saida": [
+            "PUT /alunos/1 → 200 {\"id\":1,\"nome\":\"Alice\",\"nota\":7.5}",
+            "PUT /alunos/2 → 200 {\"id\":2,\"nome\":\"Bê\",\"nota\":5}",
+            "PUT /alunos/2 → 200 {\"id\":2,\"nome\":\"Bê\",\"nota\":0}",
+            "GET /alunos → 200 [{\"id\":1,\"nome\":\"Alice\",\"nota\":7.5},{\"id\":2,\"nome\":\"Bê\",\"nota\":0}]"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Ache o aluno com `find` e mude o próprio objeto: o que está na lista muda junto.",
+        "`if (req.body.nota !== undefined) aluno.nota = req.body.nota;` (cuidado: `if (req.body.nota)` ignora a nota 0)."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const alunos = [",
+          "  { id: 1, nome: 'Alice', nota: 7.5 },",
+          "  { id: 2, nome: 'Bernardo', nota: 5 },",
+          "];",
+          "",
+          "app.get('/alunos', (req, res) => res.json(alunos));",
+          "",
+          "app.put('/alunos/:id', (req, res) => {",
+          "  const aluno = alunos.find((a) => a.id === Number(req.params.id));",
+          "  if (!aluno) return res.status(404).json({ erro: 'Aluno não encontrado' });",
+          "  if (req.body.nome !== undefined) aluno.nome = req.body.nome;",
+          "  if (req.body.nota !== undefined) aluno.nota = req.body.nota;",
+          "  res.json(aluno);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-rest-crud",
+      "titulo": "CRUD de contatos",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Faça o CRUD completo do recurso **contatos** (`{ id, nome, telefone }`), começando com a lista vazia:",
+        "",
+        "| Rota                     | Sucesso                         | Não existe                                     |",
+        "|--------------------------|---------------------------------|------------------------------------------------|",
+        "| `GET /contatos`          | 200 + lista (ordem de criação)  | —                                              |",
+        "| `GET /contatos/:id`      | 200 + contato                   | 404 `{\"erro\": \"Contato não encontrado\"}`     |",
+        "| `POST /contatos`         | 201 + contato criado            | —                                              |",
+        "| `PUT /contatos/:id`      | 200 + contato atualizado        | 404 (o mesmo corpo de erro)                    |",
+        "| `DELETE /contatos/:id`   | 204 (`sendStatus`)              | 404 (o mesmo corpo de erro)                    |",
+        "",
+        "Os ids começam em 1 e nunca se repetem. No `PUT`, só mudam os campos que vierem no corpo."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "let contatos = [];",
+          "let proximoId = 1;",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /contatos {\"nome\": \"Ana\", \"telefone\": \"1111-1111\"}",
+            "POST /contatos {\"nome\": \"Bruno\", \"telefone\": \"2222-2222\"}",
+            "PUT /contatos/1 {\"telefone\": \"9999-9999\"}",
+            "DELETE /contatos/2",
+            "GET /contatos",
+            "GET /contatos/2"
+          ],
+          "saida": [
+            "POST /contatos → 201 {\"id\":1,\"nome\":\"Ana\",\"telefone\":\"1111-1111\"}",
+            "POST /contatos → 201 {\"id\":2,\"nome\":\"Bruno\",\"telefone\":\"2222-2222\"}",
+            "PUT /contatos/1 → 200 {\"id\":1,\"nome\":\"Ana\",\"telefone\":\"9999-9999\"}",
+            "DELETE /contatos/2 → 204 No Content",
+            "GET /contatos → 200 [{\"id\":1,\"nome\":\"Ana\",\"telefone\":\"9999-9999\"}]",
+            "GET /contatos/2 → 404 {\"erro\":\"Contato não encontrado\"}"
+          ]
+        },
+        {
+          "entrada": [
+            "GET /contatos",
+            "DELETE /contatos/1",
+            "POST /contatos {\"nome\": \"Caio\", \"telefone\": \"3\"}",
+            "DELETE /contatos/1",
+            "POST /contatos {\"nome\": \"Dani\", \"telefone\": \"4\"}",
+            "PUT /contatos/9 {\"nome\": \"X\"}",
+            "PUT /contatos/2 {\"nome\": \"Daniela\"}",
+            "GET /contatos/2",
+            "GET /contatos"
+          ],
+          "saida": [
+            "GET /contatos → 200 []",
+            "DELETE /contatos/1 → 404 {\"erro\":\"Contato não encontrado\"}",
+            "POST /contatos → 201 {\"id\":1,\"nome\":\"Caio\",\"telefone\":\"3\"}",
+            "DELETE /contatos/1 → 204 No Content",
+            "POST /contatos → 201 {\"id\":2,\"nome\":\"Dani\",\"telefone\":\"4\"}",
+            "PUT /contatos/9 → 404 {\"erro\":\"Contato não encontrado\"}",
+            "PUT /contatos/2 → 200 {\"id\":2,\"nome\":\"Daniela\",\"telefone\":\"4\"}",
+            "GET /contatos/2 → 200 {\"id\":2,\"nome\":\"Daniela\",\"telefone\":\"4\"}",
+            "GET /contatos → 200 [{\"id\":2,\"nome\":\"Daniela\",\"telefone\":\"4\"}]"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Uma função `const achar = (req) => contatos.find((c) => c.id === Number(req.params.id));` serve para GET, PUT e DELETE.",
+        "Monte o objeto do POST com os campos na ordem `id, nome, telefone`: a resposta é comparada como texto."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "let contatos = [];",
+          "let proximoId = 1;",
+          "const NAO_ACHEI = { erro: 'Contato não encontrado' };",
+          "const achar = (req) => contatos.find((c) => c.id === Number(req.params.id));",
+          "",
+          "app.get('/contatos', (req, res) => res.json(contatos));",
+          "",
+          "app.get('/contatos/:id', (req, res) => {",
+          "  const c = achar(req);",
+          "  if (!c) return res.status(404).json(NAO_ACHEI);",
+          "  res.json(c);",
+          "});",
+          "",
+          "app.post('/contatos', (req, res) => {",
+          "  const c = { id: proximoId++, nome: req.body.nome, telefone: req.body.telefone };",
+          "  contatos.push(c);",
+          "  res.status(201).json(c);",
+          "});",
+          "",
+          "app.put('/contatos/:id', (req, res) => {",
+          "  const c = achar(req);",
+          "  if (!c) return res.status(404).json(NAO_ACHEI);",
+          "  if (req.body.nome !== undefined) c.nome = req.body.nome;",
+          "  if (req.body.telefone !== undefined) c.telefone = req.body.telefone;",
+          "  res.json(c);",
+          "});",
+          "",
+          "app.delete('/contatos/:id', (req, res) => {",
+          "  const c = achar(req);",
+          "  if (!c) return res.status(404).json(NAO_ACHEI);",
+          "  contatos = contatos.filter((x) => x !== c);",
+          "  res.sendStatus(204);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    }
+  ]
+}

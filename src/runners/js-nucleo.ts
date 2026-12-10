@@ -9,6 +9,8 @@ export interface ArgsJs {
   modulos: Record<string, string>;
   /** String(apiSimulada) — instalada no fetch. */
   api: string;
+  /** Bibliotecas que o código importa pelo nome (import express from 'express'): nome → código do módulo. */
+  bibliotecas?: Record<string, string>;
 }
 
 /**
@@ -67,6 +69,7 @@ export async function executarJs(a: ArgsJs): Promise<RunResult> {
     codigo.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(["'])([^"'\n]+)\2/g, (m, antes: string, q: string, nome: string) => (mapa[nome] ? `${antes}${q}${mapa[nome]}${q}` : m));
   // Módulos prontos podem importar os anteriores da lista.
   const mapa: Record<string, string> = {};
+  for (const [nome, codigo] of Object.entries(a.bibliotecas ?? {})) if (a.codigo.includes(nome)) mapa[nome] = blob(codigo);
   for (const [nome, codigo] of Object.entries(a.modulos)) mapa[nome] = blob(trocarImports(codigo, mapa));
   // A marca na primeira linha (sem quebrar linha) separa erro de sintaxe (nada rodou) de erro em execução.
   g.__comecou = false;

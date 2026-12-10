@@ -1,0 +1,276 @@
+{
+  "exercicios": [
+    {
+      "id": "web-json-perfil",
+      "titulo": "Perfil em JSON",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie `GET /perfil` que responda com este objeto em JSON (nessa ordem de chaves):",
+        "",
+        "```json",
+        "{ \"nome\": \"Ana\", \"curso\": \"Ciência da Computação\", \"linguagens\": [\"C\", \"Python\"], \"bolsista\": true }",
+        "```"
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "GET /perfil",
+          "saida": "GET /perfil → 200 {\"nome\":\"Ana\",\"curso\":\"Ciência da Computação\",\"linguagens\":[\"C\",\"Python\"],\"bolsista\":true}"
+        },
+        {
+          "entrada": ["GET /perfil", "GET /perfis"],
+          "saida": [
+            "GET /perfil → 200 {\"nome\":\"Ana\",\"curso\":\"Ciência da Computação\",\"linguagens\":[\"C\",\"Python\"],\"bolsista\":true}",
+            "GET /perfis → 404 Cannot GET /perfis"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": ["`res.json(objeto)` converte o objeto para JSON e envia."],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.get('/perfil', (req, res) => {",
+          "  res.json({ nome: 'Ana', curso: 'Ciência da Computação', linguagens: ['C', 'Python'], bolsista: true });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-json-eco",
+      "titulo": "Devolva o que chegou",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Crie `POST /eco` que responda com o **mesmo objeto** que recebeu no corpo, acrescentando a chave",
+        "`recebido: true` no fim.",
+        "",
+        "Exemplo: `POST /eco {\"a\": 1}` → `{\"a\":1,\"recebido\":true}`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "",
+          "app.post('/eco', (req, res) => {",
+          "  res.json(req.body);",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["POST /eco {\"a\": 1}", "POST /eco {\"nome\": \"Bia\", \"tags\": [\"x\"]}"],
+          "saida": [
+            "POST /eco → 200 {\"a\":1,\"recebido\":true}",
+            "POST /eco → 200 {\"nome\":\"Bia\",\"tags\":[\"x\"],\"recebido\":true}"
+          ]
+        },
+        {
+          "entrada": ["POST /eco {}", "POST /eco {\"recebido\": false, \"n\": null}"],
+          "saida": ["POST /eco → 200 {\"recebido\":true}", "POST /eco → 200 {\"recebido\":true,\"n\":null}"],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Sem `app.use(express.json())`, o `req.body` fica `undefined`.",
+        "`{ ...req.body, recebido: true }` copia as chaves e acrescenta (ou troca) a `recebido`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "app.post('/eco', (req, res) => {",
+          "  res.json({ ...req.body, recebido: true });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-json-estatisticas",
+      "titulo": "Estatísticas de uma lista",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie `POST /estatisticas` que recebe `{\"numeros\": [...]}` e responde com",
+        "`{\"quantidade\": n, \"soma\": s, \"menor\": m, \"maior\": M, \"media\": md}`.",
+        "",
+        "Se a lista vier vazia, responda `{\"quantidade\": 0}`."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "app.post('/estatisticas', (req, res) => {",
+          "  const numeros = req.body.numeros;",
+          "  // ...",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": ["POST /estatisticas {\"numeros\": [4, 8, 6]}", "POST /estatisticas {\"numeros\": []}"],
+          "saida": [
+            "POST /estatisticas → 200 {\"quantidade\":3,\"soma\":18,\"menor\":4,\"maior\":8,\"media\":6}",
+            "POST /estatisticas → 200 {\"quantidade\":0}"
+          ]
+        },
+        {
+          "entrada": [
+            "POST /estatisticas {\"numeros\": [-3]}",
+            "POST /estatisticas {\"numeros\": [1, 2, 3, 4]}"
+          ],
+          "saida": [
+            "POST /estatisticas → 200 {\"quantidade\":1,\"soma\":-3,\"menor\":-3,\"maior\":-3,\"media\":-3}",
+            "POST /estatisticas → 200 {\"quantidade\":4,\"soma\":10,\"menor\":1,\"maior\":4,\"media\":2.5}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`Math.min(...numeros)` e `Math.max(...numeros)` acham o menor e o maior.",
+        "A soma sai com `reduce((s, x) => s + x, 0)`; a média é a soma dividida pela quantidade."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "app.post('/estatisticas', (req, res) => {",
+          "  const numeros = req.body.numeros;",
+          "  if (numeros.length === 0) return res.json({ quantidade: 0 });",
+          "  const soma = numeros.reduce((s, x) => s + x, 0);",
+          "  res.json({",
+          "    quantidade: numeros.length, soma,",
+          "    menor: Math.min(...numeros), maior: Math.max(...numeros),",
+          "    media: soma / numeros.length,",
+          "  });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "web-json-carrinho",
+      "titulo": "Total do carrinho",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Crie `POST /carrinho/total`. O corpo traz os itens:",
+        "",
+        "```json",
+        "{ \"itens\": [ { \"produto\": \"Caderno\", \"preco\": 24.9, \"quantidade\": 2 } ] }",
+        "```",
+        "",
+        "Responda com `{\"itens\": <quantidade total de unidades>, \"subtotal\": s, \"frete\": f, \"total\": t}`:",
+        "",
+        "- o frete é **15** e fica **grátis (0)** quando o subtotal é 100 ou mais (ou o carrinho está vazio);",
+        "- arredonde `subtotal` e `total` para 2 casas com `Math.round(x * 100) / 100` (os números do JSON não têm zeros",
+        "  sobrando: 49.8, não 49.80)."
+      ],
+      "linguagens": ["javascript"],
+      "codigoInicial": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "POST /carrinho/total {\"itens\": [{\"produto\": \"Caderno\", \"preco\": 24.9, \"quantidade\": 2}]}",
+            "POST /carrinho/total {\"itens\": [{\"produto\": \"Livro\", \"preco\": 89.9, \"quantidade\": 1}, {\"produto\": \"Caneta\", \"preco\": 18.5, \"quantidade\": 1}]}"
+          ],
+          "saida": [
+            "POST /carrinho/total → 200 {\"itens\":2,\"subtotal\":49.8,\"frete\":15,\"total\":64.8}",
+            "POST /carrinho/total → 200 {\"itens\":2,\"subtotal\":108.4,\"frete\":0,\"total\":108.4}"
+          ]
+        },
+        {
+          "entrada": [
+            "POST /carrinho/total {\"itens\": []}",
+            "POST /carrinho/total {\"itens\": [{\"produto\": \"A\", \"preco\": 33.33, \"quantidade\": 3}]}",
+            "POST /carrinho/total {\"itens\": [{\"produto\": \"B\", \"preco\": 0.1, \"quantidade\": 3}, {\"produto\": \"C\", \"preco\": 0.2, \"quantidade\": 1}]}"
+          ],
+          "saida": [
+            "POST /carrinho/total → 200 {\"itens\":0,\"subtotal\":0,\"frete\":0,\"total\":0}",
+            "POST /carrinho/total → 200 {\"itens\":3,\"subtotal\":99.99,\"frete\":15,\"total\":114.99}",
+            "POST /carrinho/total → 200 {\"itens\":4,\"subtotal\":0.5,\"frete\":15,\"total\":15.5}"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Percorra os itens somando `preco * quantidade` (subtotal) e `quantidade` (unidades).",
+        "Frete: `subtotal >= 100 || itens.length === 0 ? 0 : 15`.",
+        "Arredonde só no fim: `const arred = (x) => Math.round(x * 100) / 100;`."
+      ],
+      "solucao": {
+        "javascript": [
+          "import express from 'express';",
+          "",
+          "const app = express();",
+          "app.use(express.json());",
+          "",
+          "const arred = (x) => Math.round(x * 100) / 100;",
+          "",
+          "app.post('/carrinho/total', (req, res) => {",
+          "  const { itens } = req.body;",
+          "  let unidades = 0;",
+          "  let subtotal = 0;",
+          "  for (const item of itens) {",
+          "    unidades += item.quantidade;",
+          "    subtotal += item.preco * item.quantidade;",
+          "  }",
+          "  const frete = subtotal >= 100 || itens.length === 0 ? 0 : 15;",
+          "  res.json({ itens: unidades, subtotal: arred(subtotal), frete, total: arred(subtotal + frete) });",
+          "});",
+          "",
+          "app.listen(3000);",
+          ""
+        ]
+      }
+    }
+  ]
+}

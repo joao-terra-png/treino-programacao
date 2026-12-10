@@ -45,7 +45,7 @@ export function Trilha() {
         {trilha.topicos.map((t, i) => {
           const exs = exercicios[i] ?? [];
           const feitos = exs.filter((e) => mapa.get(e.id)?.resolvido).length;
-          const completo = exs.length > 0 && feitos === exs.length;
+          const completo = t.guia ? !!teoriasVistas?.has(t.id) : exs.length > 0 && feitos === exs.length;
           return (
             <li key={t.id} className={`estacao-item${completo ? ' completa' : ''}`}>
               <div className="linha">
@@ -53,11 +53,11 @@ export function Trilha() {
                   <Link to={`/trilha/${trilha.id}/${t.id}`}>{t.titulo}</Link>
                 </h2>
                 <span className="espaco" />
-                <span className="muted" style={{ fontSize: 14 }}>{completo ? 'completo' : `${feitos} de ${exs.length}`}</span>
+                <span className="muted" style={{ fontSize: 14 }}>{t.guia ? (completo ? 'guia lido' : 'guia') : completo ? 'completo' : `${feitos} de ${exs.length}`}</span>
               </div>
               <p className="muted">{t.resumo}</p>
               <Link className="botao pequeno" to={`/trilha/${trilha.id}/${t.id}`}>
-                <Icone nome="teoria" tamanho={16} />{teoriasVistas?.has(t.id) ? 'Rever a teoria' : 'Teoria'}
+                <Icone nome="teoria" tamanho={16} />{t.guia ? 'Ler o guia' : teoriasVistas?.has(t.id) ? 'Rever a teoria' : 'Teoria'}
               </Link>
               <ListaExercicios base={`/trilha/${trilha.id}/${t.id}`} exercicios={exs} progresso={mapa} />
             </li>

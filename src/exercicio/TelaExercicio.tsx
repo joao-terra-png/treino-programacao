@@ -13,6 +13,7 @@ import { Dicas, Solucao } from './Ajuda';
 import { PainelResultado } from './PainelResultado';
 import { codigoInicialDe } from './modelos';
 import { ModulosProntos } from './ModulosProntos';
+import { usaExpress } from '../runners/express-simulado';
 import {
   apagarRascunho, db, lerLinguagemPreferida, lerRascunho, registrarDicas, registrarLugar, registrarSolucaoVista,
   registrarSubmissao, salvarLinguagemPreferida, salvarRascunho, useConsulta,
@@ -151,6 +152,8 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
   };
 
   const exemplos = ex.testes.filter((t) => !t.oculto);
+  // Back-end (Express simulado): a entrada são requisições e a saída, as respostas do servidor.
+  const servidor = usaExpress(ex.solucao[lang] ?? '');
   const aceitoAgora = resultado?.tipo === 'correcao' && resultado.envio && resultado.r.veredito === 'aceito';
 
   return (
@@ -186,8 +189,8 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
               {exemplos.map((t, i) => (
                 <div key={i} className="caso" style={{ padding: 8 }}>
                   <div className="corpo" style={{ padding: 0 }}>
-                    <div><span className="rotulo">Entrada</span><pre className="saida">{t.entrada || <span className="muted">(vazia)</span>}</pre></div>
-                    <div><span className="rotulo">Saída</span><pre className="saida">{t.saida}</pre></div>
+                    <div><span className="rotulo">{servidor ? 'Requisições' : 'Entrada'}</span><pre className="saida">{t.entrada || <span className="muted">(vazia)</span>}</pre></div>
+                    <div><span className="rotulo">{servidor ? 'Respostas' : 'Saída'}</span><pre className="saida">{t.saida}</pre></div>
                   </div>
                 </div>
               ))}
@@ -248,8 +251,8 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
           )}
 
           <details style={{ marginTop: 12 }}>
-            <summary style={{ cursor: 'pointer' }}>Rodar com outra entrada</summary>
-            <label className="rotulo" htmlFor="entrada-livre">Entrada (stdin)</label>
+            <summary style={{ cursor: 'pointer' }}>{servidor ? 'Mandar outras requisições' : 'Rodar com outra entrada'}</summary>
+            <label className="rotulo" htmlFor="entrada-livre">{servidor ? 'Requisições (MÉTODO /caminho e o corpo; cabeçalhos em linhas recuadas)' : 'Entrada (stdin)'}</label>
             <textarea id="entrada-livre" className="entrada" rows={4} value={entradaLivre} onChange={(e) => setEntradaLivre(e.target.value)} />
             <button className="botao pequeno" style={{ marginTop: 6 }} onClick={() => void rodarLivre()} disabled={!!ocupado}>
               {ocupado === 'livre' ? 'Rodando…' : 'Rodar com esta entrada'}

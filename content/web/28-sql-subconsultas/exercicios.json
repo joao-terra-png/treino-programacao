@@ -1,0 +1,94 @@
+{
+  "exercicios": [
+    {
+      "id": "web-sql-sub-acima-media",
+      "titulo": "Acima da média",
+      "dificuldade": "facil",
+      "enunciado": "Liste `nome` e `estoque` dos produtos com estoque **acima da média** de estoque de todos os produtos.",
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE produtos SET estoque = 1000 WHERE id = 1;"],
+      "dicas": ["`WHERE estoque > (SELECT AVG(estoque) FROM produtos)`."],
+      "solucao": { "sql": "SELECT nome, estoque\nFROM produtos\nWHERE estoque > (SELECT AVG(estoque) FROM produtos);\n" }
+    },
+    {
+      "id": "web-sql-sub-mais-barato",
+      "titulo": "O mais barato de cada categoria",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Liste `categoria_id`, `nome` e `preco` do produto **mais barato de cada categoria**. Ordene pela categoria.",
+        "",
+        "(Dica de caminho: para cada produto, compare o preço dele com o menor preço **da categoria dele**.)"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE produtos SET preco = 5 WHERE id = 6;\nINSERT INTO produtos VALUES (13, 'Bloco de notas', 3, 2.5, 30);\nUPDATE produtos SET preco = 1000 WHERE id = 10;"],
+      "dicas": [
+        "Uma subconsulta correlacionada: `WHERE preco = (SELECT MIN(preco) FROM produtos AS outro WHERE outro.categoria_id = produtos.categoria_id)`.",
+        "Os apelidos separam o produto \"de fora\" do \"de dentro\"."
+      ],
+      "solucao": { "sql": "SELECT p.categoria_id, p.nome, p.preco\nFROM produtos AS p\nWHERE p.preco = (\n  SELECT MIN(outro.preco) FROM produtos AS outro\n  WHERE outro.categoria_id = p.categoria_id\n)\nORDER BY p.categoria_id;\n" }
+    },
+    {
+      "id": "web-sql-sub-livros",
+      "titulo": "Leitores",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Liste o `nome` dos clientes que já compraram **algum produto da categoria Livros**, em ordem alfabética.",
+        "(Procure a categoria pelo **nome**, não pelo id.)"
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE categorias SET nome = 'Livros e revistas' WHERE id = 1;\nUPDATE categorias SET nome = 'Livros' WHERE id = 3;"],
+      "dicas": [
+        "`WHERE id IN (SELECT cliente_id FROM ...)`: a subconsulta junta pedidos, itens, produtos e categorias.",
+        "Com `JOIN` direto, um cliente que comprou dois livros apareceria duas vezes; o `IN` evita isso."
+      ],
+      "solucao": { "sql": "SELECT nome\nFROM clientes\nWHERE id IN (\n  SELECT p.cliente_id\n  FROM pedidos AS p\n  JOIN itens AS i ON i.pedido_id = p.id\n  JOIN produtos AS pr ON pr.id = i.produto_id\n  JOIN categorias AS c ON c.id = pr.categoria_id\n  WHERE c.nome = 'Livros'\n)\nORDER BY nome;\n" }
+    },
+    {
+      "id": "web-sql-sub-encalhados",
+      "titulo": "Encalhados",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Liste `nome` e `estoque` dos produtos **com estoque** que **nunca foram vendidos** num pedido que não foi",
+        "cancelado (vender num pedido cancelado não conta)."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "loja",
+      "variacoes": ["UPDATE pedidos SET status = 'cancelado' WHERE id = 3;\nUPDATE produtos SET estoque = 9 WHERE id = 2;"],
+      "dicas": [
+        "`NOT EXISTS (SELECT 1 FROM itens JOIN pedidos ... WHERE itens.produto_id = produtos.id AND pedidos.status <> 'cancelado')`.",
+        "E `estoque > 0` no `WHERE` de fora."
+      ],
+      "solucao": { "sql": "SELECT pr.nome, pr.estoque\nFROM produtos AS pr\nWHERE pr.estoque > 0\n  AND NOT EXISTS (\n    SELECT 1\n    FROM itens AS i\n    JOIN pedidos AS p ON p.id = i.pedido_id\n    WHERE i.produto_id = pr.id AND p.status <> 'cancelado'\n  );\n" }
+    },
+    {
+      "id": "web-sql-sub-situacao",
+      "titulo": "Situação de cada matrícula",
+      "dificuldade": "medio",
+      "enunciado": [
+        "No banco **escola**, liste `aluno_id`, `disciplina_id`, `semestre` e uma coluna `situacao` com:",
+        "",
+        "- `'cursando'` se a nota é NULL;",
+        "- `'aprovado'` se a nota é pelo menos 6 **e** a frequência é pelo menos 75;",
+        "- `'reprovado'` nos outros casos.",
+        "",
+        "Só as matrículas de **2024** (semestres `2024-1` e `2024-2`)."
+      ],
+      "linguagens": ["sql"],
+      "correcao": "sql",
+      "banco": "escola",
+      "variacoes": ["UPDATE matriculas SET frequencia = 70 WHERE aluno_id = 1 AND disciplina_id = 1;\nUPDATE matriculas SET nota = NULL WHERE aluno_id = 8 AND disciplina_id = 5;"],
+      "dicas": [
+        "`CASE WHEN nota IS NULL THEN 'cursando' WHEN nota >= 6 AND frequencia >= 75 THEN 'aprovado' ELSE 'reprovado' END`.",
+        "2024: `semestre LIKE '2024-%'` ou `semestre IN ('2024-1', '2024-2')`."
+      ],
+      "solucao": { "sql": "SELECT aluno_id, disciplina_id, semestre,\n       CASE\n         WHEN nota IS NULL THEN 'cursando'\n         WHEN nota >= 6 AND frequencia >= 75 THEN 'aprovado'\n         ELSE 'reprovado'\n       END AS situacao\nFROM matriculas\nWHERE semestre LIKE '2024-%';\n" }
+    }
+  ]
+}

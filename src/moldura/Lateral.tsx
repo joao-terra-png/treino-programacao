@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { indice } from '../conteudo/indice-conteudo';
-import { resolvidosNaTrilha } from './progresso';
+import { resolvidosNaTrilha, topicoCompleto } from './progresso';
 import { Icone, Sigla } from './visual';
 
 export const FERRAMENTAS = [
@@ -37,7 +37,7 @@ export function Lateral({ resolvidos }: { resolvidos: Set<string> | undefined })
             {trilha.topicos.map((tp) => {
               const aberto = tp.id === topicoId;
               const feitos = tp.exercicios.filter(([id]) => feito(id)).length;
-              const completo = tp.exercicios.length > 0 && feitos === tp.exercicios.length;
+              const completo = !!resolvidos && topicoCompleto(resolvidos, trilhaId, tp);
               return (
                 <li key={tp.id}>
                   <NavLink to={`/trilha/${trilhaId}/${tp.id}`} end className="no" aria-expanded={aberto}>

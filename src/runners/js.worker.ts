@@ -4,6 +4,7 @@
 import { post, serve } from './worker-utils';
 import { executarJs, explicarErroJs } from './js-nucleo.ts';
 import { apiSimulada } from './web-nucleo.ts';
+import { BIBLIOTECAS } from './express-simulado.ts';
 
 const api = String(apiSimulada);
 
@@ -11,7 +12,7 @@ serve({
   async init() { /* nada para carregar */ },
   async run({ id, code, stdin, modulos }) {
     post({ type: 'running', id });
-    const r = await executarJs({ codigo: code, entrada: stdin, modulos: modulos ?? {}, api });
+    const r = await executarJs({ codigo: code, entrada: stdin, modulos: modulos ?? {}, api, bibliotecas: BIBLIOTECAS });
     const explicacao = r.status !== 'ok' ? explicarErroJs(r.stderr) : null;
     if (explicacao) r.stderr += `\n→ ${explicacao}`;
     post({ type: 'result', id, result: r });

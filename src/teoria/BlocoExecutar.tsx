@@ -6,6 +6,7 @@ import { Carregando, useExecucao } from '../components/useExecucao';
 import type { BlocoTeoria } from '../conteudo/teoria';
 import type { RunResult } from '../runners/types';
 import { BlocoWeb } from './BlocoWeb';
+import { usaExpress } from '../runners/express-simulado';
 
 type Bloco = Extract<BlocoTeoria, { tipo: 'executar' }>;
 
@@ -33,7 +34,7 @@ function BlocoCodigo({ bloco }: { bloco: Bloco }) {
   };
 
   return (
-    <div className="bloco">
+    <div className={bloco.linguagem === 'sql' ? 'bloco tabelas-sql' : 'bloco'}>
       <div className="bloco-titulo">▶ Experimente{bloco.esperaErro && <span className="etiqueta">este código tem um erro</span>}</div>
       {bloco.texto && <Markdown texto={bloco.texto} />}
       <div style={{ marginTop: 8 }}>
@@ -42,7 +43,11 @@ function BlocoCodigo({ bloco }: { bloco: Bloco }) {
       </div>
       {bloco.entrada !== '' && (
         <>
-          <label className="rotulo" htmlFor={`entrada-${bloco.linha}`}>Entrada (o que o programa lê{bloco.linguagem === 'javascript' ? ' com prompt()' : bloco.linguagem === 'python' ? ' com input()' : ''})</label>
+          <label className="rotulo" htmlFor={`entrada-${bloco.linha}`}>{
+            bloco.linguagem === 'sql' ? 'Preparação do banco (roda antes da consulta)'
+              : usaExpress(bloco.codigo) ? 'Requisições que chegam ao servidor (uma por linha)'
+                : `Entrada (o que o programa lê${bloco.linguagem === 'javascript' ? ' com prompt()' : bloco.linguagem === 'python' ? ' com input()' : ''})`
+          }</label>
           <textarea id={`entrada-${bloco.linha}`} className="entrada" rows={Math.min(6, entrada.split('\n').length + 1)}
             value={entrada} onChange={(e) => setEntrada(e.target.value)} />
         </>

@@ -7,10 +7,12 @@
 import type * as TS from 'typescript';
 import { TS_BASE, type PedidoTs, type RespostaTs } from './ts-protocolo';
 import { jsDoHtml } from '../runners/web-nucleo';
+import { TIPOS_EXPRESS } from './tipos-express';
 
 declare const self: DedicatedWorkerGlobalScope & { ts?: typeof TS };
 
 const ARQUIVO = '/aluno.js';
+const EXPRESS = '/express.d.ts';
 const LIBS = ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'];
 const arquivos = new Map<string, { texto: string; versao: number }>();
 
@@ -76,8 +78,9 @@ self.addEventListener('message', async (e: MessageEvent<PedidoTs>) => {
     const ls = await (servico ??= iniciar());
     const ts = self.ts!;
     atualizar(ARQUIVO, p.html ? jsDoHtml(p.codigo) : p.codigo);
+    atualizar(EXPRESS, TIPOS_EXPRESS);
     // Módulos prontos do exercício viram arquivos de verdade: import { x } from './util.js' completa x.
-    for (const f of arquivos.keys()) if (f !== ARQUIVO && !f.startsWith('/lib.') && !(`.${f}` in p.modulos)) arquivos.delete(f);
+    for (const f of arquivos.keys()) if (f !== ARQUIVO && f !== EXPRESS && !f.startsWith('/lib.') && !(`.${f}` in p.modulos)) arquivos.delete(f);
     for (const [nome, cod] of Object.entries(p.modulos)) atualizar(nome.slice(1), cod);
     if (p.tipo === 'completar') {
       const r = ls.getCompletionsAtPosition(ARQUIVO, p.pos, { includeCompletionsWithInsertText: true });

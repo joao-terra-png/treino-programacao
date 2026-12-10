@@ -54,6 +54,8 @@ pre.saida {
   background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno);
   padding: 10px; margin: 0; white-space: pre-wrap; word-break: break-word; min-height: 3em; font-size: 14px;
 }
+/* tabelas desenhadas com caracteres de caixa: quebrar a linha desmonta o desenho */
+.tabelas-sql pre.saida:not(.erro) { white-space: pre; word-break: normal; overflow-x: auto; }
 .muted { color: var(--cor-texto-2); }
 .ok { color: var(--cor-sucesso); }
 .erro { color: var(--cor-erro); }

@@ -8,7 +8,7 @@ import {
 import type { Extension } from '@codemirror/state';
 import type { Language } from '@codemirror/language';
 import type { Lang } from '../runners/types';
-import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage } from './linguagens';
+import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, sqlLanguage } from './linguagens';
 
 const lista = (s: string, type: string, detail: string): Completion[] => s.split(' ').map((label) => ({ label, type, detail }));
 
@@ -86,6 +86,17 @@ const PSEUDO_TRECHOS: Completion[] = [
   trecho('procedimento ${nome}(${x}: inteiro)\ninicio\n\t${}\nfimprocedimento', { label: 'procedimento', detail: 'novo procedimento', type: 'function' }),
 ];
 
+const SQL_CHAVES = 'SELECT DISTINCT FROM WHERE AND OR NOT IN BETWEEN LIKE IS NULL AS ORDER BY ASC DESC LIMIT OFFSET GROUP HAVING ' +
+  'JOIN INNER LEFT ON USING UNION ALL EXISTS CASE WHEN THEN ELSE END INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE ' +
+  'PRIMARY KEY FOREIGN REFERENCES UNIQUE CHECK DEFAULT AUTOINCREMENT DROP ALTER ADD COLUMN INDEX VIEW INTEGER TEXT REAL';
+const SQL_PRONTAS = 'COUNT SUM AVG MIN MAX ROUND ABS LENGTH UPPER LOWER SUBSTR TRIM REPLACE COALESCE IFNULL DATE STRFTIME';
+const SQL_TRECHOS: Completion[] = [
+  trecho('SELECT ${colunas}\nFROM ${tabela}\nWHERE ${condicao};', { label: 'select', detail: 'consulta', type: 'keyword' }),
+  trecho('INSERT INTO ${tabela} (${colunas})\nVALUES (${valores});', { label: 'insert', detail: 'inserir linha', type: 'keyword' }),
+  trecho('UPDATE ${tabela}\nSET ${coluna} = ${valor}\nWHERE ${condicao};', { label: 'update', detail: 'alterar linhas', type: 'keyword' }),
+  trecho('CREATE TABLE ${tabela} (\n\tid INTEGER PRIMARY KEY,\n\t${}\n);', { label: 'create', detail: 'nova tabela', type: 'keyword' }),
+];
+
 interface Dicionario { linguagem: Language; opcoes: Completion[] }
 
 function dicionario(linguagem: Language, chaves: string, prontas: string, trechos: Completion[]): Dicionario {
@@ -97,6 +108,7 @@ const DICIONARIOS: Partial<Record<Lang, Dicionario>> = {
   cpp: dicionario(cppLanguage, CPP_CHAVES, CPP_PRONTAS, CPP_TRECHOS),
   csharp: dicionario(csharpLanguage, CS_CHAVES, CS_PRONTAS, CS_TRECHOS),
   pseudocodigo: dicionario(pseudoLanguage, PSEUDO_CHAVES, PSEUDO_PRONTAS, PSEUDO_TRECHOS),
+  sql: dicionario(sqlLanguage, SQL_CHAVES, SQL_PRONTAS, SQL_TRECHOS),
 };
 
 /** Palavras do arquivo que ainda não estão na lista (nomes de variáveis, funções e tipos do aluno). */

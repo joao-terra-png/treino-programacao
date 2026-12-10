@@ -8,6 +8,7 @@ import { cssLanguage } from '@codemirror/lang-css';
 import { StreamLanguage, type Language } from '@codemirror/language';
 import { c, clike, cpp } from '@codemirror/legacy-modes/mode/clike';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
+import { sqlite } from '@codemirror/legacy-modes/mode/sql';
 
 const palavras = (s: string) => Object.fromEntries(s.split(' ').map((p) => [p, true]));
 
@@ -66,6 +67,7 @@ export const csharpLanguage = StreamLanguage.define(csharpModo);
 export const cLanguage = StreamLanguage.define(c);
 export const cppLanguage = StreamLanguage.define(cpp);
 export const shellLanguage = StreamLanguage.define(shell);
+export const sqlLanguage = StreamLanguage.define(sqlite);
 
 /** Nome da cerca de código (```csharp, ```cs, ```c…) ou do runner -> linguagem do realce. */
 export const LINGUAGENS_REALCE: Record<string, Language> = {
@@ -82,6 +84,7 @@ export const LINGUAGENS_REALCE: Record<string, Language> = {
   sh: shellLanguage,
   bash: shellLanguage,
   shell: shellLanguage,
+  sql: sqlLanguage,
 };
 
 // Pseudocódigo (src/pseudo): palavras-chave sem diferenciar maiúsculas nem acentos.

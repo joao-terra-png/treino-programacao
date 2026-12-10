@@ -137,4 +137,10 @@ class Programa
     { nome: 'Primeiro commit', codigo: 'git init -q projeto\ncd projeto\necho "# Meu projeto" > README.md\ngit add README.md\ngit commit -m "Primeiro commit"\ngit log --oneline\n', stdin: '' },
     { nome: 'Comando errado', codigo: 'git init -q projeto\ncd projeto\ngit comit -m "erro de digitação"\n', stdin: '' },
   ],
+  // SQL: a entrada prepara o banco (".banco loja" carrega um dos bancos de exemplo de content/bancos).
+  sql: [
+    { nome: 'Consulta no banco da loja', codigo: '.tabelas\nSELECT nome, preco\nFROM produtos\nWHERE preco < 50\nORDER BY preco;\n', stdin: '.banco loja' },
+    { nome: 'Criar e consultar', codigo: "CREATE TABLE notas (aluno TEXT, nota REAL);\nINSERT INTO notas VALUES ('Ana', 8.5), ('Bia', 6), ('Caio', 9);\nSELECT AVG(nota) AS media FROM notas;\n", stdin: '' },
+    { nome: 'Erro de sintaxe', codigo: 'SELECT nome preco FROM produtos WHERE;\n', stdin: '.banco loja' },
+  ],
 };
