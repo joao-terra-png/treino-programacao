@@ -22,7 +22,7 @@ src/App.tsx                   → rotas dentro da Moldura
 src/moldura/                  → a "área de trabalho" (Fase 7): Moldura (janela de vidro, caminho, conteúdo que rola), Lateral
                                 (contextual), Tarefas (barra de tarefas e doca do celular), Busca (Ctrl+K), Gadgets, Avisos +
                                 notificacoes.ts (balões e sons), caminho.ts (rota → migalhas), progresso.ts, visual.tsx (Icone, Sigla, Logo)
-src/inicio/MapaLinhas.tsx     → mapa de metrô das trilhas (tela inicial) e a lista do celular
+src/inicio/MapaLinhas.tsx     → mapa de metrô das trilhas (tela inicial) e a lista do celular; layout-mapa.ts (fileiras e baldeações, puro e testado)
 src/config.ts                 → preferências no localStorage (tema, papel de parede, sons, editor, mudo do player) e useConfig
 src/sons/                     → sons sintetizados com Web Audio (sem arquivos)
 src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes, Configuracoes,
@@ -324,6 +324,10 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     e posições livres; aqui são faixas (o primeiro pai segue a coluna do filho) com uma linha por commit, como o `git log --graph`.
 57. **Isomorphic-git só onde é usado**: `TelaGit`, `BlocoTerminal`, o `GitHost` e a página `#/git` são `lazy` (≈ 80 KB gzip).
     A cola fica em `src/git/cola.ts` (referência fixa da página, não conteúdo de trilha); um teste roda todos os exemplos.
+58. **Mapa de linhas sem cruzamentos** (`layout-mapa.ts`): cada linha tem a sua fileira; a filha começa na coluna da última estação
+    da mãe, ligada por uma baldeação vertical; as fileiras seguem a árvore em profundidade, então dentro de uma baldeação só há
+    descendentes (que começam nela ou à direita) e nada se cruza, com qualquer número de linhas. O nome fica no fim da linha.
+    `LINHAS` em `MapaLinhas.tsx` já lista todas as trilhas previstas; as sem conteúdo somem e as filhas sobem para a avó.
 
 ## Convenções
 

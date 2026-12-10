@@ -6,6 +6,10 @@
 
 **Fase 10 concluída** (PR aberto em 2026-12-10). **Próxima: Fase 11 — SQL + back-end simulado + guias "rode no seu PC".**
 
+**Ajuste depois da Fase 10:** o mapa de linhas da tela inicial foi redesenhado: cada trilha na sua fileira, ramos por
+baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletrônica (prévia em
+`docs/redesign/mapa-todas-as-linhas.png`).
+
 ## Ideias pedidas depois da Fase 7 (onde cada uma entra)
 
 - ~~Fase 8: teoria sem o vão à direita e sons no player das visualizações~~ (feitas na Fase 8).

@@ -5,21 +5,26 @@ import { trilhaDisponivel } from '../conteudo/indice';
 import { ORDEM_DE_ESTUDO as ORDEM, TRILHAS } from '../trilhas';
 import { resolvidosNaTrilha } from '../moldura/progresso';
 import { Sigla } from '../moldura/visual';
+import { layoutMapa } from './layout-mapa';
 
 // Cada trilha é uma linha de metrô; as estações são os tópicos (nos problemas gerais, cada problema).
-// "de": a linha nasce no fim de outra, sugerindo a ordem de estudo. "fileira": altura no mapa.
-const LINHAS = [
-  { id: 'problemas', fileira: 0, de: 'python' },
-  { id: 'csharp', fileira: 1, de: 'python' },
-  { id: 'python', fileira: 2, de: 'logica' },
-  { id: 'logica', fileira: 3 },
-  { id: 'c', fileira: 4, de: 'logica' },
-  { id: 'aed', fileira: 5, de: 'c' },
-  { id: 'web', fileira: 6, de: 'logica' },
-  { id: 'git', fileira: 7, de: 'logica' },
-] as { id: string; fileira: number; de?: string }[];
+// "de": a linha nasce no fim de outra, sugerindo a ordem de estudo. A ordem aqui é a das irmãs no mapa.
+// Estão todas as linhas previstas; as que ainda não têm conteúdo ficam de fora (e as filhas sobem para a avó).
+const LINHAS: { id: string; de?: string }[] = [
+  { id: 'logica' },
+  { id: 'python', de: 'logica' }, { id: 'csharp', de: 'python' }, { id: 'problemas', de: 'python' },
+  { id: 'c', de: 'logica' }, { id: 'aed', de: 'c' }, { id: 'aoc', de: 'c' }, { id: 'eletronica', de: 'aoc' },
+  { id: 'web', de: 'logica' }, { id: 'git', de: 'logica' },
+];
 
-const G = 15, DY = 52, X0 = 24, Y0 = 22;
+const G = 15, DY = 40, X0 = 20, Y0 = 20;
+
+/** A mãe disponível mais próxima (pula as linhas que ainda não têm conteúdo). */
+function mae(id: string | undefined): string | undefined {
+  let d = LINHAS.find((l) => l.id === id)?.de;
+  while (d && !trilhaDisponivel(d)) d = LINHAS.find((l) => l.id === d)?.de;
+  return d;
+}
 
 interface Estacao { rota: string; titulo: string; completa: boolean }
 
@@ -38,46 +43,34 @@ function estacaoAtual(rota: string | undefined, trilha: string, lista: Estacao[]
 }
 
 export function MapaLinhas({ resolvidos, ultimaRota }: { resolvidos: Set<string>; ultimaRota: string | undefined }) {
-  const linhas = LINHAS.filter((l) => trilhaDisponivel(l.id)).sort((a, b) => ORDEM.indexOf(a.id) - ORDEM.indexOf(b.id));
-  const fim: Record<string, { x: number; y: number }> = {};
-  const filhos: Record<string, typeof linhas> = {};
-  for (const l of linhas) if (l.de) (filhos[l.de] ??= []).push(l);
-  // Quem vai mais longe sai por dentro, para os ramos não se cruzarem.
-  const pai = (id: string) => LINHAS.find((l) => l.id === id)!;
-  for (const k in filhos) filhos[k]!.sort((a, b) => Math.abs(b.fileira - pai(k).fileira) - Math.abs(a.fileira - pai(k).fileira));
-
-  let largura = 0;
-  const desenho = linhas.map((l) => {
-    const y = Y0 + l.fileira * DY;
-    const lista = estacoes(l.id, resolvidos);
-    let sx = X0, cam: string;
-    const p = l.de ? fim[l.de] : undefined;
-    if (p && l.de) {
-      const irmaos = filhos[l.de]!.filter((x) => Math.sign(x.fileira - pai(l.de!).fileira) === Math.sign(l.fileira - pai(l.de!).fileira));
-      const px = p.x + 11 + irmaos.indexOf(l) * 12;
-      sx = px + Math.abs(y - p.y);
-      cam = `M${p.x} ${p.y} H${px} L${sx} ${y}`;
-    } else cam = `M${sx} ${y}`;
-    const ex = sx + Math.max(0, lista.length - 1) * G;
-    cam += ` H${ex}`;
-    fim[l.id] = { x: ex, y };
-    largura = Math.max(largura, ex + 16);
-    const atual = estacaoAtual(ultimaRota, l.id, lista);
-    return { l, y, sx, cam, lista, atual };
+  const listas = new Map(LINHAS.filter((l) => trilhaDisponivel(l.id)).map((l) => [l.id, estacoes(l.id, resolvidos)]));
+  const { linhas, baldeacoes } = layoutMapa([...listas].map(([id, lista]) => ({ id, de: mae(id), estacoes: lista.length })), G);
+  const Y = (fileira: number) => Y0 + fileira * DY;
+  const desenho = linhas.map((p) => {
+    const lista = listas.get(p.id)!, curto = TRILHAS.find((t) => t.id === p.id)?.curto ?? p.id;
+    return { ...p, y: Y(p.fileira), sx: X0 + p.x0, ex: X0 + p.x1, lista, curto, atual: estacaoAtual(ultimaRota, p.id, lista) };
   });
-  const altura = Y0 + 6 * DY - 8;
+  // O rótulo fica depois da última estação, na fileira da própria linha: nunca encosta em outra.
+  const largura = Math.max(...desenho.map((d) => d.ex + 18 + d.curto.length * 9 + 70));
+  const altura = Y(linhas.length - 1) + Y0;
   const aqui = desenho.find((d) => d.atual >= 0);
 
   return (
     <div className="mapa" style={{ maxWidth: largura * 1.15 }}>
       <svg viewBox={`0 0 ${largura} ${altura}`} role="group" aria-label="Mapa das trilhas">
-        {desenho.map(({ l, cam }) => (
-          <g key={l.id} style={{ '--c': `var(--linha-${l.id})` } as CSSProperties} aria-hidden="true">
-            <path d={cam} className="tubo-borda" /><path d={cam} className="tubo" /><path d={cam} className="tubo-brilho" />
-          </g>
+        {desenho.map((d) => {
+          const cam = `M${d.sx} ${d.y} H${d.ex}`;
+          return (
+            <g key={d.id} style={{ '--c': `var(--linha-${d.id})` } as CSSProperties} aria-hidden="true">
+              <path d={cam} className="tubo-borda" /><path d={cam} className="tubo" /><path d={cam} className="tubo-brilho" />
+            </g>
+          );
+        })}
+        {baldeacoes.map((b) => (
+          <rect key={b.x + '-' + b.f0} x={X0 + b.x - 6} y={Y(b.f0) - 6} width={12} height={Y(b.f1) - Y(b.f0) + 12} rx={6} className="baldeacao" aria-hidden="true" />
         ))}
-        {desenho.map(({ l, y, sx, lista, atual }) => (
-          <g key={l.id} style={{ '--c': `var(--linha-${l.id})` } as CSSProperties}>
+        {desenho.map(({ id, y, sx, ex, lista, atual, curto }) => (
+          <g key={id} style={{ '--c': `var(--linha-${id})` } as CSSProperties}>
             {lista.map((e, k) => {
               const r = k === atual ? 8 : k === lista.length - 1 ? 6.5 : 5;
               return (
@@ -88,17 +81,17 @@ export function MapaLinhas({ resolvidos, ultimaRota }: { resolvidos: Set<string>
                 </Link>
               );
             })}
-            <Link to={l.id === 'problemas' ? '/problemas' : `/trilha/${l.id}`} className="rotulo-linha">
-              <text x={sx - 8} y={y + 28}>
-                {TRILHAS.find((t) => t.id === l.id)?.curto}
-                <tspan dx="7" className="rotulo-conta">{resolvidosNaTrilha(resolvidos, l.id)} de {totalDaTrilha(l.id)}</tspan>
+            <Link to={id === 'problemas' ? '/problemas' : `/trilha/${id}`} className="rotulo-linha">
+              <text x={ex + 16} y={y + 5}>
+                {curto}
+                <tspan dx="7" className="rotulo-conta">{resolvidosNaTrilha(resolvidos, id)} de {totalDaTrilha(id)}</tspan>
               </text>
             </Link>
           </g>
         ))}
       </svg>
       {aqui && ultimaRota && (
-        <Link to={ultimaRota} className={`balao-aqui${aqui.sx + aqui.atual * G < largura * 0.3 ? ' para-direita' : ''}`} style={{ left: `${((aqui.sx + aqui.atual * G) / largura) * 100}%`, top: `${((aqui.y - 14) / altura) * 100}%` }}>
+        <Link to={ultimaRota} className={`balao-aqui${aqui.sx + aqui.atual * G < largura * 0.3 ? ' para-direita' : ''}`} style={{ left: `${((aqui.sx + aqui.atual * G) / largura) * 100}%`, top: `${((aqui.y - 12) / altura) * 100}%` }}>
           <b>Você parou aqui</b>{aqui.lista[aqui.atual]!.titulo}
         </Link>
       )}
