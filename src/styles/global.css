@@ -568,3 +568,74 @@ td.num, th.num, .num { text-align: right; font-variant-numeric: tabular-nums; wh
 .cm-info-ts { max-width: 420px; padding: 2px 4px; }
 .cm-info-ts code { font-family: var(--fonte-codigo); font-size: 12.5px; white-space: pre-wrap; display: block; }
 .cm-info-ts p { margin: 6px 0 0; font-size: 13px; white-space: pre-wrap; }
+
+/* ---- Git: terminal simulado, grafo de commits e arquivos (Fase 10) ---- */
+.tg-caixa { container-type: inline-size; margin-top: 8px; }
+.tg { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 760px) { .tg { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+.tg-terminal { min-width: 0; }
+.tg-tela {
+  background: var(--cor-codigo-fundo); color: var(--cod-padrao, var(--cor-texto)); border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno);
+  font-family: var(--fonte-codigo); font-size: 13.5px; line-height: 1.45; padding: 8px 10px; height: 340px; overflow: auto; cursor: text;
+}
+.tg-l { white-space: pre-wrap; word-break: break-word; margin: 0; min-height: 1.45em; }
+.tg-l.t-erro { color: var(--cor-erro); }
+.tg-l.t-dica { color: var(--cor-texto-2); }
+.tg-l.t-verde { color: var(--cor-sucesso); }
+.tg-l.t-vermelho { color: var(--cor-erro); }
+.tg-l.t-amarelo { color: var(--cod-numero); }
+.tg-l.t-ciano { color: var(--cor-primaria); }
+.tg-prompt { white-space: nowrap; }
+.tg-usuario { color: var(--cor-sucesso); font-weight: 700; }
+.tg-pasta { color: var(--cor-primaria); font-weight: 700; }
+.tg-ramo { color: var(--cod-numero); }
+.tg-linha { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.tg-linha input {
+  flex: 1 1 140px; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; padding: 0;
+}
+.tg-linha:focus-within { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 2px; }
+.tg-editor { margin: 6px 0; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); padding: 6px; background: var(--cor-superficie); cursor: auto; }
+.tg-editor-topo { font-size: 13px; margin-bottom: 4px; }
+.tg-editor textarea { font-family: var(--fonte-codigo); font-size: 14px; }
+.tg-atalhos { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tg-atalhos .botao { font-family: var(--fonte-codigo); font-size: 12.5px; }
+.tg-painel { min-width: 0; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); background: var(--cor-superficie); padding: 6px 10px 10px; }
+.tg-titulo { font-size: 14px; margin: 8px 0 4px; }
+.tg-titulo .muted { font-weight: 400; font-size: 12.5px; }
+.tg-arquivos { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+.tg-estado { font-size: 11.5px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--cor-borda); color: var(--cor-texto-2); white-space: nowrap; }
+.tg-estado.ok { color: var(--cor-sucesso); border-color: var(--cor-sucesso); }
+.tg-estado.stage { color: var(--cor-primaria-texto); background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.tg-estado.mod { color: var(--cor-aviso); border-color: var(--cor-aviso); }
+.tg-estado.novo { color: var(--cor-erro); border-color: var(--cor-erro); }
+.tg-estado.conflito { color: var(--cor-erro-fundo); background: var(--cor-erro); border-color: var(--cor-erro); font-weight: 700; }
+.grafo-commits { position: relative; font-size: 13px; overflow-x: auto; }
+.gc-svg { position: absolute; left: 0; top: 0; }
+.gc-trilho { fill: none; stroke-width: 2.4; }
+.gc-no { stroke-width: 2.4; }
+.gc-anel { fill: none; stroke: var(--cor-texto); stroke-width: 1.6; stroke-dasharray: 3 2; }
+.gc-lista { list-style: none; margin: 0; padding: 0 0 0 var(--gc-largura); }
+.gc-lista li { height: 28px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.gc-lista li.gc-atual .gc-titulo { font-weight: 700; }
+.gc-hash { color: var(--cor-texto-2); font-size: 12px; }
+.gc-titulo { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.gc-ref { font-size: 11.5px; font-weight: 700; padding: 0 6px; border-radius: 999px; border: 1px solid var(--cor-primaria); color: var(--cor-primaria); }
+.gc-ref.gc-head { background: var(--cor-primaria); color: var(--cor-primaria-texto); }
+.gc-ref.gc-remoto { border-color: var(--cor-erro); color: var(--cor-erro); border-style: dashed; }
+.gc-ref.gc-tag { border-color: var(--cod-numero); color: var(--cod-numero); }
+.gc-vazio { font-size: 13px; margin: 4px 0; }
+@media (max-width: 899px) { .tg-tela { height: 300px; font-size: 13px; } .tg-linha input { font-size: 16px; } }
+/* Guia de Git (#/git): cola de comandos em cartões; os exemplos são botões que levam o comando ao terminal. */
+.guia-grupo { font-size: 17px; margin: 18px 0 8px; }
+.guia-cola { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.guia-item h4 { margin: 0 0 4px; font-size: 15px; }
+.guia-item p { margin: 0 0 6px; font-size: 14px; }
+.guia-exemplos, .guia-erros { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.guia-exemplo {
+  border: 1px solid transparent; background: none; padding: 1px 4px; margin-left: -4px; border-radius: var(--raio-pequeno);
+  text-align: left; cursor: pointer; color: inherit; font: inherit; max-width: 100%;
+}
+.guia-exemplo code { font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+.guia-exemplo:hover { border-color: var(--cor-primaria); }
+.guia-exemplo:hover code::after { content: '  ↵'; color: var(--cor-primaria); }
+.guia-erros { margin-top: 6px; font-size: 13px; color: var(--cor-texto-2); }

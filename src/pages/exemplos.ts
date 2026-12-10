@@ -133,4 +133,8 @@ class Programa
     { nome: 'Erro no script', codigo: '<!DOCTYPE html>\n<html lang="pt-BR">\n<body>\n  <p>Sem botão aqui.</p>\n  <script>\n    document.querySelector("button").textContent = "oi";\n  </script>\n</body>\n</html>\n', stdin: '' },
     { nome: 'Laço infinito', codigo: '<!DOCTYPE html>\n<html lang="pt-BR">\n<body>\n  <script>\n    let i = 0;\n    while (i >= 0) { i++; }\n  </script>\n</body>\n</html>\n', stdin: '' },
   ],
+  git: [
+    { nome: 'Primeiro commit', codigo: 'git init -q projeto\ncd projeto\necho "# Meu projeto" > README.md\ngit add README.md\ngit commit -m "Primeiro commit"\ngit log --oneline\n', stdin: '' },
+    { nome: 'Comando errado', codigo: 'git init -q projeto\ncd projeto\ngit comit -m "erro de digitação"\n', stdin: '' },
+  ],
 };

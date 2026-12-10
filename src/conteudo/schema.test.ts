@@ -70,6 +70,31 @@ describe('exercícios Web', () => {
   });
 });
 
+describe('exercícios de Git', () => {
+  const g = {
+    id: 'git-teste-01', titulo: 'Título', enunciado: 'x', dificuldade: 'facil', correcao: 'git', linguagens: ['git'],
+    preparacao: ['git init -q projeto', 'cd projeto'],
+    verificacoes: [{ descricao: 'é repositório', codigo: "afirmar(existeRepo(), 'falta');" }],
+    solucao: { git: ['git init'] },
+  };
+
+  it('aceita a correção pelo estado do repositório', () => {
+    expect(ExercicioSchema.parse(g).preparacao).toBe('git init -q projeto\ncd projeto');
+    expect(ExercicioSchema.safeParse({ ...g, pasta: '~/receitas' }).success).toBe(true);
+  });
+
+  it.each([
+    ['sem verificações', { verificacoes: [] }],
+    ['com testes', { testes: [{ saida: '1' }] }],
+    ['em outra linguagem', { linguagens: ['python'], solucao: { python: 'x' } }],
+    ['sem solução', { solucao: {} }],
+    ['com código inicial', { codigoInicial: { git: 'git status' } }],
+    ['pasta fora de ~', { pasta: '/etc' }],
+  ])('rejeita: %s', (_nome, mudanca) => {
+    expect(ExercicioSchema.safeParse({ ...g, ...mudanca }).success).toBe(false);
+  });
+});
+
 describe('TrilhaSchema', () => {
   it('exige pastas no formato "NN-nome"', () => {
     const base = { titulo: 'Python', descricao: 'x', linguagem: 'python' };

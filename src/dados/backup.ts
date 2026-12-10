@@ -104,14 +104,14 @@ export function mesclar(local: Tabelas, importado: Tabelas): Tabelas {
 
 // ---------- soluções aceitas em .zip ----------
 
-export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs', pseudocodigo: 'alg', javascript: 'js', html: 'html' };
+export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs', pseudocodigo: 'alg', javascript: 'js', html: 'html', git: 'sh' };
 
 function cabecalho(s: Submissao): string {
   const d = new Date(s.criadoEm);
   const data = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
   const texto = `${s.titulo} (${s.trilha} / ${s.topico}) - aceito em ${data}, tentativa ${s.tentativa}`;
   if (s.linguagem === 'html') return `<!-- ${texto} -->\n`;
-  return s.linguagem === 'python' ? `# ${texto}\n\n` : `// ${texto}\n\n`;
+  return s.linguagem === 'python' || s.linguagem === 'git' ? `# ${texto}\n\n` : `// ${texto}\n\n`;
 }
 
 /**

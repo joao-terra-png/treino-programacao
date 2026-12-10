@@ -1,0 +1,139 @@
+{
+  "exercicios": [
+    {
+      "id": "git-ignore-01",
+      "titulo": "Fora com os logs",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O programa do `~/projeto` gera arquivos `.log` a cada execução (`hoje.log`, `ontem.log`…). Crie um",
+        "`.gitignore` que ignore **todos** os `.log` e faça um commit com o `.gitignore` e o `app.py`.",
+        "",
+        "Nenhum `.log` pode entrar no commit, e o `git status` tem de ficar limpo."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": ["git init -q projeto", "cd projeto", "echo \"print('rodando')\" > app.py", "echo \"erro 1\" > hoje.log", "echo \"erro 2\" > ontem.log"],
+      "verificacoes": [
+        { "descricao": "Os .log são ignorados", "codigo": "afirmar(await ignorado('hoje.log') && await ignorado('ontem.log') && await ignorado('amanha.log'), 'Nem todo .log é ignorado (use o padrão *.log).');" },
+        { "descricao": "O commit tem o .gitignore e o app.py, sem logs", "codigo": "const a = await arquivosNoCommit(); afirmar(a.includes('.gitignore') && a.includes('app.py'), `O commit deveria ter o .gitignore e o app.py (tem: ${a.join(', ') || 'nada'}).`); afirmar(!a.some((x) => x.endsWith('.log')), 'Um .log entrou no commit.');" },
+        { "descricao": "git status limpo", "codigo": "afirmar((await estado()).limpo, 'O git status ainda mostra mudanças.');" }
+      ],
+      "dicas": ["`echo \"*.log\" > .gitignore` e depois `git add .` (os .log ficam de fora sozinhos)."],
+      "solucao": { "git": ["echo \"*.log\" > .gitignore", "git add .", "git commit -m \"Ignora os logs\""] }
+    },
+    {
+      "id": "git-ignore-02",
+      "titulo": "Projeto Python",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O `~/jogo` é um projeto Python que ainda não é repositório. Ele tem o código (`jogo.py`, `fase.py`), uma pasta",
+        "`__pycache__/` gerada pelo Python e uma pasta `venv/` com as bibliotecas instaladas.",
+        "",
+        "Transforme a pasta num repositório, ignore as duas pastas geradas e faça o primeiro commit com o resto."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/jogo",
+      "preparacao": [
+        "mkdir -p jogo/__pycache__ jogo/venv/lib", "cd jogo",
+        "echo \"import fase\" > jogo.py", "echo \"NIVEL = 1\" > fase.py",
+        "echo \"bytecode\" > __pycache__/fase.cpython-312.pyc", "echo \"biblioteca\" > venv/lib/pygame.py"
+      ],
+      "verificacoes": [
+        { "descricao": "O commit tem o código e o .gitignore", "codigo": "const a = await arquivosNoCommit(); for (const f of ['jogo.py', 'fase.py', '.gitignore']) afirmar(a.includes(f), `O commit não tem o ${f}.`);" },
+        { "descricao": "Nada de __pycache__ nem venv no commit", "codigo": "const a = await arquivosNoCommit(); const ruim = a.filter((x) => x.startsWith('__pycache__/') || x.startsWith('venv/')); afirmar(!ruim.length, `Entraram no commit: ${ruim.join(', ')}.`);" },
+        { "descricao": "As pastas geradas são ignoradas", "codigo": "afirmar(await ignorado('__pycache__/x.pyc') && await ignorado('venv/lib/pygame.py'), 'As pastas __pycache__ e venv deveriam estar no .gitignore.'); afirmar((await estado()).limpo, 'O git status ainda mostra arquivos.');" }
+      ],
+      "dicas": ["Uma linha por pasta no `.gitignore`: `__pycache__/` e `venv/`."],
+      "solucao": { "git": ["git init", "echo \"__pycache__/\" > .gitignore", "echo \"venv/\" >> .gitignore", "git add .", "git commit -m \"Primeira versão do jogo\""] }
+    },
+    {
+      "id": "git-ignore-03",
+      "titulo": "Com uma exceção",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Na pasta `dados/` do `~/projeto` há vários `.csv` gerados por um script, que não devem ir para o repositório.",
+        "Mas o `dados/exemplo.csv` é pequeno e serve de exemplo: ele **deve** entrar.",
+        "",
+        "Escreva o `.gitignore` e faça um commit com tudo o que deve entrar."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "mkdir dados",
+        "echo \"import csv\" > gerar.py", "echo \"a,b\" > dados/exemplo.csv", "echo \"1,2\" > dados/janeiro.csv", "echo \"3,4\" > dados/fevereiro.csv"
+      ],
+      "verificacoes": [
+        { "descricao": "O exemplo.csv entrou no commit", "codigo": "afirmar(await noCommit('HEAD', 'dados/exemplo.csv') !== null, 'O dados/exemplo.csv não está no commit.');" },
+        { "descricao": "Os outros .csv ficaram de fora e são ignorados", "codigo": "const a = await arquivosNoCommit(); afirmar(!a.includes('dados/janeiro.csv') && !a.includes('dados/fevereiro.csv'), 'Um .csv gerado entrou no commit.'); afirmar(await ignorado('dados/marco.csv'), 'Um .csv novo (dados/marco.csv) não seria ignorado.');" },
+        { "descricao": "O .gitignore e o gerar.py estão no commit", "codigo": "const a = await arquivosNoCommit(); afirmar(a.includes('.gitignore') && a.includes('gerar.py'), 'Faltou o .gitignore ou o gerar.py no commit.');" }
+      ],
+      "dicas": [
+        "Primeiro a regra (`*.csv` ou `dados/*.csv`), depois a exceção com `!`.",
+        "A ordem importa: a exceção tem de vir **depois** da regra."
+      ],
+      "solucao": { "git": ["echo \"*.csv\" > .gitignore", "echo \"!dados/exemplo.csv\" >> .gitignore", "git add .", "git commit -m \"Ignora os dados gerados\""] }
+    },
+    {
+      "id": "git-ignore-04",
+      "titulo": "Tarde demais",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Alguém fez commit da pasta `bin/` (o programa compilado) no `~/projeto`. Faça o repositório **parar de rastrear**",
+        "a pasta, sem apagá-la do seu computador, e garanta que ela não volte num próximo `git add .`.",
+        "",
+        "Termine com um commit."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "mkdir bin",
+        "echo \"int main(void) { return 0; }\" > main.c", "echo \"binário\" > bin/main", "echo \"binário\" > bin/teste",
+        "git add .", "git commit -qm \"Primeira versão\""
+      ],
+      "verificacoes": [
+        { "descricao": "bin/ não está mais no último commit", "codigo": "const a = await arquivosNoCommit(); afirmar(!a.some((x) => x.startsWith('bin/')), 'O último commit ainda tem arquivos da bin/.'); afirmar(a.includes('main.c'), 'O main.c sumiu do commit.');" },
+        { "descricao": "A pasta continua no computador", "codigo": "afirmar(existe('bin/main') && existe('bin/teste'), 'Os arquivos da bin/ foram apagados da pasta (use git rm --cached).');" },
+        { "descricao": "bin/ é ignorada e o status está limpo", "codigo": "afirmar(await ignorado('bin/main'), 'A bin/ não está no .gitignore.'); afirmar((await estado()).limpo, 'O git status ainda mostra mudanças.');" }
+      ],
+      "dicas": ["`git rm -r --cached bin` tira a pasta do repositório; o `.gitignore` impede que ela volte."],
+      "solucao": { "git": ["git rm -r --cached bin", "echo \"bin/\" > .gitignore", "git add .", "git commit -m \"Para de rastrear a bin\""] }
+    },
+    {
+      "id": "git-ignore-05",
+      "titulo": "A senha no repositório",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "O `~/api` guarda a chave de uma API no arquivo `.env`, e ele foi para o repositório junto com o código.",
+        "",
+        "1. Faça o Git parar de rastrear o `.env`, sem apagá-lo da pasta, e ignore-o.",
+        "2. Crie um `.env.exemplo` com a linha `CHAVE=coloque-sua-chave-aqui`, para quem clonar saber o que preencher;",
+        "   ele **deve** entrar no repositório.",
+        "3. Faça tudo num só commit.",
+        "",
+        "(Na vida real, a chave também precisaria ser trocada: ela continua nos commits antigos.)"
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/api",
+      "preparacao": [
+        "git init -q api", "cd api",
+        "echo \"import os\" > servidor.py", "echo \"CHAVE=sk-123456789\" > .env",
+        "git add .", "git commit -qm \"Primeira versão\""
+      ],
+      "verificacoes": [
+        { "descricao": "O .env saiu do repositório e continua na pasta", "codigo": "afirmar(await noCommit('HEAD', '.env') === null, 'O .env ainda está no último commit.'); afirmar(existe('.env'), 'O .env foi apagado da pasta (use git rm --cached).');" },
+        { "descricao": "O .env é ignorado", "codigo": "afirmar(await ignorado('.env'), 'O .env não está no .gitignore.');" },
+        { "descricao": "O .env.exemplo entrou, com a linha pedida", "codigo": "const t = (await noCommit('HEAD', '.env.exemplo')) ?? ''; afirmar(t, 'O .env.exemplo não está no último commit (cuidado: um padrão como .env* também o ignora).'); afirmar(t.trim() === 'CHAVE=coloque-sua-chave-aqui', `O .env.exemplo tem: ${JSON.stringify(t)}`);" },
+        { "descricao": "Tudo num commit só, e status limpo", "codigo": "afirmar((await commits()).length === 2, `Deveria haver 2 commits (o original e o seu); há ${(await commits()).length}.`); afirmar((await estado()).limpo, 'O git status ainda mostra mudanças.');" }
+      ],
+      "dicas": [
+        "`git rm --cached .env` tira o arquivo do repositório sem apagá-lo.",
+        "Escreva só `.env` no `.gitignore`: o padrão não pega o `.env.exemplo`."
+      ],
+      "solucao": {
+        "git": ["git rm --cached .env", "echo \".env\" > .gitignore", "echo \"CHAVE=coloque-sua-chave-aqui\" > .env.exemplo", "git add .", "git commit -m \"Tira a chave do repositório\""]
+      }
+    }
+  ]
+}

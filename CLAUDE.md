@@ -25,16 +25,22 @@ src/moldura/                  → a "área de trabalho" (Fase 7): Moldura (janel
 src/inicio/MapaLinhas.tsx     → mapa de metrô das trilhas (tela inicial) e a lista do celular
 src/config.ts                 → preferências no localStorage (tema, papel de parede, sons, editor, mudo do player) e useConfig
 src/sons/                     → sons sintetizados com Web Audio (sem arquivos)
-src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes, Configuracoes)
+src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes, Configuracoes,
+                                GuiaGit: terminal livre + cola)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
 src/conteudo/                 → schema zod, parser da teoria, comparador, correção (+ correcao-dom.ts), carregamento; indice-conteudo.ts (títulos
                                 e busca a partir do módulo `virtual:indice-conteudo`, gerado no vite.config.ts)
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna; BlocosLogica; BlocosAnalise:
-                                complexidade, teorema-mestre, medicao, corrida); BlocoWeb (HTML com prévia); PainelTopico
+                                complexidade, teorema-mestre, medicao, corrida); BlocoWeb (HTML com prévia); BlocoTerminal (Git); PainelTopico
                                 ("Nesta página" e "Minhas notas")
 src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaWeb (correção pelo DOM, com prévia),
                                 ModulosProntos, TelaTabela (teste de mesa e tabela-verdade),
-                                TelaEstado ("qual o estado depois do passo X?"), modelos de código, resultado, dicas e solução
+                                TelaEstado ("qual o estado depois do passo X?"), TelaGit (terminal; correção pelo estado do repositório),
+                                modelos de código, resultado, dicas e solução
+src/git/                      → Guia de Git: fs-memoria.ts (sistema de arquivos em memória), sessao.ts (shell simulado), git.ts
+                                (comandos sobre o isomorphic-git, saída em português), diff.ts, grafo.ts (leitura e layout do
+                                grafo), rodar.ts (scripts "bash -e", preparação), verificar.ts (ajudantes da correção "git"),
+                                cola.ts (cola de comandos), Terminal.tsx (tela, nano, painel com grafo/remoto/arquivos)
 src/analise/                  → complexidade.ts (funções de crescimento, Teorema Mestre, níveis da árvore de recursão) e
                                 medicao.ts (algoritmos instrumentados, ajuste da constante); puros e testados
 src/pseudo/                   → pseudocódigo: sintaxe.ts (tokens, AST, checagem), execucao.ts (interpretador-gerador de eventos),
@@ -45,7 +51,7 @@ src/visualizacao/             → motor de visualização: tipos.ts (+ lerGrafo)
                                 DesenhoArvore.tsx (árvore e grafo), layout.ts (posições da árvore), EditorGrafo.tsx (desenhar o grafo),
                                 Grafico.tsx, Corrida.tsx, memoria.ts (máquina de memória de C), estado.ts (respostas dos
                                 exercícios de estado), sonorizar.ts (nota de cada passo), Visualizador.tsx, Fluxograma.tsx,
-                                PassoAPasso.tsx, Grades.tsx
+                                PassoAPasso.tsx, Grades.tsx, GrafoCommits.tsx (grafo de commits do Git)
 src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
 src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts), linguagens (linguagens.ts),
                                 autocomplete da camada 1 (completar.ts) e camada 2 de JavaScript (ts.ts + ts.worker.ts:
@@ -101,6 +107,8 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
   módulos prontos trocados por URLs `data:`) e `rodarNoIframe` (iframe escondido, `sandbox="allow-scripts allow-forms"`,
   `postMessage` com `canal`). `harnessPagina`, `apiSimulada`, `rodarNoIframe` e `executarJs` são **autocontidas** (`String(fn)`):
   entram no iframe e no `page.evaluate` do validador. `Host` é a interface comum de `WorkerHost` e `IframeHost`.
+- `git-host.ts` — Git: roda o script em `src/git/rodar.ts` (carregado sob demanda) numa sessão nova; sem worker (é rápido e
+  não trava em laço: não há laços no shell).
 - `diagnostics.ts` — leitura das mensagens do clang e tradução dos traps do WebAssembly.
 - `globalThis.__treinoRun` — gancho de depuração/testes no navegador (mesma assinatura de `run`).
 
@@ -295,6 +303,27 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 48. **Camada 2 do autocomplete = LanguageService do TypeScript** num worker, com `checkJs` desligado e `jsDoHtml` para os scripts
     dentro do HTML.
 49. **O validador da trilha Web usa o Chrome/Edge instalado** (headless com `--disable-features=IsolateSandboxedIframes`).
+50. **Git = isomorphic-git num sistema de arquivos próprio em memória** (não lightning-fs): cada terminal começa do zero, não
+    precisa persistir, e o mesmo código roda no Node (validador e testes). Cada escrita avança o `mtime` 1 s (o isomorphic-git
+    compara `stat`s) e `promises` é campo próprio do objeto (exigência do `bindFs`). O pacote `buffer` dá o `Buffer` global.
+51. **Relógio fixo nos commits** (começa em 2026-03-02 09:00 -03:00 e soma 1 min por commit): os hashes se repetem, então o
+    rascunho de um exercício é a lista de passos (comandos e arquivos salvos no nano), refeita ao abrir a página, e a teoria e as
+    soluções podem citar hashes.
+52. **Estado de merge é nosso**: `.git/MERGE_HEAD`, `MERGE_MSG` e `LC_CONFLITOS` (o isomorphic-git não grava estado de merge). O
+    merge com conflito usa `abortOnConflict: false`, troca o rótulo do nosso lado por `HEAD`, põe no stage o que juntou sem conflito e
+    recusa começar com mudanças locais em arquivos rastreados. `revert` = commit sintético (árvore do pai) + `cherryPick`.
+53. **"GitHub" = repositórios bare em `/github/<usuario>/<repo>.git`** dentro da mesma sessão; as URLs HTTPS e SSH do GitHub apontam
+    para eles (outras URLs são caminhos). Fetch e push copiam os objetos soltos (não há transporte local no isomorphic-git); push sem
+    `-f` é recusado quando o remoto tem commits que o local não tem. Colegas são simulados na preparação (clone em `/tmp`, push).
+54. **`git` é uma linguagem dos runners** (`Lang`), com `GitHost` (sem worker): permite `executar`/`preveja` com ```git na teoria e o
+    Laboratório. O script para no primeiro erro (como `bash -e`); linhas de dica vão para stderr. `-q` silencia os comandos do git.
+55. **Correção "git" pelo estado final** (mesmo formato de `verificacoes` da "dom", sem `largura`): a preparação oculta roda numa
+    sessão nova, depois os passos do aluno, e cada verificação é o corpo de uma função assíncrona com os ajudantes de `verificar.ts`.
+    `afirmar` falso → resposta errada; outro erro → `runtime_error`. A submissão guarda os comandos (linguagem `git`, extensão `.sh` no zip).
+56. **Grafo de commits com renderizador próprio** (`GrafoCommits.tsx`, layout em `grafo.ts`): o `GrafoView` do motor tem viewBox fixo
+    e posições livres; aqui são faixas (o primeiro pai segue a coluna do filho) com uma linha por commit, como o `git log --graph`.
+57. **Isomorphic-git só onde é usado**: `TelaGit`, `BlocoTerminal`, o `GitHost` e a página `#/git` são `lazy` (≈ 80 KB gzip).
+    A cola fica em `src/git/cola.ts` (referência fixa da página, não conteúdo de trilha); um teste roda todos os exemplos.
 
 ## Convenções
 

@@ -1,0 +1,124 @@
+{
+  "exercicios": [
+    {
+      "id": "git-intro-01",
+      "titulo": "Pasta de anotações",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Ainda sem Git, só o terminal: crie a pasta `~/notas` e, dentro dela, o arquivo `ideias.txt` com duas linhas:",
+        "",
+        "```",
+        "estudar git",
+        "fazer a lista de AED",
+        "```",
+        "",
+        "Lembre: `>` cria o arquivo (apagando o que tinha) e `>>` acrescenta uma linha no fim."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/notas",
+      "verificacoes": [
+        { "descricao": "A pasta ~/notas existe", "codigo": "afirmar(existe('.'), 'A pasta ~/notas não existe.');" },
+        { "descricao": "ideias.txt tem as duas linhas, na ordem", "codigo": "const t = await arquivo('ideias.txt'); afirmar(t !== null, 'Não achei ~/notas/ideias.txt.'); const l = t.trim().split('\\n').map((x) => x.trim()); afirmar(l.length === 2 && l[0] === 'estudar git' && l[1] === 'fazer a lista de AED', `O arquivo tem: ${JSON.stringify(t)}`);" }
+      ],
+      "dicas": ["`mkdir notas`, `cd notas`, depois um `echo \"...\" > ideias.txt` e um `echo \"...\" >> ideias.txt`."],
+      "solucao": { "git": ["mkdir notas", "cd notas", "echo \"estudar git\" > ideias.txt", "echo \"fazer a lista de AED\" >> ideias.txt"] }
+    },
+    {
+      "id": "git-intro-02",
+      "titulo": "Apresente-se",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Configure o Git, para todos os repositórios (`--global`), com o seu nome e o seu e-mail.",
+        "",
+        "Use qualquer nome diferente do padrão deste terminal (`Aluno`) e um e-mail com `@`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "verificacoes": [
+        { "descricao": "user.name configurado", "codigo": "const n = await config('user.name'); afirmar(n && n !== 'Aluno', `O user.name ainda é \"${n}\".`);" },
+        { "descricao": "user.email configurado", "codigo": "const e = await config('user.email'); afirmar(e && e !== 'aluno@exemplo.com' && /^[^@\\s]+@[^@\\s]+$/.test(e), `O user.email é \"${e}\".`);" }
+      ],
+      "dicas": ["`git config --global user.name \"Seu Nome\"` (com aspas, porque o nome tem espaço)."],
+      "solucao": { "git": ["git config --global user.name \"Ana Souza\"", "git config --global user.email \"ana@exemplo.com\""] }
+    },
+    {
+      "id": "git-intro-03",
+      "titulo": "O e-mail da faculdade",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Crie o repositório `~/tcc` e configure **só nele** (sem `--global`) o e-mail `voce@estudante.ufscar.br`.",
+        "",
+        "O e-mail global tem de continuar o de antes (`aluno@exemplo.com`), para os outros projetos."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/tcc",
+      "verificacoes": [
+        { "descricao": "~/tcc é um repositório", "codigo": "afirmar(existeRepo(), 'A pasta ~/tcc não é um repositório.');" },
+        { "descricao": "O e-mail do repositório é o da faculdade", "codigo": "afirmar(await config('user.email') === 'voce@estudante.ufscar.br', `Dentro de ~/tcc, o user.email é \"${await config('user.email')}\".`);" },
+        { "descricao": "O e-mail global não mudou", "codigo": "afirmar(!comandos.some((c) => /config\\s+--global\\s+user\\.email/.test(c)), 'Você mudou o e-mail global: use git config sem --global, de dentro do repositório.');" }
+      ],
+      "dicas": ["Primeiro crie e entre no repositório (`git init tcc`, `cd tcc`); depois `git config user.email ...` sem `--global`."],
+      "solucao": { "git": ["git init tcc", "cd tcc", "git config user.email \"voce@estudante.ufscar.br\""] }
+    },
+    {
+      "id": "git-intro-04",
+      "titulo": "O repositório no lugar certo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A pasta `~/faculdade` tem uma subpasta por disciplina. Crie um repositório **só para AED**, dentro de",
+        "`~/faculdade/aed` (e não em `~/faculdade`), e faça um commit com o `lista1.c` que já está lá, com a mensagem",
+        "`Começa a lista 1`.",
+        "",
+        "Use `pwd` para conferir onde você está antes do `git init`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/faculdade/aed",
+      "preparacao": ["mkdir -p faculdade/aed", "mkdir -p faculdade/calculo", "echo \"int main(void) { return 0; }\" > faculdade/aed/lista1.c", "echo \"limites\" > faculdade/calculo/resumo.txt", "cd faculdade"],
+      "verificacoes": [
+        { "descricao": "~/faculdade/aed é um repositório", "codigo": "afirmar(existeRepo(), 'A pasta ~/faculdade/aed não é um repositório.');" },
+        { "descricao": "~/faculdade não virou repositório", "codigo": "afirmar(!existe('../.git'), 'Há um repositório em ~/faculdade (apague com rm -r ~/faculdade/.git e crie dentro de aed).');" },
+        { "descricao": "O commit tem o lista1.c", "codigo": "afirmar(await noCommit('HEAD', 'lista1.c') !== null, 'O lista1.c não está em nenhum commit.'); afirmar((await commits())[0]?.titulo === 'Começa a lista 1', 'A mensagem deveria ser \"Começa a lista 1\".');" }
+      ],
+      "dicas": ["O terminal começa em `~/faculdade`. Entre em `aed` com `cd aed` antes do `git init`."],
+      "solucao": { "git": ["cd aed", "git init", "git add lista1.c", "git commit -m \"Começa a lista 1\""] }
+    },
+    {
+      "id": "git-intro-05",
+      "titulo": "Arrumando a casa",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Os arquivos de um site estão soltos na sua pasta pessoal: `index.html`, `estilo.css` e `app.js`. Monte o",
+        "projeto assim:",
+        "",
+        "```",
+        "~/site/",
+        "  index.html",
+        "  css/estilo.css",
+        "  js/app.js",
+        "```",
+        "",
+        "Depois, transforme `~/site` num repositório e faça um commit com os três arquivos (mensagem livre). Nada pode",
+        "sobrar fora de commit."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "pasta": "~/site",
+      "preparacao": ["echo \"<h1>Oi</h1>\" > index.html", "echo \"h1 { color: teal; }\" > estilo.css", "echo \"console.log('oi')\" > app.js"],
+      "verificacoes": [
+        { "descricao": "Os três arquivos estão num commit, nas pastas certas", "codigo": "const a = await arquivosNoCommit(); for (const f of ['index.html', 'css/estilo.css', 'js/app.js']) afirmar(a.includes(f), `O commit não tem ${f} (tem: ${a.join(', ') || 'nada'}).`);" },
+        { "descricao": "Nada fora de commit", "codigo": "afirmar((await estado()).limpo, 'Ainda há arquivos fora de commit em ~/site (veja o git status).');" },
+        { "descricao": "Os arquivos foram movidos (não copiados)", "codigo": "afirmar(!existe('../index.html') && !existe('../estilo.css') && !existe('../app.js'), 'Ainda há cópias soltas em ~ (use mv, não cp).');" }
+      ],
+      "dicas": [
+        "`mkdir -p site/css site/js` cria as pastas de uma vez.",
+        "`mv estilo.css site/css/` move o arquivo para dentro da pasta."
+      ],
+      "solucao": {
+        "git": ["mkdir -p site/css site/js", "mv index.html site/", "mv estilo.css site/css/", "mv app.js site/js/", "cd site", "git init", "git add .", "git commit -m \"Organiza o site\""]
+      }
+    }
+  ]
+}

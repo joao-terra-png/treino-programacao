@@ -1,0 +1,119 @@
+{
+  "exercicios": [
+    {
+      "id": "git-desfaz-01",
+      "titulo": "Jogue fora a mudança",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Você mexeu no `calculo.py` e quebrou tudo. Descarte a mudança, voltando o arquivo ao que está no último commit.",
+        "O `notas.txt` também foi mudado, mas essa mudança é boa: mantenha."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"def dobro(x): return 2 * x\" > calculo.py", "echo \"tarefa 1\" > notas.txt", "git add .", "git commit -qm \"Primeira versão\"",
+        "echo \"def dobro(x) return 2 x\" > calculo.py", "echo \"tarefa 2\" >> notas.txt"
+      ],
+      "verificacoes": [
+        { "descricao": "calculo.py voltou ao do commit", "codigo": "afirmar((await arquivo('calculo.py')) === (await noCommit('HEAD', 'calculo.py')), 'O calculo.py ainda está diferente do último commit.');" },
+        { "descricao": "A mudança no notas.txt continua", "codigo": "afirmar((await arquivo('notas.txt') ?? '').includes('tarefa 2'), 'A mudança boa do notas.txt foi perdida.');" }
+      ],
+      "dicas": ["`git restore calculo.py`."],
+      "solucao": { "git": ["git restore calculo.py"] }
+    },
+    {
+      "id": "git-desfaz-02",
+      "titulo": "Add sem querer",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Você rodou `git add .` e colocou no stage o `rascunho.txt` junto com o `index.html`. Tire **só o rascunho**",
+        "do stage (sem apagar o que você escreveu nele) e faça o commit só com o `index.html`, mensagem livre."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"<h1>Oi</h1>\" > index.html", "git add .", "git commit -qm \"Página\"",
+        "echo \"<p>novo</p>\" >> index.html", "echo \"ideias soltas\" > rascunho.txt", "git add ."
+      ],
+      "verificacoes": [
+        { "descricao": "O commit novo tem o index.html, sem o rascunho", "codigo": "const c = await commits(); afirmar(c.length === 2, 'Deveria haver um commit novo.'); afirmar((await noCommit('HEAD', 'index.html') ?? '').includes('novo'), 'A mudança do index.html não entrou no commit.'); afirmar(await noCommit('HEAD', 'rascunho.txt') === null, 'O rascunho.txt entrou no commit.');" },
+        { "descricao": "O rascunho continua na pasta, fora do stage", "codigo": "afirmar((await arquivo('rascunho.txt'))?.includes('ideias'), 'O rascunho.txt sumiu ou perdeu o conteúdo.'); afirmar((await estado()).naoRastreados.includes('rascunho.txt'), 'O rascunho.txt deveria estar como não rastreado.');" }
+      ],
+      "dicas": ["`git restore --staged rascunho.txt` desfaz o `add` desse arquivo."],
+      "solucao": { "git": ["git restore --staged rascunho.txt", "git commit -m \"Acrescenta parágrafo\""] }
+    },
+    {
+      "id": "git-desfaz-03",
+      "titulo": "Três commits viram um",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Os três últimos commits do `~/projeto` (`arrumando`, `agora vai` e `foi`) fazem parte de uma mesma mudança.",
+        "Nada foi publicado ainda. Junte-os num **único commit** com a mensagem `Implementa a busca binária`, sem perder",
+        "nenhuma mudança."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"int main(void) { return 0; }\" > main.c", "git add .", "git commit -qm \"Programa vazio\"",
+        "echo \"int busca(int *v, int n, int x);\" > busca.h", "git add .", "git commit -qm \"arrumando\"",
+        "echo \"int busca(int *v, int n, int x) { return -1; }\" > busca.c", "git add .", "git commit -qm \"agora vai\"",
+        "echo \"#include \\\"busca.h\\\"\" > main.c", "echo \"int main(void) { return 0; }\" >> main.c", "git commit -qam \"foi\""
+      ],
+      "verificacoes": [
+        { "descricao": "Dois commits: o original e o novo", "codigo": "const t = (await commits()).map((x) => x.titulo); afirmar(t.length === 2 && t[1] === 'Programa vazio', `O histórico é: ${t.join(' ← ')}.`); afirmar(t[0] === 'Implementa a busca binária', `A mensagem do último commit é \"${t[0]}\".`);" },
+        { "descricao": "Nenhuma mudança perdida", "codigo": "afirmar(await noCommit('HEAD', 'busca.h') !== null && await noCommit('HEAD', 'busca.c') !== null, 'Faltam arquivos no commit.'); afirmar((await noCommit('HEAD', 'main.c') ?? '').includes('busca.h'), 'A mudança do main.c se perdeu.'); afirmar((await estado()).limpo, 'Sobrou algo fora do commit.');" }
+      ],
+      "dicas": ["`git reset --soft HEAD~3` volta o ramo três commits, mas deixa todas as mudanças no stage."],
+      "solucao": { "git": ["git reset --soft HEAD~3", "git commit -m \"Implementa a busca binária\""] }
+    },
+    {
+      "id": "git-desfaz-04",
+      "titulo": "Volta tudo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Os dois últimos commits do `~/projeto` foram um experimento que não deu certo, e você ainda mexeu em arquivos",
+        "depois deles. Volte o projeto (commits **e** arquivos) ao estado do commit `Versão estável`, descartando tudo",
+        "o que veio depois. Nada disso foi publicado."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"v1\" > app.txt", "git add .", "git commit -qm \"Versão estável\"",
+        "echo \"experimento\" > app.txt", "git commit -qam \"Tenta outra coisa\"",
+        "echo \"lixo\" > lixo.txt", "git add .", "git commit -qm \"Mais tentativa\"",
+        "echo \"piorou\" >> app.txt"
+      ],
+      "verificacoes": [
+        { "descricao": "O último commit é \"Versão estável\"", "codigo": "const t = (await commits()).map((x) => x.titulo); afirmar(t.length === 1 && t[0] === 'Versão estável', `O histórico é: ${t.join(' ← ')}.`);" },
+        { "descricao": "Os arquivos estão como na versão estável", "codigo": "afirmar((await arquivo('app.txt'))?.trim() === 'v1', 'O app.txt não voltou ao v1.'); afirmar(!existe('lixo.txt'), 'O lixo.txt ainda está na pasta.'); afirmar((await estado()).limpo, 'O git status não está limpo.');" }
+      ],
+      "dicas": ["`git reset --hard HEAD~2` (ou o hash da versão estável). Cuidado: o `--hard` apaga as mudanças."],
+      "solucao": { "git": ["git reset --hard HEAD~2"] }
+    },
+    {
+      "id": "git-desfaz-05",
+      "titulo": "Desfazer o que já foi publicado",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "O commit `Muda a fórmula do frete` já está no GitHub e quebrou o cálculo; depois dele vieram outros commits bons.",
+        "Desfaça **só** esse commit **sem reescrever o histórico**: os commits existentes têm de continuar todos lá."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto",
+        "echo \"frete = peso * 2\" > frete.py", "git add .", "git commit -qm \"Calcula o frete\"",
+        "echo \"frete = peso * 20\" > frete.py", "git commit -qam \"Muda a fórmula do frete\"",
+        "echo \"# Loja\" > README.md", "git add .", "git commit -qm \"Escreve o README\"",
+        "echo \"desconto = 0.1\" > desconto.py", "git add .", "git commit -qm \"Cria o desconto\""
+      ],
+      "verificacoes": [
+        { "descricao": "O histórico antigo continua igual", "codigo": "const t = (await commits()).map((x) => x.titulo); afirmar(t.slice(1).join('|') === 'Cria o desconto|Escreve o README|Muda a fórmula do frete|Calcula o frete', 'Os commits antigos mudaram: não use reset, use revert.');" },
+        { "descricao": "O commit novo desfaz a fórmula", "codigo": "const [c] = await commits(); afirmar(/revert/i.test(c.titulo), 'O último commit deveria ser o revert.'); afirmar((await noCommit('HEAD', 'frete.py'))?.trim() === 'frete = peso * 2', 'O frete.py não voltou à fórmula antiga.');" },
+        { "descricao": "Os outros commits bons continuam valendo", "codigo": "afirmar(await noCommit('HEAD', 'README.md') !== null && await noCommit('HEAD', 'desconto.py') !== null, 'O revert levou junto arquivos de outros commits.');" }
+      ],
+      "dicas": ["`git log --oneline` para achar o hash; depois `git revert <hash>`."],
+      "solucao": { "git": ["git revert HEAD~2"] }
+    }
+  ]
+}

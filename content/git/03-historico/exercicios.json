@@ -1,0 +1,154 @@
+{
+  "exercicios": [
+    {
+      "id": "git-hist-01",
+      "titulo": "Qual é o hash?",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O repositório `~/projeto` tem alguns commits. Descubra o hash do commit com a mensagem `Adiciona a busca` e",
+        "escreva-o no arquivo `resposta.txt` (pode ser o hash curto, de 7 caracteres, ou o completo):",
+        "",
+        "```",
+        "echo 1a2b3c4 > resposta.txt",
+        "```"
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto",
+        "echo \"lista = []\" > app.py", "git add .", "git commit -qm \"Cria a lista\"",
+        "echo \"def buscar(x): return x in lista\" >> app.py", "git commit -qam \"Adiciona a busca\"",
+        "echo \"def inserir(x): lista.append(x)\" >> app.py", "git commit -qam \"Adiciona a inserção\""
+      ],
+      "verificacoes": [
+        { "descricao": "resposta.txt tem o hash do commit \"Adiciona a busca\"", "codigo": "const r = (await arquivo('resposta.txt'))?.trim() ?? ''; afirmar(r, 'Não achei o resposta.txt (ou ele está vazio).'); afirmar(r.length >= 7 && /^[0-9a-f]+$/.test(r), `\"${r}\" não parece um hash (use pelo menos 7 caracteres de 0-9 e a-f).`); const c = (await commits()).find((x) => x.titulo === 'Adiciona a busca'); afirmar(c && c.oid.startsWith(r), `${r} não é o hash do commit \"Adiciona a busca\".`);" }
+      ],
+      "dicas": ["`git log --oneline` mostra o hash curto ao lado de cada mensagem."],
+      "solucao": { "git": ["git log --oneline", "echo 56802d5 > resposta.txt"] }
+    },
+    {
+      "id": "git-hist-02",
+      "titulo": "Quem mexeu nisso?",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Três pessoas trabalharam no `~/projeto`. Alguém colocou a linha `taxa = 0.5` no `config.txt` (e não deveria).",
+        "",
+        "Descubra **quem** fez esse commit e escreva o nome dessa pessoa no `resposta.txt`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto",
+        "git config user.name \"Ana\"", "echo \"nome = loja\" > config.txt", "git add .", "git commit -qm \"Cria a configuração\"",
+        "git config user.name \"Davi\"", "echo \"moeda = BRL\" >> config.txt", "git commit -qam \"Define a moeda\"",
+        "git config user.name \"Lia\"", "echo \"taxa = 0.5\" >> config.txt", "git commit -qam \"Ajusta valores\"",
+        "git config user.name \"Ana\"", "echo \"# Loja\" > README.md", "git add .", "git commit -qm \"Escreve o README\"",
+        "git config --unset user.name"
+      ],
+      "verificacoes": [
+        { "descricao": "resposta.txt tem o nome de quem pôs a taxa", "codigo": "const r = (await arquivo('resposta.txt'))?.trim() ?? ''; afirmar(r, 'Não achei o resposta.txt (ou ele está vazio).'); afirmar(r.toLowerCase() === 'lia', `Não foi ${r}. Procure o commit que acrescentou a taxa (git log -p mostra as linhas de cada commit).`);" }
+      ],
+      "dicas": [
+        "`git log -p` mostra, em cada commit, as linhas que entraram (`+`).",
+        "`git log config.txt` lista só os commits que mexeram nesse arquivo."
+      ],
+      "solucao": { "git": ["git log -p config.txt", "echo Lia > resposta.txt"] }
+    },
+    {
+      "id": "git-hist-03",
+      "titulo": "A linha que sumiu",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Num dos commits do `~/projeto`, alguém apagou sem querer uma das tarefas do `tarefas.txt`. Descubra qual era e",
+        "coloque-a de volta no **fim** do arquivo; depois, faça um commit com a mensagem `Devolve a tarefa`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto",
+        "echo \"comprar pão\" > tarefas.txt", "echo \"estudar grafos\" >> tarefas.txt", "echo \"pagar a conta de luz\" >> tarefas.txt",
+        "git add .", "git commit -qm \"Lista de tarefas\"",
+        "echo \"comprar pão\" > tarefas.txt", "echo \"pagar a conta de luz\" >> tarefas.txt", "echo \"lavar a louça\" >> tarefas.txt",
+        "git commit -qam \"Acrescenta a louça\"",
+        "echo \"lembrar do aniversário\" > lembretes.txt", "git add .", "git commit -qm \"Cria os lembretes\""
+      ],
+      "verificacoes": [
+        { "descricao": "A tarefa apagada voltou, no fim do arquivo", "codigo": "const t = (await arquivo('tarefas.txt')) ?? ''; const l = t.trim().split('\\n'); afirmar(l.includes('estudar grafos'), 'A tarefa que sumiu ainda não voltou para o tarefas.txt.'); afirmar(l.at(-1) === 'estudar grafos', 'Ela deveria estar na última linha.'); afirmar(l.length === 4, `O arquivo deveria ter 4 tarefas, tem ${l.length}.`);" },
+        { "descricao": "O último commit é \"Devolve a tarefa\", com a correção", "codigo": "afirmar((await commits())[0]?.titulo === 'Devolve a tarefa', 'O último commit deveria ser \"Devolve a tarefa\".'); afirmar((await noCommit('HEAD', 'tarefas.txt') ?? '').includes('estudar grafos'), 'A correção não entrou no commit.');" }
+      ],
+      "dicas": [
+        "`git log -p tarefas.txt` mostra as linhas de cada commit; procure uma linha com `-` na frente.",
+        "Para acrescentar no fim: `echo \"...\" >> tarefas.txt`."
+      ],
+      "solucao": { "git": ["git log -p tarefas.txt", "echo \"estudar grafos\" >> tarefas.txt", "git commit -am \"Devolve a tarefa\""] }
+    },
+    {
+      "id": "git-hist-04",
+      "titulo": "O que mudou desde a entrega",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O commit `Entrega 1` foi a versão entregue ao professor. Depois dele vieram outros commits.",
+        "",
+        "Escreva no `resposta.txt` os nomes dos arquivos que mudaram (ou foram criados) **entre a entrega e o último",
+        "commit**, um por linha, em qualquer ordem."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto",
+        "echo \"int main(void) { return 0; }\" > main.c", "echo \"int soma(int a, int b);\" > util.h", "echo \"# Trabalho\" > README.md",
+        "git add .", "git commit -qm \"Entrega 1\"",
+        "echo \"int sub(int a, int b);\" >> util.h", "git commit -qam \"Declara sub\"",
+        "echo \"all: main\" > Makefile", "git add .", "git commit -qm \"Cria o Makefile\"",
+        "echo \"Compile com make.\" >> README.md", "git commit -qam \"Explica como compilar\""
+      ],
+      "verificacoes": [
+        { "descricao": "resposta.txt lista os arquivos certos", "codigo": "const t = (await arquivo('resposta.txt')) ?? ''; const r = new Set(t.split('\\n').map((x) => x.trim()).filter((x) => x && x !== 'resposta.txt')); const certo = ['Makefile', 'README.md', 'util.h']; const faltam = certo.filter((x) => !r.has(x)); const sobram = [...r].filter((x) => !certo.includes(x)); afirmar(!faltam.length && !sobram.length, [faltam.length ? `Faltam: ${faltam.join(', ')}.` : '', sobram.length ? `Não mudaram: ${sobram.join(', ')}.` : ''].join(' ').trim());" }
+      ],
+      "dicas": [
+        "`git log --oneline` mostra o hash da entrega; `git diff <hash> HEAD` mostra tudo o que mudou desde ela.",
+        "Cada arquivo do diff começa com uma linha `diff --git a/nome b/nome`."
+      ],
+      "solucao": { "git": ["git diff HEAD~3 HEAD", "echo util.h > resposta.txt", "echo Makefile >> resposta.txt", "echo README.md >> resposta.txt"] }
+    },
+    {
+      "id": "git-hist-05",
+      "titulo": "Caçando o bug",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "A função `media` do `notas.py` começou a dar resultado errado: em algum commit, alguém trocou a divisão por",
+        "`len(notas)` por outra coisa. Descubra **qual commit** introduziu o erro e escreva o hash dele no `resposta.txt`.",
+        "",
+        "Depois, conserte o arquivo como era antes do erro e faça um commit `Corrige a média`."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto",
+        "echo \"def media(notas): return sum(notas) / len(notas)\" > notas.py", "git add .", "git commit -qm \"Calcula a média\"",
+        "echo \"def maior(notas): return max(notas)\" >> notas.py", "git commit -qam \"Calcula a maior nota\"",
+        "echo \"def media(notas): return sum(notas) / 2\" > notas.py", "echo \"def maior(notas): return max(notas)\" >> notas.py", "git commit -qam \"Simplifica o código\"",
+        "echo \"def menor(notas): return min(notas)\" >> notas.py", "git commit -qam \"Calcula a menor nota\"",
+        "echo \"# Notas\" > README.md", "git add .", "git commit -qm \"Escreve o README\""
+      ],
+      "verificacoes": [
+        { "descricao": "resposta.txt tem o hash do commit do erro", "codigo": "const r = (await arquivo('resposta.txt'))?.trim() ?? ''; afirmar(/^[0-9a-f]{7,40}$/.test(r), `\"${r}\" não parece um hash (7 ou mais caracteres de 0-9 e a-f).`); const c = (await commits()).find((x) => x.titulo === 'Simplifica o código'); afirmar(c.oid.startsWith(r), 'Esse não é o commit que trocou o len(notas).');" },
+        { "descricao": "A média foi corrigida e as outras funções continuam lá", "codigo": "const t = (await noCommit('HEAD', 'notas.py')) ?? ''; afirmar(t.includes('sum(notas) / len(notas)'), 'No último commit, a média ainda não divide por len(notas).'); afirmar(t.includes('def maior') && t.includes('def menor'), 'As funções maior e menor sumiram: conserte só a média.'); afirmar((await commits())[0]?.titulo === 'Corrige a média', 'O último commit deveria ser \"Corrige a média\".');" }
+      ],
+      "dicas": [
+        "`git log -p notas.py` mostra o que cada commit fez no arquivo: procure a linha `-` com `len(notas)`.",
+        "Para consertar, use o `nano notas.py` e mude só a primeira linha."
+      ],
+      "solucao": {
+        "git": [
+          "git log -p notas.py",
+          "echo 2dfa939 > resposta.txt",
+          "echo \"def media(notas): return sum(notas) / len(notas)\" > notas.py",
+          "echo \"def maior(notas): return max(notas)\" >> notas.py",
+          "echo \"def menor(notas): return min(notas)\" >> notas.py",
+          "git commit -am \"Corrige a média\""
+        ]
+      }
+    }
+  ]
+}

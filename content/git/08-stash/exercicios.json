@@ -1,0 +1,107 @@
+{
+  "exercicios": [
+    {
+      "id": "git-stash-01",
+      "titulo": "Para a gaveta",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Você está mexendo no `menu.html` e precisa da pasta limpa por um momento. Guarde a mudança na gaveta, deixando",
+        "o `git status` limpo, sem fazer commit."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": ["git init -q projeto", "cd projeto", "echo \"<ul></ul>\" > menu.html", "git add .", "git commit -qm \"Menu\"", "echo \"<li>Início</li>\" >> menu.html"],
+      "verificacoes": [
+        { "descricao": "A pasta está limpa", "codigo": "afirmar((await estado()).limpo, 'O git status ainda mostra mudanças.'); afirmar((await commits()).length === 1, 'Você fez um commit; era para guardar na gaveta.');" },
+        { "descricao": "A mudança está na gaveta", "codigo": "afirmar((await stashes()).length === 1, `Há ${(await stashes()).length} item(ns) no stash; deveria haver 1.`);" }
+      ],
+      "dicas": ["`git stash`."],
+      "solucao": { "git": ["git stash"] }
+    },
+    {
+      "id": "git-stash-02",
+      "titulo": "Urgência no main",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Você está no ramo `relatorio`, com mudanças não salvas no `relatorio.py`. Surgiu um bug urgente: o `main` tem",
+        "um erro de digitação no `README.md` (`Loija` em vez de `Loja`).",
+        "",
+        "1. Guarde as mudanças do relatório na gaveta.",
+        "2. Vá para o `main`, corrija o README e faça um commit.",
+        "3. Volte para o `relatorio` e traga as mudanças de volta (e tire-as da gaveta)."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"# Loija\" > README.md", "git add .", "git commit -qm \"README\"",
+        "git switch -qc relatorio", "echo \"def gerar(): pass\" > relatorio.py", "git add .", "git commit -qm \"Começa o relatório\"",
+        "echo \"def salvar(): pass\" >> relatorio.py"
+      ],
+      "verificacoes": [
+        { "descricao": "O main tem o README corrigido num commit", "codigo": "afirmar((await noCommit('main', 'README.md'))?.trim() === '# Loja', 'O README do main não está corrigido num commit.'); afirmar((await commits('main')).length === 2, 'O main deveria ter exatamente um commit novo.');" },
+        { "descricao": "O relatório não foi para o main", "codigo": "afirmar(await noCommit('main', 'relatorio.py') === null, 'O relatorio.py foi parar no main.');" },
+        { "descricao": "De volta ao relatorio, com as mudanças e a gaveta vazia", "codigo": "afirmar(await ramoAtual() === 'relatorio', 'Você não voltou para o ramo relatorio.'); afirmar((await arquivo('relatorio.py') ?? '').includes('salvar'), 'As mudanças do relatório não voltaram.'); afirmar((await stashes()).length === 0, 'A gaveta ainda tem itens (use git stash pop).');" }
+      ],
+      "dicas": [
+        "`git stash`, `git switch main`, corrija com `echo` ou `nano`, `git commit -am ...`.",
+        "Na volta: `git switch relatorio` e `git stash pop`."
+      ],
+      "solucao": {
+        "git": ["git stash", "git switch main", "echo \"# Loja\" > README.md", "git commit -am \"Corrige o nome da loja\"", "git switch relatorio", "git stash pop"]
+      }
+    },
+    {
+      "id": "git-stash-03",
+      "titulo": "Etiquetas na gaveta",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Guarde **duas** mudanças separadas na gaveta, cada uma com um nome:",
+        "",
+        "1. a mudança que já está no `cores.css` vai com a mensagem `cores novas`;",
+        "2. depois, acrescente uma linha qualquer no `fontes.css` e guarde com a mensagem `fontes novas`.",
+        "",
+        "No fim, a gaveta tem as duas (a das fontes por cima) e a pasta está limpa."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"a { color: blue; }\" > cores.css", "echo \"body { font-size: 16px; }\" > fontes.css", "git add .", "git commit -qm \"Estilos\"",
+        "echo \"h1 { color: red; }\" >> cores.css"
+      ],
+      "verificacoes": [
+        { "descricao": "Dois itens na gaveta, na ordem certa", "codigo": "const l = await stashes(); afirmar(l.length === 2, `A gaveta tem ${l.length} item(ns).`); afirmar(l[0].includes('fontes novas') && l[1].includes('cores novas'), `A gaveta tem: ${l.join(' | ')}.`);" },
+        { "descricao": "A pasta está limpa", "codigo": "afirmar((await estado()).limpo, 'O git status ainda mostra mudanças.');" }
+      ],
+      "dicas": ["`git stash -m \"cores novas\"`; depois mude o fontes.css e `git stash -m \"fontes novas\"`."],
+      "solucao": { "git": ["git stash -m \"cores novas\"", "echo \"h1 { font-size: 2em; }\" >> fontes.css", "git stash -m \"fontes novas\""] }
+    },
+    {
+      "id": "git-stash-04",
+      "titulo": "O de baixo",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "A gaveta tem dois itens: `stash@{0}` (`tentativa ruim`) e `stash@{1}` (`ajuste bom`).",
+        "",
+        "Traga de volta **só o ajuste bom** para a pasta e depois limpe a gaveta: a tentativa ruim pode ser jogada fora,",
+        "e o ajuste bom não precisa mais ficar guardado."
+      ],
+      "correcao": "git",
+      "linguagens": ["git"],
+      "preparacao": [
+        "git init -q projeto", "cd projeto", "echo \"largura = 100\" > tela.txt", "echo \"altura = 50\" > janela.txt", "git add .", "git commit -qm \"Tamanhos\"",
+        "echo \"largura = 120\" > tela.txt", "git stash -q -m \"ajuste bom\"",
+        "echo \"altura = -1\" > janela.txt", "git stash -q -m \"tentativa ruim\""
+      ],
+      "verificacoes": [
+        { "descricao": "O ajuste bom voltou para a pasta", "codigo": "afirmar((await arquivo('tela.txt'))?.trim() === 'largura = 120', 'O tela.txt não tem o ajuste bom.');" },
+        { "descricao": "A tentativa ruim não foi aplicada", "codigo": "afirmar((await arquivo('janela.txt'))?.trim() === 'altura = 50', 'A tentativa ruim foi aplicada no janela.txt.');" },
+        { "descricao": "A gaveta está vazia", "codigo": "afirmar((await stashes()).length === 0, `A gaveta ainda tem: ${(await stashes()).join(' | ')}.`);" }
+      ],
+      "dicas": [
+        "`git stash apply stash@{1}` devolve um item específico.",
+        "`git stash drop` apaga um item; `git stash clear` apaga todos."
+      ],
+      "solucao": { "git": ["git stash apply stash@{1}", "git stash clear"] }
+    }
+  ]
+}

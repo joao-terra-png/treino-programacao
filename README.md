@@ -51,11 +51,13 @@ Cada linguagem roda num Web Worker carregado só quando é usada (`src/runners/`
 | Pseudocódigo | interpretador próprio em TypeScript (`src/pseudo/`) | — (vem com o site) |
 | JavaScript | módulo num Web Worker (`prompt()` lê a entrada, `console.log` escreve) | — (o próprio navegador) |
 | HTML/CSS/JS | página num iframe isolado (`sandbox="allow-scripts allow-forms"`), com console e API simulada | — |
+| Git (terminal) | [isomorphic-git](https://isomorphic-git.org) num sistema de arquivos em memória + shell simulado (`src/git/`) | ≈ 80 KB (gzip) |
 
 Interface comum: `run(lang, code, stdin, timeoutMs)` → `{ status, stdout, stderr, timeMs }`.
 Laço infinito: o worker é encerrado no tempo limite e recriado na próxima execução. No iframe (que pode rodar na mesma
 thread da página) os laços ganham uma guarda que para o script depois de 1 s, com a linha do laço.
-A página `#/laboratorio` testa e mede os runners. Detalhes e decisões em [`CLAUDE.md`](CLAUDE.md).
+A página `#/laboratorio` testa e mede os runners; a `#/git` (Guia de Git) tem um terminal livre e a cola de comandos pesquisável.
+Detalhes e decisões em [`CLAUDE.md`](CLAUDE.md).
 
 ### Pseudocódigo
 
@@ -297,6 +299,41 @@ por padrão), depois de ela carregar, com estes ajudantes: `$`, `$$` (array), `a
 
 Na teoria, ` ```html ` num bloco `executar` mostra o código com a prévia ao lado; ` ```javascript ` roda no console.
 
+### Exercícios de Git (`correcao: "git"`)
+
+Na trilha de Git (`content/git/`, `linguagem: "git"`) o aluno usa um **terminal** com Git de verdade (isomorphic-git) e um
+shell simulado (`ls`, `cd`, `cat`, `echo > arquivo`, `mkdir`, `mv`, `rm`, `nano`…), com o grafo de commits e o estado dos
+arquivos ao lado. A `preparacao` (oculta) monta o cenário; a correção olha o **estado final do repositório** com estes ajudantes:
+`afirmar(condição, mensagem)`, `existeRepo()`, `comandos` (o que o aluno digitou), `oid(rev)`, `commits(rev)` (`{ oid, titulo,
+mensagem, pais, autor }`, do mais novo ao mais antigo), `ramoAtual()`, `ramos()`, `tags()`, `exclusivos(rev, base)`,
+`ancestral(a, b)`, `arquivo(caminho)` (na pasta), `existe(caminho)`, `arquivosNoCommit(rev)`, `noCommit(rev, caminho)`,
+`estado()` (`preparados`, `naoPreparados`, `naoRastreados`, `conflitos`, `limpo`), `rastreado`, `ignorado`, `emMerge()`,
+`stashes()`, `config(chave)`, `remotos()` e `remoto(ramo, nome = 'origin')` (o oid no "GitHub", não o `origin/x` local).
+
+```json
+{
+  "id": "git-merge-02", "titulo": "Feature com --no-ff", "dificuldade": "facil", "enunciado": "…",
+  "correcao": "git",
+  "linguagens": ["git"],
+  "pasta": "~/projeto",
+  "preparacao": ["git init -q projeto", "cd projeto", "echo \"# Projeto\" > README.md", "git add .", "git commit -qm \"Primeiro commit\""],
+  "verificacoes": [
+    { "descricao": "O último commit da main é um merge da feature", "codigo": "const [m] = await commits('main'); afirmar(m && m.pais.length === 2, 'O último commit não é um merge.');" }
+  ],
+  "solucao": { "git": ["git switch -c feature", "…", "git switch main", "git merge --no-ff feature"] }
+}
+```
+
+- `pasta` (padrão `~/projeto`) é o repositório que as verificações olham e que o painel mostra. Sem `codigoInicial` e sem `testes`.
+- O "GitHub" é simulado: `https://github.com/u/r.git` e `git@github.com:u/r.git` são o repositório *bare* `/github/u/r.git`
+  (crie com `git init -q --bare /github/u/r.git` na preparação). Para simular um colega, clone em `/tmp/colega`, faça commits,
+  `git push` e apague a pasta.
+- O shell tem `&&`, `||` e `;`; `-q` silencia os comandos do git. Um comando que falha para a preparação, então um merge com conflito
+  proposital vai como `git merge x || true`.
+- O relógio dos commits é fixo (cada commit soma 1 minuto), então os hashes se repetem: dá para escrever hashes nas saídas da teoria e
+  nas soluções.
+- O validador roda a solução numa sessão preparada (deve ser aceita) e avisa se a preparação sozinha já passa.
+
 ### Exercícios de teste de mesa e tabela-verdade
 
 Com `"correcao": "teste-de-mesa"` ou `"correcao": "tabela-verdade"` o exercício não tem editor: o aluno preenche
@@ -460,6 +497,14 @@ p e (q ou nao r)
 :::corrida insertion-sort merge-sort
 (corrida de dois algoritmos de ordenação; argumentos opcionais)
 :::
+
+:::terminal
+Texto opcional: o que experimentar.
+```preparacao
+git init -q projeto
+cd projeto
+```
+:::
 ````
 
 | Bloco | O que faz |
@@ -478,6 +523,7 @@ p e (q ou nao r)
 | `teorema-mestre a b k` | calculadora do Teorema Mestre com os passos e a árvore de recursão desenhada |
 | `medicao` | mede no navegador os algoritmos de `src/analise/medicao.ts` (busca-linear, busca-binaria, bubble, selection, insertion, merge, quick, heap) e compara com c·f(n) |
 | `corrida [a b]` | corrida de ordenações (ids de `CORREDORES` em `src/visualizacao/registro.ts`) |
+| `terminal` | terminal de Git com o grafo de commits e os arquivos ao lado; cerca `preparacao` opcional (comandos que montam o cenário, rodados escondidos). Na trilha de Git, ` ```git ` em `executar`/`preveja` roda o script como um `bash -e` |
 
 ### Validação
 
@@ -491,7 +537,8 @@ O validador usa o pacote npm `pyodide` (mesma versão e mesmo *harness* do runne
 o pacote npm `@yowasp/clang` (mesma versão da URL do navegador e as mesmas flags) para C e C++ e,
 para C#, o próprio runtime WebAssembly do site (`public/runtimes/csharp/`, gerado por `npm run build:csharp`)
 num *worker thread* do Node; pseudocódigo roda no próprio interpretador; JavaScript e as verificações de DOM rodam no
-Google Chrome ou no Edge já instalados (`playwright-core`, sem baixar navegador; `CHROME_CANAL=chrome|msedge` escolhe). Ele falha
+Google Chrome ou no Edge já instalados (`playwright-core`, sem baixar navegador; `CHROME_CANAL=chrome|msedge` escolhe); Git roda no
+mesmo motor do terminal (isomorphic-git com o sistema de arquivos em memória). Ele falha
 se uma solução não passar em todos os casos, se a saída de um `preveja` ou `lacuna` não bater, ou se um
 `executar` der erro (ou não der, no caso de `executar erro`), se um bloco `visualizar`/`passo-a-passo`/
 `teste-de-mesa`/`tabela-verdade` ou um exercício especial não montar (id inexistente, erro no programa, tabela
@@ -513,6 +560,8 @@ todos os testes. Roda no CI a cada push.
 | .NET runtime (WebAssembly) | runner de C# | MIT |
 | CodeMirror 6, Lezer, @codemirror/legacy-modes, lang-javascript/html/css | editor e realce de código | MIT |
 | Dexie | IndexedDB (progresso e submissões) | Apache-2.0 |
+| isomorphic-git | Git do terminal simulado e da correção dos exercícios de Git | MIT |
+| buffer | `Buffer` no navegador (exigido pelo isomorphic-git) | MIT |
 | zod | schema do conteúdo | MIT |
 | marked | Markdown da teoria e dos enunciados | MIT |
 | Roslyn (Microsoft.CodeAnalysis.CSharp) | compilador de C# | MIT |

@@ -22,6 +22,8 @@
 // JavaScript e HTML (trilha Web) rodam num Chrome/Edge de verdade (playwright-core, sem baixar navegador: usa o
 // instalado) com as MESMAS funções do site (src/runners/js-nucleo.ts e web-nucleo.ts); as verificações de DOM
 // também (src/conteudo/correcao-dom.ts). CHROME_CANAL=chrome|msedge escolhe o navegador.
+// Git roda no MESMO terminal simulado do site (src/git: isomorphic-git sobre um sistema de arquivos em memória):
+// a preparação de cada exercício, a solução (comandos) e as verificações do repositório.
 import { readdir, readFile } from 'node:fs/promises';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
@@ -44,6 +46,8 @@ import { teoremaMestre } from '../src/analise/complexidade.ts';
 import { executarJs } from '../src/runners/js-nucleo.ts';
 import { apiSimulada, montarDocumento, resultadoDoIframe, rodarNoIframe } from '../src/runners/web-nucleo.ts';
 import { corrigirDom } from '../src/conteudo/correcao-dom.ts';
+import { prepararSessao, rodarScript } from '../src/git/rodar.ts';
+import { corrigirGit } from '../src/git/verificar.ts';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filtro = process.argv[2] ?? '';
@@ -210,6 +214,7 @@ async function runnerPara(lang) {
   if (lang === 'csharp') return (runners.csharp ??= criarCSharp());
   if (lang === 'c' || lang === 'cpp') return (runners.clang ??= criarClang());
   if (lang === 'pseudocodigo') return async (_l, code, stdin) => executarPseudo(code, stdin, { limitePassos: 5_000_000 });
+  if (lang === 'git') return async (_l, code) => { const { sessao: _s, ...r } = await rodarScript(code); return r; };
   if (lang === 'javascript') {
     return async (_l, codigo, entrada, timeoutMs, modulos = {}) =>
       comTempo((await paginaWeb()).evaluate(executarJs, { codigo, entrada, modulos, api }), timeoutMs, 'JavaScript')
@@ -265,6 +270,22 @@ async function validarExercicio(ex, caminho, contagem) {
     else if (r.certas.some((c) => !c.length)) erros.push(`${caminho} ${ex.id}: alguma pergunta tem resposta vazia`);
     // Célula vazia não dá para digitar (a resposta é separada por espaços) e ∞ é difícil: escolha outro marco.
     else if (r.certas.some((c) => c.some((v) => !v.trim() || v.includes('∞')))) erros.push(`${caminho} ${ex.id}: resposta com valor vazio ou ∞`);
+    return;
+  }
+  if (ex.correcao === 'git') {
+    contagem.solucoes++;
+    const pasta = ex.pasta ?? '~/projeto';
+    let s;
+    try { s = await prepararSessao(ex.preparacao); } catch (e) { erros.push(`${caminho} ${ex.id}: ${e.message}`); return; }
+    const antes = await corrigirGit(ex.verificacoes, s, { pasta, comandos: [] });
+    if (antes.veredito === 'aceito') avisos.push(`${caminho} ${ex.id}: o repositório preparado já passa em todas as verificações`);
+    const r = await rodarScript(ex.solucao.git, await prepararSessao(ex.preparacao));
+    if (r.status !== 'ok') { erros.push(`${caminho} ${ex.id} (git): a solução de referência deu erro\n      ${recortar(r.stderr.trim())}`); return; }
+    const depois = await corrigirGit(ex.verificacoes, r.sessao, { pasta, comandos: ex.solucao.git.split('\n').map((l) => l.trim()).filter(Boolean) });
+    if (depois.veredito !== 'aceito') {
+      const falhas = depois.casos.filter((c) => c.veredito !== 'aceito').map((c) => `      "${c.entrada}": ${VEREDITO_TEXTO[c.veredito]}\n        ${c.obtido}`).join('\n');
+      erros.push(`${caminho} ${ex.id} (git): a solução de referência falhou\n${falhas}`);
+    }
     return;
   }
   if (ex.correcao === 'dom') {
@@ -349,6 +370,11 @@ function validarBlocoLogica(b, onde, contagem) {
 }
 
 async function validarBloco(b, caminho, contagem) {
+  if (b.tipo === 'terminal') {
+    contagem.blocos++;
+    try { await prepararSessao(b.preparacao); } catch (e) { erros.push(`${caminho} linha ${b.linha} (terminal): ${e.message}`); }
+    return;
+  }
   if (['visualizar', 'passo-a-passo', 'teste-de-mesa', 'tabela-verdade', 'complexidade', 'teorema-mestre', 'medicao', 'corrida'].includes(b.tipo)) {
     validarBlocoLogica(b, `${caminho} linha ${b.linha} (${b.tipo})`, contagem);
     return;

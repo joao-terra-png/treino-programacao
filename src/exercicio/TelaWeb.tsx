@@ -23,7 +23,7 @@ import { avisarEnvio } from '../moldura/notificacoes';
 
 interface Props { ex: Exercicio; contexto: ContextoExercicio; rascunho: string | undefined }
 
-function PainelVerificacoes({ r, envio }: { r: ResultadoCorrecao; envio: boolean }) {
+export function PainelVerificacoes({ r, envio }: { r: ResultadoCorrecao; envio: boolean }) {
   const certas = r.casos.filter((c) => c.veredito === 'aceito').length;
   const ok = r.veredito === 'aceito';
   return (

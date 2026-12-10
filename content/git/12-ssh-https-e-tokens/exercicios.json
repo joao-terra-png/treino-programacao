@@ -1,0 +1,182 @@
+{
+  "exercicios": [
+    {
+      "id": "git-ssh-01",
+      "titulo": "De HTTPS para SSH",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Você configurou uma chave SSH e quer que o `~/notas` passe a usar SSH. Troque a URL do `origin` para",
+        "`git@github.com:voce/notas.git` (o mesmo repositório) e envie o commit que está esperando."
+      ],
+      "correcao": "git",
+      "linguagens": [
+        "git"
+      ],
+      "pasta": "~/notas",
+      "preparacao": [
+        "git init -q --bare /github/voce/notas.git",
+        "git clone -q https://github.com/voce/notas.git notas",
+        "cd notas",
+        "echo \"redes\" > notas.txt",
+        "git add .",
+        "git commit -qm \"Notas\"",
+        "git push -q -u origin main",
+        "echo \"sistemas operacionais\" >> notas.txt",
+        "git commit -qam \"Mais notas\""
+      ],
+      "verificacoes": [
+        {
+          "descricao": "O origin usa SSH",
+          "codigo": "const o = (await remotos()).find((x) => x.nome === 'origin'); afirmar(o?.url === 'git@github.com:voce/notas.git', `A URL do origin é ${o?.url ?? '(nenhuma)'}.`);"
+        },
+        {
+          "descricao": "O commit foi enviado",
+          "codigo": "afirmar(await remoto('main') === await oid('main'), 'O commit \"Mais notas\" não chegou ao GitHub.');"
+        }
+      ],
+      "dicas": [
+        "`git remote set-url origin git@github.com:voce/notas.git`, depois `git push`."
+      ],
+      "solucao": {
+        "git": [
+          "git remote set-url origin git@github.com:voce/notas.git",
+          "git push"
+        ]
+      }
+    },
+    {
+      "id": "git-ssh-02",
+      "titulo": "Token na URL",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Alguém configurou o `origin` do `~/api` com o token **dentro da URL**",
+        "(`https://voce:ghp_abc123@github.com/voce/api.git`), e ele aparece em qualquer `git remote -v`.",
+        "",
+        "Tire o token da URL, deixando `https://github.com/voce/api.git`. (Na vida real, o token também teria de ser",
+        "revogado no site, porque já foi exposto.)"
+      ],
+      "correcao": "git",
+      "linguagens": [
+        "git"
+      ],
+      "pasta": "~/api",
+      "preparacao": [
+        "git init -q --bare /github/voce/api.git",
+        "git clone -q https://github.com/voce/api.git api",
+        "cd api",
+        "echo \"print('api')\" > api.py",
+        "git add .",
+        "git commit -qm \"API\"",
+        "git push -q -u origin main",
+        "git remote set-url origin https://voce:ghp_abc123@github.com/voce/api.git"
+      ],
+      "verificacoes": [
+        {
+          "descricao": "O token sumiu da URL",
+          "codigo": "const r = await remotos(); afirmar(!r.some((x) => x.url.includes('ghp_')), 'Ainda há um token numa URL de remoto.'); afirmar(r.find((x) => x.nome === 'origin')?.url === 'https://github.com/voce/api.git', `A URL do origin é ${r.find((x) => x.nome === 'origin')?.url}.`);"
+        }
+      ],
+      "dicas": [
+        "`git remote set-url origin https://github.com/voce/api.git`."
+      ],
+      "solucao": {
+        "git": [
+          "git remote set-url origin https://github.com/voce/api.git"
+        ]
+      }
+    },
+    {
+      "id": "git-ssh-03",
+      "titulo": "Remoto com nome errado",
+      "dificuldade": "medio",
+      "enunciado": [
+        "No `~/trabalho`, o remoto foi cadastrado como `githb` (com erro de digitação), e o `main` segue o `githb/main`.",
+        "Renomeie o remoto para `origin`: o `main` tem de continuar seguindo o mesmo repositório, agora como",
+        "`origin/main`."
+      ],
+      "correcao": "git",
+      "linguagens": [
+        "git"
+      ],
+      "pasta": "~/trabalho",
+      "preparacao": [
+        "git init -q --bare /github/voce/trabalho.git",
+        "git init -q trabalho",
+        "cd trabalho",
+        "echo \"# Trabalho\" > README.md",
+        "git add .",
+        "git commit -qm \"Início\"",
+        "git remote add githb git@github.com:voce/trabalho.git",
+        "git push -q -u githb main"
+      ],
+      "verificacoes": [
+        {
+          "descricao": "Só existe o remoto origin, com a mesma URL",
+          "codigo": "const r = await remotos(); afirmar(r.length === 1 && r[0].nome === 'origin', `Remotos: ${r.map((x) => x.nome).join(', ')}.`); afirmar(r[0].url === 'git@github.com:voce/trabalho.git', `A URL mudou para ${r[0].url}.`);"
+        },
+        {
+          "descricao": "O main segue o origin",
+          "codigo": "afirmar(await config('branch.main.remote') === 'origin', 'O main não segue o origin.'); afirmar(await oid('refs/remotes/origin/main') === await oid('main'), 'Falta o origin/main (o git remote rename leva junto).');"
+        }
+      ],
+      "dicas": [
+        "`git remote rename githb origin` faz tudo de uma vez."
+      ],
+      "solucao": {
+        "git": [
+          "git remote rename githb origin"
+        ]
+      }
+    },
+    {
+      "id": "git-ssh-04",
+      "titulo": "O token no código",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "O `~/bot` lê o token do GitHub de um arquivo `segredos.py`, que entrou no commit `Cria o bot` (ainda **não** enviado).",
+        "",
+        "1. Pare de rastrear o `segredos.py` (sem apagá-lo da pasta) e ignore-o.",
+        "2. Como nada foi enviado, refaça o commit para que o token **nunca** apareça no histórico: nenhum commit pode ter o",
+        "   `segredos.py`.",
+        "3. Envie para o `origin`."
+      ],
+      "correcao": "git",
+      "linguagens": [
+        "git"
+      ],
+      "pasta": "~/bot",
+      "preparacao": [
+        "git init -q --bare /github/voce/bot.git",
+        "git clone -q https://github.com/voce/bot.git bot",
+        "cd bot",
+        "echo \"import segredos\" > bot.py",
+        "echo \"TOKEN = 'ghp_naoenvie'\" > segredos.py",
+        "git add .",
+        "git commit -qm \"Cria o bot\""
+      ],
+      "verificacoes": [
+        {
+          "descricao": "O segredos.py saiu do repositório e é ignorado",
+          "codigo": "afirmar(await noCommit('HEAD', 'segredos.py') === null, 'O segredos.py ainda está no último commit.'); afirmar(await ignorado('segredos.py'), 'O segredos.py não está no .gitignore.'); afirmar(existe('segredos.py'), 'O segredos.py foi apagado da pasta (use git rm --cached).');"
+        },
+        {
+          "descricao": "Nenhum commit enviado tem o segredo",
+          "codigo": "afirmar(await remoto('main') === await oid('main'), 'O main não foi enviado.'); for (const c of await commits()) afirmar(await noCommit(c.oid, 'segredos.py') === null, `O commit \"${c.titulo}\" ainda tem o segredos.py: quem clonar acha o token no histórico (refaça o commit com git commit --amend).`);"
+        }
+      ],
+      "dicas": [
+        "`git rm --cached segredos.py`, `echo segredos.py > .gitignore` e `git add .gitignore`.",
+        "`git commit --amend --no-edit` refaz o último commit com o que está no stage; depois, `git push`."
+      ],
+      "solucao": {
+        "git": [
+          "git rm --cached segredos.py",
+          "echo \"segredos.py\" > .gitignore",
+          "git add .gitignore",
+          "git commit --amend --no-edit",
+          "git push"
+        ]
+      }
+    }
+  ]
+}

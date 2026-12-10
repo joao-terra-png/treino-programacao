@@ -8,6 +8,7 @@ export const FERRAMENTAS = [
   { rota: '/problemas', nome: 'Problemas gerais', icone: 'problemas' },
   { rota: '/visualizacoes', nome: 'Visualizações', icone: 'visualizacoes' },
   { rota: '/laboratorio', nome: 'Laboratório', icone: 'laboratorio' },
+  { rota: '/git', nome: 'Guia de Git', icone: 'trilha-git' },
   { rota: '/configuracoes', nome: 'Configurações', icone: 'configuracoes' },
 ];
 

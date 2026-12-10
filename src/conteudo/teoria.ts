@@ -32,7 +32,9 @@ export type BlocoTeoria =
   /** Medição empírica no navegador (ids de src/analise/medicao.ts). */
   | { tipo: 'medicao'; linha: number; texto: string; algoritmos: string[] }
   /** Corrida de dois algoritmos de ordenação (CORREDORES de src/visualizacao/registro.ts). */
-  | { tipo: 'corrida'; linha: number; texto: string; a?: string; b?: string };
+  | { tipo: 'corrida'; linha: number; texto: string; a?: string; b?: string }
+  /** Terminal de Git com o grafo de commits; `preparacao` monta o repositório antes (o aluno não vê). */
+  | { tipo: 'terminal'; linha: number; texto: string; preparacao: string };
 
 export type ModoTabelaVerdade = 'preencher' | 'mostrar' | 'livre';
 
@@ -47,7 +49,7 @@ export class ErroTeoria extends Error {
 const TIPOS = [
   'executar', 'preveja', 'quiz', 'lacuna', 'erro-comum', 'comparacao', 'nota',
   'visualizar', 'passo-a-passo', 'fluxograma', 'teste-de-mesa', 'tabela-verdade',
-  'complexidade', 'teorema-mestre', 'medicao', 'corrida',
+  'complexidade', 'teorema-mestre', 'medicao', 'corrida', 'terminal',
 ] as const;
 
 /** Ids das funções de crescimento aceitas por ":::complexidade" (iguais aos de src/analise/complexidade.ts). */
@@ -225,6 +227,16 @@ function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number
       const [a, b, ...resto] = args.split(/[\s,]+/).filter(Boolean);
       if (resto.length || (a && !b)) throw new ErroTeoria(linha, 'use ":::corrida" ou ":::corrida algoritmo-a algoritmo-b"');
       return { tipo, linha, texto: soTexto(tipo, linhas, linha), ...(a && b ? { a, b } : {}) };
+    }
+    case 'terminal': {
+      if (args) throw new ErroTeoria(linha, `argumento "${args}" desconhecido (o bloco "terminal" não tem argumentos)`);
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      let preparacao = '';
+      for (const c of cercas) {
+        if (c.info !== 'preparacao') throw new ErroTeoria(c.linha, 'o bloco "terminal" só aceita uma cerca ```preparacao');
+        preparacao = c.conteudo;
+      }
+      return { tipo, linha, texto, preparacao };
     }
     case 'quiz':
       return lerQuiz(linhas, linha);
