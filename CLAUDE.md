@@ -286,6 +286,15 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     não cala o som.
 43. **Linha ativa do editor translúcida**: ela fica acima da camada de seleção do CodeMirror; opaca, escondia a seleção na linha do
     cursor (o "bug da seleção" da Fase 8). Seleção sem foco fica mais clara.
+44. **Trilha Web: a página roda num iframe isolado**, com o harness na linha do DOCTYPE e uma guarda nos laços (laço infinito não
+    trava o site). Exercícios de página inteira usam um só editor.
+45. **Cada verificação roda numa página nova**; o resultado sai no formato comum da correção e a submissão é gravada com a
+    linguagem `html`.
+46. **API REST simulada em memória** para os exercícios que fazem requisições.
+47. **Módulos prontos como URLs `data:`/Blob escritas no código**: o import map não resolve `./` quando a base é `about:blank`.
+48. **Camada 2 do autocomplete = LanguageService do TypeScript** num worker, com `checkJs` desligado e `jsDoHtml` para os scripts
+    dentro do HTML.
+49. **O validador da trilha Web usa o Chrome/Edge instalado** (headless com `--disable-features=IsolateSandboxedIframes`).
 
 ## Convenções
 

@@ -46,12 +46,8 @@
   todas as soluções e avisa se o código inicial já passa. Total: 480 exercícios, 777 soluções e 405 blocos, tudo certo.
 - Testes novos (proteção dos laços, scripts do HTML, imports dos módulos, resultado e veredito do iframe, explicações dos erros de
   JS, schema da Web): 398 no total.
-- **Decisões novas** (44–49), que deveriam ir para o `CLAUDE.md` (a edição desse arquivo foi recusada pelo controle de permissões
-  nesta sessão; colar depois da 43): (44) página num iframe isolado, harness na linha do DOCTYPE e guarda nos laços; exercícios de
-  página inteira num só editor; (45) cada verificação numa página nova, resultado no formato comum, submissão em `html`; (46) API
-  REST simulada em memória; (47) módulos prontos como URLs `data:`/Blob escritas no código (import map não resolve `./` com base
-  `about:blank`); (48) camada 2 com o LanguageService do TypeScript, `checkJs` desligado, `jsDoHtml` para os scripts do HTML;
-  (49) validador da Web no Chrome/Edge instalado, com `--disable-features=IsolateSandboxedIframes` no headless.
+- **Decisões novas**: 44–49 no `CLAUDE.md` (iframe isolado, verificação em página nova, API simulada, módulos como URLs,
+  LanguageService do TypeScript, validador da Web no Chrome/Edge).
 
 ### Fase 8 — Configurações do editor, autocomplete, notas da teoria e sons do player (2026-12-09)
 
