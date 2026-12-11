@@ -126,6 +126,12 @@ describe('lerTeoria', () => {
     expect(() => lerTeoria(md([':::circuito', '```fsm', 'x', '```', ':::']), 'c')).toThrow(ErroTeoria);
   });
 
+  it('lê o bloco da placa (Verilog, um arquivo ou vários)', () => {
+    const [b] = lerTeoria(md([':::placa', 'Mexa nas chaves.', '```verilog', 'module top(); endmodule', '```', ':::']), 'c');
+    expect(b).toMatchObject({ tipo: 'placa', texto: 'Mexa nas chaves.', codigo: 'module top(); endmodule' });
+    expect(() => lerTeoria(md([':::placa', '```c', 'x', '```', ':::']), 'c')).toThrow(ErroTeoria);
+  });
+
   it('informa a linha do erro', () => {
     try {
       lerTeoria(md(['a', 'b', ':::quiz', '- [ ] x', ':::']), 'python');

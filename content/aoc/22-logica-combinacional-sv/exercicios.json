@@ -1,0 +1,549 @@
+{
+  "exercicios": [
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-05",
+      "titulo": "Multiplexador 2 para 1",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Faça um multiplexador de 4 bits: com `SW[9] = 0`, `LEDR[3:0]` mostra `SW[3:0]`; com `SW[9] = 1`, mostra `SW[7:4]`.",
+        "Os outros LEDs ficam apagados. Use um `always_comb` com `if`/`else`."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [3:0] y;",
+          "",
+          "  always_comb begin",
+          "    // seu código aqui",
+          "  end",
+          "",
+          "  assign LEDR = {6'b0, y};",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [3:0] y;",
+          "",
+          "  always_comb begin",
+          "    if (SW[9]) y = SW[7:4];",
+          "    else       y = SW[3:0];",
+          "  end",
+          "",
+          "  assign LEDR = {6'b0, y};",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "SW9 = 0: entrada de baixo",
+          "entradas": {
+            "SW": 83
+          },
+          "esperado": {
+            "LEDR": 3
+          }
+        },
+        {
+          "nome": "SW9 = 1: entrada de cima",
+          "entradas": {
+            "SW": 595
+          },
+          "esperado": {
+            "LEDR": 5
+          }
+        },
+        {
+          "entradas": {
+            "SW": 1008
+          },
+          "esperado": {
+            "LEDR": 15
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 506
+          },
+          "esperado": {
+            "LEDR": 10
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`if (SW[9]) y = SW[7:4]; else y = SW[3:0];`"
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-06",
+      "titulo": "Decodificador de 7 segmentos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Mostre o valor de `SW[3:0]` em hexadecimal (0 a F) no display `HEX0`. `LEDR` repete as chaves.",
+        "",
+        "Os segmentos são ativos em 0. Segmentos **acesos** de cada dígito (`gfedcba`):",
+        "",
+        "| dígito | acesos | dígito | acesos |",
+        "|---|---|---|---|",
+        "| 0 | 0111111 | 8 | 1111111 |",
+        "| 1 | 0000110 | 9 | 1101111 |",
+        "| 2 | 1011011 | A | 1110111 |",
+        "| 3 | 1001111 | b | 1111100 |",
+        "| 4 | 1100110 | C | 0111001 |",
+        "| 5 | 1101101 | d | 1011110 |",
+        "| 6 | 1111101 | E | 1111001 |",
+        "| 7 | 0000111 | F | 1110001 |"
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0);",
+          "",
+          "  assign LEDR = SW;",
+          "",
+          "  always_comb begin",
+          "    case (SW[3:0])           //   gfedcba (ativo em 0)",
+          "      4'h0: HEX0 = 7'b1000000;",
+          "      // seu código aqui",
+          "      default: HEX0 = 7'b1111111;",
+          "    endcase",
+          "  end",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0);",
+          "",
+          "  assign LEDR = SW;",
+          "",
+          "  always_comb begin",
+          "    case (SW[3:0])           //   gfedcba (ativo em 0)",
+          "      4'h0: HEX0 = 7'b1000000;  4'h1: HEX0 = 7'b1111001;",
+          "      4'h2: HEX0 = 7'b0100100;  4'h3: HEX0 = 7'b0110000;",
+          "      4'h4: HEX0 = 7'b0011001;  4'h5: HEX0 = 7'b0010010;",
+          "      4'h6: HEX0 = 7'b0000010;  4'h7: HEX0 = 7'b1111000;",
+          "      4'h8: HEX0 = 7'b0000000;  4'h9: HEX0 = 7'b0010000;",
+          "      4'hA: HEX0 = 7'b0001000;  4'hB: HEX0 = 7'b0000011;",
+          "      4'hC: HEX0 = 7'b1000110;  4'hD: HEX0 = 7'b0100001;",
+          "      4'hE: HEX0 = 7'b0000110;  default: HEX0 = 7'b0001110;",
+          "    endcase",
+          "  end",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "entradas": {
+            "SW": 0
+          },
+          "esperado": {
+            "HEX": "0"
+          }
+        },
+        {
+          "entradas": {
+            "SW": 5
+          },
+          "esperado": {
+            "HEX": "5"
+          }
+        },
+        {
+          "entradas": {
+            "SW": 10
+          },
+          "esperado": {
+            "HEX": "A"
+          }
+        },
+        {
+          "entradas": {
+            "SW": 49
+          },
+          "esperado": {
+            "HEX": "1"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 50
+          },
+          "esperado": {
+            "HEX": "2"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 51
+          },
+          "esperado": {
+            "HEX": "3"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 52
+          },
+          "esperado": {
+            "HEX": "4"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 54
+          },
+          "esperado": {
+            "HEX": "6"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 55
+          },
+          "esperado": {
+            "HEX": "7"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 56
+          },
+          "esperado": {
+            "HEX": "8"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 57
+          },
+          "esperado": {
+            "HEX": "9"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 59
+          },
+          "esperado": {
+            "HEX": "B"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 60
+          },
+          "esperado": {
+            "HEX": "C"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 61
+          },
+          "esperado": {
+            "HEX": "D"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 62
+          },
+          "esperado": {
+            "HEX": "E"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 63
+          },
+          "esperado": {
+            "HEX": "F"
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Para cada dígito, inverta os segmentos acesos da tabela: o \"1\" acende `0000110`, então `HEX0 = 7'b1111001`.",
+        "Só os 4 bits de baixo escolhem o dígito: `case (SW[3:0])`."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-07",
+      "titulo": "Codificador de prioridade",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Entre as chaves `SW[7:0]`, ache a **mais alta** que está ligada e mostre o número dela em binário em `LEDR[2:0]`.",
+        "`LEDR[9]` acende se **alguma** das 8 chaves está ligada. Os outros LEDs ficam apagados (inclusive `LEDR[2:0]` quando nenhuma está ligada).",
+        "",
+        "Exemplo: `SW[7:0] = 00101100` → a mais alta é a SW5 → `LEDR[2:0] = 101` e `LEDR[9] = 1`."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [2:0] indice;",
+          "  logic       valido;",
+          "",
+          "  always_comb begin",
+          "    indice = 3'd0;",
+          "    valido = 1'b0;",
+          "    // seu código aqui",
+          "  end",
+          "",
+          "  assign LEDR = {valido, 6'b0, indice};",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [2:0] indice;",
+          "  logic       valido;",
+          "",
+          "  always_comb begin",
+          "    indice = 3'd0;",
+          "    valido = 1'b1;",
+          "    if      (SW[7]) indice = 3'd7;",
+          "    else if (SW[6]) indice = 3'd6;",
+          "    else if (SW[5]) indice = 3'd5;",
+          "    else if (SW[4]) indice = 3'd4;",
+          "    else if (SW[3]) indice = 3'd3;",
+          "    else if (SW[2]) indice = 3'd2;",
+          "    else if (SW[1]) indice = 3'd1;",
+          "    else if (SW[0]) indice = 3'd0;",
+          "    else            valido = 1'b0;",
+          "  end",
+          "",
+          "  assign LEDR = {valido, 6'b0, indice};",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "nenhuma ligada",
+          "entradas": {
+            "SW": 0
+          },
+          "esperado": {
+            "LEDR": 0
+          }
+        },
+        {
+          "nome": "só a SW0",
+          "entradas": {
+            "SW": 1
+          },
+          "esperado": {
+            "LEDR": 512
+          }
+        },
+        {
+          "nome": "SW5, SW3 e SW2",
+          "entradas": {
+            "SW": 44
+          },
+          "esperado": {
+            "LEDR": 517
+          }
+        },
+        {
+          "entradas": {
+            "SW": 255
+          },
+          "esperado": {
+            "LEDR": 519
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 16
+          },
+          "esperado": {
+            "LEDR": 516
+          },
+          "oculto": true
+        },
+        {
+          "nome": "SW8 e SW9 não contam",
+          "entradas": {
+            "SW": 770
+          },
+          "esperado": {
+            "LEDR": 513
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Uma cadeia de `if … else if` testa da chave mais alta para a mais baixa: a primeira que der certo vence.",
+        "Comece o bloco com valores padrão para não criar latch."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-08",
+      "titulo": "Soma nos displays",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Como no somador do tópico anterior, A = `SW[3:0]` e B = `SW[7:4]`. Agora mostre **A + B em hexadecimal** nos displays:",
+        "`HEX0` com os 4 bits de baixo da soma e `HEX1` com o vai-um (0 ou 1). Os LEDs repetem as chaves.",
+        "",
+        "A função `seg7` já está pronta no código: use-a nos dois displays."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0, HEX1);",
+          "",
+          "  function automatic logic [6:0] seg7(input logic [3:0] v);",
+          "    case (v)              //   gfedcba (ativo em 0)",
+          "      4'h0: seg7 = 7'b1000000;  4'h1: seg7 = 7'b1111001;",
+          "      4'h2: seg7 = 7'b0100100;  4'h3: seg7 = 7'b0110000;",
+          "      4'h4: seg7 = 7'b0011001;  4'h5: seg7 = 7'b0010010;",
+          "      4'h6: seg7 = 7'b0000010;  4'h7: seg7 = 7'b1111000;",
+          "      4'h8: seg7 = 7'b0000000;  4'h9: seg7 = 7'b0010000;",
+          "      4'hA: seg7 = 7'b0001000;  4'hB: seg7 = 7'b0000011;",
+          "      4'hC: seg7 = 7'b1000110;  4'hD: seg7 = 7'b0100001;",
+          "      4'hE: seg7 = 7'b0000110;  default: seg7 = 7'b0001110;",
+          "    endcase",
+          "  endfunction",
+          "",
+          "  assign LEDR = SW;",
+          "  // seu código aqui",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0, HEX1);",
+          "",
+          "  function automatic logic [6:0] seg7(input logic [3:0] v);",
+          "    case (v)              //   gfedcba (ativo em 0)",
+          "      4'h0: seg7 = 7'b1000000;  4'h1: seg7 = 7'b1111001;",
+          "      4'h2: seg7 = 7'b0100100;  4'h3: seg7 = 7'b0110000;",
+          "      4'h4: seg7 = 7'b0011001;  4'h5: seg7 = 7'b0010010;",
+          "      4'h6: seg7 = 7'b0000010;  4'h7: seg7 = 7'b1111000;",
+          "      4'h8: seg7 = 7'b0000000;  4'h9: seg7 = 7'b0010000;",
+          "      4'hA: seg7 = 7'b0001000;  4'hB: seg7 = 7'b0000011;",
+          "      4'hC: seg7 = 7'b1000110;  4'hD: seg7 = 7'b0100001;",
+          "      4'hE: seg7 = 7'b0000110;  default: seg7 = 7'b0001110;",
+          "    endcase",
+          "  endfunction",
+          "",
+          "  logic [4:0] soma;",
+          "",
+          "  assign LEDR = SW;",
+          "  assign soma = SW[3:0] + SW[7:4];",
+          "  assign HEX0 = seg7(soma[3:0]);",
+          "  assign HEX1 = seg7({3'b0, soma[4]});",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "2 + 3",
+          "entradas": {
+            "SW": 50
+          },
+          "esperado": {
+            "HEX": "05"
+          }
+        },
+        {
+          "nome": "9 + 9",
+          "entradas": {
+            "SW": 153
+          },
+          "esperado": {
+            "HEX": "12"
+          }
+        },
+        {
+          "nome": "15 + 15",
+          "entradas": {
+            "SW": 255
+          },
+          "esperado": {
+            "HEX": "1E"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "6 + 5",
+          "entradas": {
+            "SW": 86
+          },
+          "esperado": {
+            "HEX": "0B"
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Guarde a soma num `logic [4:0]`: o bit 4 é o vai-um.",
+        "`seg7` recebe 4 bits: `seg7({3'b0, soma[4]})`."
+      ]
+    }
+  ]
+}

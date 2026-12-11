@@ -1,6 +1,6 @@
 {
   "titulo": "Arquitetura e Organização de Computadores",
-  "descricao": "Como o computador guarda números e textos, portas lógicas, mapas de Karnaugh, circuitos, máquinas de estados e Assembly RISC-V num simulador com a placa dos labs.",
+  "descricao": "Como o computador guarda números e textos, portas lógicas, circuitos, máquinas de estados, Assembly RISC-V e SystemVerilog no simulador da placa dos labs.",
   "linguagem": "c",
   "topicos": [
     { "pasta": "01-bases-numericas", "titulo": "Bases numéricas", "resumo": "Binário, hexadecimal e octal; converter de uma base para outra." },
@@ -22,6 +22,13 @@
     { "pasta": "17-funcoes", "titulo": "Funções e convenção de chamada", "resumo": "jal, ret, argumentos em a0–a7, ra e registradores salvos." },
     { "pasta": "18-pilha-e-recursao", "titulo": "Pilha e recursão", "resumo": "sp, quadros de pilha, salvar ra e recursão em Assembly." },
     { "pasta": "19-entrada-e-saida", "titulo": "Entrada e saída mapeada", "resumo": "LEDs, displays de 7 segmentos, chaves e botões da placa, como nos labs." },
-    { "pasta": "20-de-c-para-assembly", "titulo": "De C para Assembly", "resumo": "Traduzir if, laços, vetores e funções de C para RISC-V lado a lado." }
+    { "pasta": "20-de-c-para-assembly", "titulo": "De C para Assembly", "resumo": "Traduzir if, laços, vetores e funções de C para RISC-V lado a lado." },
+    { "pasta": "21-primeiros-passos-verilog", "titulo": "Primeiros passos em SystemVerilog", "resumo": "Módulos, portas da placa, assign, bits, faixas e operadores." },
+    { "pasta": "22-logica-combinacional-sv", "titulo": "Lógica combinacional em SystemVerilog", "resumo": "always_comb, if, case, displays de 7 segmentos e funções." },
+    { "pasta": "23-logica-sequencial-sv", "titulo": "Lógica sequencial em SystemVerilog", "resumo": "always_ff, <=, reset, contadores e divisor de clock." },
+    { "pasta": "24-hierarquia-de-modulos", "titulo": "Hierarquia de módulos", "resumo": "Vários arquivos, instâncias, parâmetros e testbench." },
+    { "pasta": "25-maquinas-de-estados-sv", "titulo": "Máquinas de estados em SystemVerilog", "resumo": "enum, typedef, próximo estado e detecção de borda." },
+    { "pasta": "26-memorias-sv", "titulo": "Memórias e $readmemh", "resumo": "ROM, RAM, banco de registradores e arquivos .hex." },
+    { "pasta": "27-da-simulacao-para-a-placa", "titulo": "Da simulação para a placa", "resumo": "Guia: o .zip do lab, Quartus, testbench no PC e VGA.", "guia": true }
   ]
 }

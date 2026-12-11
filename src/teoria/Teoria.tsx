@@ -13,6 +13,8 @@ const BlocoTerminal = lazy(() => import('./BlocoTerminal').then((m) => ({ defaul
 
 // Simulador RISC-V e editores de lógica digital: só nas páginas da trilha de AOC que os usam.
 const BlocoAoc = lazy(() => import('./BlocosAoc').then((m) => ({ default: m.BlocoAoc })));
+// Verilog na placa do simulador DE0-CV (iframe).
+const BlocoPlaca = lazy(() => import('./BlocoPlaca').then((m) => ({ default: m.BlocoPlaca })));
 
 const ICONE = { 'erro-comum': '⚠️', comparacao: '⇄', nota: 'ℹ️' } as const;
 
@@ -38,6 +40,7 @@ export function Teoria({ blocos }: { blocos: BlocoTeoria[] }) {
           case 'terminal': return <Suspense key={i} fallback={<p className="muted">Carregando o terminal…</p>}><BlocoTerminal bloco={b} /></Suspense>;
           case 'riscv': case 'decodificador': case 'karnaugh': case 'circuito': case 'fsm': case 'bases': case 'ieee754': case 'bytes':
             return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoAoc bloco={b} /></Suspense>;
+          case 'placa': return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoPlaca bloco={b} /></Suspense>;
           case 'caixa':
             return (
               <aside key={i} className={`bloco caixa-${b.variante}`}>

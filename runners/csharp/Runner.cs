@@ -16,8 +16,9 @@ using Microsoft.CodeAnalysis.Emit;
 /// <summary>
 /// Compila (Roslyn) e executa um programa C# em memória, dentro do .NET WebAssembly.
 /// Duas etapas separadas para que o worker só comece a contar o timeout na execução:
-///   Compile(code)  -> { ok, compileMs, stderr, diagnostics: [{line, col, endLine, endCol, severity, message, id}] }
-///   Execute(stdin) -> { status, stdout, stderr, timeMs, line?, message? }
+///   Compile(code)  -> { ok, compileMs, stderr, diagnostics: [{line, col, endLine, endCol, severity, message, id, arquivo}] }
+///   Execute(stdin) -> { status, stdout, stderr, timeMs, line?, message?, arquivo? }
+/// Com vários arquivos (pacote com as marcas de src/conteudo/arquivos.ts), `arquivo` diz de qual arquivo é a linha.
 /// O timeout (laço infinito) é responsabilidade de quem chama (worker no navegador, worker_thread no
 /// validador), que encerra e recria o runtime.
 /// </summary>
@@ -28,8 +29,37 @@ public static partial class Runner
     /// <summary>Código da última compilação e o JSON devolvido: "Enviar" roda o mesmo código em vários casos.</summary>
     static string? lastCode;
     static string? lastJson;
-    /// <summary>Token do método -> (IL offset, linha) dos sequence points, lidos do PDB da última compilação.</summary>
-    static Dictionary<int, (int offset, int line)[]> lineMap = new();
+    /// <summary>Token do método -> (IL offset, linha, arquivo) dos sequence points, lidos do PDB da última compilação.</summary>
+    static Dictionary<int, (int offset, int line, string? file)[]> lineMap = new();
+
+    /// <summary>
+    /// Vários arquivos num texto só (a mesma marca de src/conteudo/arquivos.ts): "// ===== arquivo: Animal.cs =====".
+    /// null = um arquivo só.
+    /// </summary>
+    static readonly Regex Marca = new(@"^// ===== arquivo: ([\w./-]+?)( \(pronto\))? =====\r?$", RegexOptions.Compiled);
+
+    static List<(string nome, string texto)>? SepararArquivos(string code)
+    {
+        var linhas = code.Split('\n');
+        if (!Marca.IsMatch(linhas[0])) return null;
+        var arquivos = new List<(string, string)>();
+        string? nome = null;
+        var atual = new List<string>();
+        void Fechar()
+        {
+            if (nome == null) return;
+            if (atual.Count > 0 && atual[^1] == "") atual.RemoveAt(atual.Count - 1);
+            arquivos.Add((nome, string.Join("\n", atual)));
+        }
+        foreach (var linha in linhas)
+        {
+            var m = Marca.Match(linha);
+            if (m.Success) { Fechar(); nome = m.Groups[1].Value; atual = new(); }
+            else atual.Add(linha);
+        }
+        Fechar();
+        return arquivos;
+    }
 
     /// <summary>Manda um pedaço da saída para o worker (que junta, limita e repassa à página).</summary>
     [JSImport("output", "runner")]
@@ -100,8 +130,13 @@ public static partial class Runner
         // Caminho vazio de propósito: para árvores COM caminho o Roslyn calcula o checksum do documento
         // do PDB com Task.Run + espera bloqueante, impossível no WASM de thread única ("Cannot wait on
         // monitors"). Sem caminho, o documento é criado sem checksum e o PDB sai normalmente.
-        var aluno = CSharpSyntaxTree.ParseText(code, parseOpts, path: "", encoding: Encoding.UTF8);
-        var trees = new[] { aluno, CSharpSyntaxTree.ParseText(usings, parseOpts, path: "", encoding: Encoding.UTF8) };
+        // Vários arquivos: uma árvore por arquivo, cada uma começando com #line 1 "Nome.cs". O #line dá o nome do
+        // arquivo às mensagens (GetMappedLineSpan) e aos documentos do PDB (as linhas das exceções), sem o checksum.
+        var pacote = SepararArquivos(code);
+        var doAluno = pacote == null
+            ? new List<SyntaxTree> { CSharpSyntaxTree.ParseText(code, parseOpts, path: "", encoding: Encoding.UTF8) }
+            : pacote.Select(a => CSharpSyntaxTree.ParseText($"#line 1 \"{a.nome}\"\n{a.texto}", parseOpts, path: "", encoding: Encoding.UTF8)).ToList();
+        var trees = doAluno.Append(CSharpSyntaxTree.ParseText(usings, parseOpts, path: "", encoding: Encoding.UTF8)).ToArray();
         var opts = new CSharpCompilationOptions(OutputKind.ConsoleApplication)
             .WithOptimizationLevel(OptimizationLevel.Debug)
             .WithAllowUnsafe(true)
@@ -115,39 +150,39 @@ public static partial class Runner
         var result = comp.Emit(pe, pdb, options: new EmitOptions(debugInformationFormat: DebugInformationFormat.PortablePdb));
         var diags = result.Diagnostics
             // Erros sem posição (ex.: falta de Main) também entram; avisos só os do código do aluno.
-            .Where(d => d.Severity == DiagnosticSeverity.Error || (d.Severity == DiagnosticSeverity.Warning && d.Location.SourceTree == aluno))
+            .Where(d => d.Severity == DiagnosticSeverity.Error || (d.Severity == DiagnosticSeverity.Warning && doAluno.Contains(d.Location.SourceTree!)))
             .Select(d =>
             {
                 var msg = d.GetMessage(CultureInfo.CurrentUICulture);
                 // Sem posição no código do aluno: linha 0 (o editor não sublinha).
-                if (d.Location.SourceTree != aluno)
-                    return new Diag(0, 0, 0, 0, "error", msg, d.Id);
-                var span = d.Location.GetLineSpan();
+                if (d.Location.SourceTree == null || !doAluno.Contains(d.Location.SourceTree))
+                    return new Diag(0, 0, 0, 0, "error", msg, d.Id, null);
+                var span = d.Location.GetMappedLineSpan();
                 return new Diag(
                     span.StartLinePosition.Line + 1, span.StartLinePosition.Character + 1,
                     span.EndLinePosition.Line + 1, span.EndLinePosition.Character + 1,
-                    d.Severity == DiagnosticSeverity.Error ? "error" : "warning", msg, d.Id);
+                    d.Severity == DiagnosticSeverity.Error ? "error" : "warning", msg, d.Id, pacote == null ? null : span.Path);
             })
             .ToList();
         lastImage = result.Success ? pe.ToArray() : null;
         lineMap = result.Success ? LerLinhas(pdb.ToArray()) : new();
         var stderr = string.Join("\n", diags.Where(d => d.severity == "error")
-            .Select(d => d.line > 0 ? $"Program.cs({d.line},{d.col}): erro {d.id}: {d.message}" : $"erro {d.id}: {d.message}"));
+            .Select(d => d.line > 0 ? $"{d.arquivo ?? "Program.cs"}({d.line},{d.col}): erro {d.id}: {d.message}" : $"erro {d.id}: {d.message}"));
         lastCode = code;
         return lastJson = JsonSerializer.Serialize(new CompileResult(result.Success, (int)sw.ElapsedMilliseconds, stderr, diags), JsonCtx.Default.CompileResult);
     }
 
     /// <summary>Lê os sequence points do PDB portátil: é o que dá o número da linha de cada quadro da pilha.</summary>
-    static Dictionary<int, (int offset, int line)[]> LerLinhas(byte[] pdb)
+    static Dictionary<int, (int offset, int line, string? file)[]> LerLinhas(byte[] pdb)
     {
-        var map = new Dictionary<int, (int, int)[]>();
+        var map = new Dictionary<int, (int, int, string?)[]>();
         using var provider = MetadataReaderProvider.FromPortablePdbImage(ImmutableArray.Create(pdb));
         var reader = provider.GetMetadataReader();
         foreach (var h in reader.MethodDebugInformation)
         {
             var pontos = reader.GetMethodDebugInformation(h).GetSequencePoints()
                 .Where(p => !p.IsHidden)
-                .Select(p => (p.Offset, p.StartLine))
+                .Select(p => (p.Offset, p.StartLine, NomeDoDocumento(reader, p.Document)))
                 .OrderBy(p => p.Offset)
                 .ToArray();
             if (pontos.Length > 0) map[MetadataTokens.GetToken(h.ToDefinitionHandle())] = pontos;
@@ -155,11 +190,19 @@ public static partial class Runner
         return map;
     }
 
+    /// <summary>Nome do documento do sequence point: o do #line nos pacotes; vazio (null) com um arquivo só.</summary>
+    static string? NomeDoDocumento(MetadataReader reader, DocumentHandle h)
+    {
+        if (h.IsNil) return null;
+        var nome = reader.GetString(reader.GetDocument(h).Name);
+        return nome == "" ? null : nome;
+    }
+
     [JSExport]
     public static string Execute(string stdin)
     {
         if (lastImage == null)
-            return JsonSerializer.Serialize(new ExecResult("runtime_error", "", "Nada compilado.", 0, 0, null), JsonCtx.Default.ExecResult);
+            return JsonSerializer.Serialize(new ExecResult("runtime_error", "", "Nada compilado.", 0, 0, null, null), JsonCtx.Default.ExecResult);
 
         var stdout = new JsWriter(false);
         var stderr = new JsWriter(true);
@@ -167,6 +210,7 @@ public static partial class Runner
         Console.SetOut(stdout); Console.SetError(stderr); Console.SetIn(new StringReader(stdin));
         var status = "ok";
         int line = 0;
+        string? arquivo = null;
         string? message = null;
         Assembly? asm = null;
         var sw = Stopwatch.StartNew();
@@ -191,7 +235,7 @@ public static partial class Runner
             var ex = e is TargetInvocationException { InnerException: not null } tie ? tie.InnerException : e;
             status = "runtime_error";
             stdout.Flush();
-            var texto = FormatarExcecao(ex!, asm, out line);
+            var texto = FormatarExcecao(ex!, asm, out line, out arquivo);
             message = $"{ex!.GetType().Name}: {ex.Message}";
             stderr.WriteLine(texto);
         }
@@ -201,16 +245,17 @@ public static partial class Runner
             Console.SetOut(oldOut); Console.SetError(oldErr);
         }
         // stdout/stderr já foram entregues ao worker por Output(); aqui vão só status, tempo e a linha do erro.
-        return JsonSerializer.Serialize(new ExecResult(status, "", "", (int)sw.ElapsedMilliseconds, line, message), JsonCtx.Default.ExecResult);
+        return JsonSerializer.Serialize(new ExecResult(status, "", "", (int)sw.ElapsedMilliseconds, line, message, arquivo), JsonCtx.Default.ExecResult);
     }
 
     /// <summary>
     /// Tipo, mensagem, uma explicação em português (para as exceções mais comuns) e os quadros da pilha
     /// que são do programa do aluno, com o número da linha. `linha` = linha do quadro mais interno.
     /// </summary>
-    static string FormatarExcecao(Exception e, Assembly? asm, out int linha)
+    static string FormatarExcecao(Exception e, Assembly? asm, out int linha, out string? arquivo)
     {
         linha = 0;
+        arquivo = null;
         var quadros = new List<string>();
         bool lancadaPeloAluno = false;
         var frames = new StackTrace(e, false).GetFrames();
@@ -218,10 +263,10 @@ public static partial class Runner
         {
             var m = frames[i].GetMethod();
             if (m == null || asm == null || m.Module.Assembly != asm) continue;
-            int l = LinhaDe(m.MetadataToken, frames[i].GetILOffset());
+            var (l, f) = LinhaDe(m.MetadataToken, frames[i].GetILOffset());
             if (i == 0) lancadaPeloAluno = true;
-            if (linha == 0 && l > 0) linha = l;
-            quadros.Add($"   em {NomeDoMetodo(m)}" + (l > 0 ? $", linha {l}" : ""));
+            if (linha == 0 && l > 0) { linha = l; arquivo = f; }
+            quadros.Add($"   em {NomeDoMetodo(m)}" + (l > 0 ? $", linha {l}" + (f != null ? $" de {f}" : "") : ""));
         }
         var sb = new StringBuilder();
         sb.Append("Exceção não tratada: ").Append(e.GetType().FullName).Append(": ").Append(e.Message);
@@ -231,16 +276,16 @@ public static partial class Runner
         return sb.ToString();
     }
 
-    static int LinhaDe(int token, int ilOffset)
+    static (int linha, string? arquivo) LinhaDe(int token, int ilOffset)
     {
-        if (ilOffset < 0 || !lineMap.TryGetValue(token, out var pontos)) return 0;
-        int linha = 0;
-        foreach (var (offset, l) in pontos)
+        if (ilOffset < 0 || !lineMap.TryGetValue(token, out var pontos)) return (0, null);
+        (int, string?) achado = (0, null);
+        foreach (var (offset, l, f) in pontos)
         {
             if (offset > ilOffset) break;
-            linha = l;
+            achado = (l, f);
         }
-        return linha;
+        return achado;
     }
 
     static readonly Regex FuncaoLocal = new(@"g__([A-Za-z_][A-Za-z0-9_]*)\|", RegexOptions.Compiled);
@@ -336,9 +381,9 @@ sealed class JsWriter(bool isErr) : TextWriter
     }
 }
 
-public record Diag(int line, int col, int endLine, int endCol, string severity, string message, string id);
+public record Diag(int line, int col, int endLine, int endCol, string severity, string message, string id, string? arquivo);
 public record CompileResult(bool ok, int compileMs, string stderr, List<Diag> diagnostics);
-public record ExecResult(string status, string stdout, string stderr, int timeMs, int line, string? message);
+public record ExecResult(string status, string stdout, string stderr, int timeMs, int line, string? message, string? arquivo);
 
 [System.Text.Json.Serialization.JsonSerializable(typeof(CompileResult))]
 [System.Text.Json.Serialization.JsonSerializable(typeof(ExecResult))]

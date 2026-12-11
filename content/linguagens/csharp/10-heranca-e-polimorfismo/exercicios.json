@@ -524,6 +524,287 @@
           "}"
         ]
       }
+    },
+    {
+      "id": "cs-her-06",
+      "titulo": "Formas, uma por arquivo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Em C# cada classe costuma ficar no seu arquivo. O `Forma.cs` (pronto) tem a classe abstrata `Forma`; escreva as derivadas",
+        "`Retangulo` (em `Retangulo.cs`, construtor com largura e altura) e `Circulo` (em `Circulo.cs`, construtor com o raio).",
+        "",
+        "O `Program.cs` (pronto) lê linhas `R largura altura` ou `C raio`, imprime cada forma (`Nome: área` com 2 casas) e a soma das áreas.",
+        "Os nomes são `Retangulo` e `Circulo`. Use `Math.PI`."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "// ===== arquivo: Retangulo.cs =====",
+          "class Retangulo : Forma",
+          "{",
+          "    // seu código aqui",
+          "}",
+          "",
+          "// ===== arquivo: Circulo.cs =====",
+          "class Circulo : Forma",
+          "{",
+          "    // seu código aqui",
+          "}",
+          "",
+          "// ===== arquivo: Forma.cs (pronto) =====",
+          "// A classe base: toda forma tem um nome e uma área, mas só as derivadas sabem calcular a área.",
+          "abstract class Forma",
+          "{",
+          "    public abstract string Nome { get; }",
+          "    public abstract double Area();",
+          "    public override string ToString() => $\"{Nome}: {Area():F2}\";",
+          "}",
+          "",
+          "// ===== arquivo: Program.cs (pronto) =====",
+          "var formas = new List<Forma>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ', StringSplitOptions.RemoveEmptyEntries);",
+          "    if (p.Length == 0) continue;",
+          "    double a = double.Parse(p[1]);",
+          "    formas.Add(p[0] == \"C\" ? new Circulo(a) : new Retangulo(a, double.Parse(p[2])));",
+          "}",
+          "foreach (var f in formas) Console.WriteLine(f);",
+          "Console.WriteLine($\"total: {formas.Sum(f => f.Area()):F2}\");"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "R 3 4",
+            "C 1"
+          ],
+          "saida": [
+            "Retangulo: 12.00",
+            "Circulo: 3.14",
+            "total: 15.14"
+          ]
+        },
+        {
+          "entrada": [
+            "C 2"
+          ],
+          "saida": [
+            "Circulo: 12.57",
+            "total: 12.57"
+          ]
+        },
+        {
+          "entrada": [
+            "R 0.5 0.5",
+            "R 10 2",
+            "C 0.5"
+          ],
+          "saida": [
+            "Retangulo: 0.25",
+            "Retangulo: 20.00",
+            "Circulo: 0.79",
+            "total: 21.04"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Uma propriedade abstrata se implementa com `public override string Nome => \"Retangulo\";`.",
+        "Guarde as medidas em campos `private readonly double` preenchidos no construtor."
+      ],
+      "solucao": {
+        "csharp": [
+          "// ===== arquivo: Retangulo.cs =====",
+          "class Retangulo : Forma",
+          "{",
+          "    private readonly double largura, altura;",
+          "",
+          "    public Retangulo(double largura, double altura)",
+          "    {",
+          "        this.largura = largura;",
+          "        this.altura = altura;",
+          "    }",
+          "",
+          "    public override string Nome => \"Retangulo\";",
+          "    public override double Area() => largura * altura;",
+          "}",
+          "",
+          "// ===== arquivo: Circulo.cs =====",
+          "class Circulo : Forma",
+          "{",
+          "    private readonly double raio;",
+          "",
+          "    public Circulo(double raio) => this.raio = raio;",
+          "",
+          "    public override string Nome => \"Circulo\";",
+          "    public override double Area() => Math.PI * raio * raio;",
+          "}",
+          "",
+          "// ===== arquivo: Forma.cs (pronto) =====",
+          "// A classe base: toda forma tem um nome e uma área, mas só as derivadas sabem calcular a área.",
+          "abstract class Forma",
+          "{",
+          "    public abstract string Nome { get; }",
+          "    public abstract double Area();",
+          "    public override string ToString() => $\"{Nome}: {Area():F2}\";",
+          "}",
+          "",
+          "// ===== arquivo: Program.cs (pronto) =====",
+          "var formas = new List<Forma>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ', StringSplitOptions.RemoveEmptyEntries);",
+          "    if (p.Length == 0) continue;",
+          "    double a = double.Parse(p[1]);",
+          "    formas.Add(p[0] == \"C\" ? new Circulo(a) : new Retangulo(a, double.Parse(p[2])));",
+          "}",
+          "foreach (var f in formas) Console.WriteLine(f);",
+          "Console.WriteLine($\"total: {formas.Sum(f => f.Area()):F2}\");"
+        ]
+      }
+    },
+    {
+      "id": "cs-her-07",
+      "titulo": "Veículos: base, derivadas e override",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva três classes, cada uma no seu arquivo:",
+        "",
+        "- `Veiculo` (em `Veiculo.cs`): construtor com o `Modelo` (propriedade só de leitura); propriedade **virtual** `Rodas` que vale 4;",
+        "  método **virtual** `Descricao()` que devolve `\"Modelo (N rodas)\"`.",
+        "- `Carro : Veiculo` (em `Carro.cs`): construtor com o modelo e o número de **portas**; a descrição acrescenta `\", N portas\"`",
+        "  ao texto da base (use `base.Descricao()`).",
+        "- `Bicicleta : Veiculo` (em `Bicicleta.cs`): construtor com o modelo; tem **2** rodas.",
+        "",
+        "O `Program.cs` (pronto) lê linhas `carro modelo portas` ou `bicicleta modelo`, imprime as descrições e o total de rodas."
+      ],
+      "linguagens": [
+        "csharp"
+      ],
+      "codigoInicial": {
+        "csharp": [
+          "// ===== arquivo: Veiculo.cs =====",
+          "class Veiculo",
+          "{",
+          "    // seu código aqui",
+          "}",
+          "",
+          "// ===== arquivo: Carro.cs =====",
+          "class Carro : Veiculo",
+          "{",
+          "    // seu código aqui",
+          "}",
+          "",
+          "// ===== arquivo: Bicicleta.cs =====",
+          "class Bicicleta : Veiculo",
+          "{",
+          "    // seu código aqui",
+          "}",
+          "",
+          "// ===== arquivo: Program.cs (pronto) =====",
+          "var veiculos = new List<Veiculo>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ', StringSplitOptions.RemoveEmptyEntries);",
+          "    if (p.Length == 0) continue;",
+          "    veiculos.Add(p[0] == \"carro\" ? new Carro(p[1], int.Parse(p[2])) : new Bicicleta(p[1]));",
+          "}",
+          "foreach (var v in veiculos) Console.WriteLine(v.Descricao());",
+          "Console.WriteLine($\"rodas: {veiculos.Sum(v => v.Rodas)}\");"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "carro Gol 4",
+            "bicicleta Caloi"
+          ],
+          "saida": [
+            "Gol (4 rodas), 4 portas",
+            "Caloi (2 rodas)",
+            "rodas: 6"
+          ]
+        },
+        {
+          "entrada": [
+            "bicicleta BMX",
+            "bicicleta Speed"
+          ],
+          "saida": [
+            "BMX (2 rodas)",
+            "Speed (2 rodas)",
+            "rodas: 4"
+          ]
+        },
+        {
+          "entrada": [
+            "carro Uno 2",
+            "carro Onix 4",
+            "bicicleta Monark"
+          ],
+          "saida": [
+            "Uno (4 rodas), 2 portas",
+            "Onix (4 rodas), 4 portas",
+            "Monark (2 rodas)",
+            "rodas: 10"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O construtor da derivada chama o da base: `public Carro(string modelo, int portas) : base(modelo) { … }`.",
+        "Na `Bicicleta`, `public override int Rodas => 2;` já muda a descrição herdada, porque ela usa `Rodas`."
+      ],
+      "solucao": {
+        "csharp": [
+          "// ===== arquivo: Veiculo.cs =====",
+          "class Veiculo",
+          "{",
+          "    public string Modelo { get; }",
+          "    public virtual int Rodas => 4;",
+          "",
+          "    public Veiculo(string modelo) => Modelo = modelo;",
+          "",
+          "    public virtual string Descricao() => $\"{Modelo} ({Rodas} rodas)\";",
+          "}",
+          "",
+          "// ===== arquivo: Carro.cs =====",
+          "class Carro : Veiculo",
+          "{",
+          "    public int Portas { get; }",
+          "",
+          "    public Carro(string modelo, int portas) : base(modelo) => Portas = portas;",
+          "",
+          "    public override string Descricao() => $\"{base.Descricao()}, {Portas} portas\";",
+          "}",
+          "",
+          "// ===== arquivo: Bicicleta.cs =====",
+          "class Bicicleta : Veiculo",
+          "{",
+          "    public Bicicleta(string modelo) : base(modelo) { }",
+          "",
+          "    public override int Rodas => 2;",
+          "}",
+          "",
+          "// ===== arquivo: Program.cs (pronto) =====",
+          "var veiculos = new List<Veiculo>();",
+          "string linha;",
+          "while ((linha = Console.ReadLine()) != null)",
+          "{",
+          "    string[] p = linha.Split(' ', StringSplitOptions.RemoveEmptyEntries);",
+          "    if (p.Length == 0) continue;",
+          "    veiculos.Add(p[0] == \"carro\" ? new Carro(p[1], int.Parse(p[2])) : new Bicicleta(p[1]));",
+          "}",
+          "foreach (var v in veiculos) Console.WriteLine(v.Descricao());",
+          "Console.WriteLine($\"rodas: {veiculos.Sum(v => v.Rodas)}\");"
+        ]
+      }
     }
   ]
 }

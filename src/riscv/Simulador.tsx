@@ -137,6 +137,27 @@ export function Simulador({ codigoInicial, entradaInicial = '', aoMudar, extras,
     atualizar();
   };
   const voltar = () => { if (maq?.voltar()) { setParada(null); atualizar(); } };
+  // Abre o simulador DE0-CV com o programa no processador RV32I do site (src/de0/soc). A aba abre já no clique
+  // (senão o navegador bloqueia o pop-up) e recebe o link quando ele fica pronto.
+  const [avisoPlaca, setAvisoPlaca] = useState<string[]>([]);
+  const naPlaca = async () => {
+    const m: Montagem = riscv.montar(codigo.current);
+    if (m.erros.length) {
+      setErros(m.erros.map((e) => ({ line: Math.max(1, e.linha), col: 1, severity: 'error', message: e.mensagem })));
+      setAba('codigo');
+      return;
+    }
+    const janela = window.open('', '_blank');
+    try {
+      const { linkDoProcessador, avisosDoProcessador } = await import('../de0/processador-navegador');
+      setAvisoPlaca(avisosDoProcessador(m));
+      const link = await linkDoProcessador(m, codigo.current);
+      if (janela) { janela.opener = null; janela.location.href = link; } else window.open(link, '_blank', 'noopener');
+    } catch (e) {
+      janela?.close();
+      setAvisoPlaca([`Não deu para abrir: ${(e as Error).message}`]);
+    }
+  };
   const reiniciar = () => { if (maq) { const n = new Maquina(maq.m, entrada); n.sw = maq.sw; n.key = maq.key; setMaq(n); setParada(null); } };
 
   // A linha atual fica à vista na listagem (rolando só a caixa da listagem, não a página).
@@ -181,7 +202,10 @@ export function Simulador({ codigoInicial, entradaInicial = '', aoMudar, extras,
         <button className="botao pequeno" onClick={voltar} disabled={!maq?.podeVoltar} title="Desfaz a última instrução">⤺ Voltar</button>
         <button className="botao pequeno" onClick={reiniciar} disabled={!maq} title="Volta ao começo, com a mesma montagem">⟲ Reiniciar</button>
         {extras}
+        <button className="botao pequeno" onClick={naPlaca}
+          title="Abre o simulador DE0-CV numa aba nova, com este programa num processador RISC-V escrito em SystemVerilog">⛶ Processador da placa</button>
       </div>
+      {avisoPlaca.length > 0 && <ul className="rv-avisos-placa">{avisoPlaca.map((a) => <li key={a}>{a}</li>)}</ul>}
       <p className={`rv-status ${status.classe}`} aria-live="polite">{status.texto}</p>
 
       <div className="rv-grade">

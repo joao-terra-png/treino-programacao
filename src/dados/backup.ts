@@ -5,6 +5,7 @@ import type { ArquivoZip } from './zip.ts';
 import type { ProgressoExercicio, Submissao } from './progresso.ts';
 import type { Nota, Rascunho, TeoriaVista } from './db.ts';
 import type { Lang } from '../runners/types.ts';
+import { separarArquivos } from '../conteudo/arquivos.ts';
 
 export const FORMATO_BACKUP = 'treino-programacao-backup';
 /** 2: "Minhas notas" da teoria (Fase 8). Backups da versão 1 continuam importáveis (sem notas). */
@@ -104,7 +105,7 @@ export function mesclar(local: Tabelas, importado: Tabelas): Tabelas {
 
 // ---------- soluções aceitas em .zip ----------
 
-export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs', pseudocodigo: 'alg', javascript: 'js', html: 'html', git: 'sh', sql: 'sql', riscv: 's', digital: 'txt' };
+export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs', pseudocodigo: 'alg', javascript: 'js', html: 'html', git: 'sh', sql: 'sql', riscv: 's', digital: 'txt', verilog: 'sv' };
 
 function cabecalho(s: Submissao): string {
   const d = new Date(s.criadoEm);
@@ -128,7 +129,13 @@ export function arquivosDasSolucoes(subs: Submissao[]): ArquivoZip[] {
     if (!atual || s.criadoEm > atual.criadoEm) ultimas.set(k, s);
   }
   return [...ultimas.values()]
-    .map((s) => ({ caminho: `solucoes/${s.trilha}/${s.topico}/${s.exercicioId}.${EXTENSAO[s.linguagem]}`, conteudo: cabecalho(s) + s.codigo }))
+    .flatMap((s) => {
+      const base = `solucoes/${s.trilha}/${s.topico}/${s.exercicioId}`;
+      // Vários arquivos: uma pasta com os arquivos (o cabeçalho vai no primeiro).
+      const pacote = separarArquivos(s.codigo);
+      if (pacote) return pacote.map((a, i) => ({ caminho: `${base}/${a.nome}`, conteudo: (i === 0 ? cabecalho(s) : '') + a.texto }));
+      return [{ caminho: `${base}.${EXTENSAO[s.linguagem]}`, conteudo: cabecalho(s) + s.codigo }];
+    })
     .sort((a, b) => a.caminho.localeCompare(b.caminho));
 }
 

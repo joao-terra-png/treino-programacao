@@ -5,10 +5,10 @@ Programas de verdade têm milhares de linhas, divididas em **módulos**. Em C, u
 
 Quem usa o módulo faz `#include "lista.h"` (aspas para arquivos do projeto, `< >` para os do sistema).
 
-:::nota Um arquivo só, neste site
-O editor do site tem um arquivo por exercício, então os exercícios deste tópico simulam os três arquivos com
-comentários (`/* lista.h */`, `/* lista.c */`, `/* main.c */`). A ideia — separar interface de implementação
-— é a mesma.
+:::nota Arquivos de verdade, em abas
+Os primeiros exercícios deste tópico simulam os arquivos com comentários (`/* lista.h */`, `/* lista.c */`,
+`/* main.c */`). Os últimos têm **arquivos de verdade**: cada um numa aba em cima do editor, e os marcados com
+**pronto** não podem ser mudados. O site compila todos os `.c` juntos, como `gcc main.c lista.c` faria.
 :::
 
 ## Como fica num projeto

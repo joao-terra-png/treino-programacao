@@ -14,6 +14,7 @@
 .rv-sim { container-type: inline-size; }
 .rv-barra { gap: 6px; flex-wrap: wrap; }
 .rv-status { font-size: 13px; margin: 6px 0; min-height: 1.4em; }
+.rv-avisos-placa { font-size: 13px; margin: 6px 0; padding: 6px 10px 6px 26px; background: var(--cor-aviso-fundo); border-radius: var(--raio-pequeno); }
 .rv-grade { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 820px) { .rv-grade { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); } }
 .rv-esquerda, .rv-direita { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -162,3 +163,16 @@
 .conv-chars { display: flex; flex-wrap: wrap; gap: 4px; }
 .conv-char { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); padding: 4px 8px; min-width: 3em; background: var(--cor-superficie); }
 .conv-char strong { font-size: 18px; }
+
+/* ---- Verilog: a placa do simulador DE0-CV (iframe) embaixo do editor; no celular, na aba "Placa" ---- */
+.exercicio-verilog .painel-codigo { position: static; }
+.parte-placa { margin-top: 12px; }
+.placa-de0 iframe { display: block; width: 100%; border: 1px solid var(--cor-borda); border-radius: var(--raio); background: var(--cor-superficie-2); }
+.aviso-placa { margin: 0 0 6px; font-size: 13px; }
+ol.vetores { padding-left: 22px; font-size: 14px; }
+ol.vetores li { margin: 3px 0; }
+@media (max-width: 899px) {
+  .painel-codigo[data-aba='placa'] .parte-codigo { display: none; }
+  .painel-codigo[data-aba='codigo'] .parte-placa { display: none; }
+  .parte-placa { margin-top: 0; }
+}

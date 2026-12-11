@@ -4,8 +4,8 @@
 
 ## Fase atual
 
-**Fase 12 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 13 — AOC parte 2: Verilog e o simulador da DE0-CV**, com
-exercícios de vários arquivos (ver abaixo).
+**Fase 13 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 14 — AOC parte 3: datapath monociclo, pipeline, simulador de
+cache e desempenho** (o processador de ciclo único de `src/de0/soc/` pode servir de base para o datapath).
 
 **Ajuste depois da Fase 10:** o mapa de linhas da tela inicial foi redesenhado: cada trilha na sua fileira, ramos por
 baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletrônica (prévia em
@@ -14,12 +14,7 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
 ## Ideias pedidas depois da Fase 7 (onde cada uma entra)
 
 - ~~Fase 8: teoria sem o vão à direita e sons no player das visualizações~~ (feitas na Fase 8).
-- **Fase 13: exercícios com vários arquivos.** Editor com abas: Verilog (módulo + testbench, hierarquia de módulos), C (`.h` + `.c`)
-  e C# (uma classe por arquivo, com herança). Precisa de runners que compilem vários arquivos (clang com vários `.c` e cabeçalhos;
-  Roslyn com várias árvores de sintaxe), rascunho e submissão por arquivo, zip com a pasta e o validador. Entra na Fase 13 porque
-  as lições de Verilog precisam de hierarquia e testbench.
-- **Fase 13: botão "Rodar no processador da placa"** no simulador RISC-V (o programa roda no processador dos labs dentro do
-  simulador da DE0-CV); adiado da Fase 12, que só tem o simulador de conjunto de instruções.
+- ~~Fase 13: exercícios com vários arquivos e o botão "Rodar no processador da placa"~~ (feitos na Fase 13).
 - **Fase 21 (nova, depois da 20): trilha de Segurança (cybersec).** Tudo simulado no navegador, contra alvos de mentira criados para
   o exercício, nunca contra sistemas reais. A primeira lição é ética e lei: só atacar com autorização (Lei 12.737/2012, LGPD).
   - **Criptografia**: César, Vigenère e XOR; base64 não é criptografia; hashes, sal e senhas.
@@ -48,6 +43,26 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 13 — AOC parte 2: SystemVerilog no simulador da DE0-CV e exercícios com vários arquivos (2026-12-11)
+
+- **Integração com o simulador DE0-CV** (`src/de0/`): iframe no modo embutido que ele já tinha (protocolo `de0: 1`), botão "Abrir
+  no simulador" com o link de projeto `#p=` e **.zip do lab** (projeto do Quartus com os pinos do `DE0_CV.qsf` dos labs e um LEIAME
+  com Quartus, Makefile dos labs e Icarus Verilog).
+- **Correção `verilog` por vetores de teste** ciclo a ciclo (`rodarVetores`), com a tela `TelaVerilog` (abas Enunciado/Código/Placa
+  no celular; "Rodar na placa", Testar, Enviar) e o bloco `:::placa` na teoria.
+- **7 tópicos novos na trilha `aoc`** (21–27, 24 exercícios): primeiros passos, lógica combinacional (`always_comb`, displays),
+  sequencial (`always_ff`, reset, divisor com `` `ifdef SIM ``), hierarquia de módulos (vários arquivos, parâmetros, testbench),
+  máquinas de estados (`enum`, detecção de borda), memórias (`$readmemh`, banco de registradores) e o guia "Da simulação para a
+  placa" (Quartus, testbench no PC, VGA).
+- **Exercícios com vários arquivos** (pacotes, `src/conteudo/arquivos.ts`): editor com abas (`EditorArquivos`: tipo do arquivo,
+  "pronto" só de leitura, ponto vermelho onde há erro, troca para a aba do erro), clang com vários `.c`/`.h`, Roslyn com uma árvore
+  por arquivo (mensagens com o nome do arquivo), zip das soluções com pasta. Novos: 3 em C (modularização) e 2 em C# (herança).
+- **Botão "Processador da placa"** no simulador RISC-V: abre o simulador DE0-CV com o programa num **processador RV32I de ciclo
+  único escrito para o site** (`src/de0/soc/`), com a E/S dos labs; avisa da extensão M e das ecalls de console. O validador o
+  compara com a CPU do site instrução por instrução em 4 programas.
+- Testes novos: pacotes, link, vetores, qsf, processador, bloco `placa`, regras do schema, erros do ligador.
+- **Decisões novas**: 74–81 no `CLAUDE.md`.
 
 ### Fase 12 — AOC parte 1: representação de dados, lógica digital e simulador RISC-V (2026-12-11)
 
@@ -518,6 +533,12 @@ O que cada runner já trata:
   de verdade (o display mostra o dígito hexa, como no processador dos labs); no exercício de expressão, o mapa de rascunho tem a
   caixa "mostrar o mínimo" (desligada), que revela a resposta; o editor de circuitos não tem portas com mais de 2 entradas nem
   blocos (mux, somador) prontos.
+- **Fase 13, o que ficou de fora**: o processador da placa lê a memória de forma assíncrona (funciona no simulador, não cabe numa
+  FPGA; para a placa de verdade, use o multiciclo do lab 10) e não tem a extensão M nem console; o validador de Verilog precisa de
+  internet (carrega o simulador publicado); no simulador, uma memória com o endereço vindo direto de um registrador lê 0 no ciclo 0
+  (o Yosys junta o registrador à porta de leitura), então os vetores desses exercícios começam com 1 ciclo; a teoria de
+  modularização em C ainda tem os 4 primeiros exercícios com os arquivos simulados por comentários; o bloco `executar` da teoria
+  não tem abas de arquivos (só `:::placa` tem).
 - **Layout da árvore**: um pai com muitas chaves (árvore B) pode encostar na subárvore à esquerda; no grafo, a nota de um
   vértice às vezes encosta no peso de uma aresta próxima. Só estética; as posições do grafo vêm de um círculo quando o
   vértice é novo no texto (arraste não existe — apague e recrie para mudar de lugar).

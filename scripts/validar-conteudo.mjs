@@ -27,6 +27,8 @@
 // RISC-V roda no MESMO montador e simulador do site (src/riscv; o rvasm/rvdis de src/riscv/vendor lidos do disco):
 // a solução de cada exercício precisa rodar até o fim e cada variação precisa mudar o estado conferido. A lógica
 // digital (expressão, circuito, máquina de estados) usa as mesmas correções do site (src/digital/correcao.ts).
+// Verilog roda no MESMO simulador DE0-CV do site (o do GitHub Pages, no modo embutido, dentro do Chrome): a solução de
+// cada exercício precisa passar em todos os vetores, e os blocos :::placa precisam sintetizar. Precisa de internet.
 // SQL roda no MESMO sql.js do site (pacote npm; o site baixa o .wasm da mesma versão) com o mesmo código
 // (src/runners/sql-nucleo.ts) e os bancos de content/bancos; o back-end usa o mesmo Express simulado.
 import { readdir, readFile } from 'node:fs/promises';
@@ -59,12 +61,16 @@ import { BIBLIOTECAS } from '../src/runners/express-simulado.ts';
 import { criarFerramentas } from '../src/riscv/montador.ts';
 import { descreverEstado, executarRiscv, lerConferir, lerPreparacao } from '../src/riscv/nucleo.ts';
 import { casosRiscv, corrigirRiscv } from '../src/riscv/correcao.ts';
+import { PROGRAMAS_TESTE, casoDoProcessador } from '../src/de0/processador-testes.ts';
 import { lerPalavra } from '../src/riscv/formato.ts';
 import { corrigirCircuito, corrigirExpressao, corrigirFsm } from '../src/digital/correcao.ts';
 import { lerFuncao, tabelaDeExpressoes } from '../src/digital/booleana.ts';
 import { entradasDe, lerCircuito, saidasDe } from '../src/digital/circuito.ts';
 import { lerFsm, problemasDaFsm } from '../src/digital/fsm.ts';
 import { lerInteiro } from '../src/digital/representacao.ts';
+import { arquivosDoCodigo, paraSimulador, resultadoDosVetores, resultadoSemCircuito } from '../src/de0/correcao.ts';
+import { ORIGEM_SIMULADOR, URL_SIMULADOR } from '../src/de0/link.ts';
+import { separarArquivos } from '../src/conteudo/arquivos.ts';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filtro = process.argv[2] ?? '';
@@ -225,6 +231,56 @@ async function rodarIframe(a) {
   return comTempo((await paginaWeb()).evaluate(rodarNoIframe, a), a.tempoMs + 5000, 'iframe');
 }
 
+/**
+ * Verilog: o simulador DE0-CV de verdade (o mesmo do site, no ar no GitHub Pages; SIMULADOR_URL troca o endereço),
+ * num iframe de uma página "localhost" (origem que o modo embutido aceita), servida pelo próprio Playwright.
+ * A primeira síntese baixa o Yosys (~30 MB).
+ */
+let placa = null;
+const URL_PLACA = process.env.SIMULADOR_URL ?? URL_SIMULADOR;
+const ORIGEM_PLACA = new URL(URL_PLACA).origin;
+async function paginaPlaca() {
+  placa ??= (async () => {
+    await paginaWeb();
+    const p = await (await navegador).b.newPage();
+    const harness = 'http://localhost:4799/placa.html';
+    // O cliente fica no HTML (antes do iframe) para não perder o evento "ready".
+    await p.route(harness, (r) => r.fulfill({ contentType: 'text/html', body: `<!DOCTYPE html><meta charset="utf-8"><script>
+      let seq = 0; const pend = new Map(); let pronto; const prontoP = new Promise((r) => { pronto = r; });
+      addEventListener('message', (ev) => {
+        const f = document.getElementById('de0');
+        if (ev.source !== f.contentWindow || ev.origin !== ${JSON.stringify(ORIGEM_PLACA)}) return;
+        const m = ev.data; if (!m || m.de0 !== 1) return;
+        if (m.id !== undefined) { pend.get(m.id)?.(m); pend.delete(m.id); } else if (m.type === 'ready') pronto();
+      });
+      window.de0 = async (type, args = {}) => { await prontoP; return new Promise((res) => { const id = 'v' + (++seq); pend.set(id, res);
+        document.getElementById('de0').contentWindow.postMessage({ de0: 1, id, type, ...args }, ${JSON.stringify(ORIGEM_PLACA)}); }); };
+    </script><iframe id="de0" src="${URL_PLACA}?embed=1&paineis=placa" style="width:1200px;height:700px"></iframe>` }));
+    await p.goto(harness);
+    return p;
+  })();
+  return placa;
+}
+let primeiraSintese = true;
+/** Sintetiza na placa e roda os vetores (sem vetores: só sintetiza). `codigo`: texto (pacote) ou { nome: texto }. */
+async function rodarNaPlaca(codigo, vetores) {
+  const p = await paginaPlaca();
+  const tempo = primeiraSintese ? 180_000 : 60_000;
+  primeiraSintese = false;
+  return comTempo(p.evaluate(async ({ arquivos, vetores }) => {
+    const carregar = await window.de0('carregarProjeto', { arquivos, top: 'top', executar: false });
+    if (!carregar.ok || !carregar.sintetizado || !vetores) return { carregar };
+    return { carregar, vetores: await window.de0('rodarVetores', { reiniciar: true, vetores }) };
+  }, { arquivos: typeof codigo === 'string' ? arquivosDoCodigo(codigo) : codigo, vetores: vetores?.map(paraSimulador) ?? null }), tempo, 'simulador DE0-CV');
+}
+/** Correção "verilog" no validador: o mesmo resultado que a página monta. */
+async function corrigirVerilog(codigo, vetores) {
+  const { carregar, vetores: v } = await rodarNaPlaca(codigo, vetores);
+  if (!carregar.ok) return resultadoSemCircuito(vetores, { mensagem: carregar.erro });
+  if (!carregar.sintetizado) return resultadoSemCircuito(vetores, { erros: carregar.erros });
+  return resultadoDosVetores(vetores, v);
+}
+
 // O montador do simulador DE0-CV (src/riscv/vendor), lido do disco: no navegador ele vem pelo "?raw" do Vite.
 let ferramentasRiscv;
 async function riscv() {
@@ -367,6 +423,24 @@ async function validarExercicio(ex, caminho, contagem) {
     if (corrigirRiscv(ex, inicial, f, true).veredito === 'aceito') avisos.push(`${onde}: o código inicial já passa`);
     return;
   }
+  if (ex.correcao === 'verilog') {
+    contagem.solucoes++;
+    const onde = `${caminho} ${ex.id} (verilog)`;
+    const nomes = (c) => (separarArquivos(c ?? '') ?? [{ nome: 'top.sv' }]).map((a) => a.nome).join(', ');
+    if (ex.codigoInicial.verilog !== undefined && nomes(ex.codigoInicial.verilog) !== nomes(ex.solucao.verilog)) {
+      erros.push(`${onde}: o código inicial e a solução têm arquivos diferentes (${nomes(ex.codigoInicial.verilog)} × ${nomes(ex.solucao.verilog)})`);
+    }
+    let r;
+    try { r = await corrigirVerilog(ex.solucao.verilog, ex.vetores); } catch (e) { erros.push(`${onde}: ${e.message}`); return; }
+    if (r.veredito !== 'aceito') {
+      erros.push(`${onde}: a solução de referência falhou\n${r.casos.filter((c) => c.veredito !== 'aceito').map((c) => `      vetor ${c.indice + 1}: ${recortar(c.stderr.trim())}`).join('\n')}`);
+      return;
+    }
+    if (ex.codigoInicial.verilog !== undefined && (await corrigirVerilog(ex.codigoInicial.verilog, ex.vetores)).veredito === 'aceito') {
+      avisos.push(`${onde}: o código inicial já passa`);
+    }
+    return;
+  }
   if (ex.correcao === 'expressao' || ex.correcao === 'circuito' || ex.correcao === 'fsm') {
     contagem.solucoes++;
     const onde = `${caminho} ${ex.id} (${ex.correcao})`;
@@ -498,6 +572,16 @@ async function validarBloco(b, caminho, contagem) {
     } catch (e) { erros.push(`${onde}: ${e.message}`); }
     return;
   }
+  if (b.tipo === 'placa') {
+    contagem.blocos++;
+    const onde = `${caminho} linha ${b.linha} (placa)`;
+    try {
+      const { carregar } = await rodarNaPlaca(b.codigo, null);
+      if (!carregar.ok) erros.push(`${onde}: ${carregar.erro}`);
+      else if (!carregar.sintetizado) erros.push(`${onde}: não sintetiza\n${carregar.erros.map((e) => `      ${e.arquivo ?? ''}:${e.linha ?? ''} ${e.mensagem}`).join('\n')}`);
+    } catch (e) { erros.push(`${onde}: ${e.message}`); }
+    return;
+  }
   if (['visualizar', 'passo-a-passo', 'teste-de-mesa', 'tabela-verdade', 'complexidade', 'teorema-mestre', 'medicao', 'corrida'].includes(b.tipo)) {
     validarBlocoLogica(b, `${caminho} linha ${b.linha} (${b.tipo})`, contagem);
     return;
@@ -556,6 +640,28 @@ for (const p of problemas) {
   if (filtro && !CAMINHO_PROBLEMAS.includes(filtro) && !p.id.includes(filtro)) continue;
   contagem.exercicios++;
   await validarExercicio(p, CAMINHO_PROBLEMAS, contagem);
+}
+
+// O processador da placa (src/de0/soc) contra a CPU do site, instrução por instrução.
+if (!filtro || 'processador'.includes(filtro)) {
+  const fontes = Object.fromEntries(await Promise.all(['top', 'riscv', 'dec7seg'].map(async (n) =>
+    [n, await readFile(path.join(raiz, `src/de0/soc/${n}.sv`), 'utf8')])));
+  for (const p of PROGRAMAS_TESTE) {
+    const onde = `processador da placa (src/de0/soc), programa "${p.nome}"`;
+    try {
+      const caso = casoDoProcessador(await riscv(), fontes, p);
+      const { carregar, vetores: v } = await rodarNaPlaca(caso.arquivos, caso.vetores);
+      if (!carregar.ok || !carregar.sintetizado) {
+        erros.push(`${onde}: não sintetizou — ${carregar.erro ?? (carregar.erros ?? []).map((e) => `${e.arquivo}:${e.linha} ${e.mensagem}`).join('; ')}`);
+        continue;
+      }
+      const falha = v.resultados?.find((r) => !r.passou);
+      if (!v.ok || falha) erros.push(`${onde}: ${v.erro ?? `vetor ${falha.indice} (${caso.vetores[falha.indice].nome}): ${falha.falhas.join(' ')}`}`);
+      contagem.solucoes++;
+    } catch (e) {
+      erros.push(`${onde}: ${e.message}`);
+    }
+  }
 }
 
 if (navegador) await (await navegador).b.close();
