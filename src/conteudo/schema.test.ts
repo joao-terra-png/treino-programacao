@@ -223,3 +223,30 @@ describe('conteúdo em content/', () => {
     expect(r.problemas.length).toBeGreaterThanOrEqual(MIN_PROBLEMAS);
   });
 });
+
+describe('exercícios de Verilog e de vários arquivos', () => {
+  const verilog = {
+    id: 'aoc-sv-99', titulo: 'LEDs', enunciado: 'x', dificuldade: 'facil', linguagens: ['verilog'], correcao: 'verilog',
+    solucao: { verilog: 'module top(); endmodule' },
+    vetores: [{ entradas: { SW: 1 }, esperado: { LEDR: 1 } }, { esperado: { LEDR: 0 }, oculto: true }],
+  };
+
+  it('aceita vetores com o primeiro visível', () => {
+    expect(ExercicioSchema.parse(verilog).vetores).toHaveLength(2);
+  });
+
+  it.each([
+    ['sem vetores', { vetores: [] }],
+    ['primeiro vetor oculto', { vetores: [{ esperado: { LEDR: 1 }, oculto: true }] }],
+    ['visível depois de oculto', { vetores: [{ esperado: {} }, { esperado: {}, oculto: true }, { esperado: {} }] }],
+    ['com testes de saída', { testes: [{ saida: '1' }] }],
+  ])('recusa: %s', (_, mudanca) => {
+    expect(ExercicioSchema.safeParse({ ...verilog, ...mudanca }).success).toBe(false);
+  });
+
+  it('confere as extensões dos arquivos de um pacote', () => {
+    const c = (codigo: string) => ({ ...exercicio, id: 'c-teste-01', linguagens: ['c'], solucao: { c: codigo } });
+    expect(ExercicioSchema.safeParse(c('// ===== arquivo: main.c =====\nint main(){}\n\n// ===== arquivo: a.h =====\n')).success).toBe(true);
+    expect(ExercicioSchema.safeParse(c('// ===== arquivo: main.py =====\nprint(1)')).success).toBe(false);
+  });
+});

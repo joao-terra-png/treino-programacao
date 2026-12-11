@@ -37,6 +37,8 @@ export type BlocoTeoria =
   | { tipo: 'terminal'; linha: number; texto: string; preparacao: string }
   /** AOC: simulador RISC-V com o código (e a entrada das ecalls). */
   | { tipo: 'riscv'; linha: number; texto: string; codigo: string; entrada: string }
+  /** :::placa — Verilog (um arquivo ou vários, src/conteudo/arquivos.ts) que roda na placa do simulador DE0-CV. */
+  | { tipo: 'placa'; linha: number; texto: string; codigo: string }
   /** AOC: decodificador de instruções começando numa instrução ou palavra. */
   | { tipo: 'decodificador'; linha: number; texto: string; inicial: string }
   /** AOC: mapa de Karnaugh com as variáveis e, opcional, a função ("m(1,3) d(7)"). */
@@ -61,7 +63,7 @@ const TIPOS = [
   'executar', 'preveja', 'quiz', 'lacuna', 'erro-comum', 'comparacao', 'nota',
   'visualizar', 'passo-a-passo', 'fluxograma', 'teste-de-mesa', 'tabela-verdade',
   'complexidade', 'teorema-mestre', 'medicao', 'corrida', 'terminal',
-  'riscv', 'decodificador', 'karnaugh', 'circuito', 'fsm', 'bases', 'ieee754', 'bytes',
+  'riscv', 'decodificador', 'karnaugh', 'circuito', 'fsm', 'bases', 'ieee754', 'bytes', 'placa',
 ] as const;
 
 /** Ids das funções de crescimento aceitas por ":::complexidade" (iguais aos de src/analise/complexidade.ts). */
@@ -250,6 +252,11 @@ function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number
       }
       if (!codigo.trim()) throw new ErroTeoria(linha, 'o bloco "riscv" precisa de uma cerca ```riscv');
       return { tipo, linha, texto, codigo, entrada };
+    }
+    case 'placa': {
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      if (cercas.length !== 1 || cercas[0]!.info !== 'verilog') throw new ErroTeoria(linha, 'o bloco "placa" precisa de uma cerca ```verilog (e só ela)');
+      return { tipo, linha, texto, codigo: cercas[0]!.conteudo };
     }
     case 'decodificador':
       return { tipo, linha, texto: soTexto(tipo, linhas, linha), inicial: args || 'add a0, a1, a2' };

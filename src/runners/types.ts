@@ -1,6 +1,6 @@
 // Interface comum dos runners (ver docs/ESPECIFICACAO.md, "Execução de código").
 
-export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo' | 'javascript' | 'html' | 'git' | 'sql' | 'riscv' | 'digital';
+export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo' | 'javascript' | 'html' | 'git' | 'sql' | 'riscv' | 'digital' | 'verilog';
 
 /** Módulos prontos que o código JavaScript pode importar ("./util.js" → código). */
 export type Modulos = Record<string, string>;
@@ -15,6 +15,8 @@ export interface Diagnostic {
   endCol?: number;
   severity: 'error' | 'warning';
   message: string;
+  /** Exercícios com vários arquivos (src/conteudo/arquivos.ts): o arquivo do erro. Sem ele, o primeiro editável. */
+  arquivo?: string;
 }
 
 export interface RunResult {

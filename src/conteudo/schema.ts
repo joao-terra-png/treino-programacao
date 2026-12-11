@@ -2,6 +2,7 @@
 // validador do CI (scripts/validar-conteudo.mjs, que importa este arquivo direto no Node:
 // por isso os imports relativos daqui levam a extensão .ts).
 import { z } from 'zod';
+import { EXTENSOES_PACOTE, problemasDoPacote, separarArquivos } from './arquivos.ts';
 
 /**
  * Texto de várias linhas: uma string ou uma lista de linhas (mais fácil de escrever e revisar em
@@ -13,7 +14,8 @@ export const Texto = z
 
 /** Linguagens com runner (mesmos nomes de src/runners/types.ts). */
 /** "digital": as respostas de lógica digital (expressão, circuito, máquina de estados), como texto. */
-export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql', 'riscv', 'digital'] as const;
+/** "verilog": Verilog/SystemVerilog, que roda no simulador DE0-CV (src/de0). */
+export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql', 'riscv', 'digital', 'verilog'] as const;
 export const LinguagemSchema = z.enum(LINGUAGENS);
 export type Linguagem = z.infer<typeof LinguagemSchema>;
 
@@ -37,7 +39,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm', 'verilog'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -70,6 +72,26 @@ export const VerificacaoSchema = z.strictObject({
   oculto: z.boolean().default(false),
 });
 export type Verificacao = z.infer<typeof VerificacaoSchema>;
+
+/** Valor esperado no simulador DE0-CV: número, "0x3FD", "0b00_0000_0101" (com ? = não importa) ou decimal em texto. */
+const ValorDe0 = z.union([z.number().int().min(0), z.string().regex(/^(0x[0-9a-f_]+|0b[01?x_]+|\d+)$/i, 'use um número, "0x…" ou "0b…"')]);
+
+/**
+ * Vetor de teste da correção "verilog" (o formato do comando rodarVetores do simulador DE0-CV: docs/EMBED.md de lá):
+ * aplica as entradas, avança `ciclos` ciclos do CLOCK_50 e confere LEDR, HEX e sinais internos.
+ */
+export const VetorSchema = z.strictObject({
+  nome: z.string().min(1).optional(),
+  entradas: z.record(z.string().regex(/^[A-Za-z_]\w*$/), z.number().int().min(0)).optional(),
+  ciclos: z.number().int().min(0).max(2_000_000_000).optional(),
+  esperado: z.strictObject({
+    LEDR: ValorDe0.optional(),
+    /** Texto lido da direita para a esquerda ("0042": HEX3..HEX0) ou lista [HEX0, HEX1…]. */
+    HEX: z.union([z.string().regex(/^[0-9a-fA-F? -]{1,6}$/), z.array(z.union([z.string().length(1), z.number().int(), z.null()])).max(6)]).optional(),
+    sinais: z.record(z.string().min(1), ValorDe0).optional(),
+  }),
+  oculto: z.boolean().optional(),
+});
 
 /** Módulos prontos que o código JavaScript pode importar: "./nome.js" → código. */
 const Modulos = z.record(z.string().regex(/^\.\/[\w-]+\.js$/, 'use "./nome.js"'), Texto);
@@ -122,6 +144,8 @@ export const ExercicioSchema = z
      * riscv: linhas "nome = valor" que mudam o estado antes de rodar (registradores, rótulos do .data, sw, key, entrada).
      */
     variacoes: z.array(Texto).min(1).optional(),
+    /** verilog: os vetores de teste, rodados em sequência no simulador DE0-CV (os ocultos no fim, só no envio). */
+    vetores: z.array(VetorSchema).min(1).optional(),
     /** expressao: a função ("m(1,3,5) d(7)" ou uma expressão como "A'B + AC"). */
     funcao: z.string().min(1).optional(),
     /** expressao: os nomes das entradas, do bit mais significativo ao menos (padrão: A, B, C…). */
@@ -152,6 +176,32 @@ export const ExercicioSchema = z
   })
   .superRefine((ex, ctx) => {
     const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
+    // Vários arquivos (src/conteudo/arquivos.ts): nomes únicos e extensões da linguagem.
+    for (const campo of ['codigoInicial', 'solucao'] as const) {
+      for (const [l, codigo] of Object.entries(ex[campo])) {
+        const pacote = separarArquivos(codigo);
+        if (!pacote) continue;
+        const ext = EXTENSOES_PACOTE[l];
+        if (!ext) erro(campo, `${l} não aceita vários arquivos`);
+        else for (const p of problemasDoPacote(pacote, ext)) erro(campo, `${l}: ${p}`);
+      }
+    }
+    if (ex.correcao !== 'verilog' && ex.vetores) erro('vetores', '"vetores" só vale na correção "verilog"');
+    if (ex.correcao === 'verilog') {
+      if (ex.linguagens.join() !== 'verilog') erro('linguagens', 'exercícios de verilog são em ["verilog"]');
+      if (ex.solucao.verilog === undefined) erro('solucao', 'falta a solução em verilog');
+      if (ex.testes.length) erro('testes', 'exercícios de verilog usam "vetores", não "testes"');
+      if (!ex.vetores?.length) erro('vetores', 'faltam os vetores de teste');
+      else {
+        if (ex.vetores[0]!.oculto) erro('vetores', 'o primeiro vetor precisa ser visível');
+        const i = ex.vetores.findIndex((v) => v.oculto);
+        if (i >= 0 && ex.vetores.slice(i).some((v) => !v.oculto)) erro('vetores', 'os vetores ocultos ficam no fim (eles continuam a sequência dos visíveis)');
+      }
+      for (const c of ['verificacoes', 'algoritmo', 'entrada', 'colunas', 'expressao', 'visualizacao', 'perguntas', 'modulos', 'conferir', 'variacoes'] as const) {
+        if (ex[c] !== undefined) erro(c, `"${c}" não vale na correção "verilog"`);
+      }
+      return;
+    }
     if (ex.correcao !== 'dom' && ex.correcao !== 'git' && ex.verificacoes) erro('verificacoes', '"verificacoes" só vale nas correções "dom" e "git"');
     for (const c of ['preparacao', 'pasta'] as const) if (ex.correcao !== 'git' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "git"`);
     if (ex.correcao !== 'sql' && ex.banco !== undefined) erro('banco', '"banco" só vale na correção "sql"');

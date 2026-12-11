@@ -8,6 +8,8 @@ export interface Exemplo {
 
 // Programas de teste do laboratório: um normal (lê stdin) e um para cada tipo de erro.
 export const EXEMPLOS: Record<Lang, Exemplo[]> = {
+  // Verilog roda na placa do simulador DE0-CV (exercícios e teoria da AOC), não no laboratório.
+  verilog: [],
   python: [
     {
       nome: 'Soma da entrada',

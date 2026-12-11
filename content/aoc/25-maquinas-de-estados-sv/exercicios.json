@@ -1,0 +1,680 @@
+{
+  "exercicios": [
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-17",
+      "titulo": "Semáforo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um semáforo com três estados: **VERDE** (acende `LEDR[0]`) por 4 ciclos, **AMARELO** (`LEDR[1]`) por 2 ciclos e **VERMELHO** (`LEDR[2]`) por 3 ciclos; depois volta ao verde.",
+        "Ele começa no verde (os registradores começam em 0, então o verde é o primeiro valor do `enum`). KEY0 apertado volta ao verde (reset síncrono).",
+        "",
+        "O estado e um contador de ciclos já estão declarados."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  typedef enum logic [1:0] { VERDE, AMARELO, VERMELHO } estado_t;",
+          "  estado_t    estado;",
+          "  logic [2:0] t;        // ciclos no estado atual",
+          "",
+          "  // seu código aqui",
+          "",
+          "  assign LEDR = {7'b0, estado == VERMELHO, estado == AMARELO, estado == VERDE};",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  typedef enum logic [1:0] { VERDE, AMARELO, VERMELHO } estado_t;",
+          "  estado_t    estado;",
+          "  logic [2:0] t;        // ciclos no estado atual",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    if (!KEY[0]) begin",
+          "      estado <= VERDE;",
+          "      t <= '0;",
+          "    end else begin",
+          "      t <= t + 1'b1;",
+          "      case (estado)",
+          "        VERDE:    if (t == 3'd3) begin estado <= AMARELO;  t <= '0; end",
+          "        AMARELO:  if (t == 3'd1) begin estado <= VERMELHO; t <= '0; end",
+          "        default:  if (t == 3'd2) begin estado <= VERDE;    t <= '0; end",
+          "      endcase",
+          "    end",
+          "  end",
+          "",
+          "  assign LEDR = {7'b0, estado == VERMELHO, estado == AMARELO, estado == VERDE};",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "começa no verde",
+          "ciclos": 0,
+          "esperado": {
+            "LEDR": 1
+          }
+        },
+        {
+          "nome": "3 ciclos: verde",
+          "ciclos": 3,
+          "esperado": {
+            "LEDR": 1
+          }
+        },
+        {
+          "nome": "4 ciclos: amarelo",
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 2
+          }
+        },
+        {
+          "nome": "6 ciclos: vermelho",
+          "ciclos": 2,
+          "esperado": {
+            "LEDR": 4
+          }
+        },
+        {
+          "nome": "9 ciclos: verde de novo",
+          "ciclos": 3,
+          "esperado": {
+            "LEDR": 1
+          }
+        },
+        {
+          "nome": "14 ciclos",
+          "ciclos": 5,
+          "esperado": {
+            "LEDR": 2
+          },
+          "oculto": true
+        },
+        {
+          "nome": "17 ciclos",
+          "ciclos": 3,
+          "esperado": {
+            "LEDR": 4
+          },
+          "oculto": true
+        },
+        {
+          "nome": "reset",
+          "entradas": {
+            "KEY": 14
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 1
+          },
+          "oculto": true
+        },
+        {
+          "nome": "depois do reset",
+          "entradas": {
+            "KEY": 15
+          },
+          "ciclos": 5,
+          "esperado": {
+            "LEDR": 2
+          },
+          "oculto": true
+        },
+        {
+          "ciclos": 895,
+          "esperado": {
+            "LEDR": 1
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Em cada estado, conte os ciclos em `t`; quando chegar ao tempo do estado, troque de estado e zere `t`.",
+        "O verde dura 4 ciclos: `t` vai de 0 a 3, e a troca acontece com `t == 3`."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-18",
+      "titulo": "Detector da sequência 1-0-1",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A cada borda do clock o circuito lê o bit `SW[0]`. Acenda `LEDR[0]` quando os **três últimos bits lidos** forem 1, 0, 1 (nessa ordem).",
+        "Sequências podem se sobrepor: em 1-0-1-0-1 o LED acende duas vezes. Faça uma máquina de Moore (a saída depende só do estado) e mostre o",
+        "número do estado em `LEDR[9:8]` (o simulador também desenha o estado no painel de ondas)."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  typedef enum logic [1:0] { INICIO, UM, UM_ZERO, ACHOU } estado_t;",
+          "  estado_t estado;",
+          "",
+          "  // seu código aqui",
+          "",
+          "  assign LEDR = {estado, 7'b0, estado == ACHOU};",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  typedef enum logic [1:0] { INICIO, UM, UM_ZERO, ACHOU } estado_t;",
+          "  estado_t estado, prox;",
+          "",
+          "  always_comb begin",
+          "    case (estado)",
+          "      INICIO:  prox = SW[0] ? UM : INICIO;",
+          "      UM:      prox = SW[0] ? UM : UM_ZERO;",
+          "      UM_ZERO: prox = SW[0] ? ACHOU : INICIO;",
+          "      default: prox = SW[0] ? UM : UM_ZERO;   // ACHOU: o último 1 já começa outra sequência",
+          "    endcase",
+          "  end",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    if (!KEY[0]) estado <= INICIO;",
+          "    else         estado <= prox;",
+          "  end",
+          "",
+          "  assign LEDR = {estado, 7'b0, estado == ACHOU};",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "bit 1 = 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 256
+          }
+        },
+        {
+          "nome": "bit 2 = 0",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 512
+          }
+        },
+        {
+          "nome": "bit 3 = 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 769
+          }
+        },
+        {
+          "nome": "bit 4 = 0",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 512
+          }
+        },
+        {
+          "nome": "bit 5 = 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 769
+          }
+        },
+        {
+          "nome": "bit 6 = 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 256
+          }
+        },
+        {
+          "nome": "bit 7 = 0",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 512
+          },
+          "oculto": true
+        },
+        {
+          "nome": "bit 8 = 0",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 0
+          },
+          "oculto": true
+        },
+        {
+          "nome": "bit 9 = 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 256
+          },
+          "oculto": true
+        },
+        {
+          "nome": "bit 10 = 0",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 512
+          },
+          "oculto": true
+        },
+        {
+          "nome": "bit 11 = 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 769
+          },
+          "oculto": true
+        },
+        {
+          "nome": "bit 12 = 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 256
+          },
+          "oculto": true
+        },
+        {
+          "nome": "bit 13 = 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 256
+          },
+          "oculto": true
+        },
+        {
+          "nome": "bit 14 = 0",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 512
+          },
+          "oculto": true
+        },
+        {
+          "nome": "bit 15 = 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 769
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "INICIO → com 1 vai a UM; UM → com 0 vai a UM_ZERO (com 1 continua em UM); UM_ZERO → com 1 vai a ACHOU, com 0 volta ao INICIO.",
+        "De ACHOU, o último bit lido foi 1: com 0 vá a UM_ZERO, com 1 a UM."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-19",
+      "titulo": "Um toque, um passo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Cada vez que o botão KEY1 é **apertado**, o número em `LEDR` soma 1, não importa quanto tempo ele fique apertado.",
+        "Para isso, detecte a **borda**: guarde o valor do botão no ciclo anterior e conte só quando ele estava solto e agora está apertado.",
+        "KEY0 apertado zera (síncrono)."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic       antes;    // KEY[1] no ciclo anterior",
+          "  logic [9:0] cnt;",
+          "",
+          "  // seu código aqui",
+          "",
+          "  assign LEDR = cnt;",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic       antes;    // KEY[1] no ciclo anterior",
+          "  logic [9:0] cnt;",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    antes <= KEY[1];",
+          "    if (!KEY[0])                 cnt <= '0;",
+          "    else if (antes && !KEY[1])   cnt <= cnt + 1'b1;   // estava solto e agora está apertado",
+          "  end",
+          "",
+          "  assign LEDR = cnt;",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "botão solto",
+          "ciclos": 5,
+          "esperado": {
+            "LEDR": 0
+          }
+        },
+        {
+          "nome": "aperta e segura",
+          "entradas": {
+            "KEY": 13
+          },
+          "ciclos": 20,
+          "esperado": {
+            "LEDR": 1
+          }
+        },
+        {
+          "nome": "solta",
+          "entradas": {
+            "KEY": 15
+          },
+          "ciclos": 3,
+          "esperado": {
+            "LEDR": 1
+          }
+        },
+        {
+          "nome": "aperta de novo",
+          "entradas": {
+            "KEY": 13
+          },
+          "ciclos": 2,
+          "esperado": {
+            "LEDR": 2
+          }
+        },
+        {
+          "entradas": {
+            "KEY": 15
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 2
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "KEY": 13
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 3
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "KEY": 15
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 3
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "KEY": 13
+          },
+          "ciclos": 100,
+          "esperado": {
+            "LEDR": 4
+          },
+          "oculto": true
+        },
+        {
+          "nome": "reset",
+          "entradas": {
+            "KEY": 14
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 0
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`antes <= KEY[1];` em todo ciclo guarda o valor anterior.",
+        "A borda de \"apertar\" é `antes == 1 && KEY[1] == 0` (ativo em 0)."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-20",
+      "titulo": "Contador Gray de ida e volta",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Faça uma máquina com quatro estados que segue o **código Gray** de 2 bits: 00 → 01 → 11 → 10 → 00 …, um passo por ciclo de clock.",
+        "Com `SW[0] = 1` ela anda **para trás** (00 → 10 → 11 → 01 → 00). Com `SW[1] = 1` ela fica parada. Mostre o código em `LEDR[1:0]`.",
+        "Começa em 00; KEY0 apertado volta a 00 (síncrono)."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  typedef enum logic [1:0] { G0 = 2'b00, G1 = 2'b01, G2 = 2'b11, G3 = 2'b10 } estado_t;",
+          "  estado_t estado;",
+          "",
+          "  // seu código aqui",
+          "",
+          "  assign LEDR = {8'b0, estado};",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  typedef enum logic [1:0] { G0 = 2'b00, G1 = 2'b01, G2 = 2'b11, G3 = 2'b10 } estado_t;",
+          "  estado_t estado, frente, tras;",
+          "",
+          "  always_comb begin",
+          "    case (estado)",
+          "      G0: begin frente = G1; tras = G3; end",
+          "      G1: begin frente = G2; tras = G0; end",
+          "      G2: begin frente = G3; tras = G1; end",
+          "      default: begin frente = G0; tras = G2; end",
+          "    endcase",
+          "  end",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    if (!KEY[0])     estado <= G0;",
+          "    else if (!SW[1]) estado <= SW[0] ? tras : frente;",
+          "  end",
+          "",
+          "  assign LEDR = {8'b0, estado};",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "1 passo",
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 1
+          }
+        },
+        {
+          "nome": "2 passos",
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 3
+          }
+        },
+        {
+          "nome": "3 passos",
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 2
+          }
+        },
+        {
+          "nome": "4 passos",
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 0
+          }
+        },
+        {
+          "nome": "para trás",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 2
+          }
+        },
+        {
+          "nome": "parado",
+          "entradas": {
+            "SW": 2
+          },
+          "ciclos": 7,
+          "esperado": {
+            "LEDR": 2
+          },
+          "oculto": true
+        },
+        {
+          "nome": "para trás 2",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 2,
+          "esperado": {
+            "LEDR": 1
+          },
+          "oculto": true
+        },
+        {
+          "nome": "para a frente 5",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 5,
+          "esperado": {
+            "LEDR": 3
+          },
+          "oculto": true
+        },
+        {
+          "nome": "reset",
+          "entradas": {
+            "KEY": 14
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 0
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Os valores do `enum` já são o código Gray: o estado vai direto para os LEDs.",
+        "Calcule o próximo estado \"para a frente\" e \"para trás\" num `always_comb` e escolha com `SW[0]` no `always_ff`."
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import { StreamLanguage, type Language } from '@codemirror/language';
 import { c, clike, cpp } from '@codemirror/legacy-modes/mode/clike';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { sqlite } from '@codemirror/legacy-modes/mode/sql';
+import { verilog } from '@codemirror/legacy-modes/mode/verilog';
 import { INSTRUCOES, PSEUDO_INSTRUCOES, REGISTRADORES } from '../riscv/instrucoes';
 
 const palavras = (s: string) => Object.fromEntries(s.split(' ').map((p) => [p, true]));
@@ -69,6 +70,8 @@ export const cLanguage = StreamLanguage.define(c);
 export const cppLanguage = StreamLanguage.define(cpp);
 export const shellLanguage = StreamLanguage.define(shell);
 export const sqlLanguage = StreamLanguage.define(sqlite);
+/** Verilog/SystemVerilog: o modo do legacy-modes já tem as palavras do SystemVerilog (logic, always_ff…). */
+export const verilogLanguage = StreamLanguage.define(verilog);
 
 /** Nome da cerca de código (```csharp, ```cs, ```c…) ou do runner -> linguagem do realce. */
 export const LINGUAGENS_REALCE: Record<string, Language> = {
@@ -86,6 +89,10 @@ export const LINGUAGENS_REALCE: Record<string, Language> = {
   bash: shellLanguage,
   shell: shellLanguage,
   sql: sqlLanguage,
+  verilog: verilogLanguage,
+  sv: verilogLanguage,
+  systemverilog: verilogLanguage,
+  v: verilogLanguage,
 };
 
 // Pseudocódigo (src/pseudo): palavras-chave sem diferenciar maiúsculas nem acentos.

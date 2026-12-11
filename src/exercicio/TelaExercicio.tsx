@@ -8,7 +8,9 @@ import { Carregando, useExecucao } from '../components/useExecucao';
 import { Markdown } from '../components/Markdown';
 import { SaidaExecucao } from '../components/SaidaExecucao';
 import { Dificuldade } from '../components/Dificuldade';
-import { Editor, type EditorHandle } from '../editor/Editor';
+import type { EditorHandle } from '../editor/Editor';
+import { EditorArquivos } from '../editor/EditorArquivos';
+import { comProntosOriginais } from '../conteudo/arquivos';
 import { Dicas, Solucao } from './Ajuda';
 import { PainelResultado } from './PainelResultado';
 import { codigoInicialDe } from './modelos';
@@ -107,7 +109,8 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
     try {
       if (!(await exec.preparar())) return;
       const casos = envio ? ex.testes : ex.testes.filter((t) => !t.oculto);
-      const enviado = codigo.current;
+      // Vários arquivos: os prontos voltam ao original (o editor não deixa mexer, mas o rascunho é só texto).
+      const enviado = comProntosOriginais(codigo.current, codigoInicialDe(ex, lang));
       const r = await corrigir(casos, enviado, lang, run, ex.tempoLimiteMs, ex.modulos);
       setResultado({ tipo: 'correcao', envio, r });
       if (envio) {
@@ -217,7 +220,7 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
             </div>
           )}
           {/* key: trocar de linguagem recria o editor com o rascunho daquela linguagem. */}
-          <Editor key={lang} ref={editor} valorInicial={codigo.current} linguagem={lang} rotulo={`Código em ${LANG_LABEL[lang]}`}
+          <EditorArquivos key={lang} ref={editor} valorInicial={codigo.current} linguagem={lang} rotulo={`Código em ${LANG_LABEL[lang]}`}
             aoMudar={aoMudar} aoRodar={() => void corrigirCasos(false)} aoEnviar={() => void corrigirCasos(true)}
             diagnosticos={resultado?.tipo === 'correcao' ? resultado.r.diagnostics : resultado?.r.diagnostics}
             {...(ex.modulos ? { modulos: ex.modulos } : {})}

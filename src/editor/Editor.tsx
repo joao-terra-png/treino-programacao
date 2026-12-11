@@ -12,7 +12,7 @@ import { javascript } from '@codemirror/lang-javascript';
 import { html } from '@codemirror/lang-html';
 import { camada2 } from './ts';
 import { classHighlighter } from '@lezer/highlight';
-import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, riscvLanguage, shellLanguage, sqlLanguage } from './linguagens';
+import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, riscvLanguage, shellLanguage, sqlLanguage, verilogLanguage } from './linguagens';
 import { completar } from './completar';
 import { useConfig, type Config } from '../config';
 import type { Diagnostic, Lang } from '../runners/types';
@@ -37,6 +37,8 @@ interface Props {
   modulos?: Record<string, string>;
   alturaMin?: string;
   alturaMax?: string;
+  /** Arquivo pronto de um exercício com vários arquivos: dá para ler e copiar, não para editar. */
+  somenteLeitura?: boolean;
   ref?: Ref<EditorHandle>;
 }
 
@@ -54,6 +56,7 @@ function linguagemExt(l: Lang, modulos?: Record<string, string>): Extension[] {
     case 'git': return [new LanguageSupport(shellLanguage)];
     case 'sql': return [new LanguageSupport(sqlLanguage), completar(l)];
     case 'riscv': return [new LanguageSupport(riscvLanguage), completar(l)];
+    case 'verilog': return [new LanguageSupport(verilogLanguage), completar(l)];
     case 'digital': return [];
   }
 }
@@ -124,7 +127,7 @@ export function paraIntervalo(doc: Text, d: Diagnostic): { from: number; to: num
   return { from, to };
 }
 
-export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEnviar, diagnosticos, modulos, alturaMin = '120px', alturaMax, ref }: Props) {
+export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEnviar, diagnosticos, modulos, alturaMin = '120px', alturaMax, somenteLeitura, ref }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   // Callbacks em refs: o editor é criado uma vez e sempre chama a versão mais nova.
@@ -154,6 +157,7 @@ export function Editor({ valorInicial, linguagem, rotulo, aoMudar, aoRodar, aoEn
           tooltips({ parent: document.body }),
           lintGutter(),
           tema,
+          somenteLeitura ? EditorState.readOnly.of(true) : [],
           EditorView.theme({
             '.cm-content, .cm-gutter': { minHeight: alturaMin },
             ...(alturaMax ? { '.cm-scroller': { maxHeight: alturaMax } } : {}),

@@ -23,6 +23,8 @@ export interface ExecucaoCSharp {
   /** Linha da exceção no código do aluno (0 = desconhecida). */
   line: number;
   message: string | null;
+  /** Vários arquivos: o arquivo da linha. */
+  arquivo?: string | null;
 }
 
 /**
@@ -61,7 +63,7 @@ export function resultadoExecucao(
     return { status: 'runtime_error', stdout, stderr: err + PILHA_ESTOURADA, timeMs, compileMs: c.compileMs, diagnostics };
   }
   if (e.status === 'runtime_error' && e.line > 0) {
-    diagnostics.push({ line: e.line, col: 1, severity: 'error', message: e.message ?? 'Exceção' });
+    diagnostics.push({ line: e.line, col: 1, severity: 'error', message: e.message ?? 'Exceção', ...(e.arquivo ? { arquivo: e.arquivo } : {}) });
   }
   return { status: e.status, stdout, stderr, timeMs: e.timeMs, compileMs: c.compileMs, diagnostics };
 }

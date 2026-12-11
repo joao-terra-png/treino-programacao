@@ -4,6 +4,7 @@
 import { ConsoleStdout, File, OpenFile, PreopenDirectory, WASI } from '@bjorn3/browser_wasi_shim';
 import { explainWasmTrap, parseClangDiagnostics, trapFunction } from './diagnostics.ts';
 import type { Diagnostic, RunResult } from './types.ts';
+import { separarArquivos } from '../conteudo/arquivos.ts';
 
 /** Versão do @yowasp/clang (a mesma do devDependency usado pelo validador: ver clang-nucleo.test.ts). */
 export const CLANG_VERSION = '22.0.0-git20695-13';
@@ -46,13 +47,17 @@ const enc = new TextEncoder();
 
 export async function compilarClang(runClang: RunClang, lang: 'c' | 'cpp', code: string): Promise<CompilacaoClang> {
   const arquivo = lang === 'c' ? 'main.c' : 'main.cpp';
+  // Vários arquivos (src/conteudo/arquivos.ts): todos vão para o diretório; só os .c/.cpp são compilados.
+  const pacote = separarArquivos(code);
+  const arquivos = pacote ? Object.fromEntries(pacote.map((a) => [a.nome, a.texto])) : { [arquivo]: code };
+  const fontes = pacote ? pacote.map((a) => a.nome).filter((n) => /\.(c|cpp)$/.test(n)) : [arquivo];
   let stderr = '';
   const t0 = performance.now();
   let wasm: Uint8Array | null = null;
   try {
     const out = await runClang(
-      [...(lang === 'c' ? FLAGS_C : FLAGS_CPP), arquivo, '-o', 'main.wasm', '-lm'],
-      { [arquivo]: code },
+      [...(lang === 'c' ? FLAGS_C : FLAGS_CPP), ...fontes, '-o', 'main.wasm', '-lm'],
+      arquivos,
       { stderr: (b) => { if (b) stderr += dec.decode(b, { stream: true }); } },
     );
     wasm = out['main.wasm'] as Uint8Array;
@@ -61,7 +66,16 @@ export async function compilarClang(runClang: RunClang, lang: 'c' | 'cpp', code:
     if (!(e && typeof e === 'object' && 'code' in e)) throw e;
   }
   const modulo = wasm ? await WebAssembly.compile(wasm as BufferSource) : null;
-  return { modulo, stderr, compileMs: Math.round(performance.now() - t0), diagnostics: parseClangDiagnostics(stderr, arquivo) };
+  return { modulo, stderr: explicarLigacao(stderr), compileMs: Math.round(performance.now() - t0), diagnostics: parseClangDiagnostics(stderr, pacote ? pacote.map((a) => a.nome) : arquivo) };
+}
+
+/** Erros do ligador (comuns com vários arquivos) em português: o nome da função e o que costuma faltar. */
+export function explicarLigacao(stderr: string): string {
+  return stderr
+    .replace(/^wasm-ld: error: \S+: undefined symbol: (\S+)$/gm,
+      (_, nome: string) => `erro de ligação: "${nome}" foi declarada mas não definida em nenhum arquivo (faltou escrever a função, ou o nome está diferente?)`)
+    .replace(/^wasm-ld: error: duplicate symbol: (\S+)$/gm,
+      (_, nome: string) => `erro de ligação: "${nome}" foi definida em mais de um arquivo (o corpo de uma função vai no .c, e o .h só tem o protótipo)`);
 }
 
 export function resultadoCompilacaoClang(c: CompilacaoClang): RunResult {

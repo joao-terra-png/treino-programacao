@@ -1,0 +1,830 @@
+{
+  "exercicios": [
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-21",
+      "titulo": "ROM com $readmemh",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O arquivo `dados.hex` tem 16 bytes, um por linha, em hexadecimal. Declare uma memória de 16 posições de 8 bits,",
+        "carregue o arquivo com `$readmemh` e mostre a posição `SW[3:0]` nos LEDs (`LEDR[7:0]`) e nos displays `HEX1` e `HEX0`."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "// ===== arquivo: top.sv =====",
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0, HEX1);",
+          "",
+          "  // seu código aqui: a memória, o $readmemh e a leitura",
+          "",
+          "  assign LEDR[9:8] = '0;",
+          "",
+          "endmodule",
+          "",
+          "// ===== arquivo: dados.hex (pronto) =====",
+          "3c",
+          "7a",
+          "01",
+          "ff",
+          "42",
+          "10",
+          "99",
+          "00",
+          "5e",
+          "c3",
+          "28",
+          "a7",
+          "6b",
+          "0f",
+          "e4",
+          "81",
+          "",
+          "// ===== arquivo: dec7seg.sv (pronto) =====",
+          "// Decodificador de 7 segmentos: um dígito hexadecimal nos segmentos (ativos em 0).",
+          "module dec7seg(",
+          "  input  logic [3:0] v,",
+          "  output logic [6:0] seg);",
+          "  always_comb begin",
+          "    case (v)              //   gfedcba",
+          "      4'h0: seg = 7'b1000000;  4'h1: seg = 7'b1111001;",
+          "      4'h2: seg = 7'b0100100;  4'h3: seg = 7'b0110000;",
+          "      4'h4: seg = 7'b0011001;  4'h5: seg = 7'b0010010;",
+          "      4'h6: seg = 7'b0000010;  4'h7: seg = 7'b1111000;",
+          "      4'h8: seg = 7'b0000000;  4'h9: seg = 7'b0010000;",
+          "      4'hA: seg = 7'b0001000;  4'hB: seg = 7'b0000011;",
+          "      4'hC: seg = 7'b1000110;  4'hD: seg = 7'b0100001;",
+          "      4'hE: seg = 7'b0000110;  default: seg = 7'b0001110;",
+          "    endcase",
+          "  end",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "// ===== arquivo: top.sv =====",
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0, HEX1);",
+          "",
+          "  logic [7:0] rom [0:15];",
+          "  initial $readmemh(\"dados.hex\", rom);",
+          "",
+          "  logic [7:0] dado;",
+          "  assign dado = rom[SW[3:0]];",
+          "",
+          "  assign LEDR = {2'b0, dado};",
+          "  dec7seg d0(.v(dado[3:0]), .seg(HEX0));",
+          "  dec7seg d1(.v(dado[7:4]), .seg(HEX1));",
+          "",
+          "endmodule",
+          "",
+          "// ===== arquivo: dados.hex (pronto) =====",
+          "3c",
+          "7a",
+          "01",
+          "ff",
+          "42",
+          "10",
+          "99",
+          "00",
+          "5e",
+          "c3",
+          "28",
+          "a7",
+          "6b",
+          "0f",
+          "e4",
+          "81",
+          "",
+          "// ===== arquivo: dec7seg.sv (pronto) =====",
+          "// Decodificador de 7 segmentos: um dígito hexadecimal nos segmentos (ativos em 0).",
+          "module dec7seg(",
+          "  input  logic [3:0] v,",
+          "  output logic [6:0] seg);",
+          "  always_comb begin",
+          "    case (v)              //   gfedcba",
+          "      4'h0: seg = 7'b1000000;  4'h1: seg = 7'b1111001;",
+          "      4'h2: seg = 7'b0100100;  4'h3: seg = 7'b0110000;",
+          "      4'h4: seg = 7'b0011001;  4'h5: seg = 7'b0010010;",
+          "      4'h6: seg = 7'b0000010;  4'h7: seg = 7'b1111000;",
+          "      4'h8: seg = 7'b0000000;  4'h9: seg = 7'b0010000;",
+          "      4'hA: seg = 7'b0001000;  4'hB: seg = 7'b0000011;",
+          "      4'hC: seg = 7'b1000110;  4'hD: seg = 7'b0100001;",
+          "      4'hE: seg = 7'b0000110;  default: seg = 7'b0001110;",
+          "    endcase",
+          "  end",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "posição 0",
+          "entradas": {
+            "SW": 48
+          },
+          "esperado": {
+            "LEDR": 60,
+            "HEX": "3C"
+          }
+        },
+        {
+          "nome": "posição 1",
+          "entradas": {
+            "SW": 49
+          },
+          "esperado": {
+            "LEDR": 122,
+            "HEX": "7A"
+          }
+        },
+        {
+          "nome": "posição 3",
+          "entradas": {
+            "SW": 51
+          },
+          "esperado": {
+            "LEDR": 255,
+            "HEX": "FF"
+          }
+        },
+        {
+          "nome": "posição 15",
+          "entradas": {
+            "SW": 63
+          },
+          "esperado": {
+            "LEDR": 129,
+            "HEX": "81"
+          }
+        },
+        {
+          "nome": "posição 2",
+          "entradas": {
+            "SW": 50
+          },
+          "esperado": {
+            "LEDR": 1,
+            "HEX": "01"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "posição 4",
+          "entradas": {
+            "SW": 52
+          },
+          "esperado": {
+            "LEDR": 66,
+            "HEX": "42"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "posição 6",
+          "entradas": {
+            "SW": 54
+          },
+          "esperado": {
+            "LEDR": 153,
+            "HEX": "99"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "posição 7",
+          "entradas": {
+            "SW": 55
+          },
+          "esperado": {
+            "LEDR": 0,
+            "HEX": "00"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "posição 9",
+          "entradas": {
+            "SW": 57
+          },
+          "esperado": {
+            "LEDR": 195,
+            "HEX": "C3"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "posição 12",
+          "entradas": {
+            "SW": 60
+          },
+          "esperado": {
+            "LEDR": 107,
+            "HEX": "6B"
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`logic [7:0] rom [0:15];` declara 16 posições de 8 bits.",
+        "`initial $readmemh(\"dados.hex\", rom);` preenche a memória antes de começar."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-22",
+      "titulo": "Tabela de quadrados",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Agora o `top.sv` está pronto e **você** escreve a memória: preencha `quadrados.hex` para que a posição `n` tenha **n²**",
+        "(de 0 a 15, em hexadecimal, uma por linha). O circuito mostra `SW[3:0]`² nos LEDs."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "// ===== arquivo: quadrados.hex =====",
+          "00",
+          "01",
+          "04",
+          "",
+          "// ===== arquivo: top.sv (pronto) =====",
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [7:0] rom [0:15];",
+          "  initial $readmemh(\"quadrados.hex\", rom);",
+          "",
+          "  assign LEDR = {2'b0, rom[SW[3:0]]};",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "// ===== arquivo: quadrados.hex =====",
+          "00",
+          "01",
+          "04",
+          "09",
+          "10",
+          "19",
+          "24",
+          "31",
+          "40",
+          "51",
+          "64",
+          "79",
+          "90",
+          "a9",
+          "c4",
+          "e1",
+          "",
+          "// ===== arquivo: top.sv (pronto) =====",
+          "module top(",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [7:0] rom [0:15];",
+          "  initial $readmemh(\"quadrados.hex\", rom);",
+          "",
+          "  assign LEDR = {2'b0, rom[SW[3:0]]};",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "2²",
+          "entradas": {
+            "SW": 2
+          },
+          "esperado": {
+            "LEDR": 4
+          }
+        },
+        {
+          "nome": "3²",
+          "entradas": {
+            "SW": 3
+          },
+          "esperado": {
+            "LEDR": 9
+          }
+        },
+        {
+          "nome": "5²",
+          "entradas": {
+            "SW": 5
+          },
+          "esperado": {
+            "LEDR": 25
+          }
+        },
+        {
+          "nome": "15²",
+          "entradas": {
+            "SW": 15
+          },
+          "esperado": {
+            "LEDR": 225
+          },
+          "oculto": true
+        },
+        {
+          "nome": "4²",
+          "entradas": {
+            "SW": 4
+          },
+          "esperado": {
+            "LEDR": 16
+          },
+          "oculto": true
+        },
+        {
+          "nome": "6²",
+          "entradas": {
+            "SW": 6
+          },
+          "esperado": {
+            "LEDR": 36
+          },
+          "oculto": true
+        },
+        {
+          "nome": "7²",
+          "entradas": {
+            "SW": 7
+          },
+          "esperado": {
+            "LEDR": 49
+          },
+          "oculto": true
+        },
+        {
+          "nome": "8²",
+          "entradas": {
+            "SW": 8
+          },
+          "esperado": {
+            "LEDR": 64
+          },
+          "oculto": true
+        },
+        {
+          "nome": "9²",
+          "entradas": {
+            "SW": 9
+          },
+          "esperado": {
+            "LEDR": 81
+          },
+          "oculto": true
+        },
+        {
+          "nome": "10²",
+          "entradas": {
+            "SW": 10
+          },
+          "esperado": {
+            "LEDR": 100
+          },
+          "oculto": true
+        },
+        {
+          "nome": "11²",
+          "entradas": {
+            "SW": 11
+          },
+          "esperado": {
+            "LEDR": 121
+          },
+          "oculto": true
+        },
+        {
+          "nome": "12²",
+          "entradas": {
+            "SW": 12
+          },
+          "esperado": {
+            "LEDR": 144
+          },
+          "oculto": true
+        },
+        {
+          "nome": "13²",
+          "entradas": {
+            "SW": 13
+          },
+          "esperado": {
+            "LEDR": 169
+          },
+          "oculto": true
+        },
+        {
+          "nome": "14²",
+          "entradas": {
+            "SW": 14
+          },
+          "esperado": {
+            "LEDR": 196
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Cada linha é um número em hexadecimal, sem `0x`: 9 = `09`, 16 = `10`, 25 = `19`."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-23",
+      "titulo": "Banco de registradores",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Faça um banco com **4 registradores de 8 bits**. As chaves `SW[9:8]` escolhem o registrador e `SW[7:0]` são o dado.",
+        "Na borda do clock, com **KEY1 apertado**, o dado é escrito no registrador escolhido. Os LEDs `LEDR[7:0]` mostram sempre o registrador escolhido",
+        "(leitura combinacional, como no banco de registradores do processador)."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [7:0] regs [0:3];",
+          "",
+          "  // seu código aqui",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [7:0] regs [0:3];",
+          "",
+          "  always_ff @(posedge CLOCK_50)",
+          "    if (!KEY[1]) regs[SW[9:8]] <= SW[7:0];",
+          "",
+          "  assign LEDR = {2'b0, regs[SW[9:8]]};",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "escreve 0x5A no r1",
+          "entradas": {
+            "SW": 346,
+            "KEY": 13
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 90
+          }
+        },
+        {
+          "nome": "escreve 0x07 no r2",
+          "entradas": {
+            "SW": 519
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 7
+          }
+        },
+        {
+          "nome": "lê o r1 sem escrever",
+          "entradas": {
+            "SW": 511,
+            "KEY": 15
+          },
+          "ciclos": 3,
+          "esperado": {
+            "LEDR": 90
+          }
+        },
+        {
+          "nome": "r0 ainda vazio",
+          "entradas": {
+            "SW": 255
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 0
+          }
+        },
+        {
+          "entradas": {
+            "SW": 964,
+            "KEY": 13
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 196
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 17
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 17
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 512,
+            "KEY": 15
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 7
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 768
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 196
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 17
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "A escrita fica num `always_ff`: `if (!KEY[1]) regs[SW[9:8]] <= SW[7:0];`.",
+        "A leitura é um `assign` com o mesmo índice."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-24",
+      "titulo": "Tocando a ROM",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Junte memória e contador: um registrador de endereço de 4 bits soma 1 a cada ciclo (depois de 15 volta a 0) enquanto `SW[0]` está ligada.",
+        "Mostre o **endereço** em `LEDR[3:0]` e o **byte** da ROM nesse endereço nos displays `HEX1` e `HEX0`. A ROM é o `dados.hex` (pronto).",
+        "KEY0 apertado volta ao endereço 0 (síncrono)."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "// ===== arquivo: top.sv =====",
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0, HEX1);",
+          "",
+          "  logic [7:0] rom [0:15];",
+          "  initial $readmemh(\"dados.hex\", rom);",
+          "",
+          "  logic [3:0] end_atual;",
+          "",
+          "  // seu código aqui",
+          "",
+          "endmodule",
+          "",
+          "// ===== arquivo: dados.hex (pronto) =====",
+          "3c",
+          "7a",
+          "01",
+          "ff",
+          "42",
+          "10",
+          "99",
+          "00",
+          "5e",
+          "c3",
+          "28",
+          "a7",
+          "6b",
+          "0f",
+          "e4",
+          "81",
+          "",
+          "// ===== arquivo: dec7seg.sv (pronto) =====",
+          "// Decodificador de 7 segmentos: um dígito hexadecimal nos segmentos (ativos em 0).",
+          "module dec7seg(",
+          "  input  logic [3:0] v,",
+          "  output logic [6:0] seg);",
+          "  always_comb begin",
+          "    case (v)              //   gfedcba",
+          "      4'h0: seg = 7'b1000000;  4'h1: seg = 7'b1111001;",
+          "      4'h2: seg = 7'b0100100;  4'h3: seg = 7'b0110000;",
+          "      4'h4: seg = 7'b0011001;  4'h5: seg = 7'b0010010;",
+          "      4'h6: seg = 7'b0000010;  4'h7: seg = 7'b1111000;",
+          "      4'h8: seg = 7'b0000000;  4'h9: seg = 7'b0010000;",
+          "      4'hA: seg = 7'b0001000;  4'hB: seg = 7'b0000011;",
+          "      4'hC: seg = 7'b1000110;  4'hD: seg = 7'b0100001;",
+          "      4'hE: seg = 7'b0000110;  default: seg = 7'b0001110;",
+          "    endcase",
+          "  end",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "// ===== arquivo: top.sv =====",
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0, HEX1);",
+          "",
+          "  logic [7:0] rom [0:15];",
+          "  initial $readmemh(\"dados.hex\", rom);",
+          "",
+          "  logic [3:0] end_atual;",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    if (!KEY[0])    end_atual <= '0;",
+          "    else if (SW[0]) end_atual <= end_atual + 1'b1;",
+          "  end",
+          "",
+          "  logic [7:0] dado;",
+          "  assign dado = rom[end_atual];",
+          "",
+          "  assign LEDR = {6'b0, end_atual};",
+          "  dec7seg d0(.v(dado[3:0]), .seg(HEX0));",
+          "  dec7seg d1(.v(dado[7:4]), .seg(HEX1));",
+          "",
+          "endmodule",
+          "",
+          "// ===== arquivo: dados.hex (pronto) =====",
+          "3c",
+          "7a",
+          "01",
+          "ff",
+          "42",
+          "10",
+          "99",
+          "00",
+          "5e",
+          "c3",
+          "28",
+          "a7",
+          "6b",
+          "0f",
+          "e4",
+          "81",
+          "",
+          "// ===== arquivo: dec7seg.sv (pronto) =====",
+          "// Decodificador de 7 segmentos: um dígito hexadecimal nos segmentos (ativos em 0).",
+          "module dec7seg(",
+          "  input  logic [3:0] v,",
+          "  output logic [6:0] seg);",
+          "  always_comb begin",
+          "    case (v)              //   gfedcba",
+          "      4'h0: seg = 7'b1000000;  4'h1: seg = 7'b1111001;",
+          "      4'h2: seg = 7'b0100100;  4'h3: seg = 7'b0110000;",
+          "      4'h4: seg = 7'b0011001;  4'h5: seg = 7'b0010010;",
+          "      4'h6: seg = 7'b0000010;  4'h7: seg = 7'b1111000;",
+          "      4'h8: seg = 7'b0000000;  4'h9: seg = 7'b0010000;",
+          "      4'hA: seg = 7'b0001000;  4'hB: seg = 7'b0000011;",
+          "      4'hC: seg = 7'b1000110;  4'hD: seg = 7'b0100001;",
+          "      4'hE: seg = 7'b0000110;  default: seg = 7'b0001110;",
+          "    endcase",
+          "  end",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "endereço 0",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 0,
+            "HEX": "3C"
+          }
+        },
+        {
+          "nome": "endereço 3",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 3,
+          "esperado": {
+            "LEDR": 3,
+            "HEX": "FF"
+          }
+        },
+        {
+          "nome": "endereço 4",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 4,
+            "HEX": "42"
+          }
+        },
+        {
+          "nome": "endereço 4",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 5,
+          "esperado": {
+            "LEDR": 4,
+            "HEX": "42"
+          }
+        },
+        {
+          "nome": "endereço 14",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 10,
+          "esperado": {
+            "LEDR": 14,
+            "HEX": "E4"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "endereço 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 3,
+          "esperado": {
+            "LEDR": 1,
+            "HEX": "7A"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "endereço 1",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 16,
+          "esperado": {
+            "LEDR": 1,
+            "HEX": "7A"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "endereço 1",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 1,
+            "HEX": "7A"
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O endereço é um contador de 4 bits: somar 1 a 15 já dá 0.",
+        "Leia a ROM num fio de 8 bits (`dado = rom[end_atual]`) e mande metade para cada display."
+      ]
+    }
+  ]
+}

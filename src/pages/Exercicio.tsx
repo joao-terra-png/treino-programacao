@@ -13,6 +13,8 @@ import { TelaSql } from '../exercicio/TelaSql';
 // O terminal de Git traz o isomorphic-git: só baixa nos exercícios de Git.
 // Simulador RISC-V e editores de lógica digital: só nos exercícios de AOC.
 const TelaAoc = lazy(() => import('../exercicio/TelaAoc').then((m) => ({ default: m.TelaAoc })));
+// Verilog: a placa do simulador DE0-CV num iframe (src/de0).
+const TelaVerilog = lazy(() => import('../exercicio/TelaVerilog').then((m) => ({ default: m.TelaVerilog })));
 const TelaGit = lazy(() => import('../exercicio/TelaGit').then((m) => ({ default: m.TelaGit })));
 
 /** Exercício de uma trilha: #/trilha/:trilha/:topico/:exercicio */
@@ -50,6 +52,7 @@ export function Exercicio() {
   if (ex.correcao === 'riscv' || ex.correcao === 'expressao' || ex.correcao === 'circuito' || ex.correcao === 'fsm') {
     return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaAoc key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
   }
+  if (ex.correcao === 'verilog') return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaVerilog key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
   if (ex.correcao === 'sql') return <TelaSql key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   if (ex.correcao === 'dom') return <TelaWeb key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   if (ex.correcao === 'estado') return <TelaEstado key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;

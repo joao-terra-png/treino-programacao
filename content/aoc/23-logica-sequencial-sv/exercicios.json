@@ -1,0 +1,543 @@
+{
+  "exercicios": [
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-09",
+      "titulo": "Registrador com carga",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Os LEDs guardam um valor de 10 bits. Na borda de subida do clock, **se o botão KEY1 estiver apertado**, o registrador carrega as chaves `SW`;",
+        "senão, mantém o que tinha. Lembre: os botões são ativos em 0 (`KEY[1] == 0` = apertado)."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [9:0] r;",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    // seu código aqui",
+          "  end",
+          "",
+          "  assign LEDR = r;",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [9:0] r;",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    if (!KEY[1]) r <= SW;",
+          "  end",
+          "",
+          "  assign LEDR = r;",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "chaves mudam, botão solto",
+          "entradas": {
+            "SW": 5
+          },
+          "ciclos": 3,
+          "esperado": {
+            "LEDR": 0
+          }
+        },
+        {
+          "nome": "aperta KEY1",
+          "entradas": {
+            "KEY": 13
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 5
+          }
+        },
+        {
+          "nome": "solta e muda as chaves",
+          "entradas": {
+            "KEY": 15,
+            "SW": 9
+          },
+          "ciclos": 4,
+          "esperado": {
+            "LEDR": 5
+          }
+        },
+        {
+          "entradas": {
+            "KEY": 13,
+            "SW": 1023
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 1023
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "KEY": 14,
+            "SW": 0
+          },
+          "ciclos": 2,
+          "esperado": {
+            "LEDR": 1023
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "KEY": 13,
+            "SW": 0
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 0
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Num `always_ff` use `<=`.",
+        "Sem `else`, o registrador guarda o valor: é isso que se quer aqui (num `always_ff` não vira latch)."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-10",
+      "titulo": "Contador de ciclos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Conte os ciclos do `CLOCK_50` nos LEDs (10 bits; depois de 1023 volta a 0).",
+        "Com o **KEY0 apertado**, o contador volta a 0 na próxima borda do clock (reset síncrono)."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [9:0] cnt;",
+          "",
+          "  // seu código aqui",
+          "",
+          "  assign LEDR = cnt;",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "  logic [9:0] cnt;",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    if (!KEY[0]) cnt <= '0;",
+          "    else         cnt <= cnt + 1'b1;",
+          "  end",
+          "",
+          "  assign LEDR = cnt;",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "5 ciclos",
+          "ciclos": 5,
+          "esperado": {
+            "LEDR": 5
+          }
+        },
+        {
+          "nome": "mais 10",
+          "ciclos": 10,
+          "esperado": {
+            "LEDR": 15
+          }
+        },
+        {
+          "nome": "reset",
+          "entradas": {
+            "KEY": 14
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 0
+          }
+        },
+        {
+          "nome": "solta e conta 3",
+          "entradas": {
+            "KEY": 15
+          },
+          "ciclos": 3,
+          "esperado": {
+            "LEDR": 3
+          }
+        },
+        {
+          "nome": "dá a volta",
+          "ciclos": 1021,
+          "esperado": {
+            "LEDR": 0
+          },
+          "oculto": true
+        },
+        {
+          "ciclos": 700,
+          "esperado": {
+            "LEDR": 700
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "KEY": 14
+          },
+          "ciclos": 5,
+          "esperado": {
+            "LEDR": 0
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`always_ff @(posedge CLOCK_50)` com um `if (!KEY[0])` para o reset.",
+        "`cnt <= cnt + 1'b1;` soma um a cada borda."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-11",
+      "titulo": "Divisor de clock",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A 50 MHz, um contador de ciclos muda rápido demais para os olhos. Faça os LEDs contarem **uma vez a cada `DIV` ciclos**.",
+        "",
+        "O código já define `DIV` com `` `ifdef SIM ``: no simulador (e na correção) `DIV = 10`; na placa, 50 milhões (um passo por segundo).",
+        "O primeiro passo acontece depois de exatamente `DIV` ciclos. KEY0 apertado zera tudo (reset síncrono)."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "`ifdef SIM",
+          "  localparam int DIV = 10;",
+          "`else",
+          "  localparam int DIV = 50_000_000;",
+          "`endif",
+          "",
+          "  logic [25:0] div;",
+          "  logic [9:0]  cnt;",
+          "",
+          "  // seu código aqui",
+          "",
+          "  assign LEDR = cnt;",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR);",
+          "",
+          "`ifdef SIM",
+          "  localparam int DIV = 10;",
+          "`else",
+          "  localparam int DIV = 50_000_000;",
+          "`endif",
+          "",
+          "  logic [25:0] div;",
+          "  logic [9:0]  cnt;",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    if (!KEY[0]) begin",
+          "      div <= '0;",
+          "      cnt <= '0;",
+          "    end else if (div == DIV - 1) begin",
+          "      div <= '0;",
+          "      cnt <= cnt + 1'b1;",
+          "    end else",
+          "      div <= div + 1'b1;",
+          "  end",
+          "",
+          "  assign LEDR = cnt;",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "9 ciclos: ainda 0",
+          "ciclos": 9,
+          "esperado": {
+            "LEDR": 0
+          }
+        },
+        {
+          "nome": "10 ciclos: 1",
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 1
+          }
+        },
+        {
+          "nome": "50 ciclos: 5",
+          "ciclos": 40,
+          "esperado": {
+            "LEDR": 5
+          }
+        },
+        {
+          "nome": "reset no meio",
+          "entradas": {
+            "KEY": 14
+          },
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 0
+          }
+        },
+        {
+          "entradas": {
+            "KEY": 15
+          },
+          "ciclos": 29,
+          "esperado": {
+            "LEDR": 2
+          },
+          "oculto": true
+        },
+        {
+          "ciclos": 1,
+          "esperado": {
+            "LEDR": 3
+          },
+          "oculto": true
+        },
+        {
+          "ciclos": 10000,
+          "esperado": {
+            "LEDR": 1003
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Dois registradores: `div` conta de 0 a `DIV - 1` e, quando chega lá, volta a 0 e soma um em `cnt`.",
+        "Compare com `DIV - 1`: de 0 a 9 são 10 ciclos."
+      ]
+    },
+    {
+      "linguagens": [
+        "verilog"
+      ],
+      "correcao": "verilog",
+      "id": "aoc-sv-12",
+      "titulo": "Contador decimal de 00 a 99",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Mostre um contador **decimal** nos displays `HEX1` (dezenas) e `HEX0` (unidades): ele soma 1 a cada ciclo do clock **enquanto `SW[0]` estiver ligada**.",
+        "Depois de 99 vem 00. KEY0 apertado zera (reset síncrono). Guarde as unidades e as dezenas em dois registradores de 4 bits (BCD)."
+      ],
+      "codigoInicial": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0, HEX1);",
+          "",
+          "  function automatic logic [6:0] seg7(input logic [3:0] v);",
+          "    case (v)              //   gfedcba (ativo em 0)",
+          "      4'h0: seg7 = 7'b1000000;  4'h1: seg7 = 7'b1111001;",
+          "      4'h2: seg7 = 7'b0100100;  4'h3: seg7 = 7'b0110000;",
+          "      4'h4: seg7 = 7'b0011001;  4'h5: seg7 = 7'b0010010;",
+          "      4'h6: seg7 = 7'b0000010;  4'h7: seg7 = 7'b1111000;",
+          "      4'h8: seg7 = 7'b0000000;  4'h9: seg7 = 7'b0010000;",
+          "      4'hA: seg7 = 7'b0001000;  4'hB: seg7 = 7'b0000011;",
+          "      4'hC: seg7 = 7'b1000110;  4'hD: seg7 = 7'b0100001;",
+          "      4'hE: seg7 = 7'b0000110;  default: seg7 = 7'b0001110;",
+          "    endcase",
+          "  endfunction",
+          "",
+          "  logic [3:0] uni, dez;",
+          "",
+          "  // seu código aqui",
+          "",
+          "  assign LEDR = SW;",
+          "  assign HEX0 = seg7(uni);",
+          "  assign HEX1 = seg7(dez);",
+          "",
+          "endmodule"
+        ]
+      },
+      "solucao": {
+        "verilog": [
+          "module top(",
+          "  input  logic       CLOCK_50,",
+          "  input  logic [3:0] KEY,",
+          "  input  logic [9:0] SW,",
+          "  output logic [9:0] LEDR,",
+          "  output logic [6:0] HEX0, HEX1);",
+          "",
+          "  function automatic logic [6:0] seg7(input logic [3:0] v);",
+          "    case (v)              //   gfedcba (ativo em 0)",
+          "      4'h0: seg7 = 7'b1000000;  4'h1: seg7 = 7'b1111001;",
+          "      4'h2: seg7 = 7'b0100100;  4'h3: seg7 = 7'b0110000;",
+          "      4'h4: seg7 = 7'b0011001;  4'h5: seg7 = 7'b0010010;",
+          "      4'h6: seg7 = 7'b0000010;  4'h7: seg7 = 7'b1111000;",
+          "      4'h8: seg7 = 7'b0000000;  4'h9: seg7 = 7'b0010000;",
+          "      4'hA: seg7 = 7'b0001000;  4'hB: seg7 = 7'b0000011;",
+          "      4'hC: seg7 = 7'b1000110;  4'hD: seg7 = 7'b0100001;",
+          "      4'hE: seg7 = 7'b0000110;  default: seg7 = 7'b0001110;",
+          "    endcase",
+          "  endfunction",
+          "",
+          "  logic [3:0] uni, dez;",
+          "",
+          "  always_ff @(posedge CLOCK_50) begin",
+          "    if (!KEY[0]) begin",
+          "      uni <= '0;",
+          "      dez <= '0;",
+          "    end else if (SW[0]) begin",
+          "      if (uni == 4'd9) begin",
+          "        uni <= '0;",
+          "        dez <= (dez == 4'd9) ? 4'd0 : dez + 1'b1;",
+          "      end else",
+          "        uni <= uni + 1'b1;",
+          "    end",
+          "  end",
+          "",
+          "  assign LEDR = SW;",
+          "  assign HEX0 = seg7(uni);",
+          "  assign HEX1 = seg7(dez);",
+          "",
+          "endmodule"
+        ]
+      },
+      "vetores": [
+        {
+          "nome": "SW0 desligada: parado",
+          "ciclos": 5,
+          "esperado": {
+            "HEX": "00"
+          }
+        },
+        {
+          "nome": "conta 7",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 7,
+          "esperado": {
+            "HEX": "07"
+          }
+        },
+        {
+          "nome": "passa do 9",
+          "ciclos": 5,
+          "esperado": {
+            "HEX": "12"
+          }
+        },
+        {
+          "nome": "pausa",
+          "entradas": {
+            "SW": 0
+          },
+          "ciclos": 30,
+          "esperado": {
+            "HEX": "12"
+          }
+        },
+        {
+          "nome": "chega a 99",
+          "entradas": {
+            "SW": 1
+          },
+          "ciclos": 87,
+          "esperado": {
+            "HEX": "99"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "volta a 00",
+          "ciclos": 1,
+          "esperado": {
+            "HEX": "00"
+          },
+          "oculto": true
+        },
+        {
+          "nome": "reset",
+          "entradas": {
+            "KEY": 14
+          },
+          "ciclos": 1,
+          "esperado": {
+            "HEX": "00"
+          },
+          "oculto": true
+        },
+        {
+          "entradas": {
+            "KEY": 15
+          },
+          "ciclos": 345,
+          "esperado": {
+            "HEX": "45"
+          },
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Quando as unidades estão em 9, elas voltam a 0 e as dezenas sobem.",
+        "As dezenas também voltam a 0 depois do 9."
+      ]
+    }
+  ]
+}

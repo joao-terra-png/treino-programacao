@@ -164,4 +164,12 @@ describe('soluções aceitas', () => {
     expect(arquivos[1]!.conteudo).toBe('# Título a (python / lacos) - aceito em 06/01/2026, tentativa 3\n\nprint(2)');
     expect(arquivos[0]!.conteudo).toMatch(/^\/\/ Título soma/);
   });
+
+  it('exercício com vários arquivos vira uma pasta', () => {
+    const codigo = '// ===== arquivo: pilha.h =====\nint topo(void);\n\n// ===== arquivo: main.c =====\nint main(void) {}';
+    const arquivos = arquivosDasSolucoes([sub('pilha', 'aceito', 5, { trilha: 'c', topico: 'modularizacao', linguagem: 'c', codigo })]);
+    expect(arquivos.map((a) => a.caminho)).toEqual(['solucoes/c/modularizacao/pilha/main.c', 'solucoes/c/modularizacao/pilha/pilha.h']);
+    expect(arquivos[1]!.conteudo).toMatch(/^\/\/ Título pilha.*\n\nint topo\(void\);$/);
+    expect(arquivos[0]!.conteudo).toBe('int main(void) {}');
+  });
 });

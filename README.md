@@ -399,6 +399,53 @@ sendStatus/set/end`, middlewares, tratadores de erro de 4 parâmetros, `async` (
 - **`fsm`**: máquina em texto (`moore` ou `mealy`, `entradas 0 1`, `estado A 0`, `inicio A`, `A 1 -> B` ou, na Mealy,
   `A 1 -> B / 1`). A correção procura uma sequência de entradas que diferencie a máquina do aluno da solução.
 
+### Exercícios de SystemVerilog (`correcao: "verilog"`)
+
+```json
+{
+  "id": "aoc-sv-10", "titulo": "Contador de ciclos", "dificuldade": "facil", "enunciado": "…",
+  "linguagens": ["verilog"], "correcao": "verilog",
+  "codigoInicial": { "verilog": "module top(…); … endmodule" },
+  "solucao": { "verilog": "…" },
+  "vetores": [
+    { "nome": "5 ciclos", "ciclos": 5, "esperado": { "LEDR": 5 } },
+    { "nome": "reset", "entradas": { "KEY": 14 }, "ciclos": 1, "esperado": { "LEDR": 0, "HEX": "00" } },
+    { "ciclos": 1021, "esperado": { "LEDR": 0 }, "oculto": true }
+  ]
+}
+```
+
+O circuito roda no **simulador DE0-CV** (iframe no modo embutido, comando `rodarVetores`): os vetores rodam **em sequência**
+(cada um continua o anterior, a partir do estado inicial com `SW = 0` e os botões soltos). Cada vetor aplica as `entradas`
+(`SW`, `KEY` ativo em 0), avança `ciclos` ciclos do `CLOCK_50` (0 = só a lógica combinacional) e confere `esperado`: `LEDR`
+(número, `"0b…"` ou `"0x…"`, `?` = não importa), `HEX` (texto lido da direita: `"05"` confere HEX1 e HEX0) e `sinais`
+internos. O primeiro vetor é visível e os ocultos ficam no fim. O módulo principal é `top`; com `` `ifdef SIM `` o circuito
+pode usar valores menores no simulador. Fique no subconjunto do Yosys: `logic`, `always_ff`, `always_comb`, `enum`, `typedef`,
+`struct packed`; sem `import pkg::*`, sem `return` em função. O validador precisa de internet (carrega o simulador do GitHub
+Pages) e do Chrome/Edge.
+
+### Exercícios com vários arquivos
+
+Em C, C++, C# e SystemVerilog o código (inicial e solução) pode ser um **pacote**: arquivos separados por linhas
+`// ===== arquivo: nome.ext =====`, com ` (pronto)` no fim para um arquivo só de leitura. O editor mostra uma aba por arquivo;
+rascunhos, submissões, histórico e backup guardam o pacote inteiro como um texto, e o zip das soluções vira uma pasta.
+
+```json
+"codigoInicial": { "c": [
+  "// ===== arquivo: fila.c =====",
+  "#include \"fila.h\"",
+  "",
+  "// ===== arquivo: fila.h (pronto) =====",
+  "typedef struct Fila Fila;",
+  "…"
+] }
+```
+
+C compila todos os `.c` juntos (os `.h` ficam no mesmo diretório); C# põe cada `.cs` numa árvore de sintaxe (as mensagens
+dizem o arquivo); Verilog manda todos os arquivos ao simulador (`.hex` para `$readmemh`, testbenches `tb_*.sv` ignorados na
+síntese). Extensões aceitas: `.c`/`.h`, `.cpp`/`.h`/`.hpp`, `.cs`, `.sv`/`.v`/`.svh`/`.hex`/`.mem`. Os arquivos prontos voltam
+ao original no envio.
+
 ### Exercícios de teste de mesa e tabela-verdade
 
 Com `"correcao": "teste-de-mesa"` ou `"correcao": "tabela-verdade"` o exercício não tem editor: o aluno preenche
@@ -628,6 +675,7 @@ saida S = p1
 | `circuito` | editor de circuitos com a tabela-verdade; cerca ` ```circuito ` opcional com o circuito inicial |
 | `fsm` | editor de máquina de estados; cerca ` ```fsm ` opcional |
 | `bases [valor]`, `ieee754 [valor]`, `bytes [texto]` | conversores de bases (e complemento de dois), IEEE 754 e bytes/UTF-8/endianness |
+| `placa` | SystemVerilog editável (cerca ` ```verilog `, um arquivo ou um pacote) e "Rodar na placa", que abre o simulador DE0-CV embutido |
 
 ### Validação
 
@@ -643,7 +691,9 @@ para C#, o próprio runtime WebAssembly do site (`public/runtimes/csharp/`, gera
 num *worker thread* do Node; pseudocódigo roda no próprio interpretador; JavaScript e as verificações de DOM rodam no
 Google Chrome ou no Edge já instalados (`playwright-core`, sem baixar navegador; `CHROME_CANAL=chrome|msedge` escolhe); Git roda no
 mesmo motor do terminal (isomorphic-git com o sistema de arquivos em memória) e SQL no pacote npm `sql.js` (mesma versão do
-navegador); RISC-V e lógica digital rodam nos mesmos módulos do site (`src/riscv`, `src/digital`). Ele falha
+navegador); RISC-V e lógica digital rodam nos mesmos módulos do site (`src/riscv`, `src/digital`); SystemVerilog roda no
+simulador DE0-CV publicado, num iframe do Chrome/Edge (precisa de internet; `SIMULADOR_URL` troca o endereço), que também confere
+o processador da placa (`src/de0/soc`) instrução por instrução contra a CPU do site (`validar-conteudo -- processador`). Ele falha
 se uma solução não passar em todos os casos, se a saída de um `preveja` ou `lacuna` não bater, ou se um
 `executar` der erro (ou não der, no caso de `executar erro`), se um bloco `visualizar`/`passo-a-passo`/
 `teste-de-mesa`/`tabela-verdade` ou um exercício especial não montar (id inexistente, erro no programa, tabela
@@ -673,6 +723,8 @@ todos os testes. Roda no CI a cada push.
 | Roslyn (Microsoft.CodeAnalysis.CSharp) | compilador de C# | MIT |
 | Selawik (fonte, `public/fontes/selawik/`) | reserva da Segoe UI na interface | SIL OFL 1.1 |
 | rvasm.js e rvdis.js do [simulador-de0-cv](https://github.com/joao-terra-png/simulador-de0-cv) (`src/riscv/vendor/`) | montador e desmontador RISC-V | MIT |
+| [simulador-de0-cv](https://github.com/joao-terra-png/simulador-de0-cv) (iframe no modo embutido e links de projeto) | placa, síntese (Yosys) e correção do SystemVerilog | MIT |
+| `DE0_CV.qsf` dos labs ([menotti/aoc](https://github.com/menotti/aoc), em `src/de0/`) | pinos da placa no .zip do lab | domínio público (Unlicense) |
 | boolmin.js do "Guia LD e AOC1" (porte em `src/digital/booleana.ts`) | minimização de Quine-McCluskey | MIT |
 | JetBrains Mono, Fira Code, Cascadia Code (`public/fontes/codigo/`, via Fontsource, só latin 400) | fontes do editor | SIL OFL 1.1 |
 

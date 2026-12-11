@@ -387,6 +387,475 @@
           "}"
         ]
       }
+    },
+    {
+      "id": "c-mod-05",
+      "titulo": "Módulo de vetores em arquivos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Agora com arquivos de verdade (as abas em cima do editor): o `vetor.h` declara duas funções e o `main.c` já as usa.",
+        "Implemente-as no `vetor.c`. Os arquivos marcados como **pronto** não podem ser mudados."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "codigoInicial": {
+        "c": [
+          "// ===== arquivo: vetor.c =====",
+          "#include \"vetor.h\"",
+          "",
+          "/* implemente vetor_soma e vetor_inverter aqui */",
+          "",
+          "// ===== arquivo: vetor.h (pronto) =====",
+          "#ifndef VETOR_H",
+          "#define VETOR_H",
+          "",
+          "/* Soma dos n elementos de v. */",
+          "int vetor_soma(const int *v, int n);",
+          "",
+          "/* Inverte v no lugar: o primeiro troca com o último, e assim por diante. */",
+          "void vetor_inverter(int *v, int n);",
+          "",
+          "#endif",
+          "",
+          "// ===== arquivo: main.c (pronto) =====",
+          "#include <stdio.h>",
+          "#include \"vetor.h\"",
+          "",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    printf(\"soma: %d\\n\", vetor_soma(v, n));",
+          "    vetor_inverter(v, n);",
+          "    for (int i = 0; i < n; i++) printf(\"%d%c\", v[i], i == n - 1 ? '\\n' : ' ');",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "4",
+            "1 2 3 4"
+          ],
+          "saida": [
+            "soma: 10",
+            "4 3 2 1"
+          ]
+        },
+        {
+          "entrada": [
+            "1",
+            "7"
+          ],
+          "saida": [
+            "soma: 7",
+            "7"
+          ]
+        },
+        {
+          "entrada": [
+            "5",
+            "-3 10 0 2 1"
+          ],
+          "saida": [
+            "soma: 10",
+            "1 2 0 10 -3"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O `vetor.c` começa com `#include \"vetor.h\"`: assim o compilador confere que as definições batem com os protótipos.",
+        "Para inverter, troque `v[i]` com `v[n - 1 - i]` até a metade."
+      ],
+      "solucao": {
+        "c": [
+          "// ===== arquivo: vetor.c =====",
+          "#include \"vetor.h\"",
+          "",
+          "int vetor_soma(const int *v, int n) {",
+          "    int s = 0;",
+          "    for (int i = 0; i < n; i++) s += v[i];",
+          "    return s;",
+          "}",
+          "",
+          "void vetor_inverter(int *v, int n) {",
+          "    for (int i = 0; i < n / 2; i++) {",
+          "        int t = v[i];",
+          "        v[i] = v[n - 1 - i];",
+          "        v[n - 1 - i] = t;",
+          "    }",
+          "}",
+          "",
+          "// ===== arquivo: vetor.h (pronto) =====",
+          "#ifndef VETOR_H",
+          "#define VETOR_H",
+          "",
+          "/* Soma dos n elementos de v. */",
+          "int vetor_soma(const int *v, int n);",
+          "",
+          "/* Inverte v no lugar: o primeiro troca com o último, e assim por diante. */",
+          "void vetor_inverter(int *v, int n);",
+          "",
+          "#endif",
+          "",
+          "// ===== arquivo: main.c (pronto) =====",
+          "#include <stdio.h>",
+          "#include \"vetor.h\"",
+          "",
+          "int main(void) {",
+          "    int n, v[100];",
+          "    scanf(\"%d\", &n);",
+          "    for (int i = 0; i < n; i++) scanf(\"%d\", &v[i]);",
+          "    printf(\"soma: %d\\n\", vetor_soma(v, n));",
+          "    vetor_inverter(v, n);",
+          "    for (int i = 0; i < n; i++) printf(\"%d%c\", v[i], i == n - 1 ? '\\n' : ' ');",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-mod-06",
+      "titulo": "Fila com o struct escondido",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O `fila.h` declara um **tipo opaco**: `typedef struct Fila Fila;` sem dizer o que tem dentro. Quem usa a fila (o `main.c`) só",
+        "enxerga um ponteiro e as funções; o `struct Fila` de verdade fica no `fila.c`, que você escreve.",
+        "",
+        "Faça uma **fila circular** de capacidade fixa (vetor alocado com `malloc`, início e quantidade). O `main.c` cria uma fila de 3",
+        "posições e lê comandos: `I x` insere, `R` remove e imprime, `T` mostra o tamanho."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "codigoInicial": {
+        "c": [
+          "// ===== arquivo: fila.c =====",
+          "#include <stdlib.h>",
+          "#include \"fila.h\"",
+          "",
+          "struct Fila {",
+          "    /* seus campos aqui */",
+          "};",
+          "",
+          "/* implemente as funções do fila.h aqui */",
+          "",
+          "// ===== arquivo: fila.h (pronto) =====",
+          "#ifndef FILA_H",
+          "#define FILA_H",
+          "",
+          "/* Fila de inteiros com capacidade fixa. Quem usa só vê o ponteiro: o struct fica escondido no fila.c. */",
+          "typedef struct Fila Fila;",
+          "",
+          "Fila *fila_criar(int capacidade);",
+          "void fila_destruir(Fila *f);",
+          "int fila_inserir(Fila *f, int x);      /* 1 se coube, 0 se a fila está cheia */",
+          "int fila_remover(Fila *f, int *x);     /* 1 e o valor em *x, ou 0 se a fila está vazia */",
+          "int fila_tamanho(const Fila *f);",
+          "",
+          "#endif",
+          "",
+          "// ===== arquivo: main.c (pronto) =====",
+          "#include <stdio.h>",
+          "#include \"fila.h\"",
+          "",
+          "/* Comandos: \"I x\" insere, \"R\" remove, \"T\" mostra o tamanho. A fila tem capacidade 3. */",
+          "int main(void) {",
+          "    Fila *f = fila_criar(3);",
+          "    char cmd;",
+          "    int x;",
+          "    while (scanf(\" %c\", &cmd) == 1) {",
+          "        if (cmd == 'I') {",
+          "            scanf(\"%d\", &x);",
+          "            if (!fila_inserir(f, x)) printf(\"cheia\\n\");",
+          "        } else if (cmd == 'R') {",
+          "            if (fila_remover(f, &x)) printf(\"%d\\n\", x);",
+          "            else printf(\"vazia\\n\");",
+          "        } else if (cmd == 'T') {",
+          "            printf(\"tamanho %d\\n\", fila_tamanho(f));",
+          "        }",
+          "    }",
+          "    fila_destruir(f);",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": [
+            "I 1",
+            "I 2",
+            "R",
+            "T",
+            "R",
+            "R"
+          ],
+          "saida": [
+            "1",
+            "tamanho 1",
+            "2",
+            "vazia"
+          ]
+        },
+        {
+          "entrada": [
+            "I 5",
+            "I 6",
+            "I 7",
+            "I 8",
+            "T",
+            "R",
+            "I 9",
+            "R",
+            "R",
+            "R",
+            "T"
+          ],
+          "saida": [
+            "cheia",
+            "tamanho 3",
+            "5",
+            "6",
+            "7",
+            "9",
+            "tamanho 0"
+          ]
+        },
+        {
+          "entrada": [
+            "R",
+            "I 1",
+            "R",
+            "I 2",
+            "R",
+            "I 3",
+            "R",
+            "I 4",
+            "I 5",
+            "I 6",
+            "R",
+            "R",
+            "R"
+          ],
+          "saida": [
+            "vazia",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Campos úteis: `int *dados; int capacidade, inicio, qtd;`.",
+        "A posição do fim é `(inicio + qtd) % capacidade`; ao remover, `inicio = (inicio + 1) % capacidade`."
+      ],
+      "solucao": {
+        "c": [
+          "// ===== arquivo: fila.c =====",
+          "#include <stdlib.h>",
+          "#include \"fila.h\"",
+          "",
+          "struct Fila {",
+          "    int *dados;",
+          "    int capacidade, inicio, qtd;",
+          "};",
+          "",
+          "Fila *fila_criar(int capacidade) {",
+          "    Fila *f = malloc(sizeof *f);",
+          "    f->dados = malloc(capacidade * sizeof *f->dados);",
+          "    f->capacidade = capacidade;",
+          "    f->inicio = f->qtd = 0;",
+          "    return f;",
+          "}",
+          "",
+          "void fila_destruir(Fila *f) {",
+          "    free(f->dados);",
+          "    free(f);",
+          "}",
+          "",
+          "int fila_inserir(Fila *f, int x) {",
+          "    if (f->qtd == f->capacidade) return 0;",
+          "    f->dados[(f->inicio + f->qtd) % f->capacidade] = x;",
+          "    f->qtd++;",
+          "    return 1;",
+          "}",
+          "",
+          "int fila_remover(Fila *f, int *x) {",
+          "    if (f->qtd == 0) return 0;",
+          "    *x = f->dados[f->inicio];",
+          "    f->inicio = (f->inicio + 1) % f->capacidade;",
+          "    f->qtd--;",
+          "    return 1;",
+          "}",
+          "",
+          "int fila_tamanho(const Fila *f) {",
+          "    return f->qtd;",
+          "}",
+          "",
+          "// ===== arquivo: fila.h (pronto) =====",
+          "#ifndef FILA_H",
+          "#define FILA_H",
+          "",
+          "/* Fila de inteiros com capacidade fixa. Quem usa só vê o ponteiro: o struct fica escondido no fila.c. */",
+          "typedef struct Fila Fila;",
+          "",
+          "Fila *fila_criar(int capacidade);",
+          "void fila_destruir(Fila *f);",
+          "int fila_inserir(Fila *f, int x);      /* 1 se coube, 0 se a fila está cheia */",
+          "int fila_remover(Fila *f, int *x);     /* 1 e o valor em *x, ou 0 se a fila está vazia */",
+          "int fila_tamanho(const Fila *f);",
+          "",
+          "#endif",
+          "",
+          "// ===== arquivo: main.c (pronto) =====",
+          "#include <stdio.h>",
+          "#include \"fila.h\"",
+          "",
+          "/* Comandos: \"I x\" insere, \"R\" remove, \"T\" mostra o tamanho. A fila tem capacidade 3. */",
+          "int main(void) {",
+          "    Fila *f = fila_criar(3);",
+          "    char cmd;",
+          "    int x;",
+          "    while (scanf(\" %c\", &cmd) == 1) {",
+          "        if (cmd == 'I') {",
+          "            scanf(\"%d\", &x);",
+          "            if (!fila_inserir(f, x)) printf(\"cheia\\n\");",
+          "        } else if (cmd == 'R') {",
+          "            if (fila_remover(f, &x)) printf(\"%d\\n\", x);",
+          "            else printf(\"vazia\\n\");",
+          "        } else if (cmd == 'T') {",
+          "            printf(\"tamanho %d\\n\", fila_tamanho(f));",
+          "        }",
+          "    }",
+          "    fila_destruir(f);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    {
+      "id": "c-mod-07",
+      "titulo": "Escreva o cabeçalho",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Desta vez o `geometria.c` e o `main.c` estão prontos e falta o **cabeçalho**. Escreva o `geometria.h` com:",
+        "",
+        "- o tipo `Ponto` (um `struct` com `double x, y;`, usado como `Ponto` sem a palavra `struct`);",
+        "- os protótipos de `distancia` e `ponto_medio` (veja como o `geometria.c` as define);",
+        "- um **include guard**: o `main.c` inclui o cabeçalho duas vezes de propósito."
+      ],
+      "linguagens": [
+        "c"
+      ],
+      "codigoInicial": {
+        "c": [
+          "// ===== arquivo: geometria.h =====",
+          "/* escreva o cabeçalho aqui */",
+          "",
+          "// ===== arquivo: geometria.c (pronto) =====",
+          "#include <math.h>",
+          "#include \"geometria.h\"",
+          "",
+          "double distancia(Ponto a, Ponto b) {",
+          "    return sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));",
+          "}",
+          "",
+          "Ponto ponto_medio(Ponto a, Ponto b) {",
+          "    Ponto m = { (a.x + b.x) / 2, (a.y + b.y) / 2 };",
+          "    return m;",
+          "}",
+          "",
+          "// ===== arquivo: main.c (pronto) =====",
+          "#include <stdio.h>",
+          "#include \"geometria.h\"",
+          "#include \"geometria.h\"   /* de propósito: o include guard evita a redefinição */",
+          "",
+          "int main(void) {",
+          "    Ponto a, b;",
+          "    scanf(\"%lf %lf %lf %lf\", &a.x, &a.y, &b.x, &b.y);",
+          "    Ponto m = ponto_medio(a, b);",
+          "    printf(\"%.2f\\n(%.2f, %.2f)\\n\", distancia(a, b), m.x, m.y);",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "testes": [
+        {
+          "entrada": "0 0 3 4",
+          "saida": [
+            "5.00",
+            "(1.50, 2.00)"
+          ]
+        },
+        {
+          "entrada": "1 1 1 1",
+          "saida": [
+            "0.00",
+            "(1.00, 1.00)"
+          ]
+        },
+        {
+          "entrada": "-2 3.5 4 -1",
+          "saida": [
+            "7.50",
+            "(1.00, 1.25)"
+          ],
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O guard: `#ifndef GEOMETRIA_H`, `#define GEOMETRIA_H`, … `#endif`.",
+        "`typedef struct { double x, y; } Ponto;` cria o tipo com o nome curto."
+      ],
+      "solucao": {
+        "c": [
+          "// ===== arquivo: geometria.h =====",
+          "#ifndef GEOMETRIA_H",
+          "#define GEOMETRIA_H",
+          "",
+          "typedef struct {",
+          "    double x, y;",
+          "} Ponto;",
+          "",
+          "double distancia(Ponto a, Ponto b);",
+          "Ponto ponto_medio(Ponto a, Ponto b);",
+          "",
+          "#endif",
+          "",
+          "// ===== arquivo: geometria.c (pronto) =====",
+          "#include <math.h>",
+          "#include \"geometria.h\"",
+          "",
+          "double distancia(Ponto a, Ponto b) {",
+          "    return sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));",
+          "}",
+          "",
+          "Ponto ponto_medio(Ponto a, Ponto b) {",
+          "    Ponto m = { (a.x + b.x) / 2, (a.y + b.y) / 2 };",
+          "    return m;",
+          "}",
+          "",
+          "// ===== arquivo: main.c (pronto) =====",
+          "#include <stdio.h>",
+          "#include \"geometria.h\"",
+          "#include \"geometria.h\"   /* de propósito: o include guard evita a redefinição */",
+          "",
+          "int main(void) {",
+          "    Ponto a, b;",
+          "    scanf(\"%lf %lf %lf %lf\", &a.x, &a.y, &b.x, &b.y);",
+          "    Ponto m = ponto_medio(a, b);",
+          "    printf(\"%.2f\\n(%.2f, %.2f)\\n\", distancia(a, b), m.x, m.y);",
+          "    return 0;",
+          "}"
+        ]
+      }
     }
   ]
 }

@@ -8,7 +8,7 @@ import {
 import type { Extension } from '@codemirror/state';
 import type { Language } from '@codemirror/language';
 import type { Lang } from '../runners/types';
-import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, riscvLanguage, sqlLanguage } from './linguagens';
+import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, riscvLanguage, sqlLanguage, verilogLanguage } from './linguagens';
 import { DIRETIVAS, INSTRUCOES, PSEUDO_INSTRUCOES, REGISTRADORES } from '../riscv/instrucoes';
 
 const lista = (s: string, type: string, detail: string): Completion[] => s.split(' ').map((label) => ({ label, type, detail }));
@@ -110,6 +110,20 @@ const RISCV_OPCOES: Completion[] = [
   trecho('addi sp, sp, -${8}\nsw ra, ${4}(sp)\n${}\nlw ra, ${4}(sp)\naddi sp, sp, ${8}\nret', { label: 'funcao', detail: 'prólogo e epílogo', type: 'function' }),
 ];
 
+// Verilog/SystemVerilog (o subconjunto que o Yosys do simulador DE0-CV aceita) e as portas da placa.
+const SV_CHAVES = 'module endmodule input output inout logic wire reg assign always always_comb always_ff posedge negedge ' +
+  'begin end if else case endcase unique default parameter localparam typedef enum struct packed generate endgenerate ' +
+  'genvar for function endfunction initial integer signed';
+const SV_PRONTAS = 'CLOCK_50 SW KEY LEDR HEX0 HEX1 HEX2 HEX3 HEX4 HEX5 $readmemh $readmemb $display $write $clog2';
+const SV_TRECHOS: Completion[] = [
+  trecho('module ${top}(\n\tinput  logic [9:0] SW,\n\toutput logic [9:0] LEDR);\n\t${}\nendmodule', { label: 'module', detail: 'novo módulo', type: 'keyword' }),
+  trecho('always_ff @(posedge ${CLOCK_50}) begin\n\t${}\nend', { label: 'always_ff', detail: 'lógica sequencial (registradores)', type: 'keyword' }),
+  trecho('always_comb begin\n\t${}\nend', { label: 'always_comb', detail: 'lógica combinacional', type: 'keyword' }),
+  trecho('case (${sinal})\n\t${0}: ${};\n\tdefault: ${};\nendcase', { label: 'case', detail: 'escolha', type: 'keyword' }),
+  trecho('typedef enum logic [${1}:0] { ${A}, ${B} } ${estado_t};', { label: 'enum', detail: 'estados com nome', type: 'keyword' }),
+  trecho('assign ${saida} = ${expressao};', { label: 'assign', detail: 'fio contínuo', type: 'keyword' }),
+];
+
 interface Dicionario { linguagem: Language; opcoes: Completion[] }
 
 function dicionario(linguagem: Language, chaves: string, prontas: string, trechos: Completion[]): Dicionario {
@@ -123,6 +137,7 @@ const DICIONARIOS: Partial<Record<Lang, Dicionario>> = {
   pseudocodigo: dicionario(pseudoLanguage, PSEUDO_CHAVES, PSEUDO_PRONTAS, PSEUDO_TRECHOS),
   sql: dicionario(sqlLanguage, SQL_CHAVES, SQL_PRONTAS, SQL_TRECHOS),
   riscv: { linguagem: riscvLanguage, opcoes: RISCV_OPCOES },
+  verilog: dicionario(verilogLanguage, SV_CHAVES, SV_PRONTAS, SV_TRECHOS),
 };
 
 /** Palavras do arquivo que ainda não estão na lista (nomes de variáveis, funções e tipos do aluno). */

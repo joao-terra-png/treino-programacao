@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fase 13 — proposta: editor com abas de arquivos</title>
+<style>
+  :root {
+    --cor-superficie: #fff; --cor-superficie-2: #eef4fb; --cor-borda: #c5d6ea; --cor-texto: #1e2a38; --cor-texto-2: #3f4f64;
+    --cor-titulo: #0b3d91; --cor-primaria: #1b6fd0; --cor-codigo-fundo: #f7fafd; --cor-sucesso: #1d7a14; --cor-erro: #c0391b;
+    --cor-sucesso-fundo: #eaf8e4; --cor-erro-fundo: #fdeeea;
+    --cod-palavra: #0000ff; --cod-comentario: #008000; --cod-numero: #098658; --cod-tipo: #2b91af;
+    --sel-borda: #84acdd; --sel-fundo: linear-gradient(#f2f9fe, #d6ebfd);
+    --cmd-fundo: linear-gradient(#fafdff 0, #eaf3fc 48%, #dce9f7 50%, #d3e3f4 100%); --cmd-borda: #a0b8d3;
+    --botao-fundo: linear-gradient(#f2f2f2 0, #ebebeb 45%, #dddddd 50%, #cfcfcf 100%); --botao-borda: #707070;
+    --botao-quente-fundo: linear-gradient(#eaf6fd 0, #d9f0fc 45%, #bee6fd 50%, #a7d9f5 100%);
+    --papel-cor: linear-gradient(160deg, #04234f, #0a4f9a 40%, #1489cf 75%, #4fc4e8);
+  }
+  body { margin: 0; font: 14px 'Segoe UI', system-ui, sans-serif; color: var(--cor-texto); background: var(--papel-cor); padding: 24px; }
+  h1.titulo { color: #fff; font-weight: 400; margin: 0 0 4px; text-shadow: 0 1px 6px #0008; }
+  p.sub { color: #e7f2ff; margin: 0 0 18px; max-width: 900px; }
+  .quadros { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+  @media (max-width: 1250px) { .quadros { grid-template-columns: minmax(0, 1fr); } }
+  .janela { background: #fff; border: 1px solid #5f7f9f; border-radius: 8px; box-shadow: 0 14px 46px rgb(0 18 50 / 60%); overflow: hidden; }
+  .janela > .cab { background: var(--cmd-fundo); border-bottom: 1px solid var(--cmd-borda); padding: 6px 12px; font-size: 13px; color: var(--cor-texto-2); }
+  .janela > .corpo { padding: 16px; }
+  .rotulo-quadro { color: #fff; font-size: 13px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .05em; opacity: .85; }
+  h2 { margin: 0 0 8px; font-size: 22px; font-weight: 400; color: var(--cor-titulo); }
+  .lado { display: grid; grid-template-columns: 34% 1fr; gap: 16px; }
+  .cartao { border: 1px solid var(--cor-borda); border-radius: 6px; padding: 12px; background: #fff; font-size: 13px; line-height: 1.5; }
+  .cartao h3 { margin: 0 0 6px; font-size: 15px; }
+  code { font-family: Consolas, monospace; background: var(--cor-superficie-2); padding: 0 3px; border-radius: 3px; }
+
+  /* ---- a proposta: faixa de abas colada no editor ---- */
+  .arquivos { display: flex; align-items: flex-end; gap: 2px; padding: 0 4px; border-bottom: 1px solid var(--cor-borda); overflow-x: auto; scrollbar-width: thin; }
+  .aba { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 4px; border: 1px solid transparent; border-bottom: 0;
+         border-radius: 5px 5px 0 0; font: 13px Consolas, monospace; color: var(--cor-texto-2); background: none; white-space: nowrap; cursor: pointer; margin-bottom: -1px; }
+  .aba:hover { background: var(--botao-quente-fundo); border-color: var(--sel-borda); }
+  .aba[aria-selected=true] { background: var(--cor-codigo-fundo); border-color: var(--cor-borda); color: var(--cor-texto); font-weight: 600; box-shadow: inset 0 2px 0 var(--cor-primaria); }
+  .ponto { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .p-sv { background: #5a7088; } .p-h { background: #8a5cd6; } .p-c { background: #ec6a24; } .p-cs { background: #d8558f; } .p-tb { background: #1f9a2e; }
+  .marca { font: 11px 'Segoe UI', sans-serif; color: var(--cor-texto-2); background: var(--cor-superficie-2); border: 1px solid var(--cor-borda); border-radius: 8px; padding: 0 6px; font-weight: 400; }
+  .erro-aba { width: 7px; height: 7px; border-radius: 50%; background: var(--cor-erro); }
+  .editor { border: 1px solid var(--cor-borda); border-top: 0; border-radius: 0 0 3px 3px; background: var(--cor-codigo-fundo); font: 13px/1.55 Consolas, monospace; padding: 6px 0; min-height: 170px; }
+  .editor div { padding: 0 10px 0 0; white-space: pre; } .editor i { display: inline-block; width: 34px; text-align: right; color: #9aa9bb; font-style: normal; margin-right: 12px; }
+  .k { color: var(--cod-palavra); } .c { color: var(--cod-comentario); } .n { color: var(--cod-numero); } .t { color: var(--cod-tipo); }
+  .ond { text-decoration: wavy underline var(--cor-erro); }
+  .barra { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .botao { font: 13px 'Segoe UI', sans-serif; padding: 4px 14px; border: 1px solid var(--botao-borda); border-radius: 3px; background: var(--botao-fundo); }
+  .botao.primario { border-color: #3c7fb1; background: linear-gradient(#e5f4fc, #c4e5f6 30%, #98d1ef 50%, #68b3db); font-weight: 600; }
+  .espaco { flex: 1; }
+  .placa { margin-top: 10px; border: 1px solid var(--cor-borda); border-radius: 6px; height: 150px; background: linear-gradient(#20482f, #173a25); position: relative; color: #cfe; font-size: 12px; }
+  .placa span.r { position: absolute; left: 10px; top: 8px; }
+  .leds { position: absolute; left: 20px; bottom: 30px; display: flex; gap: 10px; }
+  .leds b { width: 10px; height: 18px; border-radius: 2px; background: #511; } .leds b.on { background: #f33; box-shadow: 0 0 8px #f33; }
+  .hex { position: absolute; right: 20px; top: 34px; display: flex; gap: 6px; font: 34px Consolas, monospace; color: #f33; text-shadow: 0 0 6px #f33; }
+  .hex span { background: #200; padding: 0 4px; border-radius: 3px; }
+  .vetores { margin-top: 10px; border: 1px solid var(--cor-borda); border-radius: 6px; font-size: 13px; }
+  .vetores div { padding: 5px 10px; border-top: 1px solid var(--cor-borda); display: flex; gap: 8px; }
+  .vetores div:first-child { border-top: 0; font-weight: 600; background: var(--cor-superficie-2); }
+  .ok { color: var(--cor-sucesso); } .falha { color: var(--cor-erro); }
+  .celular { width: 360px; }
+  .celular .corpo { padding: 10px; }
+  .abas-cel { display: flex; border-bottom: 1px solid var(--cor-borda); margin: -10px -10px 10px; }
+  .abas-cel span { flex: 1; text-align: center; padding: 9px; } .abas-cel span.sel { border-bottom: 2px solid var(--cor-primaria); font-weight: 600; }
+  .nota { background: #fffbe6; border: 1px solid #e8d48a; border-radius: 6px; padding: 10px 12px; font-size: 13px; margin-top: 18px; }
+  .nota li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<h1 class="titulo">Proposta — editor com abas de arquivos (Fase 13)</h1>
+<p class="sub">As abas ficam coladas no topo do editor, como num editor de projeto: um quadradinho colorido pelo tipo do arquivo, o nome em fonte de código e a aba ativa "abrindo" para o editor. Erro de compilação num arquivo que não está aberto acende uma bolinha vermelha na aba dele. Nada muda nos exercícios de um arquivo só.</p>
+
+<div class="quadros">
+  <div>
+    <p class="rotulo-quadro">Desktop · exercício de Verilog (placa embaixo do editor)</p>
+    <div class="janela">
+      <div class="cab">AOC › Hierarquia de módulos › Exercício 2 de 4</div>
+      <div class="corpo">
+        <h2>Contador em dois displays</h2>
+        <div class="lado">
+          <div class="cartao">
+            <h3>Enunciado</h3>
+            Crie o módulo <code>dec7seg</code> e use <b>duas instâncias</b> dele no <code>top</code> para mostrar o contador em HEX1 e HEX0.
+            <p>O <code>tb.sv</code> é o testbench: ele não é corrigido aqui, mas vai no .zip do lab para você rodar no iverilog.</p>
+            <h3>Como é corrigido</h3>
+            Vetores de teste ciclo a ciclo no simulador DE0-CV: chaves, botões e quantos ciclos de clock; depois os LEDs e displays são conferidos.
+          </div>
+          <div>
+            <div class="arquivos" role="tablist">
+              <button class="aba" aria-selected="true"><span class="ponto p-sv"></span>top.sv</button>
+              <button class="aba"><span class="ponto p-sv"></span>dec7seg.sv<span class="erro-aba" title="1 erro"></span></button>
+              <button class="aba"><span class="ponto p-tb"></span>tb.sv <span class="marca">testbench</span></button>
+            </div>
+            <div class="editor">
+<div><i>1</i><span class="k">module</span> top(</div>
+<div><i>2</i>  <span class="k">input</span>  <span class="t">logic</span>       CLOCK_50,</div>
+<div><i>3</i>  <span class="k">input</span>  <span class="t">logic</span> [<span class="n">3</span>:<span class="n">0</span>] KEY,</div>
+<div><i>4</i>  <span class="k">output</span> <span class="t">logic</span> [<span class="n">6</span>:<span class="n">0</span>] HEX1, HEX0);</div>
+<div><i>5</i>  <span class="t">logic</span> [<span class="n">7</span>:<span class="n">0</span>] n;</div>
+<div><i>6</i>  <span class="k">always_ff</span> @(<span class="k">posedge</span> CLOCK_50) n &lt;= n + <span class="n">1</span>;</div>
+<div><i>7</i>  dec7seg d0(n[<span class="n">3</span>:<span class="n">0</span>], HEX0);  <span class="c">// unidade</span></div>
+<div><i>8</i>  dec7seg d1(n[<span class="n">7</span>:<span class="n">4</span>], HEX1);</div>
+<div><i>9</i><span class="k">endmodule</span></div>
+            </div>
+            <div class="barra">
+              <button class="botao">▶ Rodar na placa</button>
+              <button class="botao primario">Enviar</button>
+              <span class="espaco"></span>
+              <button class="botao">⛶ Abrir no simulador</button>
+              <button class="botao">⇩ .zip do lab</button>
+            </div>
+            <div class="placa"><span class="r">Simulador DE0-CV (iframe, modo embutido: placa · circuito · ondas)</span>
+              <div class="leds"><b class="on"></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+              <div class="hex"><span>2</span><span>A</span></div>
+            </div>
+            <div class="vetores">
+              <div>Vetores de teste — 2 de 3</div>
+              <div><span class="ok">✓</span> depois do reset: HEX = 00</div>
+              <div><span class="ok">✓</span> 26 ciclos: HEX = 1A</div>
+              <div><span class="falha">✗</span> 255 ciclos: HEX1 esperado F, obtido 7.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="rotulo-quadro" style="margin-top:22px">Desktop · C (.h + .c) e C# (uma classe por arquivo)</p>
+    <div class="janela"><div class="corpo">
+      <div class="arquivos">
+        <button class="aba"><span class="ponto p-h"></span>pilha.h <span class="marca">🔒 pronto</span></button>
+        <button class="aba" aria-selected="true"><span class="ponto p-c"></span>pilha.c</button>
+        <button class="aba"><span class="ponto p-c"></span>main.c</button>
+      </div>
+      <div class="editor" style="min-height:0">
+<div><i>1</i><span class="k">#include</span> <span class="n">"pilha.h"</span></div>
+<div><i>2</i></div>
+<div><i>3</i><span class="t">void</span> empilhar(Pilha *p, <span class="t">int</span> x) {</div>
+<div><i>4</i>    p-&gt;itens[p-&gt;topo++] = x<span class="ond">  </span></div>
+<div><i>5</i>}</div>
+      </div>
+      <div class="arquivos" style="margin-top:16px">
+        <button class="aba"><span class="ponto p-cs"></span>Program.cs</button>
+        <button class="aba" aria-selected="true"><span class="ponto p-cs"></span>Animal.cs</button>
+        <button class="aba"><span class="ponto p-cs"></span>Cachorro.cs</button>
+        <button class="aba"><span class="ponto p-cs"></span>Gato.cs</button>
+      </div>
+      <div class="editor" style="min-height:0">
+<div><i>1</i><span class="k">abstract class</span> <span class="t">Animal</span> {</div>
+<div><i>2</i>    <span class="k">public abstract string</span> Som();</div>
+<div><i>3</i>}</div>
+      </div>
+    </div></div>
+  </div>
+
+  <div>
+    <p class="rotulo-quadro">Celular · 375 px</p>
+    <div class="janela celular">
+      <div class="corpo">
+        <div class="abas-cel"><span>Enunciado</span><span class="sel">Código</span><span>Placa</span></div>
+        <div class="arquivos">
+          <button class="aba" aria-selected="true"><span class="ponto p-sv"></span>top.sv</button>
+          <button class="aba"><span class="ponto p-sv"></span>dec7seg.sv</button>
+          <button class="aba"><span class="ponto p-tb"></span>tb.sv</button>
+        </div>
+        <div class="editor" style="min-height:0">
+<div><i>1</i><span class="k">module</span> top(</div>
+<div><i>2</i>  <span class="k">input</span>  <span class="t">logic</span> CLOCK_50,</div>
+<div><i>3</i>  <span class="k">output</span> <span class="t">logic</span> [<span class="n">6</span>:<span class="n">0</span>] HEX0);</div>
+        </div>
+        <p style="font-size:12px;color:var(--cor-texto-2)">As abas rolam de lado quando não cabem. No celular a placa ganha a sua própria aba, como o enunciado.</p>
+        <div class="barra"><button class="botao">▶ Rodar</button><button class="botao primario">Enviar</button></div>
+      </div>
+    </div>
+    <div class="nota">
+      <b>O que fica igual</b>
+      <ul>
+        <li>Rascunho, histórico e backup guardam todos os arquivos juntos (cada envio é uma "pasta").</li>
+        <li>No .zip das soluções o exercício vira uma pasta com os arquivos.</li>
+        <li>Ctrl+Enter / Ctrl+Shift+Enter, temas e fontes do editor.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</body>
+</html>

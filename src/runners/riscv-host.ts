@@ -20,6 +20,19 @@ export class RiscvHost implements Host {
 }
 
 /**
+ * Verilog não roda por aqui: os exercícios e os blocos da teoria usam a placa do simulador DE0-CV (src/de0), que
+ * sintetiza com o Yosys e simula ciclo a ciclo. Este host só existe para a interface comum (run) responder algo útil.
+ */
+export class VerilogHost implements Host {
+  loaded = true;
+  async load(): Promise<LoadInfo> { return { loadMs: 0, decodedBytes: 0 }; }
+  onProgress(_fn: (p: LoadProgress) => void): () => void { return () => {}; }
+  async run(): Promise<RunResult> {
+    return { status: 'compile_error', stdout: '', stderr: 'Verilog roda na placa do simulador DE0-CV: use "Rodar na placa".', timeMs: 0 };
+  }
+}
+
+/**
  * "Runner" de lógica digital: cada linha "F = expressão" vira uma coluna da tabela-verdade (as variáveis são as
  * entradas). Serve aos blocos ```digital da teoria (comparar duas expressões, por exemplo).
  */

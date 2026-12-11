@@ -29,15 +29,16 @@ src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, P
                                 GuiaGit: terminal livre + cola; SimuladorRiscv: #/riscv com simulador, decodificador e cola)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
 src/conteudo/                 → schema zod, parser da teoria, comparador, correção (+ correcao-dom.ts, correcao-sql.ts), carregamento; indice-conteudo.ts (títulos
-                                e busca a partir do módulo `virtual:indice-conteudo`, gerado no vite.config.ts)
+                                e busca a partir do módulo `virtual:indice-conteudo`, gerado no vite.config.ts); arquivos.ts (pacotes de vários arquivos)
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna; BlocosLogica; BlocosAnalise:
                                 complexidade, teorema-mestre, medicao, corrida); BlocoWeb (HTML com prévia); BlocoTerminal (Git);
-                                BlocosAoc (riscv, decodificador, karnaugh, circuito, fsm, bases, ieee754, bytes); PainelTopico
+                                BlocosAoc (riscv, decodificador, karnaugh, circuito, fsm, bases, ieee754, bytes); BlocoPlaca (SystemVerilog
+                                na placa do simulador DE0-CV); PainelTopico
                                 ("Nesta página" e "Minhas notas")
 src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaWeb (correção pelo DOM, com prévia),
                                 TelaSql (consulta, tabelas do banco no enunciado), ModulosProntos, TelaTabela (teste de mesa e tabela-verdade),
                                 TelaEstado ("qual o estado depois do passo X?"), TelaGit (terminal; correção pelo estado do repositório),
-                                TelaAoc (riscv, expressao, circuito, fsm),
+                                TelaAoc (riscv, expressao, circuito, fsm), TelaVerilog (vetores no simulador DE0-CV, abas Enunciado/Código/Placa),
                                 modelos de código, resultado, dicas e solução
 src/git/                      → Guia de Git: fs-memoria.ts (sistema de arquivos em memória), sessao.ts (shell simulado), git.ts
                                 (comandos sobre o isomorphic-git, saída em português), diff.ts, grafo.ts (leitura e layout do
@@ -47,6 +48,10 @@ src/riscv/                    → simulador RISC-V: vendor/ (rvasm.js e rvdis.js
                                 montador.ts (criarFerramentas: extensão M, rótulos, LAYOUT e ES), cpu.ts (Maquina RV32IM, ecalls,
                                 histórico para voltar), nucleo.ts (executarRiscv, preparação "nome = valor", conferir), correcao.ts,
                                 formato.ts (campos da instrução), instrucoes.ts (cola), Simulador.tsx, Decodificador.tsx
+src/de0/                      → simulador DE0-CV: link.ts (links "#p="), cliente.ts (SimuladorDe0: postMessage do modo embutido),
+                                PlacaDe0.tsx (iframe), correcao.ts (vetores → resultado comum, puro), lab.ts (.zip do lab com o qsf dos labs,
+                                DE0_CV.qsf), soc/ (processador RV32I de ciclo único do site + memória + E/S dos labs), processador.ts
+                                (projeto do botão "Processador da placa"), processador-testes.ts (comparação com a CPU do site)
 src/digital/                  → lógica digital: booleana.ts (Quine-McCluskey, expressões, mapa), circuito.ts, fsm.ts, correcao.ts
                                 (expressao, circuito, fsm), representacao.ts (bases, complemento de dois, IEEE 754, UTF-8);
                                 MapaKarnaugh, EditorCircuito, EditorFsm, Conversores (bases, ieee754, bytes)
@@ -63,7 +68,7 @@ src/visualizacao/             → motor de visualização: tipos.ts (+ lerGrafo)
                                 exercícios de estado), sonorizar.ts (nota de cada passo), Visualizador.tsx, Fluxograma.tsx,
                                 PassoAPasso.tsx, Grades.tsx, GrafoCommits.tsx (grafo de commits do Git)
 src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
-src/editor/                   → CodeMirror 6 (Editor.tsx), realce estático (realce.ts), linguagens (linguagens.ts),
+src/editor/                   → CodeMirror 6 (Editor.tsx; EditorArquivos.tsx: abas de arquivos sobre o Editor), realce estático (realce.ts), linguagens (linguagens.ts),
                                 autocomplete da camada 1 (completar.ts) e camada 2 de JavaScript (ts.ts + ts.worker.ts:
                                 TypeScript LanguageService num worker; ts-protocolo.ts; tipos-express.ts: o módulo 'express' em pt-BR)
 src/dados/                    → Dexie (db.ts, inclusive as notas da teoria); funções puras: progresso.ts, estatisticas.ts, backup.ts
@@ -125,6 +130,7 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
   requisições da entrada e imprime as respostas.
 - `riscv-host.ts` — RISC-V (`RiscvHost`) e lógica digital (`DigitalHost`, tabela-verdade de expressões) na própria página, sem
   worker: o simulador para sozinho em 2 milhões de instruções.
+- `VerilogHost` (em `riscv-host.ts`) — só um aviso: SystemVerilog roda no simulador DE0-CV (`src/de0`), não pelos runners.
 - `git-host.ts` — Git: roda o script em `src/git/rodar.ts` (carregado sob demanda) numa sessão nova; sem worker (é rápido e
   não trava em laço: não há laços no shell).
 - `diagnostics.ts` — leitura das mensagens do clang e tradução dos traps do WebAssembly.
@@ -394,6 +400,36 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     os exercícios de estado (decisão 25) servem para "qual é Q depois do pulso 3?".
 73. **Simuladores pesados lazy**: `TelaAoc`, `BlocosAoc`, a página `#/riscv` e o montador (o `?raw` do rvasm) só entram quando
     usados. Blocos `:::riscv` podem ter laço infinito (programas de E/S): o validador aceita tempo esgotado neles, mas não erro.
+
+74. **Vários arquivos = um texto só ("pacote")**: linhas `// ===== arquivo: nome.ext =====` (+ ` (pronto)` = só leitura) separam os
+    arquivos (`src/conteudo/arquivos.ts`, sem dependências). Rascunhos, submissões, histórico, estatísticas e backup continuam com
+    uma string; só o editor (`EditorArquivos`), os runners, o zip (pasta por exercício) e o `CodigoEstatico` sabem dividir. Os
+    arquivos prontos voltam ao original antes de corrigir (`comProntosOriginais`). Um código sem a marca na primeira linha é um
+    arquivo comum, então nada antigo mudou.
+75. **C com vários arquivos**: todos os arquivos vão para o diretório do clang e só `.c`/`.cpp` são compilados; os diagnósticos
+    ganham `arquivo`. Os erros do ligador (`undefined symbol`, `duplicate symbol`) são traduzidos (`explicarLigacao`).
+76. **C# com várias árvores, cada uma começando com `#line 1 "Nome.cs"`**: o Roslyn mapeia diagnósticos e o PDB para o nome do
+    arquivo, mas a árvore continua sem caminho (decisão 4: com caminho, o checksum usa `Task.Run` e trava o WASM). O mapa
+    IL → linha guarda o documento de cada *sequence point*. Mudou o `Runner.cs`: `npm run build:csharp` de novo.
+77. **SystemVerilog roda no simulador DE0-CV publicado** (iframe `?embed=1`, protocolo `de0: 1` do `docs/EMBED.md` dele), não num
+    Yosys nosso: o modo embutido já existia, com síntese, placa, ondas e o comando `rodarVetores`. Origem conferida nos dois
+    sentidos (`ORIGEM_SIMULADOR`). "Abrir no simulador" usa o link `#p=` (deflate-raw + base64url, o formato do "Compartilhar"
+    dele).
+78. **Correção "verilog" por vetores em sequência** (`vetores`: entradas, ciclos, esperado), visíveis primeiro e ocultos no fim,
+    porque cada vetor continua o estado do anterior. A resposta do simulador vira o `ResultadoCorrecao` comum (`src/de0/correcao.ts`),
+    então submissões, estatísticas e histórico não mudaram. Registradores começam em 0 e o `SIM` está definido.
+79. **O validador corrige o Verilog no mesmo simulador**: uma página `http://localhost:4799/placa.html` servida pelo Playwright
+    (origem aceita pelo simulador) com o cliente embutido antes do iframe. Precisa de internet e do Chrome/Edge (`SIMULADOR_URL`
+    troca o endereço). Achado: com o endereço de uma memória vindo direto de um registrador, o Yosys junta o registrador à porta
+    de leitura e no ciclo 0 a leitura dá 0; os vetores desses exercícios começam com 1 ciclo.
+80. **.zip do lab** (`src/de0/lab.ts`): os arquivos, `project.qpf`/`project.qsf` (top `top`, os `.sv` menos testbenches) com os
+    pinos do `DE0_CV.qsf` dos labs (menotti/aoc, Unlicense) e um LEIAME com Quartus, Makefile dos labs e Icarus Verilog.
+81. **Processador da placa próprio** (`src/de0/soc/`, domínio público), não o `riscvmulti.sv` do lab 10 (é a resposta de um lab):
+    RV32I de **ciclo único**, memória de 64 KB lida de forma assíncrona (o simulador aceita; a FPGA não, por isso o comentário
+    `shortcut` no `top.sv`), E/S do lab 08 e 2 ciclos de partida que põem `sp`/`gp` como a CPU do site. Ecall com a7 = 10/93 para;
+    as outras são ignoradas (sem console); extensão M = instrução inválida (o botão avisa). O validador compara com a CPU do site
+    instrução por instrução (ciclo 2 + k = instrução k). O botão abre o link numa aba (aberta já no clique, por causa do bloqueio de
+    pop-up); o `.asm` vai como `programa.asm` para o simulador não remontar com o montador dele (sem a extensão M).
 
 ## Convenções
 
