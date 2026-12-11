@@ -1,0 +1,166 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-assoc-01",
+      "titulo": "Duas vias resolvem o conflito",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A sequência do exercício \"Conflito\", agora numa cache **associativa de 2 vias** (64 bytes, blocos de 16: 2",
+        "conjuntos de 2 vias)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": "0x00 0x40 0x00 0x40 0x00 0x40",
+      "opcoes": {
+        "tamanho": 64,
+        "bloco": 16,
+        "vias": 2
+      },
+      "perguntas": [
+        {
+          "campo": "resultados",
+          "texto": "H ou M para cada acesso"
+        },
+        {
+          "campo": "falhas",
+          "texto": "Quantas falhas?"
+        }
+      ],
+      "dicas": [
+        "0x00 e 0x40 caem no mesmo conjunto, mas agora cabem os dois."
+      ]
+    },
+    {
+      "id": "aoc-assoc-02",
+      "titulo": "Substituição LRU",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Cache **totalmente associativa** com só 2 blocos de 16 bytes, substituição **LRU** (sai o usado há mais tempo).",
+        "Os endereços A, B e C são 0x00, 0x10 e 0x20; a sequência é A B A C A."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": "0x00 0x10 0x00 0x20 0x00",
+      "opcoes": {
+        "tamanho": 32,
+        "bloco": 16,
+        "vias": "total",
+        "substituicao": "LRU"
+      },
+      "perguntas": [
+        {
+          "campo": "resultados",
+          "texto": "H ou M para cada acesso"
+        }
+      ],
+      "dicas": [
+        "Quando C chega, A acabou de ser usado: quem sai é B."
+      ]
+    },
+    {
+      "id": "aoc-assoc-03",
+      "titulo": "Substituição FIFO",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A mesma cache e a mesma sequência (A B A C A), agora com **FIFO** (sai o que entrou primeiro, mesmo que tenha",
+        "sido usado depois)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": "0x00 0x10 0x00 0x20 0x00",
+      "opcoes": {
+        "tamanho": 32,
+        "bloco": 16,
+        "vias": "total",
+        "substituicao": "FIFO"
+      },
+      "perguntas": [
+        {
+          "campo": "resultados",
+          "texto": "H ou M para cada acesso"
+        }
+      ],
+      "dicas": [
+        "A entrou primeiro: é ele quem sai quando C chega."
+      ]
+    },
+    {
+      "id": "aoc-assoc-04",
+      "titulo": "Write-back",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Cache de mapeamento direto (64 bytes, blocos de 16), **write-back**: a escrita fica só na cache e marca o bloco",
+        "como sujo; a memória só é escrita quando um bloco sujo sai. `E:` é escrita e `L:` é leitura."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": "E:0x00 E:0x04 E:0x00 L:0x40 L:0x00",
+      "opcoes": {
+        "tamanho": 64,
+        "bloco": 16,
+        "vias": 1,
+        "escrita": "write-back"
+      },
+      "perguntas": [
+        {
+          "campo": "resultados",
+          "texto": "H ou M para cada acesso"
+        },
+        {
+          "campo": "escritas-memoria",
+          "texto": "Quantas vezes a memória é escrita?"
+        }
+      ],
+      "dicas": [
+        "As três escritas são no mesmo bloco.",
+        "O L:0x40 expulsa o bloco sujo de 0x00."
+      ]
+    },
+    {
+      "id": "aoc-assoc-05",
+      "titulo": "Write-through",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A mesma sequência com **write-through** sem alocação na escrita: toda escrita vai direto para a memória e uma",
+        "escrita que falha não traz o bloco para a cache."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": "E:0x00 E:0x04 E:0x00 L:0x40 L:0x00",
+      "opcoes": {
+        "tamanho": 64,
+        "bloco": 16,
+        "vias": 1,
+        "escrita": "write-through"
+      },
+      "perguntas": [
+        {
+          "campo": "resultados",
+          "texto": "H ou M para cada acesso"
+        },
+        {
+          "campo": "escritas-memoria",
+          "texto": "Quantas vezes a memória é escrita?"
+        }
+      ],
+      "dicas": [
+        "Sem alocar na escrita, as três escritas falham."
+      ]
+    }
+  ]
+}

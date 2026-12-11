@@ -1,0 +1,230 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-dp-01",
+      "titulo": "Os sinais do add",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O programa termina num `add`. Responda os sinais de controle e o valor que volta ao banco de registradores",
+        "quando o `add` passa pelo caminho de dados monociclo."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "datapath",
+      "entrada": [
+        ".text",
+        "    li   t0, 7",
+        "    li   t1, 5",
+        "    add  t2, t0, t1"
+      ],
+      "perguntas": [
+        {
+          "campo": "RegWrite",
+          "texto": "RegWrite (0 ou 1)"
+        },
+        {
+          "campo": "ALUSrc",
+          "texto": "ALUSrc (0 = registrador, 1 = imediato)"
+        },
+        {
+          "campo": "MemWrite",
+          "texto": "MemWrite (0 ou 1)"
+        },
+        {
+          "campo": "ResultSrc",
+          "texto": "ResultSrc (ULA, Memória, PC+4…)"
+        },
+        {
+          "campo": "resultado",
+          "texto": "Valor escrito em t2"
+        }
+      ],
+      "dicas": [
+        "O tipo R usa dois registradores: a segunda entrada da ULA não é o imediato.",
+        "Contas da ULA voltam para o banco pela ULA, não pela memória."
+      ]
+    },
+    {
+      "id": "aoc-dp-02",
+      "titulo": "O caminho do lw",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O programa termina num `lw`. Siga o caminho mais longo do processador: imediato, ULA, memória e banco."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "datapath",
+      "entrada": [
+        ".text",
+        "    la   t0, x",
+        "    lw   t1, 4(t0)",
+        "",
+        ".data",
+        "x: .word 10, 20"
+      ],
+      "perguntas": [
+        {
+          "campo": "ImmSrc",
+          "texto": "ImmSrc (I, S, B, U ou J)"
+        },
+        {
+          "campo": "ALUSrc",
+          "texto": "ALUSrc"
+        },
+        {
+          "campo": "endereco",
+          "texto": "Endereço lido na memória (em decimal ou 0x…)"
+        },
+        {
+          "campo": "ResultSrc",
+          "texto": "ResultSrc"
+        },
+        {
+          "campo": "resultado",
+          "texto": "Valor escrito em t1"
+        }
+      ],
+      "dicas": [
+        "`x` fica no início do `.data` (0x200 no mapa dos labs).",
+        "A ULA soma t0 com o imediato 4."
+      ]
+    },
+    {
+      "id": "aoc-dp-03",
+      "titulo": "O sw não escreve registrador",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O programa termina num `sw`. Quais sinais mudam em relação ao `lw`?"
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "datapath",
+      "entrada": [
+        ".text",
+        "    li   t0, 0x200",
+        "    li   t1, 99",
+        "    sw   t1, 8(t0)"
+      ],
+      "perguntas": [
+        {
+          "campo": "RegWrite",
+          "texto": "RegWrite"
+        },
+        {
+          "campo": "MemWrite",
+          "texto": "MemWrite"
+        },
+        {
+          "campo": "ImmSrc",
+          "texto": "ImmSrc"
+        },
+        {
+          "campo": "endereco",
+          "texto": "Endereço escrito na memória"
+        }
+      ],
+      "dicas": [
+        "O imediato do `sw` fica dividido em dois pedaços da instrução: formato S."
+      ]
+    },
+    {
+      "id": "aoc-dp-04",
+      "titulo": "Desvio tomado",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O programa termina num `beq` que **é tomado**. Responda como o caminho de dados decide o próximo PC."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "datapath",
+      "entrada": [
+        ".text",
+        "    li   t0, 3",
+        "    li   t1, 3",
+        "    beq  t0, t1, fim",
+        "    li   t2, 1",
+        "fim:"
+      ],
+      "perguntas": [
+        {
+          "campo": "Branch",
+          "texto": "Branch"
+        },
+        {
+          "campo": "ALUControl",
+          "texto": "ALUControl (a operação da ULA)"
+        },
+        {
+          "campo": "RegWrite",
+          "texto": "RegWrite"
+        },
+        {
+          "campo": "PCSrc",
+          "texto": "PCSrc (PC+4, PC+imm ou ULA)"
+        },
+        {
+          "campo": "proximo-pc",
+          "texto": "Próximo PC (em decimal ou 0x…)"
+        }
+      ],
+      "dicas": [
+        "A ULA compara subtraindo: o resultado zero diz que são iguais.",
+        "O alvo é PC + imediato: conte os endereços (4 bytes por instrução)."
+      ]
+    },
+    {
+      "id": "aoc-dp-05",
+      "titulo": "jal: salto e endereço de volta",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O programa termina num `jal`. Ele faz duas coisas ao mesmo tempo: salta e guarda o endereço de volta em `ra`."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "datapath",
+      "entrada": [
+        ".text",
+        "    li   a0, 1",
+        "    jal  ra, fim",
+        "    li   a0, 2",
+        "fim:"
+      ],
+      "perguntas": [
+        {
+          "campo": "Jump",
+          "texto": "Jump"
+        },
+        {
+          "campo": "ImmSrc",
+          "texto": "ImmSrc"
+        },
+        {
+          "campo": "ResultSrc",
+          "texto": "ResultSrc"
+        },
+        {
+          "campo": "resultado",
+          "texto": "Valor escrito em ra"
+        },
+        {
+          "campo": "proximo-pc",
+          "texto": "Próximo PC"
+        }
+      ],
+      "dicas": [
+        "O `li a0, 1` está no endereço 0; o `jal`, no 4.",
+        "ra recebe PC + 4."
+      ]
+    }
+  ]
+}

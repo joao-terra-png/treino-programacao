@@ -4,8 +4,7 @@
 
 ## Fase atual
 
-**Fase 13 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 14 — AOC parte 3: datapath monociclo, pipeline, simulador de
-cache e desempenho** (o processador de ciclo único de `src/de0/soc/` pode servir de base para o datapath).
+**Fase 14 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 15 — Eletrônica: simulador de circuitos e lições.**
 
 **Ajuste depois da Fase 10:** o mapa de linhas da tela inicial foi redesenhado: cada trilha na sua fileira, ramos por
 baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletrônica (prévia em
@@ -43,6 +42,25 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 14 — AOC parte 3: datapath monociclo, pipeline, cache e desempenho (2026-12-11)
+
+- **Simulações puras e testadas** (`src/organizacao/`): `rastro.ts` (o programa rodado na CPU do site, instrução por instrução),
+  `datapath.ts` (sinais de controle com os nomes do Harris & Harris dos labs e o valor de cada fio), `pipeline.ts` (5 estágios,
+  forwarding ligável, load-use, desvio resolvido no EX, predição parar/não tomado/1 bit/2 bits; ciclos do multiciclo do lab 10),
+  `cache.ts` (direto, n vias e totalmente associativa; LRU/FIFO; write-back/write-through; 3 Cs) e `desempenho.ts` (tempo de CPU,
+  CPI de uma mistura, Amdahl).
+- **Página `#/processador`** ("Processador e memória", nas Ferramentas da lateral): um programa e quatro abas (caminho de dados
+  desenhado em SVG, diagrama do pipeline, cache passo a passo, desempenho com a comparação monociclo/multiciclo/pipeline).
+- **Blocos da teoria** `:::datapath`, `:::pipeline`, `:::cache` e `:::desempenho` (pedaço lazy).
+- **Correção nova `simulacao`** (`TelaSimulacao`): perguntas que a simulação responde (sinais, ciclos, bolhas, H/M, AMAT, CPI…),
+  com o simulador ao lado. A tela de perguntas saiu da `TelaEstado` para `TelaPerguntas` (as duas usam). E o item **`bolhas`** no
+  `conferir` dos exercícios `riscv` (reordenar instruções para tirar bolhas).
+- **6 tópicos novos na trilha `aoc`** (28–33, 30 exercícios): caminho de dados, multiciclo e pipeline, conflitos e predição,
+  cache, associatividade e escrita, desempenho.
+- Validador: as perguntas de simulação precisam ter resposta; os programas dos blocos precisam rodar; configurações de cache,
+  endereços e misturas precisam ser válidos.
+- **Decisões novas**: 82–88 no `CLAUDE.md`.
 
 ### Fase 13 — AOC parte 2: SystemVerilog no simulador da DE0-CV e exercícios com vários arquivos (2026-12-11)
 
@@ -566,3 +584,7 @@ O que cada runner já trata:
   Express simulado não tem `express.static`, `Router`, cookies nem `res.redirect`, e o back-end simulado não fala com o SQLite (os
   dados ficam em variáveis, como nos guias antes do "E o banco?"). Teoria de SQL sem `preveja` (a saída em caixas é ruim de
   digitar): usa quizzes. Sem transações (`BEGIN`/`COMMIT`) nem `JOIN` além de INNER/LEFT na teoria.
+- **Fase 14, o que ficou de fora**: memória virtual e TLB, E/S por interrupção e DMA (só os conceitos estavam previstos; ficam para
+  uma revisão da trilha); a cache vê só os acessos a dados (sem cache de instruções); `mul`/`div` passam pela ULA em 1 ciclo no
+  pipeline; o desvio é sempre resolvido no fim do EX (2 ciclos de penalidade), sem a variante que resolve no ID; o diagrama mostra no
+  máximo 120 instruções.

@@ -15,6 +15,8 @@ import { TelaSql } from '../exercicio/TelaSql';
 const TelaAoc = lazy(() => import('../exercicio/TelaAoc').then((m) => ({ default: m.TelaAoc })));
 // Verilog: a placa do simulador DE0-CV num iframe (src/de0).
 const TelaVerilog = lazy(() => import('../exercicio/TelaVerilog').then((m) => ({ default: m.TelaVerilog })));
+// Caminho de dados, pipeline, cache e desempenho: perguntas que a simulação responde (src/organizacao).
+const TelaSimulacao = lazy(() => import('../exercicio/TelaSimulacao').then((m) => ({ default: m.TelaSimulacao })));
 const TelaGit = lazy(() => import('../exercicio/TelaGit').then((m) => ({ default: m.TelaGit })));
 
 /** Exercício de uma trilha: #/trilha/:trilha/:topico/:exercicio */
@@ -55,6 +57,7 @@ export function Exercicio() {
   if (ex.correcao === 'verilog') return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaVerilog key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
   if (ex.correcao === 'sql') return <TelaSql key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   if (ex.correcao === 'dom') return <TelaWeb key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
+  if (ex.correcao === 'simulacao') return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaSimulacao key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
   if (ex.correcao === 'estado') return <TelaEstado key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   return ex.correcao === 'saida'
     ? <TelaExercicio key={ex.id} ex={ex} lang={lang} rascunho={rascunho} contexto={contexto} />

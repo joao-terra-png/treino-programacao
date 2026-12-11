@@ -121,26 +121,32 @@ export type ItemConferir =
   | { tipo: 'reg'; nome: string; r: number }
   | { tipo: 'rotulo'; nome: string; n: number; bytes: boolean }
   | { tipo: 'texto'; nome: string }
-  | { tipo: 'saida' | 'leds' | 'hex'; nome: string };
+  | { tipo: 'saida' | 'leds' | 'hex'; nome: string }
+  /** Bolhas por dependência de dados no pipeline de 5 estágios com forwarding (src/organizacao/pipeline.ts). */
+  | { tipo: 'bolhas'; nome: string };
 
 export function lerConferir(texto: string): ItemConferir[] | string {
   const itens: ItemConferir[] = [];
   for (const t of texto.split(/[\s,]+/).filter(Boolean)) {
-    if (t === 'saida' || t === 'leds' || t === 'hex') { itens.push({ tipo: t, nome: t }); continue; }
+    if (t === 'saida' || t === 'leds' || t === 'hex' || t === 'bolhas') { itens.push({ tipo: t, nome: t }); continue; }
     const r = numeroDoRegistrador(t);
     if (r !== undefined) { itens.push({ tipo: 'reg', nome: t, r }); continue; }
     const m = /^([A-Za-z_.$][\w.$]*)(?::(\d+)(b?)|:(texto))?$/.exec(t);
-    if (!m) return `"${t}" não é um item válido (use a0, soma, vetor:5, msg:texto, saida, leds ou hex)`;
+    if (!m) return `"${t}" não é um item válido (use a0, soma, vetor:5, msg:texto, saida, leds, hex ou bolhas)`;
     if (m[4]) itens.push({ tipo: 'texto', nome: m[1]! });
     else itens.push({ tipo: 'rotulo', nome: m[1]!, n: m[2] ? Number(m[2]) : 1, bytes: m[3] === 'b' });
   }
   return itens.length ? itens : 'diga o que conferir';
 }
 
-/** Uma linha por item ("a0 = 55", "vetor = 1 2 3", "leds = 0b0000000101"): a correção compara as linhas. */
-export function descreverEstado(maq: Maquina, itens: ItemConferir[]): string[] {
+/**
+ * Uma linha por item ("a0 = 55", "vetor = 1 2 3", "leds = 0b0000000101"): a correção compara as linhas. As bolhas
+ * vêm de fora (o pipeline precisa do rastro da execução, src/organizacao).
+ */
+export function descreverEstado(maq: Maquina, itens: ItemConferir[], bolhas?: number): string[] {
   return itens.map((it) => {
     switch (it.tipo) {
+      case 'bolhas': return `bolhas no pipeline = ${bolhas ?? '?'}`;
       case 'reg': return `${it.nome} = ${maq.reg[it.r]}`;
       case 'saida': return `saída = ${JSON.stringify(maq.saida)}`;
       case 'leds': return `leds = 0b${maq.leds.toString(2).padStart(10, '0')}`;

@@ -47,7 +47,23 @@ export type BlocoTeoria =
   | { tipo: 'circuito'; linha: number; texto: string; circuito: string }
   | { tipo: 'fsm'; linha: number; texto: string; fsm: string }
   /** AOC: conversores (bases numéricas, IEEE 754, bytes/UTF-8/endianness) com um valor inicial. */
-  | { tipo: 'bases' | 'ieee754' | 'bytes'; linha: number; texto: string; valor: string };
+  | { tipo: 'bases' | 'ieee754' | 'bytes'; linha: number; texto: string; valor: string }
+  /**
+   * AOC parte 3 (src/organizacao): caminho de dados, pipeline, cache e desempenho. As opções vêm dos argumentos
+   * (":::pipeline sem-forwarding 2-bits", ":::cache tamanho=64 bloco=16 vias=2 FIFO") no mesmo formato das `opcoes`
+   * dos exercícios "simulacao"; o programa vem de uma cerca ```riscv e os endereços da cache de uma ```enderecos.
+   */
+  | { tipo: TipoOrganizacao; linha: number; texto: string; opcoes: Record<string, string | number | boolean>; codigo: string; enderecos: string };
+
+export const TIPOS_ORGANIZACAO = ['datapath', 'pipeline', 'cache', 'desempenho'] as const;
+export type TipoOrganizacao = (typeof TIPOS_ORGANIZACAO)[number];
+/** Palavras soltas nos argumentos dos blocos de organização → opção. */
+const PALAVRAS_ORGANIZACAO: Record<string, [string, string | boolean]> = {
+  'sem-forwarding': ['forwarding', false], forwarding: ['forwarding', true],
+  parar: ['predicao', 'parar'], 'nao-tomado': ['predicao', 'nao-tomado'], '1-bit': ['predicao', '1-bit'], '2-bits': ['predicao', '2-bits'],
+  LRU: ['substituicao', 'LRU'], FIFO: ['substituicao', 'FIFO'], 'write-back': ['escrita', 'write-back'], 'write-through': ['escrita', 'write-through'],
+  cpu: ['modo', 'cpu'], mix: ['modo', 'mix'], amdahl: ['modo', 'amdahl'], comparar: ['modo', 'comparar'],
+};
 
 export type ModoTabelaVerdade = 'preencher' | 'mostrar' | 'livre';
 
@@ -64,6 +80,7 @@ const TIPOS = [
   'visualizar', 'passo-a-passo', 'fluxograma', 'teste-de-mesa', 'tabela-verdade',
   'complexidade', 'teorema-mestre', 'medicao', 'corrida', 'terminal',
   'riscv', 'decodificador', 'karnaugh', 'circuito', 'fsm', 'bases', 'ieee754', 'bytes', 'placa',
+  'datapath', 'pipeline', 'cache', 'desempenho',
 ] as const;
 
 /** Ids das funções de crescimento aceitas por ":::complexidade" (iguais aos de src/analise/complexidade.ts). */
@@ -252,6 +269,33 @@ function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number
       }
       if (!codigo.trim()) throw new ErroTeoria(linha, 'o bloco "riscv" precisa de uma cerca ```riscv');
       return { tipo, linha, texto, codigo, entrada };
+    }
+    case 'datapath':
+    case 'pipeline':
+    case 'cache':
+    case 'desempenho': {
+      const opcoes: Record<string, string | number | boolean> = {};
+      for (const a of args.split(/\s+/).filter(Boolean)) {
+        const kv = /^([a-zA-Z]+)=(\S+)$/.exec(a);
+        if (kv) opcoes[kv[1]!] = /^-?\d+(\.\d+)?$/.test(kv[2]!) ? Number(kv[2]) : kv[2]!;
+        else if (PALAVRAS_ORGANIZACAO[a]) opcoes[PALAVRAS_ORGANIZACAO[a]![0]] = PALAVRAS_ORGANIZACAO[a]![1];
+        else throw new ErroTeoria(linha, `argumento "${a}" desconhecido (use chave=valor ou ${Object.keys(PALAVRAS_ORGANIZACAO).join(', ')})`);
+      }
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      let codigo = '', enderecos = '';
+      for (const c of cercas) {
+        if (c.info === 'riscv') codigo = c.conteudo;
+        else if (c.info === 'enderecos' && tipo === 'cache') enderecos = c.conteudo.trim();
+        else if (c.info === 'mix' && tipo === 'desempenho') opcoes.mix = c.conteudo.trim();
+        else throw new ErroTeoria(c.linha, `o bloco "${tipo}" não aceita a cerca \`\`\`${c.info}`);
+      }
+      if ((tipo === 'datapath' || tipo === 'pipeline') && !codigo.trim()) throw new ErroTeoria(linha, `o bloco "${tipo}" precisa de uma cerca \`\`\`riscv`);
+      if (tipo === 'cache' && !codigo.trim() && !enderecos) throw new ErroTeoria(linha, 'o bloco "cache" precisa de uma cerca ```enderecos ou ```riscv');
+      if (tipo === 'desempenho') {
+        if (!['cpu', 'mix', 'amdahl', 'comparar'].includes(String(opcoes.modo))) throw new ErroTeoria(linha, 'diga qual: ":::desempenho cpu", "mix", "amdahl" ou "comparar"');
+        if (opcoes.modo === 'comparar' && !codigo.trim()) throw new ErroTeoria(linha, '":::desempenho comparar" precisa de uma cerca ```riscv');
+      }
+      return { tipo, linha, texto, opcoes, codigo, enderecos };
     }
     case 'placa': {
       const { texto, cercas } = separarCercas(linhas, linha + 1);

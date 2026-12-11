@@ -10,6 +10,7 @@ export const FERRAMENTAS = [
   { rota: '/laboratorio', nome: 'Laboratório', icone: 'laboratorio' },
   { rota: '/git', nome: 'Guia de Git', icone: 'trilha-git' },
   { rota: '/riscv', nome: 'Simulador RISC-V', icone: 'trilha-aoc' },
+  { rota: '/processador', nome: 'Processador e memória', icone: 'trilha-aoc' },
   { rota: '/configuracoes', nome: 'Configurações', icone: 'configuracoes' },
 ];
 

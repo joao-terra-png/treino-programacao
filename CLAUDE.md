@@ -26,18 +26,21 @@ src/inicio/MapaLinhas.tsx     → mapa de metrô das trilhas (tela inicial) e a 
 src/config.ts                 → preferências no localStorage (tema, papel de parede, sons, editor, mudo do player) e useConfig
 src/sons/                     → sons sintetizados com Web Audio (sem arquivos)
 src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes, Configuracoes,
-                                GuiaGit: terminal livre + cola; SimuladorRiscv: #/riscv com simulador, decodificador e cola)
+                                GuiaGit: terminal livre + cola; SimuladorRiscv: #/riscv com simulador, decodificador e cola;
+                                Processador: #/processador com caminho de dados, pipeline, cache e desempenho)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
 src/conteudo/                 → schema zod, parser da teoria, comparador, correção (+ correcao-dom.ts, correcao-sql.ts), carregamento; indice-conteudo.ts (títulos
                                 e busca a partir do módulo `virtual:indice-conteudo`, gerado no vite.config.ts); arquivos.ts (pacotes de vários arquivos)
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna; BlocosLogica; BlocosAnalise:
                                 complexidade, teorema-mestre, medicao, corrida); BlocoWeb (HTML com prévia); BlocoTerminal (Git);
-                                BlocosAoc (riscv, decodificador, karnaugh, circuito, fsm, bases, ieee754, bytes); BlocoPlaca (SystemVerilog
+                                BlocosAoc (riscv, decodificador, karnaugh, circuito, fsm, bases, ieee754, bytes); BlocoOrganizacao (datapath,
+                                pipeline, cache, desempenho, em src/organizacao/Blocos.tsx); BlocoPlaca (SystemVerilog
                                 na placa do simulador DE0-CV); PainelTopico
                                 ("Nesta página" e "Minhas notas")
 src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaWeb (correção pelo DOM, com prévia),
                                 TelaSql (consulta, tabelas do banco no enunciado), ModulosProntos, TelaTabela (teste de mesa e tabela-verdade),
-                                TelaEstado ("qual o estado depois do passo X?"), TelaGit (terminal; correção pelo estado do repositório),
+                                TelaEstado ("qual o estado depois do passo X?") e TelaSimulacao (correção "simulacao"), as duas sobre
+                                TelaPerguntas, TelaGit (terminal; correção pelo estado do repositório),
                                 TelaAoc (riscv, expressao, circuito, fsm), TelaVerilog (vetores no simulador DE0-CV, abas Enunciado/Código/Placa),
                                 modelos de código, resultado, dicas e solução
 src/git/                      → Guia de Git: fs-memoria.ts (sistema de arquivos em memória), sessao.ts (shell simulado), git.ts
@@ -52,6 +55,11 @@ src/de0/                      → simulador DE0-CV: link.ts (links "#p="), clien
                                 PlacaDe0.tsx (iframe), correcao.ts (vetores → resultado comum, puro), lab.ts (.zip do lab com o qsf dos labs,
                                 DE0_CV.qsf), soc/ (processador RV32I de ciclo único do site + memória + E/S dos labs), processador.ts
                                 (projeto do botão "Processador da placa"), processador-testes.ts (comparação com a CPU do site)
+src/organizacao/              → processador por dentro (AOC parte 3), puro e testado: rastro.ts (o programa na CPU do site, instrução
+                                por instrução), datapath.ts (sinais e fios do monociclo), pipeline.ts (5 estágios, forwarding,
+                                predição, multiciclo), cache.ts, desempenho.ts, perguntas.ts (respostas da correção "simulacao");
+                                Ferramentas.tsx (CaminhoDeDados, DiagramaPipeline, SimuladorCache, Desempenho), DesenhoDatapath.tsx
+                                (SVG), Blocos.tsx (blocos da teoria e painel do exercício); estilos em src/styles/processador.css
 src/digital/                  → lógica digital: booleana.ts (Quine-McCluskey, expressões, mapa), circuito.ts, fsm.ts, correcao.ts
                                 (expressao, circuito, fsm), representacao.ts (bases, complemento de dois, IEEE 754, UTF-8);
                                 MapaKarnaugh, EditorCircuito, EditorFsm, Conversores (bases, ieee754, bytes)
@@ -442,3 +450,25 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 - Comentários curtos explicando o *porquê* das decisões importantes.
 - Nada de chaves/segredos no repositório (a chave do Judge0 da Fase 19 fica só no localStorage).
 - Branch por fase (`fase-N-...`), PR para a `main`; o deploy acontece no merge.
+
+82. **Processador por dentro sobre a CPU do site** (`src/organizacao/rastro.ts`): o programa roda na `Maquina` de `cpu.ts` e cada
+    instrução executada vira um registro (classe, registradores lidos e escritos, desvio tomado, acesso à memória). Datapath,
+    pipeline e cache são funções puras desse rastro, então o diagrama mostra o caminho que o programa fez de verdade (laços, desvios
+    tomados) e não um modelo à parte. A E/S (0x100–0x1FF) não passa pela cache.
+83. **Pipeline clássico dos livros** (P&H, Harris): banco escreve antes de ler, operandos usados no EX (inclusive o dado do `sw` e a
+    comparação do desvio), desvio resolvido no fim do EX (2 instruções descartadas a cada erro), forwarding EX/MEM e MEM/WB, load-use
+    = 1 bolha. Predições: parar, não tomado, 1 bit e 2 bits (contador começa em 1; saltos entram na tabela). O multiciclo é só a
+    contagem de ciclos por classe do lab 10 (lw 5, sw/R/I/jal 4, desvio 3).
+84. **Cache**: write-back aloca na escrita, write-through não aloca; as falhas são classificadas (3 Cs) comparando com uma cache
+    totalmente associativa LRU do mesmo tamanho. AMAT = acerto + taxa de falhas × penalidade.
+85. **Sinais com os nomes do Harris & Harris dos labs** (RegWrite, ImmSrc, ALUSrc, ALUControl, MemWrite, ResultSrc, Branch, Jump,
+    PCSrc), estendidos para lui/auipc/jalr (ResultSrc Imediato e PC+imm, PCSrc ULA). Um teste confere o resultado e o próximo PC de
+    cada instrução contra a CPU do site.
+86. **Correção "simulacao"** (mesma ideia das decisões 22 e 25): `simulador` (datapath, pipeline, cache, desempenho), `entrada` (o
+    programa ou os endereços), `opcoes` e `perguntas` com `campo`; a resposta é calculada (`respostasSimulacao`), não há testes nem
+    solução e a linguagem é `riscv`. Números com tolerância de 1% (ou 0,01), vírgula ou ponto, `%` opcional; listas separadas por
+    espaço (H/M aceita acerto/falha/hit/miss). A tela de perguntas é comum com a de estado (`TelaPerguntas`).
+87. **`bolhas` no `conferir` dos exercícios `riscv`**: compara as bolhas de dados (com forwarding) do programa do aluno com as da
+    solução, calculadas no programa sem a preparação. Serve para "reordene para tirar as bolhas" sem perder a correção por estado.
+88. **`#/processador` e os blocos são lazy** (Ferramentas, desenho e CSS entram só quando usados). O diagrama do pipeline para em 120
+    instruções e o rastro em 100 mil.

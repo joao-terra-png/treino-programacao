@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 14 — proposta: Processador e memória</title>
+<style>
+  :root {
+    --cor-fundo: #f3f7fc; --cor-superficie: #fff; --cor-superficie-2: #eef4fb; --cor-borda: #c5d6ea; --cor-texto: #1e2a38;
+    --cor-texto-2: #3f4f64; --cor-titulo: #0b3d91; --cor-primaria: #1b6fd0; --cor-sucesso: #1d7a14; --cor-erro: #c0391b;
+    --serie-1: #257de0; --serie-2: #f47230; --serie-3: #00b894; --serie-4: #f2a600; --serie-5: #ee7fac;
+    --fonte-ui: 'Segoe UI', system-ui, sans-serif; --fonte-codigo: Consolas, 'Cascadia Mono', monospace;
+    --botao-fundo: linear-gradient(#f2f2f2 0, #ebebeb 45%, #dddddd 50%, #cfcfcf 100%);
+    --cmd-fundo: linear-gradient(#fafdff 0, #eaf3fc 48%, #dce9f7 50%, #d3e3f4 100%);
+  }
+  body { margin: 0; background: linear-gradient(160deg, #04234f, #0a4f9a 40%, #1489cf 75%, #4fc4e8); font: 14px/1.45 var(--fonte-ui); color: var(--cor-texto); padding: 24px; }
+  .janela { max-width: 1180px; margin: 0 auto 32px; background: var(--cor-superficie); border-radius: 8px; box-shadow: 0 14px 46px rgb(0 18 50 / 60%); overflow: hidden; }
+  .titulo { background: rgb(96 160 210 / 50%); padding: 8px 14px; color: #000; text-shadow: 0 0 6px #fff; font-weight: 600; }
+  .corpo { padding: 16px 20px 24px; }
+  h1 { color: var(--cor-titulo); font-size: 22px; font-weight: 400; margin: 0 0 4px; }
+  h2 { color: var(--cor-titulo); font-size: 17px; font-weight: 400; margin: 22px 0 6px; border-bottom: 1px solid var(--cor-borda); padding-bottom: 4px; }
+  .muted { color: var(--cor-texto-2); }
+  .nota { background: #eaf3fe; border-radius: 4px; padding: 8px 12px; margin: 8px 0; }
+  .abas { display: flex; gap: 2px; border-bottom: 1px solid var(--cor-borda); margin: 10px 0; }
+  .abas span { padding: 6px 12px; border-bottom: 2px solid transparent; }
+  .abas span.sel { border-bottom-color: var(--cor-primaria); font-weight: 600; }
+  .barra { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--cmd-fundo); border: 1px solid #a0b8d3; border-radius: 4px; padding: 6px 8px; margin: 8px 0; }
+  .botao { background: var(--botao-fundo); border: 1px solid #707070; border-radius: 3px; padding: 2px 10px; font: inherit; }
+  select, input { font: inherit; }
+  .grade2 { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; }
+  @media (max-width: 800px) { .grade2 { grid-template-columns: 1fr; } }
+  code, pre, .mono { font-family: var(--fonte-codigo); font-size: 13px; }
+  pre { background: #f7fafd; border: 1px solid var(--cor-borda); border-radius: 4px; padding: 8px; margin: 0; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid var(--cor-borda); padding: 2px 6px; text-align: center; }
+  th { background: var(--cor-superficie-2); font-weight: 600; }
+  /* datapath */
+  .dp { width: 100%; height: auto; background: #fbfdff; border: 1px solid var(--cor-borda); border-radius: 4px; }
+  .dp .bloco { fill: #fff; stroke: #5a7088; stroke-width: 1.5; }
+  .dp .fio { fill: none; stroke: #b9c7d6; stroke-width: 2; }
+  .dp .fio.ativo { stroke: var(--cor-primaria); stroke-width: 3; }
+  .dp .ctl { fill: none; stroke: #e6b9a2; stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .dp .ctl.ativo { stroke: var(--serie-2); stroke-dasharray: none; stroke-width: 2; }
+  .dp text { font: 11px var(--fonte-ui); fill: var(--cor-texto); }
+  .dp .valor { font: 10px var(--fonte-codigo); fill: var(--cor-primaria); }
+  .dp .nome { font-weight: 600; font-size: 12px; }
+  .sinais td:first-child { text-align: left; font-family: var(--fonte-codigo); }
+  .sinais .um { color: var(--serie-2); font-weight: 700; }
+  /* pipeline */
+  .pipe td { min-width: 34px; height: 22px; font: 12px var(--fonte-codigo); }
+  .pipe td.instr { text-align: left; white-space: nowrap; }
+  .pipe .IF { background: #dbeafb; } .pipe .ID { background: #d7f3ea; } .pipe .EX { background: #fde5d6; }
+  .pipe .MEM { background: #fdf1cc; } .pipe .WB { background: #f8dcea; }
+  .pipe .parado { background: repeating-linear-gradient(45deg, #fff, #fff 4px, #eee 4px, #eee 8px); color: var(--cor-texto-2); }
+  .pipe tr.desc td.instr { text-decoration: line-through; color: var(--cor-texto-2); }
+  .pipe tr.desc td:not(.instr):not(:empty) { opacity: .45; }
+  .pipe col.sel { background: #fff7c2; }
+  .resumo { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .resumo div { background: var(--cor-superficie-2); border-radius: 4px; padding: 4px 10px; }
+  .resumo b { font-size: 17px; display: block; color: var(--cor-titulo); font-weight: 400; }
+  /* cache */
+  .endereco { display: inline-flex; font: 13px var(--fonte-codigo); border: 1px solid var(--cor-borda); border-radius: 3px; overflow: hidden; }
+  .endereco span { padding: 2px 8px; }
+  .t { background: #dbeafb; } .i { background: #d7f3ea; } .o { background: #fdf1cc; }
+  .acessos span { display: inline-block; margin: 2px; padding: 1px 6px; border-radius: 3px; font: 12px var(--fonte-codigo); }
+  .acessos .H { background: #eaf8e4; color: var(--cor-sucesso); } .acessos .M { background: #fdeeea; color: var(--cor-erro); }
+  .acessos .atual { outline: 2px solid var(--cor-primaria); }
+  tr.alvo td { background: #fff7c2; }
+  /* amdahl */
+  .grafico { width: 100%; max-width: 420px; height: auto; background: #fbfdff; border: 1px solid var(--cor-borda); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="janela">
+  <div class="titulo">Proposta da Fase 14 — AOC parte 3</div>
+  <div class="corpo">
+    <h1>Processador e memória</h1>
+    <p class="muted">Página nova <code>#/processador</code> (na lateral da trilha AOC, ao lado do "Simulador RISC-V"), com quatro abas.
+      As mesmas ferramentas entram na teoria (<code>:::datapath</code>, <code>:::pipeline</code>, <code>:::cache</code>,
+      <code>:::desempenho</code>) e nos exercícios. Tudo usa o programa que o aluno escreve, rodado pela CPU do site.</p>
+    <div class="abas"><span class="sel">Caminho de dados</span><span>Pipeline</span><span>Cache</span><span>Desempenho</span></div>
+
+    <!-- ====================== DATAPATH ====================== -->
+    <h2>1. Caminho de dados monociclo</h2>
+    <div class="barra">
+      <span class="botao">⏮ Recomeçar</span><span class="botao">◀ Anterior</span><span class="botao">Próxima ▶</span>
+      <span>Instrução 3 de 7: <code>lw t1, 4(t0)</code> (linha 4)</span>
+      <span style="margin-left:auto">ou digite uma: <input value="lw t1, 4(t0)" size="14"></span>
+    </div>
+    <div class="grade2">
+      <svg class="dp" viewBox="0 0 900 420" role="img" aria-label="Caminho de dados monociclo com o lw destacado">
+        <!-- fios (os ativos em azul) -->
+        <path class="fio ativo" d="M78 225 H105" /><!-- pc -> imem -->
+        <path class="fio ativo" d="M90 225 V70 H118" /><!-- pc -> +4 -->
+        <path class="fio" d="M90 70 V40 H478" /><!-- pc -> alvo -->
+        <path class="fio ativo" d="M158 70 H200 V20 H760 V302 H780" /><!-- pc+4 -> resultado -->
+        <path class="fio ativo" d="M200 20 H14 V200 H22" /><!-- pc+4 -> pcsrc -->
+        <path class="fio ativo" d="M215 225 H245" /><!-- instr -->
+        <path class="fio ativo" d="M245 195 H290" /><text x="250" y="190">rs1</text>
+        <path class="fio" d="M245 235 H290" /><text x="250" y="230">rs2</text>
+        <path class="fio ativo" d="M245 270 H290" /><text x="252" y="265">rd</text>
+        <path class="fio ativo" d="M245 160 V350 H300" /><!-- instr -> immgen -->
+        <path class="fio ativo" d="M410 200 H500" /><!-- rd1 -> ula -->
+        <path class="fio" d="M410 250 H440" /><path class="fio" d="M430 250 V330 H630 V292 H640" /><!-- rd2 -> mux / wd -->
+        <path class="fio ativo" d="M380 350 H425 V280 H440" /><!-- imm -> mux -->
+        <path class="fio" d="M425 350 V55 H478" /><!-- imm -> alvo -->
+        <path class="fio ativo" d="M462 265 H500" /><!-- mux -> ula -->
+        <path class="fio ativo" d="M560 230 H640" /><!-- ula -> endereço -->
+        <path class="fio" d="M600 230 V375 H770 V262 H780" /><!-- ula -> resultado -->
+        <path class="fio ativo" d="M745 240 H765 V282 H780" /><!-- memdados -> resultado -->
+        <path class="fio" d="M528 47 H545 V10 H8 V215 H22" /><!-- alvo -> pcsrc -->
+        <path class="fio ativo" d="M800 270 H830 V400 H280 V280 H290" /><!-- resultado -> WD3 -->
+        <path class="fio ativo" d="M40 215 H48" /><!-- pcsrc -> pc -->
+        <!-- blocos -->
+        <polygon class="bloco" points="22,185 40,192 40,238 22,245" /><text x="6" y="262">PCSrc</text>
+        <rect class="bloco" x="48" y="195" width="30" height="60" rx="3" /><text class="nome" x="53" y="230">PC</text>
+        <polygon class="bloco" points="118,50 158,60 158,80 118,90 118,75 124,70 118,65" /><text x="126" y="74">+4</text>
+        <polygon class="bloco" points="478,30 528,40 528,55 478,65 478,52 484,47 478,42" /><text x="486" y="51">+</text><text x="470" y="80">PC + imm</text>
+        <rect class="bloco" x="105" y="170" width="110" height="110" rx="3" /><text class="nome" x="114" y="215">Memória de</text><text class="nome" x="114" y="231">instruções</text>
+        <rect class="bloco" x="290" y="170" width="120" height="130" rx="3" /><text class="nome" x="300" y="226">Banco de</text><text class="nome" x="300" y="242">registradores</text>
+        <text x="294" y="290">WD3</text><text x="380" y="196">RD1</text><text x="380" y="254">RD2</text>
+        <rect class="bloco" x="300" y="330" width="80" height="40" rx="3" /><text x="306" y="346">Gerador de</text><text x="306" y="360">imediatos</text>
+        <polygon class="bloco" points="440,235 462,242 462,288 440,295" /><text x="428" y="312">ALUSrc</text>
+        <polygon class="bloco" points="500,170 560,200 560,260 500,290 500,245 512,230 500,215" /><text class="nome" x="522" y="235">ULA</text>
+        <rect class="bloco" x="640" y="180" width="105" height="120" rx="3" /><text class="nome" x="648" y="222">Memória de</text><text class="nome" x="648" y="238">dados</text>
+        <text x="644" y="296">WD</text><text x="719" y="244">RD</text>
+        <polygon class="bloco" points="780,240 800,248 800,318 780,326" /><text x="760" y="342">ResultSrc</text>
+        <!-- controle -->
+        <ellipse class="bloco" cx="420" cy="115" rx="70" ry="24" /><text class="nome" x="372" y="119">Unidade de controle</text>
+        <path class="ctl ativo" d="M245 160 V115 H350" />
+        <path class="ctl ativo" d="M490 115 H451 V235" /><text x="455" y="150" class="valor">ALUSrc=1</text>
+        <path class="ctl ativo" d="M470 98 H692 V180" /><text x="600" y="92" class="valor">MemWrite=0</text>
+        <path class="ctl ativo" d="M480 105 H790 V244" /><text x="700" y="102" class="valor">ResultSrc=Mem</text>
+        <path class="ctl ativo" d="M400 139 V170" /><text x="404" y="160" class="valor">RegWrite=1</text>
+        <!-- valores -->
+        <text class="valor" x="44" y="190">0x08</text>
+        <text class="valor" x="414" y="194">0x200</text>
+        <text class="valor" x="464" y="258">4</text>
+        <text class="valor" x="566" y="224">0x204</text>
+        <text class="valor" x="748" y="234">42</text>
+        <text class="valor" x="806" y="264">42 → t1</text>
+      </svg>
+      <div>
+        <table class="sinais" style="width:100%">
+          <tr><th>Sinal</th><th>Valor</th></tr>
+          <tr><td>RegWrite</td><td class="um">1</td></tr>
+          <tr><td>ImmSrc</td><td>000 (I)</td></tr>
+          <tr><td>ALUSrc</td><td class="um">1 (imediato)</td></tr>
+          <tr><td>ALUControl</td><td>add</td></tr>
+          <tr><td>MemWrite</td><td>0</td></tr>
+          <tr><td>ResultSrc</td><td>001 (Memória)</td></tr>
+          <tr><td>Branch</td><td>0</td></tr>
+          <tr><td>Jump</td><td>0</td></tr>
+          <tr><td>PCSrc</td><td>00 (PC + 4)</td></tr>
+        </table>
+        <p class="nota">A ULA soma rs1 + imediato (o endereço), a memória de dados lê e o valor volta para rd. É o caminho mais longo: passa por todos os blocos.</p>
+        <p class="muted">Fios em azul = usados por esta instrução; linhas laranja = sinais de controle. Passe o mouse num fio para ver o valor.</p>
+      </div>
+    </div>
+
+    <!-- ====================== PIPELINE ====================== -->
+    <h2>2. Pipeline de 5 estágios (e o multiciclo, para comparar)</h2>
+    <div class="barra">
+      <label><input type="checkbox" checked> Forwarding</label>
+      <label>Desvios: <select><option>Prevê "não tomado"</option><option>Sem predição (espera)</option><option>Dinâmica de 1 bit</option><option>Dinâmica de 2 bits</option></select></label>
+      <span class="botao">Editar o programa</span>
+    </div>
+    <div class="resumo">
+      <div><b>9</b>instruções</div><div><b>16</b>ciclos</div><div><b>1,78</b>CPI</div>
+      <div><b>1</b>bolha (dados)</div><div><b>2</b>ciclos perdidos (desvios)</div><div><b>3</b>adiantamentos</div>
+      <div><b>34</b>ciclos no multiciclo</div>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="pipe">
+      <colgroup><col><col span="5"><col class="sel"><col span="10"></colgroup>
+      <tr><th>Instrução</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th></tr>
+      <tr><td class="instr">1 addi t0, zero, 512</td><td class="IF">IF</td><td class="ID">ID</td><td class="EX">EX</td><td class="MEM">MEM</td><td class="WB">WB</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="instr">2 lw t1, 0(t0)</td><td></td><td class="IF">IF</td><td class="ID">ID</td><td class="EX">EX ⇠</td><td class="MEM">MEM</td><td class="WB">WB</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="instr" title="espera t1 do lw (instrução 2): o valor do load só sai no fim do MEM">3 add t2, t1, t1 ⚠</td><td></td><td></td><td class="IF">IF</td><td class="ID">ID</td><td class="parado">ID</td><td class="EX">EX ⇠</td><td class="MEM">MEM</td><td class="WB">WB</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="instr">4 beqz t2, fim</td><td></td><td></td><td></td><td class="IF">IF</td><td class="parado">IF</td><td class="ID">ID</td><td class="EX">EX ⇠</td><td class="MEM">MEM</td><td class="WB">WB</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr class="desc"><td class="instr">sw t2, 4(t0) ✕</td><td></td><td></td><td></td><td></td><td></td><td class="IF">IF</td><td class="ID">ID</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr class="desc"><td class="instr">li a0, 1 ✕</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="IF">IF</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="instr">5 li a7, 10</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="IF">IF</td><td class="ID">ID</td><td class="EX">EX</td><td class="MEM">MEM</td><td class="WB">WB</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    </div>
+    <p class="nota"><b>Ciclo 6</b> (clique num número para escolher): IF = desvio buscado no caminho errado · ID = beqz · EX = add (recebe t1 do lw por MEM/WB → EX) · MEM = bolha · WB = lw.</p>
+    <p class="muted">Listrado = instrução parada repetindo o estágio; riscado com ✕ = buscada no caminho errado e descartada; ⇠ = operando adiantado (forwarding).
+      O "multiciclo (conceito)" aparece só como comparação: lw 5 ciclos, sw/R/I 4, desvio 3, como o processador do lab 10.</p>
+
+    <!-- ====================== CACHE ====================== -->
+    <h2>3. Simulador de cache</h2>
+    <div class="barra">
+      <label>Tamanho <select><option>64 B</option></select></label>
+      <label>Bloco <select><option>16 B</option></select></label>
+      <label>Vias <select><option>1 (direto)</option><option>2</option><option>4 (total)</option></select></label>
+      <label><select><option>LRU</option><option>FIFO</option></select></label>
+      <label><select><option>write-back</option><option>write-through</option></select></label>
+      <label>Acessos: <select><option>sequência de endereços</option><option>loads/stores do programa</option></select></label>
+    </div>
+    <div class="grade2">
+      <div>
+        <p><input value="0 4 16 64 0 E:20 132 4" size="40"> <span class="muted">(E: = escrita)</span></p>
+        <div class="acessos"><span class="M">0 M</span><span class="H">4 H</span><span class="M">16 M</span><span class="M">64 M</span><span class="M atual">0 M</span><span>E:20</span><span>132</span><span>4</span></div>
+        <p>Acesso 5: <span class="endereco"><span class="t">tag 0…000000</span><span class="i">índice 00</span><span class="o">desl. 0000</span></span>
+          → conjunto 0, tag 0 · <b style="color:var(--cor-erro)">falha de conflito</b> (o 64 tirou o bloco 0 daqui).</p>
+        <table>
+          <tr><th>Conjunto</th><th>V</th><th>Suja</th><th>Tag</th><th>Bloco (endereços)</th></tr>
+          <tr class="alvo"><td>0</td><td>1</td><td>0</td><td>0x0</td><td class="mono">0x00–0x0f</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>0x0</td><td class="mono">0x10–0x1f</td></tr>
+          <tr><td>2</td><td>0</td><td></td><td>—</td><td></td></tr>
+          <tr><td>3</td><td>0</td><td></td><td>—</td><td></td></tr>
+        </table>
+        <div class="barra" style="margin-top:8px"><span class="botao">⏮</span><span class="botao">◀</span><span class="botao">▶ Tocar</span><span class="botao">▶|</span> passo 5 de 8</div>
+      </div>
+      <div>
+        <div class="resumo" style="flex-direction:column">
+          <div><b>1 de 5</b>acertos (20%)</div>
+          <div><b>4</b>falhas: 3 compulsórias, 1 de conflito, 0 de capacidade</div>
+          <div><b>0</b>escritas na memória (write-back)</div>
+          <div><b>AMAT 21 ciclos</b>acerto 1 + 80% × penalidade 25</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================== DESEMPENHO ====================== -->
+    <h2>4. Desempenho</h2>
+    <div class="grade2">
+      <div>
+        <table>
+          <tr><th></th><th>Monociclo</th><th>Multiciclo</th><th>Pipeline</th></tr>
+          <tr><td>Instruções</td><td>9</td><td>9</td><td>9</td></tr>
+          <tr><td>CPI</td><td>1</td><td>3,78</td><td>1,78</td></tr>
+          <tr><td>Período do clock</td><td><input value="800" size="4"> ps</td><td><input value="200" size="4"> ps</td><td><input value="200" size="4"> ps</td></tr>
+          <tr><td>Tempo</td><td>7,2 ns</td><td>6,8 ns</td><td><b>3,2 ns</b></td></tr>
+        </table>
+        <p class="muted">O programa é o da aba Pipeline; programas maiores mostram melhor o ganho do pipeline (o CPI tende a 1 + bolhas/instrução).</p>
+        <p><b>Tempo de CPU</b> = instruções × CPI × período ·
+          <b>CPI médio</b> de um mix: <input value="alu 50% 1, load 20% 5, store 10% 4, desvio 20% 3" size="38"> → 2,4</p>
+      </div>
+      <div>
+        <b>Lei de Amdahl</b>
+        <p>Fração melhorada <input type="range" value="80"> 80% · fica <input value="4" size="2">× mais rápida → <b>2,5×</b> (limite 5×)</p>
+        <svg class="grafico" viewBox="0 0 300 160">
+          <path d="M30 140 H290 M30 140 V10" stroke="#5a7088" fill="none" />
+          <path d="M30 140 C80 90, 120 60, 290 44" stroke="#257de0" stroke-width="2" fill="none" />
+          <path d="M30 34 H290" stroke="#f47230" stroke-dasharray="4 3" fill="none" />
+          <text x="200" y="28" font-size="10">limite 5×</text><text x="120" y="156" font-size="10">fator de melhoria</text>
+        </svg>
+      </div>
+    </div>
+
+    <h2>Exercícios (correção nova "simulacao")</h2>
+    <p>Perguntas cuja resposta a simulação calcula, como nos exercícios de estado: "quantos ciclos sem forwarding?", "em que ciclo a
+      instrução 4 faz EX?", "marque H ou M para cada acesso", "qual o valor de ResultSrc no sw?", "qual a aceleração pela Lei de Amdahl?".
+      Errar só marca a pergunta (decisão 13); ao acertar, o simulador abre com o cenário. E exercícios "riscv" de <b>reordenar
+      instruções</b> para tirar bolhas (o corretor confere o resultado e as bolhas no pipeline).</p>
+    <p>Tópicos novos na trilha AOC: 28 Caminho de dados monociclo · 29 Multiciclo e pipeline · 30 Hazards, forwarding e predição ·
+      31 Hierarquia de memória e cache · 32 Associatividade, substituição e escrita · 33 Desempenho e Lei de Amdahl.</p>
+  </div>
+</div>
+
+<div class="janela" style="max-width: 390px">
+  <div class="titulo">No celular (~375 px)</div>
+  <div class="corpo">
+    <p>Abas viram uma lista rolável; o datapath encolhe (o SVG escala) e a tabela de sinais vai para baixo; o diagrama do pipeline rola
+      de lado com a coluna das instruções fixa; a cache mostra a tabela e os acessos um embaixo do outro; as calculadoras empilham.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,271 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-haz-01",
+      "titulo": "Sem forwarding",
+      "dificuldade": "facil",
+      "enunciado": [
+        "**Sem forwarding**, cada instrução que usa o resultado da anterior espera ele chegar ao banco: o `add` espera o",
+        "`li t2`, o `sub` espera o `add` e o `or` espera o `sub`."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "pipeline",
+      "entrada": [
+        ".text",
+        "    li   t1, 10",
+        "    li   t2, 20",
+        "    add  t0, t1, t2",
+        "    sub  t3, t0, t1",
+        "    or   t4, t3, t0"
+      ],
+      "opcoes": {
+        "forwarding": false
+      },
+      "perguntas": [
+        {
+          "campo": "bolhas-dados",
+          "texto": "Quantas bolhas de dados?"
+        },
+        {
+          "campo": "EX 4",
+          "texto": "Em que ciclo o sub (instrução 4) chega ao EX?"
+        },
+        {
+          "campo": "ciclos",
+          "texto": "Total de ciclos"
+        }
+      ],
+      "dicas": [
+        "O banco escreve na primeira metade do ciclo e lê na segunda: WB e ID podem ser no mesmo ciclo.",
+        "Cada dependência logo em seguida custa 2 bolhas."
+      ]
+    },
+    {
+      "id": "aoc-haz-02",
+      "titulo": "Com forwarding",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O mesmo programa **com forwarding**."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "pipeline",
+      "entrada": [
+        ".text",
+        "    li   t1, 10",
+        "    li   t2, 20",
+        "    add  t0, t1, t2",
+        "    sub  t3, t0, t1",
+        "    or   t4, t3, t0"
+      ],
+      "opcoes": {
+        "forwarding": true
+      },
+      "perguntas": [
+        {
+          "campo": "bolhas-dados",
+          "texto": "Quantas bolhas de dados?"
+        },
+        {
+          "campo": "adiantamentos",
+          "texto": "Quantos operandos são adiantados (⇠)?"
+        },
+        {
+          "campo": "ciclos",
+          "texto": "Total de ciclos"
+        }
+      ],
+      "dicas": [
+        "Conte cada registrador lido que ainda não estava no banco: t1 e t2 no `add`, t0 no `sub`, t3 e t0 no `or`."
+      ]
+    },
+    {
+      "id": "aoc-haz-03",
+      "titulo": "Load-use",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Com forwarding, o load seguido do uso ainda para."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "pipeline",
+      "entrada": [
+        ".text",
+        "    la   t0, x",
+        "    lw   t1, 0(t0)",
+        "    add  t2, t1, t1",
+        "    sw   t2, 4(t0)",
+        "",
+        ".data",
+        "x: .word 21, 0"
+      ],
+      "opcoes": {
+        "forwarding": true
+      },
+      "perguntas": [
+        {
+          "campo": "bolhas-dados",
+          "texto": "Quantas bolhas de dados?"
+        },
+        {
+          "campo": "EX 3",
+          "texto": "Em que ciclo o add (instrução 3) faz o EX?"
+        },
+        {
+          "campo": "ciclos",
+          "texto": "Total de ciclos"
+        }
+      ],
+      "dicas": [
+        "O valor do `lw` só existe no fim do MEM.",
+        "O `sw` usa t2 no EX (o dado vai junto): o forwarding resolve."
+      ]
+    },
+    {
+      "id": "aoc-haz-04",
+      "titulo": "Prever não tomado num laço",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O laço do tópico anterior, agora contando o custo dos desvios (prevendo **não tomado**)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "pipeline",
+      "entrada": [
+        ".text",
+        "    li   t1, 4",
+        "    li   a0, 0",
+        "laco:",
+        "    add  a0, a0, t1",
+        "    addi t1, t1, -1",
+        "    bnez t1, laco"
+      ],
+      "opcoes": {
+        "predicao": "nao-tomado"
+      },
+      "perguntas": [
+        {
+          "campo": "previsoes-erradas",
+          "texto": "Quantas previsões erradas?"
+        },
+        {
+          "campo": "descartadas",
+          "texto": "Quantas instruções são descartadas (flush)?"
+        },
+        {
+          "campo": "bolhas-controle",
+          "texto": "Quantos ciclos de controle são perdidos?"
+        }
+      ],
+      "dicas": [
+        "O `bnez` é tomado 3 vezes e não tomado na última.",
+        "Cada erro descarta as 2 instruções buscadas depois do desvio."
+      ]
+    },
+    {
+      "id": "aoc-haz-05",
+      "titulo": "Preditor de 2 bits",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Um laço dentro de outro, com o preditor de **2 bits** (o contador começa em 1, \"fracamente não tomado\") e os",
+        "saltos também lembrados. Rode no diagrama e troque para 1 bit para comparar."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "pipeline",
+      "entrada": [
+        ".text",
+        "    li   s0, 3",
+        "fora:",
+        "    li   t0, 0",
+        "dentro:",
+        "    addi t0, t0, 1",
+        "    li   t1, 3",
+        "    blt  t0, t1, dentro",
+        "    addi s0, s0, -1",
+        "    bnez s0, fora"
+      ],
+      "opcoes": {
+        "predicao": "2-bits"
+      },
+      "perguntas": [
+        {
+          "campo": "previsoes-erradas",
+          "texto": "Quantas previsões erradas com 2 bits?"
+        },
+        {
+          "campo": "ciclos",
+          "texto": "Total de ciclos"
+        }
+      ],
+      "dicas": [
+        "No começo, o contador prevê não tomado: as primeiras voltas erram.",
+        "Com 2 bits, uma saída do laço não apaga o padrão."
+      ]
+    },
+    {
+      "id": "aoc-haz-06",
+      "titulo": "Reordenar para tirar as bolhas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O programa calcula `a0 = 2·v[0]` e `a1 = 2·v[1]`, mas cada `lw` é seguido do uso: são **2 bolhas** de",
+        "load-use mesmo com forwarding. **Reordene** as instruções para o programa dar o mesmo resultado sem",
+        "nenhuma bolha de dados (a correção confere `a0`, `a1` e as bolhas no pipeline)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "    la   t0, v",
+          "    lw   t1, 0(t0)",
+          "    add  a0, t1, t1",
+          "    lw   t2, 4(t0)",
+          "    add  a1, t2, t2",
+          "",
+          ".data",
+          "v: .word 21, 50"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "    la   t0, v",
+          "    lw   t1, 0(t0)",
+          "    lw   t2, 4(t0)",
+          "    add  a0, t1, t1",
+          "    add  a1, t2, t2",
+          "",
+          ".data",
+          "v: .word 21, 50"
+        ]
+      },
+      "conferir": "a0 a1 bolhas",
+      "dicas": [
+        "Os dois loads não dependem um do outro.",
+        "Coloque o segundo `lw` entre o primeiro `lw` e o seu uso."
+      ],
+      "variacoes": [
+        [
+          "v = 7 -3"
+        ],
+        [
+          "v = 1000 0"
+        ]
+      ]
+    }
+  ]
+}

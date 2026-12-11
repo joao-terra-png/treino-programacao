@@ -13,6 +13,8 @@ const BlocoTerminal = lazy(() => import('./BlocoTerminal').then((m) => ({ defaul
 
 // Simulador RISC-V e editores de lógica digital: só nas páginas da trilha de AOC que os usam.
 const BlocoAoc = lazy(() => import('./BlocosAoc').then((m) => ({ default: m.BlocoAoc })));
+// Caminho de dados, pipeline, cache e desempenho (AOC parte 3).
+const BlocoOrganizacao = lazy(() => import('../organizacao/Blocos').then((m) => ({ default: m.BlocoOrganizacao })));
 // Verilog na placa do simulador DE0-CV (iframe).
 const BlocoPlaca = lazy(() => import('./BlocoPlaca').then((m) => ({ default: m.BlocoPlaca })));
 
@@ -41,6 +43,8 @@ export function Teoria({ blocos }: { blocos: BlocoTeoria[] }) {
           case 'riscv': case 'decodificador': case 'karnaugh': case 'circuito': case 'fsm': case 'bases': case 'ieee754': case 'bytes':
             return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoAoc bloco={b} /></Suspense>;
           case 'placa': return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoPlaca bloco={b} /></Suspense>;
+          case 'datapath': case 'pipeline': case 'cache': case 'desempenho':
+            return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoOrganizacao bloco={b} /></Suspense>;
           case 'caixa':
             return (
               <aside key={i} className={`bloco caixa-${b.variante}`}>

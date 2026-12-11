@@ -1,0 +1,161 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-des-01",
+      "titulo": "Tempo de CPU",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um programa executa **500 milhões** de instruções com **CPI 1,5** num processador de **2 GHz**."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "desempenho",
+      "opcoes": {
+        "instrucoes": 500000000.0,
+        "cpi": 1.5,
+        "frequencia": 2000000000.0,
+        "unidade": "ms"
+      },
+      "perguntas": [
+        {
+          "campo": "ciclos",
+          "texto": "Quantos ciclos?"
+        },
+        {
+          "campo": "tempo",
+          "texto": "Tempo de execução em milissegundos"
+        }
+      ],
+      "dicas": [
+        "Tempo = instruções × CPI ÷ frequência."
+      ]
+    },
+    {
+      "id": "aoc-des-02",
+      "titulo": "CPI de uma mistura",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Num programa, 50% das instruções são da ULA (1 ciclo), 20% loads (5 ciclos), 10% stores (4 ciclos) e 20% desvios",
+        "(3 ciclos). São **1 milhão** de instruções."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "desempenho",
+      "opcoes": {
+        "mix": "alu 50% 1, load 20% 5, store 10% 4, desvio 20% 3",
+        "instrucoes": 1000000.0
+      },
+      "perguntas": [
+        {
+          "campo": "cpi",
+          "texto": "CPI médio"
+        },
+        {
+          "campo": "ciclos",
+          "texto": "Total de ciclos"
+        }
+      ],
+      "dicas": [
+        "CPI médio = soma de (fração × ciclos da classe)."
+      ]
+    },
+    {
+      "id": "aoc-des-03",
+      "titulo": "Qual processador ganha?",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O mesmo programa (**1 bilhão** de instruções) roda em A (**3 GHz**, CPI **2**) e em B (**2 GHz**, CPI **1,2**)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "desempenho",
+      "opcoes": {
+        "instrucoes": 1000000000.0,
+        "cpi": 2,
+        "frequencia": 3000000000.0,
+        "cpiB": 1.2,
+        "frequenciaB": 2000000000.0
+      },
+      "perguntas": [
+        {
+          "campo": "tempo",
+          "texto": "Tempo em A (s)"
+        },
+        {
+          "campo": "tempo-b",
+          "texto": "Tempo em B (s)"
+        },
+        {
+          "campo": "aceleracao",
+          "texto": "Aceleração de B sobre A (tempo A ÷ tempo B)"
+        }
+      ],
+      "dicas": [
+        "O clock mais rápido não basta: compare instruções × CPI ÷ frequência."
+      ]
+    },
+    {
+      "id": "aoc-des-04",
+      "titulo": "Lei de Amdahl",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Uma melhoria deixa **4 vezes** mais rápida uma parte que ocupa **60%** do tempo do programa."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "desempenho",
+      "opcoes": {
+        "fracao": 0.6,
+        "fator": 4
+      },
+      "perguntas": [
+        {
+          "campo": "speedup",
+          "texto": "Aceleração do programa todo"
+        }
+      ],
+      "dicas": [
+        "Novo tempo = 0,4 + 0,6 ÷ 4 (do tempo antigo)."
+      ]
+    },
+    {
+      "id": "aoc-des-05",
+      "titulo": "O limite da melhoria",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Se **90%** do tempo de um programa pudesse ficar infinitamente rápido, qual seria a aceleração máxima?",
+        "E se a melhoria fosse \"só\" 10 vezes?"
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "desempenho",
+      "opcoes": {
+        "fracao": 0.9,
+        "fator": 10
+      },
+      "perguntas": [
+        {
+          "campo": "limite",
+          "texto": "Aceleração máxima"
+        },
+        {
+          "campo": "speedup",
+          "texto": "Aceleração com fator 10"
+        }
+      ],
+      "dicas": [
+        "Os 10% que sobram nunca somem: 1 ÷ 0,1."
+      ]
+    }
+  ]
+}

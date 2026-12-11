@@ -390,7 +390,8 @@ sendStatus/set/end`, middlewares, tratadores de erro de 4 parâmetros, `async` (
   `hex` (a placa). `entrada` é a entrada das ecalls de leitura. Cada `variacao` é um caso oculto no envio, com linhas
   `nome = valor`: registrador (`a0 = 5`), rótulo (`v = 1 2 3` em palavras; `msg = "texto"` em bytes com o `\0`), chaves e botões
   (`sw = 0b101`, `key = 0b1110`) e `entrada = "…"`. Deixe `.space` depois de rótulos que uma variação pode aumentar. O validador
-  avisa se uma variação não muda o estado conferido e se o código inicial já passa.
+  avisa se uma variação não muda o estado conferido e se o código inicial já passa. O item `bolhas` compara as bolhas de dados no
+  pipeline (com forwarding) com as da solução: serve para "reordene as instruções para tirar as bolhas".
 - **`expressao`** (linguagem `digital`): `funcao` em mintermos com don't cares opcionais (`m(1,3,5) + d(7)`), `variaveis`
   (até 4, letras maiúsculas) e `minimizar: true` para exigir a soma de produtos mínima. A solução é uma expressão (`A'B + C`).
 - **`circuito`**: a solução e o `codigoInicial` (obrigatório, com as mesmas entradas e saídas) são circuitos em texto, uma peça
@@ -398,6 +399,35 @@ sendStatus/set/end`, middlewares, tratadores de erro de 4 parâmetros, `async` (
   `portas` limita a paleta (`["nand"]`) e `maxPortas` o número de portas. Compara a tabela-verdade.
 - **`fsm`**: máquina em texto (`moore` ou `mealy`, `entradas 0 1`, `estado A 0`, `inicio A`, `A 1 -> B` ou, na Mealy,
   `A 1 -> B / 1`). A correção procura uma sequência de entradas que diferencie a máquina do aluno da solução.
+
+### Exercícios de simulação do processador (`correcao: "simulacao"`)
+
+```json
+{
+  "id": "aoc-haz-01", "titulo": "Sem forwarding", "dificuldade": "facil",
+  "enunciado": "…",
+  "linguagens": ["riscv"], "correcao": "simulacao", "simulador": "pipeline",
+  "entrada": [".text", "    li t1, 10", "    add t0, t1, t1"],
+  "opcoes": { "forwarding": false },
+  "perguntas": [{ "campo": "bolhas-dados", "texto": "Quantas bolhas de dados?" }, { "campo": "EX 2", "texto": "Ciclo do EX da instrução 2" }]
+}
+```
+
+A resposta de cada pergunta é calculada pelo simulador (`src/organizacao/perguntas.ts`); não há testes nem solução. A `entrada`
+é o programa RISC-V (ou, na cache, os endereços: `0x10 4 E:0x20`, com `E:` para escrita). Campos e opções:
+
+- **`datapath`** (a última instrução executada, ou `passo: n`): os sinais (`RegWrite`, `ImmSrc`, `ALUSrc`, `ALUControl`, `MemWrite`,
+  `ResultSrc`, `Branch`, `Jump`, `PCSrc`), `sinais` (todos), `imediato`, `alu`, `endereco`, `resultado`, `proximo-pc`, `instrucao`.
+- **`pipeline`** (`forwarding`, `predicao`: `parar`, `nao-tomado`, `1-bit`, `2-bits`): `ciclos`, `cpi`, `instrucoes`, `bolhas`,
+  `bolhas-dados`, `bolhas-controle`, `adiantamentos`, `descartadas`, `previsoes-erradas`, `ciclos-multiciclo` e `IF n`…`WB n` (o
+  ciclo da instrução n naquele estágio).
+- **`cache`** (`tamanho`, `bloco`, `vias` (número ou `"total"`), `substituicao` LRU/FIFO, `escrita` write-back/write-through,
+  `fonte: "programa"` para usar os loads e stores do programa; `tempoAcerto` e `penalidade` para o AMAT): `acertos`, `falhas`,
+  `taxa-acertos`, `taxa-falhas`, `resultados` (H/M), `conjuntos`, `tags`, `bits` (tag índice deslocamento), `blocos-lidos`,
+  `escritas-memoria`, `falhas-compulsorias`, `falhas-capacidade`, `falhas-conflito`, `amat`.
+- **`desempenho`** (sem `entrada`; `instrucoes`, `cpi` ou `mix` (`"alu 50% 1, load 20% 5"`), `frequencia` em Hz, `unidade`
+  s/ms/us/ns, e para comparar `instrucoesB`, `cpiB`, `mixB`, `frequenciaB`; `fracao` e `fator` para Amdahl): `cpi`, `ciclos`,
+  `tempo`, `tempo-b`, `aceleracao`, `speedup`, `limite`.
 
 ### Exercícios de SystemVerilog (`correcao: "verilog"`)
 
@@ -650,6 +680,23 @@ saida S = p1
 
 :::ieee754 -6.25
 :::
+
+:::pipeline sem-forwarding 2-bits
+```riscv
+.text
+    li  t1, 10
+    add t0, t1, t1
+```
+:::
+
+:::cache tamanho=64 bloco=16 vias=2 LRU write-back
+```enderecos
+0x00 0x40 E:0x00
+```
+:::
+
+:::desempenho amdahl fracao=0.8 fator=4
+:::
 ````
 
 | Bloco | O que faz |
@@ -675,6 +722,10 @@ saida S = p1
 | `circuito` | editor de circuitos com a tabela-verdade; cerca ` ```circuito ` opcional com o circuito inicial |
 | `fsm` | editor de máquina de estados; cerca ` ```fsm ` opcional |
 | `bases [valor]`, `ieee754 [valor]`, `bytes [texto]` | conversores de bases (e complemento de dois), IEEE 754 e bytes/UTF-8/endianness |
+| `datapath` | caminho de dados monociclo do programa (cerca ` ```riscv `), instrução por instrução, com os sinais e o valor de cada fio |
+| `pipeline [opções]` | diagrama do pipeline do programa (cerca ` ```riscv `); opções `forwarding`/`sem-forwarding` e `parar`/`nao-tomado`/`1-bit`/`2-bits` |
+| `cache [opções]` | simulador de cache com ` ```enderecos ` ou com os loads/stores de um ` ```riscv `; opções `tamanho=`, `bloco=`, `vias=` (ou `total`), `LRU`/`FIFO`, `write-back`/`write-through` |
+| `desempenho cpu\|mix\|amdahl\|comparar` | calculadoras de tempo de CPU, CPI de uma mistura (cerca ` ```mix `), Amdahl (`fracao=`, `fator=`) e a comparação monociclo/multiciclo/pipeline de um ` ```riscv ` |
 | `placa` | SystemVerilog editável (cerca ` ```verilog `, um arquivo ou um pacote) e "Rodar na placa", que abre o simulador DE0-CV embutido |
 
 ### Validação
