@@ -1,0 +1,190 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-arit-01",
+      "titulo": "Um polinômio",
+      "dificuldade": "facil",
+      "enunciado": "O código inicial lê `n` para `a0`. Calcule `3n² + 2n + 1` e deixe o resultado em `a0`.",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall           # a0 = n (lido da entrada)",
+          "    # seu código aqui"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall           # a0 = n (lido da entrada)",
+          "    mul  t0, a0, a0",
+          "    li   t1, 3",
+          "    mul  t0, t0, t1",
+          "    add  t0, t0, a0",
+          "    add  t0, t0, a0",
+          "    addi a0, t0, 1"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "`mul t0, a0, a0` dá n².",
+        "Para multiplicar por 3, ponha o 3 num registrador."
+      ],
+      "variacoes": [
+        "entrada = \"-4\"",
+        "entrada = \"100\"",
+        "entrada = \"0\""
+      ],
+      "entrada": "5"
+    },
+    {
+      "id": "aoc-arit-02",
+      "titulo": "Quociente e resto",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia dois inteiros `a` e `b` (b ≠ 0) e deixe `a / b` em `a0` e `a % b` em `a1` (divisão de C: trunca para zero;",
+        "o resto tem o sinal de `a`)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # leia a e b com a ecall 5"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall",
+          "    mv   t0, a0",
+          "    li   a7, 5",
+          "    ecall",
+          "    mv   t1, a0",
+          "    div  a0, t0, t1",
+          "    rem  a1, t0, t1"
+        ]
+      },
+      "conferir": "a0 a1",
+      "dicas": [
+        "Guarde o primeiro número antes de ler o segundo (a ecall escreve em a0).",
+        "`div` e `rem` já seguem a regra de C."
+      ],
+      "variacoes": [
+        "entrada = \"-17\\n5\"",
+        "entrada = \"17\\n-5\"",
+        "entrada = \"3\\n10\""
+      ],
+      "entrada": [
+        "17",
+        "5"
+      ]
+    },
+    {
+      "id": "aoc-arit-03",
+      "titulo": "Máscaras",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O código inicial lê `n` para `a0`. Calcule, **sem mudar `a0`**:",
+        "",
+        "- `a1` = só o **byte de baixo** de `n` (os outros bits zerados);",
+        "- `a2` = `n` com o **bit 5 ligado**;",
+        "- `a3` = `n` com os **4 bits de baixo invertidos**."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall           # a0 = n (lido da entrada)",
+          "    # seu código aqui"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall           # a0 = n (lido da entrada)",
+          "    andi a1, a0, 0xFF",
+          "    ori  a2, a0, 32",
+          "    xori a3, a0, 15"
+        ]
+      },
+      "conferir": "a0 a1 a2 a3",
+      "dicas": [
+        "Byte de baixo: E com `0xFF`.",
+        "Ligar o bit 5: OU com `32` (`1 << 5`).",
+        "Inverter bits: XOR com uma máscara de uns."
+      ],
+      "variacoes": [
+        "entrada = \"-1\"",
+        "entrada = \"4660\"",
+        "entrada = \"0\""
+      ],
+      "entrada": "300"
+    },
+    {
+      "id": "aoc-arit-04",
+      "titulo": "Valor absoluto sem desvio",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "O código inicial lê `n` para `a0`. Deixe `|n|` em `a0` **sem usar desvios** (sem `beq`, `blt`…), com o truque",
+        "dos bits:",
+        "",
+        "`m = n >> 31` (aritmético: 0 para positivos, −1 para negativos) e `|n| = (n ⊕ m) − m`."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall           # a0 = n (lido da entrada)",
+          "    # seu código aqui"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall           # a0 = n (lido da entrada)",
+          "    srai t0, a0, 31",
+          "    xor  a0, a0, t0",
+          "    sub  a0, a0, t0"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "`srai t0, a0, 31` dá 0 ou −1 (todos os bits 1).",
+        "XOR com −1 inverte todos os bits; menos −1 soma 1: é o complemento de dois."
+      ],
+      "variacoes": [
+        "entrada = \"-123\"",
+        "entrada = \"0\"",
+        "entrada = \"-2147483647\""
+      ],
+      "entrada": "-42"
+    }
+  ]
+}

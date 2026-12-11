@@ -11,6 +11,8 @@ export const MODELOS: Record<Lang, string> = {
   javascript: '// Leia a entrada com prompt() (uma linha por chamada) e escreva com console.log().\n',
   git: '# Um comando por linha (como num terminal).\n',
   sql: '-- Escreva a consulta (termine cada comando com ;).\n',
+  riscv: '.text\nmain:\n    \n\n.data\n',
+  digital: '',
   html: '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n  <meta charset="utf-8">\n  <title>Página</title>\n</head>\n<body>\n  \n</body>\n</html>\n',
 };
 

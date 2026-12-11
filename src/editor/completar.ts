@@ -8,7 +8,8 @@ import {
 import type { Extension } from '@codemirror/state';
 import type { Language } from '@codemirror/language';
 import type { Lang } from '../runners/types';
-import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, sqlLanguage } from './linguagens';
+import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, riscvLanguage, sqlLanguage } from './linguagens';
+import { DIRETIVAS, INSTRUCOES, PSEUDO_INSTRUCOES, REGISTRADORES } from '../riscv/instrucoes';
 
 const lista = (s: string, type: string, detail: string): Completion[] => s.split(' ').map((label) => ({ label, type, detail }));
 
@@ -97,6 +98,18 @@ const SQL_TRECHOS: Completion[] = [
   trecho('CREATE TABLE ${tabela} (\n\tid INTEGER PRIMARY KEY,\n\t${}\n);', { label: 'create', detail: 'nova tabela', type: 'keyword' }),
 ];
 
+// RISC-V: cada instrução e registrador com a descrição (a especificação pede), e um trecho para o esqueleto.
+const RISCV_OPCOES: Completion[] = [
+  ...INSTRUCOES.map(([label, detail, info]) => ({ label, detail, info, type: 'keyword' })),
+  ...PSEUDO_INSTRUCOES.map(([label, detail, info]) => ({ label, detail, info: `pseudo-instrução: ${info}`, type: 'keyword' })),
+  ...REGISTRADORES.map(([label, x, info]) => ({ label, detail: x, info, type: 'variable' })),
+  ...DIRETIVAS.map(([label, info]) => ({ label, info, type: 'type', detail: 'diretiva' })),
+  trecho('.text\nmain:\n\t${}\n\tli a7, 10\n\tecall\n\n.data\n', { label: 'programa', detail: 'esqueleto com .text e .data', type: 'keyword' }),
+  trecho('li a7, 1\necall', { label: 'imprime-inteiro', detail: 'ecall 1: imprime a0', type: 'function' }),
+  trecho('la a0, ${msg}\nli a7, 4\necall', { label: 'imprime-texto', detail: 'ecall 4: imprime o texto', type: 'function' }),
+  trecho('addi sp, sp, -${8}\nsw ra, ${4}(sp)\n${}\nlw ra, ${4}(sp)\naddi sp, sp, ${8}\nret', { label: 'funcao', detail: 'prólogo e epílogo', type: 'function' }),
+];
+
 interface Dicionario { linguagem: Language; opcoes: Completion[] }
 
 function dicionario(linguagem: Language, chaves: string, prontas: string, trechos: Completion[]): Dicionario {
@@ -109,6 +122,7 @@ const DICIONARIOS: Partial<Record<Lang, Dicionario>> = {
   csharp: dicionario(csharpLanguage, CS_CHAVES, CS_PRONTAS, CS_TRECHOS),
   pseudocodigo: dicionario(pseudoLanguage, PSEUDO_CHAVES, PSEUDO_PRONTAS, PSEUDO_TRECHOS),
   sql: dicionario(sqlLanguage, SQL_CHAVES, SQL_PRONTAS, SQL_TRECHOS),
+  riscv: { linguagem: riscvLanguage, opcoes: RISCV_OPCOES },
 };
 
 /** Palavras do arquivo que ainda não estão na lista (nomes de variáveis, funções e tipos do aluno). */

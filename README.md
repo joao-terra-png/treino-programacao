@@ -372,6 +372,33 @@ sendStatus/set/end`, middlewares, tratadores de erro de 4 parâmetros, `async` (
   (ex.: `SELECT * FROM clientes;` ou `SELECT ... FROM pragma_table_info('livros');`). Diga no enunciado qual é.
 - Sem `testes`. Na teoria, um bloco ```sql com uma ```entrada `.banco loja` carrega o banco antes do código.
 
+### Exercícios de AOC (`riscv`, `expressao`, `circuito`, `fsm`)
+
+```json
+{
+  "id": "aoc-vet-01", "titulo": "Somar o vetor", "dificuldade": "facil", "enunciado": "…",
+  "linguagens": ["riscv"], "correcao": "riscv",
+  "codigoInicial": { "riscv": ".text\nmain:\n    # seu código aqui\n\n.data\nn: .word 6\nv: .word 5, -2, 9, 0, 9, 3\n    .space 16\nsoma: .word 0\n" },
+  "solucao": { "riscv": "…" },
+  "conferir": "soma",
+  "variacoes": ["n = 4\nv = -1 -8 -3 -4", "entrada = \"5\\n3\""]
+}
+```
+
+- **`riscv`**: roda a solução e o código do aluno e compara o estado final dos itens de `conferir`: registradores (`a0`), rótulos
+  (`soma` = 1 palavra, `v:6` = 6 palavras, `tabela:8b` = 8 bytes, `msg:texto` = texto até o `\0`), `saida` (das ecalls), `leds` e
+  `hex` (a placa). `entrada` é a entrada das ecalls de leitura. Cada `variacao` é um caso oculto no envio, com linhas
+  `nome = valor`: registrador (`a0 = 5`), rótulo (`v = 1 2 3` em palavras; `msg = "texto"` em bytes com o `\0`), chaves e botões
+  (`sw = 0b101`, `key = 0b1110`) e `entrada = "…"`. Deixe `.space` depois de rótulos que uma variação pode aumentar. O validador
+  avisa se uma variação não muda o estado conferido e se o código inicial já passa.
+- **`expressao`** (linguagem `digital`): `funcao` em mintermos com don't cares opcionais (`m(1,3,5) + d(7)`), `variaveis`
+  (até 4, letras maiúsculas) e `minimizar: true` para exigir a soma de produtos mínima. A solução é uma expressão (`A'B + C`).
+- **`circuito`**: a solução e o `codigoInicial` (obrigatório, com as mesmas entradas e saídas) são circuitos em texto, uma peça
+  por linha: `entrada A @ 20,40`, `p1 = nand A B @ 140,60`, `saida S = p1 @ 300,60` (`@ x,y` opcional; `saida S = -` desligada).
+  `portas` limita a paleta (`["nand"]`) e `maxPortas` o número de portas. Compara a tabela-verdade.
+- **`fsm`**: máquina em texto (`moore` ou `mealy`, `entradas 0 1`, `estado A 0`, `inicio A`, `A 1 -> B` ou, na Mealy,
+  `A 1 -> B / 1`). A correção procura uma sequência de entradas que diferencie a máquina do aluno da solução.
+
 ### Exercícios de teste de mesa e tabela-verdade
 
 Com `"correcao": "teste-de-mesa"` ou `"correcao": "tabela-verdade"` o exercício não tem editor: o aluno preenche
@@ -543,6 +570,39 @@ git init -q projeto
 cd projeto
 ```
 :::
+
+:::riscv
+Texto opcional.
+```riscv
+.text
+main:
+    li a0, 42
+```
+```entrada
+5
+```
+:::
+
+:::karnaugh A B C
+```funcao
+m(3,5,6,7)
+```
+:::
+
+:::circuito
+```circuito
+entrada A
+entrada B
+p1 = and A B
+saida S = p1
+```
+:::
+
+:::decodificador lw t0, 8(sp)
+:::
+
+:::ieee754 -6.25
+:::
 ````
 
 | Bloco | O que faz |
@@ -562,6 +622,12 @@ cd projeto
 | `medicao` | mede no navegador os algoritmos de `src/analise/medicao.ts` (busca-linear, busca-binaria, bubble, selection, insertion, merge, quick, heap) e compara com c·f(n) |
 | `corrida [a b]` | corrida de ordenações (ids de `CORREDORES` em `src/visualizacao/registro.ts`) |
 | `terminal` | terminal de Git com o grafo de commits e os arquivos ao lado; cerca `preparacao` opcional (comandos que montam o cenário, rodados escondidos). Na trilha de Git, ` ```git ` em `executar`/`preveja` roda o script como um `bash -e` |
+| `riscv` | o simulador RISC-V com o código (cerca ` ```riscv `) e uma ` ```entrada ` opcional para as ecalls de leitura; pode ter laço infinito (programas de E/S) |
+| `decodificador [instrução]` | decodificador de instruções: os 32 bits clicáveis, os campos e o formato |
+| `karnaugh A B …` | mapa de Karnaugh de 2 a 4 variáveis; cerca ` ```funcao ` opcional (`m(…) + d(…)`) |
+| `circuito` | editor de circuitos com a tabela-verdade; cerca ` ```circuito ` opcional com o circuito inicial |
+| `fsm` | editor de máquina de estados; cerca ` ```fsm ` opcional |
+| `bases [valor]`, `ieee754 [valor]`, `bytes [texto]` | conversores de bases (e complemento de dois), IEEE 754 e bytes/UTF-8/endianness |
 
 ### Validação
 
@@ -577,7 +643,7 @@ para C#, o próprio runtime WebAssembly do site (`public/runtimes/csharp/`, gera
 num *worker thread* do Node; pseudocódigo roda no próprio interpretador; JavaScript e as verificações de DOM rodam no
 Google Chrome ou no Edge já instalados (`playwright-core`, sem baixar navegador; `CHROME_CANAL=chrome|msedge` escolhe); Git roda no
 mesmo motor do terminal (isomorphic-git com o sistema de arquivos em memória) e SQL no pacote npm `sql.js` (mesma versão do
-navegador). Ele falha
+navegador); RISC-V e lógica digital rodam nos mesmos módulos do site (`src/riscv`, `src/digital`). Ele falha
 se uma solução não passar em todos os casos, se a saída de um `preveja` ou `lacuna` não bater, ou se um
 `executar` der erro (ou não der, no caso de `executar erro`), se um bloco `visualizar`/`passo-a-passo`/
 `teste-de-mesa`/`tabela-verdade` ou um exercício especial não montar (id inexistente, erro no programa, tabela
@@ -606,6 +672,8 @@ todos os testes. Roda no CI a cada push.
 | marked | Markdown da teoria e dos enunciados | MIT |
 | Roslyn (Microsoft.CodeAnalysis.CSharp) | compilador de C# | MIT |
 | Selawik (fonte, `public/fontes/selawik/`) | reserva da Segoe UI na interface | SIL OFL 1.1 |
+| rvasm.js e rvdis.js do [simulador-de0-cv](https://github.com/joao-terra-png/simulador-de0-cv) (`src/riscv/vendor/`) | montador e desmontador RISC-V | MIT |
+| boolmin.js do "Guia LD e AOC1" (porte em `src/digital/booleana.ts`) | minimização de Quine-McCluskey | MIT |
 | JetBrains Mono, Fira Code, Cascadia Code (`public/fontes/codigo/`, via Fontsource, só latin 400) | fontes do editor | SIL OFL 1.1 |
 
 Ícones e papéis de parede (`public/icones/`, `public/fundos/`) foram gerados para este projeto a partir dos prompts em

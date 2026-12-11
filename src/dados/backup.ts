@@ -104,7 +104,7 @@ export function mesclar(local: Tabelas, importado: Tabelas): Tabelas {
 
 // ---------- soluções aceitas em .zip ----------
 
-export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs', pseudocodigo: 'alg', javascript: 'js', html: 'html', git: 'sh', sql: 'sql' };
+export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs', pseudocodigo: 'alg', javascript: 'js', html: 'html', git: 'sh', sql: 'sql', riscv: 's', digital: 'txt' };
 
 function cabecalho(s: Submissao): string {
   const d = new Date(s.criadoEm);
@@ -112,7 +112,7 @@ function cabecalho(s: Submissao): string {
   const texto = `${s.titulo} (${s.trilha} / ${s.topico}) - aceito em ${data}, tentativa ${s.tentativa}`;
   if (s.linguagem === 'html') return `<!-- ${texto} -->\n`;
   if (s.linguagem === 'sql') return `-- ${texto}\n\n`;
-  return s.linguagem === 'python' || s.linguagem === 'git' ? `# ${texto}\n\n` : `// ${texto}\n\n`;
+  return ['python', 'git', 'riscv', 'digital'].includes(s.linguagem) ? `# ${texto}\n\n` : `// ${texto}\n\n`;
 }
 
 /**

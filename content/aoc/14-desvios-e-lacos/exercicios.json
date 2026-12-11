@@ -1,0 +1,274 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-desv-01",
+      "titulo": "O maior de dois",
+      "dificuldade": "facil",
+      "enunciado": "Coloque em `a0` o maior entre `x` e `y` (números com sinal).",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "x: .word 17",
+          "y: .word 42"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, x",
+          "    lw   t1, 0(t0)",
+          "    la   t0, y",
+          "    lw   t2, 0(t0)",
+          "    mv   a0, t1",
+          "    bge  t1, t2, fim",
+          "    mv   a0, t2",
+          "fim:",
+          "",
+          ".data",
+          "x: .word 17",
+          "y: .word 42"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "Comece supondo que o maior é x; se y for maior, troque.",
+        "`bge t1, t2, fim` pula a troca quando x ≥ y."
+      ],
+      "variacoes": [
+        [
+          "x = 50",
+          "y = -3"
+        ],
+        [
+          "x = -10",
+          "y = -2"
+        ],
+        [
+          "x = 7",
+          "y = 7"
+        ]
+      ]
+    },
+    {
+      "id": "aoc-desv-02",
+      "titulo": "Soma de 1 a n",
+      "dificuldade": "facil",
+      "enunciado": "Coloque em `a0` a soma `1 + 2 + … + n` (para `n ≤ 0`, a soma é 0). Use um laço.",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "n: .word 10"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, n",
+          "    lw   t0, 0(t0)",
+          "    li   t1, 1",
+          "    li   a0, 0",
+          "laco:",
+          "    bgt  t1, t0, fim",
+          "    add  a0, a0, t1",
+          "    addi t1, t1, 1",
+          "    j    laco",
+          "fim:",
+          "",
+          ".data",
+          "n: .word 10"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "Um contador `i` de 1 até n e um acumulador.",
+        "Teste `i > n` no começo do laço para sair."
+      ],
+      "variacoes": [
+        "n = 100",
+        "n = 0",
+        "n = -5"
+      ]
+    },
+    {
+      "id": "aoc-desv-03",
+      "titulo": "Fatorial",
+      "dificuldade": "medio",
+      "enunciado": "Coloque em `a0` o fatorial de `n` (0 ≤ n ≤ 12; `0! = 1`).",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "n: .word 5"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, n",
+          "    lw   t0, 0(t0)",
+          "    li   a0, 1",
+          "laco:",
+          "    blez t0, fim",
+          "    mul  a0, a0, t0",
+          "    addi t0, t0, -1",
+          "    j    laco",
+          "fim:",
+          "",
+          ".data",
+          "n: .word 5"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "Comece com 1 e multiplique por n, n − 1, … até 1.",
+        "`blez` desvia se o registrador for ≤ 0."
+      ],
+      "variacoes": [
+        "n = 0",
+        "n = 12",
+        "n = 1"
+      ]
+    },
+    {
+      "id": "aoc-desv-04",
+      "titulo": "Contar divisores",
+      "dificuldade": "medio",
+      "enunciado": "Coloque em `a0` quantos divisores positivos `n` tem (1 ≤ n ≤ 10000). Ex.: 12 tem 6 (1, 2, 3, 4, 6, 12).",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "n: .word 12"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, n",
+          "    lw   t0, 0(t0)",
+          "    li   t1, 1",
+          "    li   a0, 0",
+          "laco:",
+          "    bgt  t1, t0, fim",
+          "    rem  t2, t0, t1",
+          "    bnez t2, prox",
+          "    addi a0, a0, 1",
+          "prox:",
+          "    addi t1, t1, 1",
+          "    j    laco",
+          "fim:",
+          "",
+          ".data",
+          "n: .word 12"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "Teste cada `d` de 1 a n com `rem`.",
+        "Se o resto for 0, conte; se não, pule o incremento."
+      ],
+      "variacoes": [
+        "n = 1",
+        "n = 97",
+        "n = 5040"
+      ]
+    },
+    {
+      "id": "aoc-desv-05",
+      "titulo": "Collatz",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "A sequência de Collatz: se `n` é par, divida por 2; se é ímpar, faça `3n + 1`. Repita até chegar a 1.",
+        "Coloque em `a0` **quantos passos** são necessários a partir de `n` (n ≥ 1; para `n = 1`, 0 passos).",
+        "",
+        "Exemplo: `6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1`: 8 passos."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "n: .word 6"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, n",
+          "    lw   t0, 0(t0)",
+          "    li   a0, 0",
+          "    li   t3, 1",
+          "laco:",
+          "    beq  t0, t3, fim",
+          "    andi t1, t0, 1",
+          "    beqz t1, par",
+          "    slli t2, t0, 1",
+          "    add  t0, t0, t2",
+          "    addi t0, t0, 1",
+          "    j    conta",
+          "par:",
+          "    srai t0, t0, 1",
+          "conta:",
+          "    addi a0, a0, 1",
+          "    j    laco",
+          "fim:",
+          "",
+          ".data",
+          "n: .word 6"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "`andi t1, t0, 1` dá 1 se o número for ímpar.",
+        "Dividir por 2: `srai`; `3n + 1`: `n + 2n + 1` (ou `mul`).",
+        "O laço para quando `n == 1`."
+      ],
+      "variacoes": [
+        "n = 1",
+        "n = 27",
+        "n = 97"
+      ]
+    }
+  ]
+}

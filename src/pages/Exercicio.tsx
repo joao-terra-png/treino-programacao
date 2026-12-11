@@ -11,6 +11,8 @@ import { TelaSql } from '../exercicio/TelaSql';
 
 
 // O terminal de Git traz o isomorphic-git: só baixa nos exercícios de Git.
+// Simulador RISC-V e editores de lógica digital: só nos exercícios de AOC.
+const TelaAoc = lazy(() => import('../exercicio/TelaAoc').then((m) => ({ default: m.TelaAoc })));
 const TelaGit = lazy(() => import('../exercicio/TelaGit').then((m) => ({ default: m.TelaGit })));
 
 /** Exercício de uma trilha: #/trilha/:trilha/:topico/:exercicio */
@@ -45,6 +47,9 @@ export function Exercicio() {
   };
   // Teste de mesa, tabela-verdade e "estado depois do passo" não têm editor: outras telas.
   if (ex.correcao === 'git') return <Suspense fallback={<p className="muted">Carregando o terminal…</p>}><TelaGit key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
+  if (ex.correcao === 'riscv' || ex.correcao === 'expressao' || ex.correcao === 'circuito' || ex.correcao === 'fsm') {
+    return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaAoc key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
+  }
   if (ex.correcao === 'sql') return <TelaSql key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   if (ex.correcao === 'dom') return <TelaWeb key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   if (ex.correcao === 'estado') return <TelaEstado key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;

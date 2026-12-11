@@ -1,0 +1,190 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-cod-01",
+      "titulo": "Que instrução é esta?",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A palavra `0x02A00513` é uma instrução RISC-V. Descubra qual é (use o decodificador da teoria ou da página do",
+        "simulador) e escreva-a no programa. Ao terminar, o registrador que ela muda deve ter o valor que ela coloca."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # escreva aqui a instrução 0x02A00513"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    addi a0, zero, 42"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "opcode 0x13 = operação com imediato (tipo I).",
+        "O imediato está nos bits 31–20: `0x02A` = 42.",
+        "rd = bits 11–7 = 10 = a0."
+      ]
+    },
+    {
+      "id": "aoc-cod-02",
+      "titulo": "Opcode e rd",
+      "dificuldade": "medio",
+      "enunciado": [
+        "`t0` tem uma palavra de instrução (carregada do `.data`). Coloque em `a0` o **opcode** (bits 6–0) e em `a1` o",
+        "número do registrador **rd** (bits 11–7)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, palavra",
+          "    lw   t0, 0(t0)       # t0 = a palavra (tópico 13)",
+          "    # a0 = opcode, a1 = rd",
+          "",
+          ".data",
+          "palavra: .word 0x00C58533"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, palavra",
+          "    lw   t0, 0(t0)       # t0 = a palavra (tópico 13)",
+          "    andi a0, t0, 0x7F",
+          "    srli a1, t0, 7",
+          "    andi a1, a1, 31",
+          "",
+          ".data",
+          "palavra: .word 0x00C58533"
+        ]
+      },
+      "conferir": "a0 a1",
+      "dicas": [
+        "O opcode já está no bit 0: só falta zerar o resto com `andi`.",
+        "Para o rd: `srli` por 7 e `andi` com 31 (5 bits)."
+      ],
+      "variacoes": [
+        "palavra = 0xFFF28293",
+        "palavra = 0x00812423",
+        "palavra = 0x123450B7"
+      ]
+    },
+    {
+      "id": "aoc-cod-03",
+      "titulo": "Os campos do tipo R",
+      "dificuldade": "medio",
+      "enunciado": [
+        "`t0` tem uma instrução do tipo R. Coloque em `a0` o `funct7`, em `a1` o `rs2`, em `a2` o `rs1` e em `a3` o",
+        "`funct3`."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, palavra",
+          "    lw   t0, 0(t0)       # t0 = a palavra (tópico 13)",
+          "    # a0 = funct7, a1 = rs2, a2 = rs1, a3 = funct3",
+          "",
+          ".data",
+          "palavra: .word 0x40A58633"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, palavra",
+          "    lw   t0, 0(t0)       # t0 = a palavra (tópico 13)",
+          "    srli a0, t0, 25",
+          "    srli a1, t0, 20",
+          "    andi a1, a1, 31",
+          "    srli a2, t0, 15",
+          "    andi a2, a2, 31",
+          "    srli a3, t0, 12",
+          "    andi a3, a3, 7",
+          "",
+          ".data",
+          "palavra: .word 0x40A58633"
+        ]
+      },
+      "conferir": "a0 a1 a2 a3",
+      "dicas": [
+        "O funct7 são os 7 bits de cima: um `srli` por 25 basta.",
+        "rs2 começa no bit 20, rs1 no 15 e funct3 no 12."
+      ],
+      "variacoes": [
+        "palavra = 0x00C58533",
+        "palavra = 0x02F70733",
+        "palavra = 0x01FFDFB3"
+      ]
+    },
+    {
+      "id": "aoc-cod-04",
+      "titulo": "O imediato do tipo S",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "`t0` tem uma instrução de store (tipo S, como `sw a0, -8(sp)`). Monte em `a0` o imediato **com sinal**: os",
+        "bits 11–5 dele estão nos bits 31–25 da palavra e os bits 4–0 nos bits 11–7."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, palavra",
+          "    lw   t0, 0(t0)       # t0 = a palavra (tópico 13)",
+          "    # a0 = imediato (com sinal)",
+          "",
+          ".data",
+          "palavra: .word 0xFEA12C23"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, palavra",
+          "    lw   t0, 0(t0)       # t0 = a palavra (tópico 13)",
+          "    srai t1, t0, 25      # imm[11:5] com o sinal",
+          "    slli t1, t1, 5",
+          "    srli t2, t0, 7",
+          "    andi t2, t2, 31      # imm[4:0]",
+          "    or   a0, t1, t2",
+          "",
+          ".data",
+          "palavra: .word 0xFEA12C23"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "Use `srai` na parte de cima: ela traz o sinal junto.",
+        "Desloque a parte de cima 5 bits para a esquerda e junte a de baixo com `or`."
+      ],
+      "variacoes": [
+        "palavra = 0x00812423",
+        "palavra = 0x7EB52FA3",
+        "palavra = 0x80A02023"
+      ]
+    }
+  ]
+}

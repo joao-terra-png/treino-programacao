@@ -1,0 +1,279 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-sinal-01",
+      "titulo": "Complemento de dois em 8 bits",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um inteiro `n` (−128 ≤ n ≤ 127) e imprima os seus 8 bits em complemento de dois.",
+        "",
+        "Exemplo: `-6` → `11111010`."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "-6",
+          "saida": "11111010"
+        },
+        {
+          "entrada": "5",
+          "saida": "00000101"
+        },
+        {
+          "entrada": "-128",
+          "saida": "10000000"
+        },
+        {
+          "entrada": "127",
+          "saida": "01111111",
+          "oculto": true
+        },
+        {
+          "entrada": "-1",
+          "saida": "11111111",
+          "oculto": true
+        },
+        {
+          "entrada": "0",
+          "saida": "00000000",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Para negativos, some 256: `−6 + 256 = 250`, e escreva 250 em 8 bits.",
+        "Ou use `n & 0xFF` (em Python e em C) para ficar com os 8 bits de baixo.",
+        "Imprima do bit 7 ao bit 0 com `(v >> i) & 1`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int n;",
+          "    scanf(\"%d\", &n);",
+          "    int v = n & 0xFF;",
+          "    for (int i = 7; i >= 0; i--) printf(\"%d\", (v >> i) & 1);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "n = int(input())",
+          "print(format(n & 0xFF, '08b'))"
+        ]
+      }
+    },
+    {
+      "id": "aoc-sinal-02",
+      "titulo": "Os dois valores de um byte",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia 8 bits e imprima o valor **sem sinal** e o valor **com sinal** (complemento de dois), separados por",
+        "espaço.",
+        "",
+        "Exemplo: `11111010` → `250 -6`."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "11111010",
+          "saida": "250 -6"
+        },
+        {
+          "entrada": "00000101",
+          "saida": "5 5"
+        },
+        {
+          "entrada": "10000000",
+          "saida": "128 -128"
+        },
+        {
+          "entrada": "11111111",
+          "saida": "255 -1",
+          "oculto": true
+        },
+        {
+          "entrada": "01111111",
+          "saida": "127 127",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Primeiro calcule o valor sem sinal (Horner).",
+        "Se o bit 7 for 1, o valor com sinal é o sem sinal − 256."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    char s[16];",
+          "    scanf(\"%15s\", s);",
+          "    int u = 0;",
+          "    for (int i = 0; i < 8; i++) u = u * 2 + (s[i] - '0');",
+          "    printf(\"%d %d\\n\", u, u >= 128 ? u - 256 : u);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "u = int(input(), 2)",
+          "print(u, u - 256 if u >= 128 else u)"
+        ]
+      }
+    },
+    {
+      "id": "aoc-sinal-03",
+      "titulo": "Soma de 8 bits com overflow",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia dois inteiros `a` e `b` (−128 ≤ a, b ≤ 127). Some como um somador de 8 bits faria e imprima o resultado",
+        "**interpretado com sinal** e a palavra `overflow` se a soma não coube, ou `ok`.",
+        "",
+        "Exemplo: `100 50` → `-106 overflow`; `100 -50` → `50 ok`."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "100 50",
+          "saida": "-106 overflow"
+        },
+        {
+          "entrada": "100 -50",
+          "saida": "50 ok"
+        },
+        {
+          "entrada": "-128 -1",
+          "saida": "127 overflow"
+        },
+        {
+          "entrada": "127 0",
+          "saida": "127 ok",
+          "oculto": true
+        },
+        {
+          "entrada": "-64 -64",
+          "saida": "-128 ok",
+          "oculto": true
+        },
+        {
+          "entrada": "-100 -100",
+          "saida": "56 overflow",
+          "oculto": true
+        },
+        {
+          "entrada": "127 1",
+          "saida": "-128 overflow",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Some normalmente e fique com os 8 bits de baixo: `s = (a + b) & 0xFF`.",
+        "Interprete `s` com sinal (se ≥ 128, subtraia 256).",
+        "Houve overflow se o resultado interpretado for diferente da soma de verdade."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int a, b;",
+          "    scanf(\"%d %d\", &a, &b);",
+          "    int s = (a + b) & 0xFF;",
+          "    if (s >= 128) s -= 256;",
+          "    printf(\"%d %s\\n\", s, s == a + b ? \"ok\" : \"overflow\");",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "a, b = map(int, input().split())",
+          "s = (a + b) & 0xFF",
+          "if s >= 128:",
+          "    s -= 256",
+          "print(s, 'ok' if s == a + b else 'overflow')"
+        ]
+      }
+    },
+    {
+      "id": "aoc-sinal-04",
+      "titulo": "Extensão de sinal",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia a largura `w` (2 ≤ w ≤ 16) e um número de `w` bits em complemento de dois. Imprima o número **estendido",
+        "para 16 bits** (repetindo o bit de sinal) e o seu valor em decimal.",
+        "",
+        "Exemplo: `4 1010` → `1111111111111010 -6`."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "4 1010",
+          "saida": "1111111111111010 -6"
+        },
+        {
+          "entrada": "4 0101",
+          "saida": "0000000000000101 5"
+        },
+        {
+          "entrada": "12 111111111111",
+          "saida": "1111111111111111 -1"
+        },
+        {
+          "entrada": "8 10000000",
+          "saida": "1111111110000000 -128",
+          "oculto": true
+        },
+        {
+          "entrada": "16 0111111111111111",
+          "saida": "0111111111111111 32767",
+          "oculto": true
+        },
+        {
+          "entrada": "2 10",
+          "saida": "1111111111111110 -2",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O bit de sinal é o primeiro caractere.",
+        "Complete à esquerda com `16 − w` cópias dele.",
+        "O valor: leia os 16 bits sem sinal e, se o bit 15 for 1, subtraia 65536."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    int w;",
+          "    char s[20], e[17];",
+          "    scanf(\"%d %19s\", &w, s);",
+          "    for (int i = 0; i < 16 - w; i++) e[i] = s[0];",
+          "    for (int i = 0; i < w; i++) e[16 - w + i] = s[i];",
+          "    e[16] = '\\0';",
+          "    int u = 0;",
+          "    for (int i = 0; i < 16; i++) u = u * 2 + (e[i] - '0');",
+          "    printf(\"%s %d\\n\", e, u >= 32768 ? u - 65536 : u);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "w, s = input().split()",
+          "e = s[0] * (16 - int(w)) + s",
+          "u = int(e, 2)",
+          "print(e, u - 65536 if u >= 32768 else u)"
+        ]
+      }
+    }
+  ]
+}

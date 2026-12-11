@@ -1,0 +1,125 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-kmapa-01",
+      "titulo": "Duas variáveis",
+      "dificuldade": "facil",
+      "enunciado": "Simplifique `F(A, B) = Σm(1, 2, 3)` (vale 1 em todos menos `A = B = 0`). Escreva a soma de produtos mínima.",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "expressao",
+      "funcao": "m(1,2,3)",
+      "variaveis": [
+        "A",
+        "B"
+      ],
+      "solucao": {
+        "digital": "A + B"
+      },
+      "dicas": [
+        "Faça o mapa 2 × 2 no rascunho.",
+        "Dois grupos de 2, sobrepostos no mintermo 3."
+      ]
+    },
+    {
+      "id": "aoc-kmapa-02",
+      "titulo": "Uma coluna inteira",
+      "dificuldade": "facil",
+      "enunciado": "Simplifique `F(A, B, C) = Σm(0, 2, 4, 6)`.",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "expressao",
+      "funcao": "m(0,2,4,6)",
+      "variaveis": [
+        "A",
+        "B",
+        "C"
+      ],
+      "solucao": {
+        "digital": "C'"
+      },
+      "dicas": [
+        "Em que mintermos C vale 0?",
+        "É um grupo de 4: sobra um literal só."
+      ]
+    },
+    {
+      "id": "aoc-kmapa-03",
+      "titulo": "Três variáveis",
+      "dificuldade": "medio",
+      "enunciado": "Simplifique `F(A, B, C) = Σm(1, 3, 4, 5, 6)`.",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "expressao",
+      "funcao": "m(1,3,4,5,6)",
+      "variaveis": [
+        "A",
+        "B",
+        "C"
+      ],
+      "solucao": {
+        "digital": "A'C + AB' + AC'"
+      },
+      "dicas": [
+        "Há mais de uma resposta mínima: qualquer uma vale.",
+        "Procure grupos de 2; o mintermo 5 pode ficar em dois deles."
+      ]
+    },
+    {
+      "id": "aoc-kmapa-04",
+      "titulo": "Os quatro cantos",
+      "dificuldade": "medio",
+      "enunciado": "Simplifique `F(A, B, C, D) = Σm(0, 2, 8, 10, 15)`.",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "expressao",
+      "funcao": "m(0,2,8,10,15)",
+      "variaveis": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "solucao": {
+        "digital": "B'D' + ABCD"
+      },
+      "dicas": [
+        "Os mintermos 0, 2, 8 e 10 são os cantos do mapa.",
+        "O 15 não tem vizinho com 1: fica sozinho."
+      ]
+    },
+    {
+      "id": "aoc-kmapa-05",
+      "titulo": "O segmento a do display",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Um decodificador de BCD para 7 segmentos recebe o dígito em 4 bits `ABCD` (0 a 9). O segmento **a** (o de cima)",
+        "acende nos dígitos 0, 2, 3, 5, 6, 7, 8 e 9. As entradas 10 a 15 nunca acontecem (don't care). Escreva a",
+        "expressão mínima do segmento a."
+      ],
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "expressao",
+      "funcao": "m(0,2,3,5,6,7,8,9) d(10,11,12,13,14,15)",
+      "variaveis": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "solucao": {
+        "digital": "A + C + BD + B'D'"
+      },
+      "dicas": [
+        "Marque X nos mintermos 10 a 15 e use-os para aumentar os grupos.",
+        "Há um grupo de 8 (metade do mapa).",
+        "Use a volta do mapa: os cantos."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-es-01",
+      "titulo": "Acender LEDs",
+      "dificuldade": "facil",
+      "enunciado": "Acenda os LEDs **pares** (LEDR0, LEDR2, LEDR4, LEDR6 e LEDR8) e deixe os outros apagados.",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "fim:",
+          "    j    fim"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   t0, 0x104",
+          "    li   t1, 0b0101010101",
+          "    sw   t1, 0(t0)",
+          "fim:",
+          "    j    fim"
+        ]
+      },
+      "conferir": "leds",
+      "dicas": [
+        "O bit `k` do valor escrito em 0x104 acende LEDRk.",
+        "LEDs pares: `0b0101010101`."
+      ]
+    },
+    {
+      "id": "aoc-es-02",
+      "titulo": "Chaves nos LEDs, invertidas",
+      "dificuldade": "medio",
+      "enunciado": "Leia as chaves (SW) **uma vez** e acenda nos LEDs o **inverso**: cada LED aceso onde a chave está para baixo.",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "fim:",
+          "    j    fim"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   t0, 0x120",
+          "    lw   t1, 0(t0)",
+          "    xori t1, t1, 0x3FF",
+          "    li   t0, 0x104",
+          "    sw   t1, 0(t0)",
+          "fim:",
+          "    j    fim"
+        ]
+      },
+      "conferir": "leds",
+      "dicas": [
+        "`lw` de 0x120 lê as 10 chaves.",
+        "Inverter só os 10 bits: `xori` com `0x3FF`."
+      ],
+      "variacoes": [
+        "sw = 0b1111100000",
+        "sw = 0b1010011001",
+        "sw = 0b1111111111"
+      ]
+    },
+    {
+      "id": "aoc-es-03",
+      "titulo": "Número nos displays",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia as chaves e mostre nos displays o **dobro** do número formado por elas. Por exemplo, com as chaves em",
+        "`0b0000001010` (10), os displays mostram `000014` (20 em hexa)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "fim:",
+          "    j    fim"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   t0, 0x120",
+          "    lw   t1, 0(t0)",
+          "    slli t1, t1, 1",
+          "    li   t0, 0x108",
+          "    sw   t1, 0(t0)",
+          "fim:",
+          "    j    fim"
+        ]
+      },
+      "conferir": "hex",
+      "dicas": [
+        "Leia de 0x120, dobre e escreva em 0x108.",
+        "Os displays mostram o número em hexadecimal automaticamente."
+      ],
+      "variacoes": [
+        "sw = 0b1111111111",
+        "sw = 0b0100000001"
+      ]
+    },
+    {
+      "id": "aoc-es-04",
+      "titulo": "Quais botões?",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia os botões (KEY, ativos em zero) e acenda os LEDs assim: **LEDR0–LEDR3** mostram os botões apertados",
+        "(1 = apertado) e **LEDR9** acende se **dois ou mais** botões estão apertados."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "fim:",
+          "    j    fim"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   t0, 0x110",
+          "    lw   t1, 0(t0)",
+          "    xori t1, t1, 0xF",
+          "    li   t2, 0",
+          "    mv   t3, t1",
+          "conta:",
+          "    beqz t3, contou",
+          "    andi t4, t3, 1",
+          "    add  t2, t2, t4",
+          "    srli t3, t3, 1",
+          "    j    conta",
+          "contou:",
+          "    li   t4, 2",
+          "    blt  t2, t4, mostra",
+          "    ori  t1, t1, 0x200",
+          "mostra:",
+          "    li   t0, 0x104",
+          "    sw   t1, 0(t0)",
+          "fim:",
+          "    j    fim"
+        ]
+      },
+      "conferir": "leds",
+      "dicas": [
+        "Inverta os 4 bits com `xori` com `0xF` para ter 1 = apertado.",
+        "Conte os bits 1 com um laço de `andi` e `srli`.",
+        "LEDR9 é o bit 9: `ori` com `0x200`."
+      ],
+      "variacoes": [
+        "key = 0b1110",
+        "key = 0b0101",
+        "key = 0b0000"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-comb-01",
+      "titulo": "Meio somador",
+      "dificuldade": "facil",
+      "enunciado": "Monte um meio somador: a soma `S` e o vai-um `C` de dois bits `A` e `B`.",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "circuito",
+      "codigoInicial": {
+        "digital": [
+          "entrada A @ 20,40",
+          "entrada B @ 20,140",
+          "saida S = - @ 380,40",
+          "saida C = - @ 380,140"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "entrada A @ 20,40",
+          "entrada B @ 20,140",
+          "p1 = xor A B @ 200,40",
+          "p2 = and A B @ 200,140",
+          "saida S = p1 @ 380,40",
+          "saida C = p2 @ 380,140"
+        ]
+      },
+      "dicas": [
+        "Olhe a tabela da teoria: S só vale 1 quando as entradas são diferentes.",
+        "C vale 1 só quando as duas são 1."
+      ],
+      "maxPortas": 2
+    },
+    {
+      "id": "aoc-comb-02",
+      "titulo": "Multiplexador 2:1",
+      "dificuldade": "medio",
+      "enunciado": "Monte um mux 2:1: com `S = 0`, `Y = A`; com `S = 1`, `Y = B`.",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "circuito",
+      "codigoInicial": {
+        "digital": [
+          "entrada S @ 20,20",
+          "entrada A @ 20,100",
+          "entrada B @ 20,180",
+          "saida Y = - @ 450,100"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "entrada S @ 20,20",
+          "entrada A @ 20,100",
+          "entrada B @ 20,180",
+          "n1 = not S @ 110,20",
+          "p1 = and n1 A @ 220,60",
+          "p2 = and S B @ 220,160",
+          "p3 = or p1 p2 @ 330,110",
+          "saida Y = p3 @ 450,110"
+        ]
+      },
+      "dicas": [
+        "`Y = S'A + SB`.",
+        "Você vai precisar de um NOT, dois AND e um OR."
+      ]
+    },
+    {
+      "id": "aoc-comb-03",
+      "titulo": "Somador completo",
+      "dificuldade": "medio",
+      "enunciado": "Monte um somador completo: entradas `A`, `B` e o vai-um de entrada `Ci`; saídas `S` (soma) e `Co` (vai-um).",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "circuito",
+      "codigoInicial": {
+        "digital": [
+          "entrada A @ 20,20",
+          "entrada B @ 20,100",
+          "entrada Ci @ 20,200",
+          "saida S = - @ 500,60",
+          "saida Co = - @ 500,150"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "entrada A @ 20,20",
+          "entrada B @ 20,100",
+          "entrada Ci @ 20,200",
+          "x1 = xor A B @ 130,40",
+          "a1 = and A B @ 130,120",
+          "x2 = xor x1 Ci @ 260,60",
+          "a2 = and x1 Ci @ 260,170",
+          "o1 = or a1 a2 @ 380,150",
+          "saida S = x2 @ 500,60",
+          "saida Co = o1 @ 500,150"
+        ]
+      },
+      "dicas": [
+        "`S = A ⊕ B ⊕ Ci`: dois XOR em fila.",
+        "`Co = AB + Ci(A ⊕ B)`: reaproveite o primeiro XOR."
+      ],
+      "maxPortas": 5
+    },
+    {
+      "id": "aoc-comb-04",
+      "titulo": "Comparador de 1 bit",
+      "dificuldade": "dificil",
+      "enunciado": "Monte um comparador de 1 bit com as saídas `MAIOR` (A > B), `IGUAL` (A = B) e `MENOR` (A < B).",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "circuito",
+      "codigoInicial": {
+        "digital": [
+          "entrada A @ 20,40",
+          "entrada B @ 20,180",
+          "saida MAIOR = - @ 450,30",
+          "saida IGUAL = - @ 450,110",
+          "saida MENOR = - @ 450,190"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "entrada A @ 20,40",
+          "entrada B @ 20,180",
+          "nb = not B @ 120,130",
+          "na = not A @ 120,70",
+          "m1 = and A nb @ 250,30",
+          "i1 = xnor A B @ 250,110",
+          "m2 = and na B @ 250,190",
+          "saida MAIOR = m1 @ 450,30",
+          "saida IGUAL = i1 @ 450,110",
+          "saida MENOR = m2 @ 450,190"
+        ]
+      },
+      "dicas": [
+        "A > B só acontece com A = 1 e B = 0.",
+        "Igual é o XNOR."
+      ]
+    },
+    {
+      "id": "aoc-comb-05",
+      "titulo": "Decodificador 2 para 4",
+      "dificuldade": "dificil",
+      "enunciado": "Monte um decodificador 2:4: entradas `A1 A0` (o número), saídas `Y0` a `Y3`. Só a saída de número `A1A0` vale 1.",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "circuito",
+      "codigoInicial": {
+        "digital": [
+          "entrada A1 @ 20,40",
+          "entrada A0 @ 20,200",
+          "saida Y0 = - @ 420,20",
+          "saida Y1 = - @ 420,90",
+          "saida Y2 = - @ 420,160",
+          "saida Y3 = - @ 420,230"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "entrada A1 @ 20,40",
+          "entrada A0 @ 20,200",
+          "n1 = not A1 @ 110,40",
+          "n0 = not A0 @ 110,200",
+          "y0 = and n1 n0 @ 250,20",
+          "y1 = and n1 A0 @ 250,90",
+          "y2 = and A1 n0 @ 250,160",
+          "y3 = and A1 A0 @ 250,230",
+          "saida Y0 = y0 @ 420,20",
+          "saida Y1 = y1 @ 420,90",
+          "saida Y2 = y2 @ 420,160",
+          "saida Y3 = y3 @ 420,230"
+        ]
+      },
+      "dicas": [
+        "Cada saída é um mintermo: `Y2 = A1·A0'`.",
+        "Dois NOT e quatro AND bastam."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-str-01",
+      "titulo": "Tamanho da string",
+      "dificuldade": "facil",
+      "enunciado": "Coloque em `a0` o tamanho de `msg` (sem contar o `\\0`).",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "msg: .string \"Organizacao\"",
+          "    .space 64"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, msg",
+          "    li   a0, 0",
+          "laco:",
+          "    lbu  t1, 0(t0)",
+          "    beqz t1, fim",
+          "    addi a0, a0, 1",
+          "    addi t0, t0, 1",
+          "    j    laco",
+          "fim:",
+          "",
+          ".data",
+          "msg: .string \"Organizacao\"",
+          "    .space 64"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "Ande byte a byte com `lbu` até achar o zero.",
+        "Conte quantos bytes passaram."
+      ],
+      "variacoes": [
+        "msg = \"\"",
+        "msg = \"Computadores e mais computadores\""
+      ]
+    },
+    {
+      "id": "aoc-str-02",
+      "titulo": "Contar espaços",
+      "dificuldade": "medio",
+      "enunciado": "Coloque em `a0` quantos espaços (código 32) há em `msg`.",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "msg: .string \"uma frase com cinco espacos\"",
+          "    .space 64"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, msg",
+          "    li   a0, 0",
+          "    li   t2, 32",
+          "laco:",
+          "    lbu  t1, 0(t0)",
+          "    beqz t1, fim",
+          "    bne  t1, t2, prox",
+          "    addi a0, a0, 1",
+          "prox:",
+          "    addi t0, t0, 1",
+          "    j    laco",
+          "fim:",
+          "",
+          ".data",
+          "msg: .string \"uma frase com cinco espacos\"",
+          "    .space 64"
+        ]
+      },
+      "conferir": "a0",
+      "dicas": [
+        "Guarde o 32 num registrador para comparar.",
+        "Se o byte não for 32, pule o incremento."
+      ],
+      "variacoes": [
+        "msg = \"semespaco\"",
+        "msg = \"  dois no comeco e um no fim \""
+      ]
+    },
+    {
+      "id": "aoc-str-03",
+      "titulo": "Tudo em maiúsculas",
+      "dificuldade": "medio",
+      "enunciado": "Troque as letras minúsculas de `msg` por maiúsculas, **na própria string** (o resto fica igual).",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "msg: .string \"Ola, AOC 2026!\"",
+          "    .space 64"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, msg",
+          "    li   t2, 97",
+          "    li   t3, 122",
+          "laco:",
+          "    lbu  t1, 0(t0)",
+          "    beqz t1, fim",
+          "    blt  t1, t2, prox",
+          "    bgt  t1, t3, prox",
+          "    addi t1, t1, -32",
+          "    sb   t1, 0(t0)",
+          "prox:",
+          "    addi t0, t0, 1",
+          "    j    laco",
+          "fim:",
+          "",
+          ".data",
+          "msg: .string \"Ola, AOC 2026!\"",
+          "    .space 64"
+        ]
+      },
+      "conferir": "msg:texto",
+      "dicas": [
+        "Minúsculas vão de 97 (`a`) a 122 (`z`).",
+        "Subtraia 32 e grave de volta com `sb` no mesmo endereço."
+      ],
+      "variacoes": [
+        "msg = \"risc-v {abc} xyz`\"",
+        "msg = \"JA ESTA\""
+      ]
+    },
+    {
+      "id": "aoc-str-04",
+      "titulo": "Inverter a string",
+      "dificuldade": "dificil",
+      "enunciado": "Inverta `msg` **no lugar**: `\"AOC\"` vira `\"COA\"` (o `\\0` continua no fim).",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "msg: .string \"Assembly\"",
+          "    .space 64"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, msg",
+          "    mv   t1, t0",
+          "achar:",
+          "    lbu  t2, 0(t1)",
+          "    beqz t2, achou",
+          "    addi t1, t1, 1",
+          "    j    achar",
+          "achou:",
+          "    addi t1, t1, -1",
+          "laco:",
+          "    bgeu t0, t1, fim",
+          "    lbu  t2, 0(t0)",
+          "    lbu  t3, 0(t1)",
+          "    sb   t3, 0(t0)",
+          "    sb   t2, 0(t1)",
+          "    addi t0, t0, 1",
+          "    addi t1, t1, -1",
+          "    j    laco",
+          "fim:",
+          "",
+          ".data",
+          "msg: .string \"Assembly\"",
+          "    .space 64"
+        ]
+      },
+      "conferir": "msg:texto",
+      "dicas": [
+        "Primeiro ache o último caractere (o byte antes do `\\0`).",
+        "Depois troque o primeiro com o último e aproxime os dois ponteiros."
+      ],
+      "variacoes": [
+        "msg = \"a\"",
+        "msg = \"Arquitetura de Computadores\"",
+        "msg = \"\""
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "titulo": "Arquitetura e Organização de Computadores",
+  "descricao": "Como o computador guarda números e textos, portas lógicas, mapas de Karnaugh, circuitos, máquinas de estados e Assembly RISC-V num simulador com a placa dos labs.",
+  "linguagem": "c",
+  "topicos": [
+    { "pasta": "01-bases-numericas", "titulo": "Bases numéricas", "resumo": "Binário, hexadecimal e octal; converter de uma base para outra." },
+    { "pasta": "02-inteiros-com-sinal", "titulo": "Inteiros com sinal", "resumo": "Complemento de dois, overflow, extensão de sinal e deslocamentos." },
+    { "pasta": "03-ponto-flutuante", "titulo": "Ponto flutuante (IEEE 754)", "resumo": "Sinal, expoente e fração bit a bit; arredondamento e casos especiais." },
+    { "pasta": "04-caracteres-e-endianness", "titulo": "Caracteres e endianness", "resumo": "ASCII, UTF-8 e a ordem dos bytes de uma palavra na memória." },
+    { "pasta": "05-portas-e-algebra-booleana", "titulo": "Portas lógicas e álgebra booleana", "resumo": "E, OU, NÃO, NAND, NOR, XOR; leis da álgebra e De Morgan." },
+    { "pasta": "06-mapas-de-karnaugh", "titulo": "Mapas de Karnaugh", "resumo": "Simplificar funções de 2 a 4 variáveis agrupando uns; don't cares." },
+    { "pasta": "07-circuitos-combinacionais", "titulo": "Circuitos combinacionais", "resumo": "Mux, decodificador, somadores, comparador e a ULA." },
+    { "pasta": "08-circuitos-sequenciais", "titulo": "Circuitos sequenciais", "resumo": "Latch, flip-flop, registradores, contadores e diagramas de tempo." },
+    { "pasta": "09-maquinas-de-estados", "titulo": "Máquinas de estados", "resumo": "Moore e Mealy: diagrama, tabela de transição e detectores de sequência." },
+    { "pasta": "10-primeiros-passos-riscv", "titulo": "Primeiros passos no RISC-V", "resumo": "Registradores, o simulador, li, add, ecall e o mapa de memória." },
+    { "pasta": "11-codificacao-de-instrucoes", "titulo": "Codificação das instruções", "resumo": "Formatos R, I, S, B, U e J bit a bit; montar e desmontar." },
+    { "pasta": "12-aritmetica-e-logica", "titulo": "Aritmética e lógica", "resumo": "add, sub, mul, div, máscaras, deslocamentos e constantes grandes." },
+    { "pasta": "13-load-e-store", "titulo": "Load e store", "resumo": "Ler e escrever na memória: lw, sw, lb, lbu, .data e endereços." },
+    { "pasta": "14-desvios-e-lacos", "titulo": "Desvios e laços", "resumo": "beq, bne, blt, bge, j: if, if-else, while e for em Assembly." },
+    { "pasta": "15-vetores", "titulo": "Vetores", "resumo": "Percorrer vetores com ponteiro ou índice × 4; somar, achar, inverter." },
+    { "pasta": "16-strings", "titulo": "Strings", "resumo": "Bytes terminados em zero: tamanho, cópia, contar e trocar caracteres." },
+    { "pasta": "17-funcoes", "titulo": "Funções e convenção de chamada", "resumo": "jal, ret, argumentos em a0–a7, ra e registradores salvos." },
+    { "pasta": "18-pilha-e-recursao", "titulo": "Pilha e recursão", "resumo": "sp, quadros de pilha, salvar ra e recursão em Assembly." },
+    { "pasta": "19-entrada-e-saida", "titulo": "Entrada e saída mapeada", "resumo": "LEDs, displays de 7 segmentos, chaves e botões da placa, como nos labs." },
+    { "pasta": "20-de-c-para-assembly", "titulo": "De C para Assembly", "resumo": "Traduzir if, laços, vetores e funções de C para RISC-V lado a lado." }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-seq-01",
+      "titulo": "Lendo o latch SR",
+      "dificuldade": "facil",
+      "enunciado": "O latch SR começa com `Q = 0` e recebe os pares `S R` abaixo, um por instante. Quanto vale `Q` depois de cada entrada pedida?",
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "latch-sr",
+      "entrada": "10 00 01 01 00 10",
+      "perguntas": [
+        {
+          "marco": "entrada 2",
+          "campo": "Q",
+          "texto": "Q depois da 2ª entrada (00)"
+        },
+        {
+          "marco": "entrada 3",
+          "campo": "Q",
+          "texto": "Q depois da 3ª entrada (01)"
+        },
+        {
+          "marco": "entrada 5",
+          "campo": "Q",
+          "texto": "Q depois da 5ª entrada (00)"
+        },
+        {
+          "marco": "entrada 6",
+          "campo": "Q",
+          "texto": "Q depois da 6ª entrada (10)"
+        }
+      ],
+      "dicas": [
+        "`10` liga, `01` desliga e `00` mantém o que estava."
+      ]
+    },
+    {
+      "id": "aoc-seq-02",
+      "titulo": "Flip-flop D",
+      "dificuldade": "facil",
+      "enunciado": "Um flip-flop D começa com `Q = 0`. Nas bordas de subida, `D` vale o que está na entrada abaixo. Quanto vale `Q` depois de cada borda pedida?",
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "flip-flop-d",
+      "entrada": "0 1 1 0 1",
+      "perguntas": [
+        {
+          "marco": "borda 1",
+          "campo": "Q"
+        },
+        {
+          "marco": "borda 3",
+          "campo": "Q"
+        },
+        {
+          "marco": "borda 4",
+          "campo": "Q"
+        }
+      ],
+      "dicas": [
+        "Na borda, Q vira o valor de D naquele instante."
+      ]
+    },
+    {
+      "id": "aoc-seq-03",
+      "titulo": "Contador de módulo 6",
+      "dificuldade": "medio",
+      "enunciado": "Um contador de 3 bits de **módulo 6** (conta 0, 1, …, 5 e volta a 0) começa em 0. Qual é o valor depois de cada pulso pedido?",
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "contador-binario",
+      "entrada": "3 9 6",
+      "perguntas": [
+        {
+          "marco": "pulso 5",
+          "campo": "q"
+        },
+        {
+          "marco": "pulso 6",
+          "campo": "q"
+        },
+        {
+          "marco": "pulso 9",
+          "campo": "q"
+        }
+      ],
+      "dicas": [
+        "Depois do 5 vem o 0.",
+        "Depois de 6 pulsos o contador está onde começou."
+      ]
+    },
+    {
+      "id": "aoc-seq-04",
+      "titulo": "Bits num contador de 4 bits",
+      "dificuldade": "medio",
+      "enunciado": "Um contador de 4 bits (módulo 16) começa em 0. Quais são os 4 bits (`Q3 Q2 Q1 Q0`, como um número binário) depois de cada pulso pedido?",
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "contador-binario",
+      "entrada": "4 13 0",
+      "perguntas": [
+        {
+          "marco": "pulso 7",
+          "campo": "binario"
+        },
+        {
+          "marco": "pulso 8",
+          "campo": "binario"
+        },
+        {
+          "marco": "pulso 13",
+          "campo": "binario"
+        }
+      ],
+      "dicas": [
+        "Depois de `p` pulsos o contador vale `p` (até dar a volta em 16).",
+        "Escreva `p` em 4 bits."
+      ]
+    },
+    {
+      "id": "aoc-seq-05",
+      "titulo": "Registrador de deslocamento",
+      "dificuldade": "dificil",
+      "enunciado": "Um registrador de deslocamento de 4 bits começa zerado. A cada pulso, um bit da entrada abaixo entra em Q0 e os outros andam uma posição (Q0 → Q1 → Q2 → Q3). Quais são `Q0 Q1 Q2 Q3` depois de cada pulso pedido?",
+      "linguagens": [
+        "c"
+      ],
+      "correcao": "estado",
+      "visualizacao": "registrador-deslocamento",
+      "entrada": "1 1 0 1 0",
+      "perguntas": [
+        {
+          "marco": "pulso 2"
+        },
+        {
+          "marco": "pulso 4"
+        },
+        {
+          "marco": "pulso 5"
+        }
+      ],
+      "dicas": [
+        "Depois do pulso 1: Q0 = 1 e o resto 0.",
+        "O bit que estava em Q0 vai para Q1, e assim por diante."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-portas-01",
+      "titulo": "NÃO com uma NAND",
+      "dificuldade": "facil",
+      "enunciado": "Monte um inversor (`S = A'`) usando **só portas NAND**, no máximo uma.",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "circuito",
+      "portas": [
+        "nand"
+      ],
+      "maxPortas": 1,
+      "codigoInicial": {
+        "digital": [
+          "entrada A @ 20,60",
+          "saida S = - @ 300,60"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "entrada A @ 20,60",
+          "p1 = nand A A @ 150,60",
+          "saida S = p1 @ 300,60"
+        ]
+      },
+      "dicas": [
+        "Uma NAND com as duas entradas iguais: `(A·A)' = ?`",
+        "Ligue A nas **duas** entradas da NAND."
+      ]
+    },
+    {
+      "id": "aoc-portas-02",
+      "titulo": "E só com NAND",
+      "dificuldade": "facil",
+      "enunciado": "Monte `S = A·B` usando **só portas NAND** (no máximo 2).",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "circuito",
+      "portas": [
+        "nand"
+      ],
+      "maxPortas": 2,
+      "codigoInicial": {
+        "digital": [
+          "entrada A @ 20,40",
+          "entrada B @ 20,140",
+          "saida S = - @ 400,90"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "entrada A @ 20,40",
+          "entrada B @ 20,140",
+          "p1 = nand A B @ 150,90",
+          "p2 = nand p1 p1 @ 270,90",
+          "saida S = p2 @ 400,90"
+        ]
+      },
+      "dicas": [
+        "NAND é um E com a saída negada.",
+        "Negue de novo com outra NAND (como no exercício anterior)."
+      ]
+    },
+    {
+      "id": "aoc-portas-03",
+      "titulo": "Simplificando com a álgebra",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Simplifique `F = A'B' + A'B + AB'` ao máximo e escreva o resultado como soma de produtos.",
+        "",
+        "(A correção confere se a sua expressão é igual a F em todas as combinações e se é a menor possível.)"
+      ],
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "expressao",
+      "funcao": "A'B' + A'B + AB'",
+      "variaveis": [
+        "A",
+        "B"
+      ],
+      "solucao": {
+        "digital": "A' + B'"
+      },
+      "dicas": [
+        "Os dois primeiros termos dão `A'` (põe em evidência).",
+        "F só é 0 quando A = B = 1. Isso lembra que lei?",
+        "De Morgan: `(AB)' = A' + B'`."
+      ]
+    },
+    {
+      "id": "aoc-portas-04",
+      "titulo": "OU exclusivo com NAND",
+      "dificuldade": "medio",
+      "enunciado": "Monte `S = A ⊕ B` usando **só portas NAND**, com no máximo 4.",
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "circuito",
+      "portas": [
+        "nand"
+      ],
+      "maxPortas": 4,
+      "codigoInicial": {
+        "digital": [
+          "entrada A @ 20,40",
+          "entrada B @ 20,140",
+          "saida S = - @ 400,90"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "entrada A @ 20,40",
+          "entrada B @ 20,140",
+          "p1 = nand A B @ 110,90",
+          "p2 = nand A p1 @ 200,40",
+          "p3 = nand p1 B @ 200,140",
+          "p4 = nand p2 p3 @ 300,90",
+          "saida S = p4 @ 400,90"
+        ]
+      },
+      "dicas": [
+        "Comece com `p1 = (AB)'`.",
+        "Depois `p2 = (A·p1)'` e `p3 = (B·p1)'`.",
+        "A saída é a NAND de p2 e p3."
+      ]
+    },
+    {
+      "id": "aoc-portas-05",
+      "titulo": "Função maioria",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "A função **maioria** de três entradas vale 1 quando pelo menos duas delas valem 1 (é o \"voto\" de três",
+        "sensores, ou o vai-um de um somador). Escreva a expressão mínima em soma de produtos."
+      ],
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "expressao",
+      "funcao": "m(3,5,6,7)",
+      "variaveis": [
+        "A",
+        "B",
+        "C"
+      ],
+      "solucao": {
+        "digital": "AB + AC + BC"
+      },
+      "dicas": [
+        "Monte a tabela: F = 1 nos mintermos 3, 5, 6 e 7.",
+        "Cada par de entradas iguais a 1 já basta: AB, AC…"
+      ]
+    }
+  ]
+}

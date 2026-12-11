@@ -1,0 +1,199 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-mem-01",
+      "titulo": "Somar duas variáveis",
+      "dificuldade": "facil",
+      "enunciado": "Calcule `soma = x + y`, lendo `x` e `y` da memória e **guardando** o resultado em `soma` (no `.data`).",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "x:    .word 15",
+          "y:    .word 27",
+          "soma: .word 0"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, x",
+          "    lw   t1, 0(t0)",
+          "    la   t0, y",
+          "    lw   t2, 0(t0)",
+          "    add  t1, t1, t2",
+          "    la   t0, soma",
+          "    sw   t1, 0(t0)",
+          "",
+          ".data",
+          "x:    .word 15",
+          "y:    .word 27",
+          "soma: .word 0"
+        ]
+      },
+      "conferir": "soma",
+      "dicas": [
+        "`la` para o endereço, `lw` para o valor.",
+        "No fim, `sw` do resultado no endereço de `soma`."
+      ],
+      "variacoes": [
+        [
+          "x = -100",
+          "y = 58"
+        ],
+        [
+          "x = 123456",
+          "y = 654321"
+        ]
+      ]
+    },
+    {
+      "id": "aoc-mem-02",
+      "titulo": "Trocar duas variáveis",
+      "dificuldade": "facil",
+      "enunciado": "Troque os valores de `a` e `b` na memória (no fim, `a` tem o valor que era de `b` e vice-versa).",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "a: .word 1",
+          "b: .word 2"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, a",
+          "    la   t1, b",
+          "    lw   t2, 0(t0)",
+          "    lw   t3, 0(t1)",
+          "    sw   t3, 0(t0)",
+          "    sw   t2, 0(t1)",
+          "",
+          ".data",
+          "a: .word 1",
+          "b: .word 2"
+        ]
+      },
+      "conferir": "a b",
+      "dicas": [
+        "Leia os dois valores para registradores antes de escrever qualquer um."
+      ]
+    },
+    {
+      "id": "aoc-mem-03",
+      "titulo": "Os bytes de uma palavra",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Coloque em `a0`, `a1`, `a2` e `a3` os bytes da palavra `w`, do endereço **menor para o maior** (sem sinal: de 0",
+        "a 255). Lembre que a memória é little-endian."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "w: .word 0x12345678"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, w",
+          "    lbu  a0, 0(t0)",
+          "    lbu  a1, 1(t0)",
+          "    lbu  a2, 2(t0)",
+          "    lbu  a3, 3(t0)",
+          "",
+          ".data",
+          "w: .word 0x12345678"
+        ]
+      },
+      "conferir": "a0 a1 a2 a3",
+      "dicas": [
+        "`lbu` lê um byte sem sinal; o deslocamento escolhe qual.",
+        "Em little-endian o primeiro byte (endereço menor) é o menos significativo: 0x78."
+      ],
+      "variacoes": [
+        "w = 0xCAFEBABE",
+        "w = -2"
+      ]
+    },
+    {
+      "id": "aoc-mem-04",
+      "titulo": "Invertendo os bytes",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Escreva em `inv` a palavra `w` com os **bytes em ordem invertida** (`0x12345678` vira `0x78563412`), usando",
+        "loads e stores de bytes."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "w:   .word 0x12345678",
+          "inv: .word 0"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, w",
+          "    la   t1, inv",
+          "    lbu  t2, 0(t0)",
+          "    sb   t2, 3(t1)",
+          "    lbu  t2, 1(t0)",
+          "    sb   t2, 2(t1)",
+          "    lbu  t2, 2(t0)",
+          "    sb   t2, 1(t1)",
+          "    lbu  t2, 3(t0)",
+          "    sb   t2, 0(t1)",
+          "",
+          ".data",
+          "w:   .word 0x12345678",
+          "inv: .word 0"
+        ]
+      },
+      "conferir": "inv",
+      "dicas": [
+        "O byte do endereço `w + 0` vai para `inv + 3`, o de `w + 1` para `inv + 2`…",
+        "Use `lbu` e `sb`."
+      ],
+      "variacoes": [
+        "w = 0xCAFEBABE",
+        "w = 255"
+      ]
+    }
+  ]
+}

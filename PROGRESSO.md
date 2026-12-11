@@ -4,8 +4,8 @@
 
 ## Fase atual
 
-**Fase 11 concluída** (PR aberto em 2026-12-10). **Próxima: Fase 12 — AOC parte 1: representação de dados, lógica digital e
-simulador RISC-V.**
+**Fase 12 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 13 — AOC parte 2: Verilog e o simulador da DE0-CV**, com
+exercícios de vários arquivos (ver abaixo).
 
 **Ajuste depois da Fase 10:** o mapa de linhas da tela inicial foi redesenhado: cada trilha na sua fileira, ramos por
 baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletrônica (prévia em
@@ -14,6 +14,29 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
 ## Ideias pedidas depois da Fase 7 (onde cada uma entra)
 
 - ~~Fase 8: teoria sem o vão à direita e sons no player das visualizações~~ (feitas na Fase 8).
+- **Fase 13: exercícios com vários arquivos.** Editor com abas: Verilog (módulo + testbench, hierarquia de módulos), C (`.h` + `.c`)
+  e C# (uma classe por arquivo, com herança). Precisa de runners que compilem vários arquivos (clang com vários `.c` e cabeçalhos;
+  Roslyn com várias árvores de sintaxe), rascunho e submissão por arquivo, zip com a pasta e o validador. Entra na Fase 13 porque
+  as lições de Verilog precisam de hierarquia e testbench.
+- **Fase 13: botão "Rodar no processador da placa"** no simulador RISC-V (o programa roda no processador dos labs dentro do
+  simulador da DE0-CV); adiado da Fase 12, que só tem o simulador de conjunto de instruções.
+- **Fase 21 (nova, depois da 20): trilha de Segurança (cybersec).** Tudo simulado no navegador, contra alvos de mentira criados para
+  o exercício, nunca contra sistemas reais. A primeira lição é ética e lei: só atacar com autorização (Lei 12.737/2012, LGPD).
+  - **Criptografia**: César, Vigenère e XOR; base64 não é criptografia; hashes, sal e senhas.
+  - **Web (OWASP Top 10)** em apps vulneráveis de propósito, reaproveitando o iframe da Fase 9 e o sql.js da Fase 11: SQL injection,
+    XSS, IDOR e CSRF, sempre com a correção (consulta preparada, escapar a saída).
+  - **Redes**: TCP/IP, portas, cabeçalhos HTTP, um visualizador de pacotes simulado e um "nmap" de mentira no terminal.
+  - **Linux**: permissões, `find` e `grep`, estendendo o shell simulado da Fase 10 (`src/git/sessao.ts`).
+  - **Binário e reversing**: estouro de pilha na memória simulada de C (decisão 24) e no simulador RISC-V da Fase 12, e leitura de
+    assembly com o rvdis.
+  - **Forense básica**: metadados e esteganografia simples.
+  - **Modo CTF**: desafios com flags `LC{...}` nas categorias web, crypto, rev, pwn, forense e misc, e um placar local. No **Modo
+    Carreira** (Fase 18) vira chamados de "pentest autorizado" de clientes fictícios.
+  - **Referências externas** (só links, sem integração): TryHackMe (salas guiadas para iniciantes), Hack The Box (Academy e
+    máquinas), CTFtime (calendário de CTFs e times), picoCTF, OverTheWire (Bandit, para Linux), PortSwigger Web Security Academy,
+    OWASP Juice Shop e CryptoHack.
+  - No mapa, uma linha `seguranca` nova (sigla e cor nos tokens), saindo de Web e com baldeação para AOC: acrescentar a `LINHAS` em
+    `src/inicio/MapaLinhas.tsx` e a `TRILHAS` só quando a fase chegar.
 - **Fase 20 (nova, depois da 19): detalhes e curiosidades**, tudo desligável e sem atrapalhar o estudo:
   - um **mascote original** (nada do Clippy, que é da Microsoft) que aparece no canto com frases prontas e dicas curtas;
   - **curiosidade do dia** num gadget (história e manias das linguagens), de uma lista revisada no repositório;
@@ -25,6 +48,29 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 12 — AOC parte 1: representação de dados, lógica digital e simulador RISC-V (2026-12-11)
+
+- **Trilha `aoc`** (20 tópicos, 85 exercícios), saindo de C no mapa: bases, inteiros com sinal, IEEE 754, caracteres e
+  endianness; portas e álgebra booleana, mapas de Karnaugh, circuitos combinacionais e sequenciais, máquinas de estados; e RISC-V
+  (primeiros passos, codificação, aritmética, load/store, desvios, vetores, strings, funções, pilha e recursão, E/S mapeada em
+  memória, de C para Assembly).
+- **Simulador RISC-V** (`src/riscv/`): o **rvasm/rvdis do simulador DE0-CV** (cópia em `src/riscv/vendor/`, MIT), com a extensão M
+  acrescentada e strings UTF-8; CPU RV32IM própria com o mapa de memória dos labs (código em 0x0, E/S de 0x100 a 0x1FF, `.data` em
+  0x200, pilha em 0x10000), ecalls do RARS, passo, voltar, breakpoints, registradores em decimal/hexa/binário, memória com rótulos
+  e a placa (LEDs, displays, chaves e botões). Página livre `#/riscv` com o simulador, o **decodificador de instruções** (clicar nos
+  bits muda a instrução) e uma cola pesquisável. Também no Laboratório.
+- **Lógica digital** (`src/digital/`): mapa de Karnaugh com don't cares e a SOP mínima (Quine-McCluskey, porte do boolmin, MIT);
+  editor de circuitos clicável (portas, fios, valores ao vivo, tabela-verdade, modo texto); editor de máquinas de estados (Moore e
+  Mealy, diagrama e tabela sincronizados, simulação por sequência); conversores de bases, IEEE 754 e bytes. Circuitos sequenciais
+  (latch SR, flip-flop D, contador, registrador de deslocamento) viraram **visualizações** com linha do tempo e exercícios de estado.
+- **Correções novas** (`TelaAoc.tsx`): `riscv` (estado final de registradores/memória/placa contra a solução de referência, no
+  estado do exercício e em variações ocultas), `expressao` (a função certa; mostra se é mínima), `circuito` (tabela-verdade, portas
+  permitidas e número máximo) e `fsm` (comportamento equivalente).
+- **Blocos novos da teoria**: `riscv`, `decodificador`, `karnaugh`, `circuito`, `fsm`, `bases`, `ieee754`, `bytes`.
+- Validador: roda as soluções e os blocos de RISC-V e de lógica digital; avisa se uma variação não muda o estado conferido ou se o
+  código inicial já passa. Testes novos (montador, CPU, ecalls, correções, Quine-McCluskey, circuitos, FSM, representação).
+- **Decisões novas**: 66–73 no `CLAUDE.md`.
 
 ### Fase 11 — SQL, back-end simulado e guias "rode no seu PC" (2026-12-10)
 
@@ -466,7 +512,12 @@ O que cada runner já trata:
 - O validador da Web precisa de um Chrome ou Edge instalado (`CHROME_CANAL=chrome|msedge`).
 - As fontes de código têm só o subconjunto latino (acentos do português incluídos); símbolos fora dele (ex.: `←`) usam a
   fonte seguinte da lista.
-- **Renderizadores que faltam no motor**: diagramas de tempo e formas de onda (com os simuladores).
+- **Renderizadores que faltam no motor**: formas de onda (os circuitos sequenciais usam uma tabela "linha do tempo").
+- **Fase 12, o que ficou de fora**: o rvasm não aceita `lw rd, rótulo` (use `la` + `lw 0(reg)`) e os rótulos usados antes de
+  definidos em `la`/`li` precisam estar abaixo de 0x800; sem extensões F/A/C nem CSRs; a placa do simulador não tem os segmentos
+  de verdade (o display mostra o dígito hexa, como no processador dos labs); no exercício de expressão, o mapa de rascunho tem a
+  caixa "mostrar o mínimo" (desligada), que revela a resposta; o editor de circuitos não tem portas com mais de 2 entradas nem
+  blocos (mux, somador) prontos.
 - **Layout da árvore**: um pai com muitas chaves (árvore B) pode encostar na subárvore à esquerda; no grafo, a nota de um
   vértice às vezes encosta no peso de uma aresta próxima. Só estética; as posições do grafo vêm de um círculo quando o
   vértice é novo no texto (arraste não existe — apague e recrie para mudar de lugar).

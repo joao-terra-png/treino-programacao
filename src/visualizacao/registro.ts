@@ -17,11 +17,13 @@ import { VISUALIZACOES_HASHING } from './algoritmos/hashing.ts';
 import { VISUALIZACOES_ARVORES } from './algoritmos/arvores.ts';
 import { VISUALIZACOES_GRAFOS } from './algoritmos/grafos.ts';
 import { VISUALIZACOES_TECNICAS } from './algoritmos/tecnicas.ts';
+import { VISUALIZACOES_SEQUENCIAIS } from './algoritmos/sequenciais.ts';
 
 export const VISUALIZACOES: Visualizacao[] = [
   maiorElemento, buscaLinear, tabuada, inverterComPilha, filaDeAtendimento,
   buscaBinaria, bubbleSort, ...VISUALIZACOES_ORDENACAO, ...VISUALIZACOES_LINEARES, ...VISUALIZACOES_MEMORIA,
   ...VISUALIZACOES_RECURSAO, ...VISUALIZACOES_HASHING, ...VISUALIZACOES_ARVORES, ...VISUALIZACOES_GRAFOS, ...VISUALIZACOES_TECNICAS,
+  ...VISUALIZACOES_SEQUENCIAIS,
 ];
 
 export const VISUALIZACAO = new Map(VISUALIZACOES.map((v) => [v.id, v]));

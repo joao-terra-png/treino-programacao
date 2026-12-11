@@ -1,0 +1,165 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-fsm-01",
+      "titulo": "Paridade",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Faça uma máquina de **Moore** com entradas `0` e `1` cuja saída é `1` quando a quantidade de `1` recebidos até",
+        "agora é **ímpar** (e `0` quando é par; no começo, nenhum 1 chegou)."
+      ],
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "fsm",
+      "codigoInicial": {
+        "digital": [
+          "moore",
+          "entradas 0 1",
+          "estado S0 0 @ 80,130",
+          "inicio S0"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "moore",
+          "entradas 0 1",
+          "estado PAR 0 @ 100,130",
+          "estado IMPAR 1 @ 300,130",
+          "inicio PAR",
+          "PAR 0 -> PAR",
+          "PAR 1 -> IMPAR",
+          "IMPAR 0 -> IMPAR",
+          "IMPAR 1 -> PAR"
+        ]
+      },
+      "dicas": [
+        "Dois estados bastam: par e ímpar.",
+        "Cada 1 troca de estado; cada 0 mantém."
+      ]
+    },
+    {
+      "id": "aoc-fsm-02",
+      "titulo": "Detector de 11",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Faça uma máquina de **Moore** (entradas `0` e `1`) cuja saída é `1` quando as **duas últimas** entradas foram",
+        "`1`. Sequências sobrepostas contam: com `1 1 1`, a saída é 1 depois do segundo e do terceiro 1."
+      ],
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "fsm",
+      "codigoInicial": {
+        "digital": [
+          "moore",
+          "entradas 0 1",
+          "estado S0 0 @ 80,130",
+          "inicio S0"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "moore",
+          "entradas 0 1",
+          "estado A 0 @ 70,130",
+          "estado B 0 @ 200,130",
+          "estado C 1 @ 330,130",
+          "inicio A",
+          "A 0 -> A",
+          "A 1 -> B",
+          "B 0 -> A",
+          "B 1 -> C",
+          "C 0 -> A",
+          "C 1 -> C"
+        ]
+      },
+      "dicas": [
+        "O estado precisa lembrar quantos 1 seguidos chegaram (0, 1 ou \"2 ou mais\").",
+        "Qualquer 0 volta ao começo."
+      ]
+    },
+    {
+      "id": "aoc-fsm-03",
+      "titulo": "Detector de 01 (Mealy)",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Faça uma máquina de **Mealy** (entradas `0` e `1`) cuja saída, em cada transição, é `1` quando a entrada atual",
+        "é `1` e a anterior foi `0` (a sequência `01` acabou de chegar). Nas outras transições, a saída é `0`."
+      ],
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "fsm",
+      "codigoInicial": {
+        "digital": [
+          "mealy",
+          "entradas 0 1",
+          "estado S0 @ 80,130",
+          "inicio S0"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "mealy",
+          "entradas 0 1",
+          "estado A @ 100,130",
+          "estado B @ 300,130",
+          "inicio A",
+          "A 0 -> B / 0",
+          "A 1 -> A / 0",
+          "B 0 -> B / 0",
+          "B 1 -> A / 1"
+        ]
+      },
+      "dicas": [
+        "Na Mealy, a saída fica em cada seta (`1 -> B / 0`).",
+        "Um estado para \"a última entrada foi 0\" e outro para \"não foi\"."
+      ]
+    },
+    {
+      "id": "aoc-fsm-04",
+      "titulo": "Divisível por 3",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Os bits de um número binário chegam um por um, **do mais significativo para o menos**. Faça uma máquina de",
+        "**Moore** cuja saída é `1` quando o número lido até agora é **divisível por 3** (no começo, o número é 0).",
+        "",
+        "Exemplo: `1 1 0` → os números lidos são 1, 3 e 6; as saídas, `0 1 1`."
+      ],
+      "linguagens": [
+        "digital"
+      ],
+      "correcao": "fsm",
+      "codigoInicial": {
+        "digital": [
+          "moore",
+          "entradas 0 1",
+          "estado S0 0 @ 80,130",
+          "inicio S0"
+        ]
+      },
+      "solucao": {
+        "digital": [
+          "moore",
+          "entradas 0 1",
+          "estado R0 1 @ 70,130",
+          "estado R1 0 @ 200,130",
+          "estado R2 0 @ 330,130",
+          "inicio R0",
+          "R0 0 -> R0",
+          "R0 1 -> R1",
+          "R1 0 -> R2",
+          "R1 1 -> R0",
+          "R2 0 -> R1",
+          "R2 1 -> R2"
+        ]
+      },
+      "dicas": [
+        "Ler mais um bit `b` transforma o número `n` em `2n + b`.",
+        "Basta lembrar o **resto** da divisão por 3: três estados.",
+        "Do resto `r`, o próximo resto é `(2r + b) mod 3`."
+      ]
+    }
+  ]
+}
