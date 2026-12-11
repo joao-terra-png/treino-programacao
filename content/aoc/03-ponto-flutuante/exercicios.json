@@ -1,0 +1,309 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-float-01",
+      "titulo": "Os campos de um float",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um número real, guarde num `float` (32 bits) e imprima o **sinal**, o **expoente guardado** (com viés,",
+        "0 a 255) e a **fração** (23 bits) em hexadecimal com 6 algarismos minúsculos.",
+        "",
+        "Exemplo: `-6.25` → `1 129 480000`.",
+        "",
+        "Em C, copie os bytes do `float` para um `unsigned int` com `memcpy`. Em Python, use",
+        "`struct.unpack('<I', struct.pack('<f', x))[0]`."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "-6.25",
+          "saida": "1 129 480000"
+        },
+        {
+          "entrada": "1",
+          "saida": "0 127 000000"
+        },
+        {
+          "entrada": "0.1",
+          "saida": "0 123 4ccccd"
+        },
+        {
+          "entrada": "0",
+          "saida": "0 0 000000",
+          "oculto": true
+        },
+        {
+          "entrada": "-0.75",
+          "saida": "1 126 400000",
+          "oculto": true
+        },
+        {
+          "entrada": "1e-40",
+          "saida": "0 0 0116c2",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Com a palavra `w` de 32 bits: sinal = `w >> 31`, expoente = `(w >> 23) & 0xFF`, fração = `w & 0x7FFFFF`.",
+        "Em C: `printf(\"%06x\", fracao)`; em Python: `format(fracao, \"06x\")`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "int main(void) {",
+          "    float x;",
+          "    scanf(\"%f\", &x);",
+          "    unsigned int w;",
+          "    memcpy(&w, &x, 4);",
+          "    printf(\"%u %u %06x\\n\", w >> 31, (w >> 23) & 0xFF, w & 0x7FFFFF);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import struct",
+          "",
+          "x = float(input())",
+          "w = struct.unpack('<I', struct.pack('<f', x))[0]",
+          "print(w >> 31, (w >> 23) & 0xFF, format(w & 0x7FFFFF, '06x'))"
+        ]
+      }
+    },
+    {
+      "id": "aoc-float-02",
+      "titulo": "Que tipo de número é este?",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia uma palavra de 32 bits em hexadecimal (8 algarismos, sem `0x`) e diga que tipo de `float` ela",
+        "representa: `zero`, `subnormal`, `normal`, `infinito` ou `NaN`. Antes, imprima `+` ou `-` (o sinal).",
+        "",
+        "Exemplo: `c0c80000` → `- normal`; `7f800000` → `+ infinito`."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "c0c80000",
+          "saida": "- normal"
+        },
+        {
+          "entrada": "7f800000",
+          "saida": "+ infinito"
+        },
+        {
+          "entrada": "00000000",
+          "saida": "+ zero"
+        },
+        {
+          "entrada": "80000000",
+          "saida": "- zero",
+          "oculto": true
+        },
+        {
+          "entrada": "00000001",
+          "saida": "+ subnormal",
+          "oculto": true
+        },
+        {
+          "entrada": "7fc00000",
+          "saida": "+ NaN",
+          "oculto": true
+        },
+        {
+          "entrada": "ff800001",
+          "saida": "- NaN",
+          "oculto": true
+        },
+        {
+          "entrada": "00800000",
+          "saida": "+ normal",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Separe o expoente (`(w >> 23) & 0xFF`) e a fração (`w & 0x7FFFFF`).",
+        "Expoente 0: zero ou subnormal (pela fração). Expoente 255: infinito ou NaN. Senão: normal."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    unsigned int w;",
+          "    scanf(\"%x\", &w);",
+          "    unsigned int e = (w >> 23) & 0xFF, f = w & 0x7FFFFF;",
+          "    const char *tipo = e == 0 ? (f ? \"subnormal\" : \"zero\") : e == 255 ? (f ? \"NaN\" : \"infinito\") : \"normal\";",
+          "    printf(\"%c %s\\n\", w >> 31 ? '-' : '+', tipo);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "w = int(input(), 16)",
+          "e, f = (w >> 23) & 0xFF, w & 0x7FFFFF",
+          "if e == 0:",
+          "    tipo = 'subnormal' if f else 'zero'",
+          "elif e == 255:",
+          "    tipo = 'NaN' if f else 'infinito'",
+          "else:",
+          "    tipo = 'normal'",
+          "print('-' if w >> 31 else '+', tipo)"
+        ]
+      }
+    },
+    {
+      "id": "aoc-float-03",
+      "titulo": "Montando um float à mão",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia o sinal (`0` ou `1`), o expoente **real** `e` (−126 ≤ e ≤ 127) e os 23 bits da fração. Monte a palavra",
+        "do `float` e imprima-a em hexadecimal com 8 algarismos minúsculos.",
+        "",
+        "Exemplo: `1 2 10010000000000000000000` → `c0c80000` (é o −6,25)."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "1 2 10010000000000000000000",
+          "saida": "c0c80000"
+        },
+        {
+          "entrada": "0 0 00000000000000000000000",
+          "saida": "3f800000"
+        },
+        {
+          "entrada": "0 -4 10011001100110011001101",
+          "saida": "3dcccccd"
+        },
+        {
+          "entrada": "0 127 11111111111111111111111",
+          "saida": "7f7fffff",
+          "oculto": true
+        },
+        {
+          "entrada": "1 -126 00000000000000000000000",
+          "saida": "80800000",
+          "oculto": true
+        },
+        {
+          "entrada": "0 10 01000000000000000000000",
+          "saida": "44a00000",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "O expoente guardado é `e + 127`.",
+        "A palavra é `sinal << 31 | expoente << 23 | fração`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    unsigned int s, f = 0;",
+          "    int e;",
+          "    char bits[32];",
+          "    scanf(\"%u %d %31s\", &s, &e, bits);",
+          "    for (int i = 0; i < 23; i++) f = f * 2 + (bits[i] - '0');",
+          "    unsigned int w = (s << 31) | ((unsigned int)(e + 127) << 23) | f;",
+          "    printf(\"%08x\\n\", w);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "s, e, bits = input().split()",
+          "w = int(s) << 31 | (int(e) + 127) << 23 | int(bits, 2)",
+          "print(format(w, '08x'))"
+        ]
+      }
+    },
+    {
+      "id": "aoc-float-04",
+      "titulo": "Exato ou arredondado?",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia um número real `x` (em decimal). Converta para `float` (32 bits) e imprima a palavra em hexadecimal",
+        "(8 algarismos minúsculos) e se o `float` guarda **exatamente** o valor de `x` como `double` (`exato`) ou se",
+        "teve de arredondar (`arredondado`).",
+        "",
+        "Exemplo: `0.5` → `3f000000 exato`; `0.1` → `3dcccccd arredondado`."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "0.5",
+          "saida": "3f000000 exato"
+        },
+        {
+          "entrada": "0.1",
+          "saida": "3dcccccd arredondado"
+        },
+        {
+          "entrada": "16777216",
+          "saida": "4b800000 exato"
+        },
+        {
+          "entrada": "16777217",
+          "saida": "4b800000 arredondado",
+          "oculto": true
+        },
+        {
+          "entrada": "-2.75",
+          "saida": "c0300000 exato",
+          "oculto": true
+        },
+        {
+          "entrada": "3.14159",
+          "saida": "40490fd0 arredondado",
+          "oculto": true
+        },
+        {
+          "entrada": "0.375",
+          "saida": "3ec00000 exato",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Leia como `double`, converta: `float f = (float)d;`.",
+        "Compare `(double)f == d`: se for igual, nada se perdeu.",
+        "Em Python, o `float` de 32 bits vem de `struct.unpack(\"<f\", struct.pack(\"<f\", d))[0]`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "#include <string.h>",
+          "",
+          "int main(void) {",
+          "    double d;",
+          "    scanf(\"%lf\", &d);",
+          "    float f = (float)d;",
+          "    unsigned int w;",
+          "    memcpy(&w, &f, 4);",
+          "    printf(\"%08x %s\\n\", w, (double)f == d ? \"exato\" : \"arredondado\");",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "import struct",
+          "",
+          "d = float(input())",
+          "b = struct.pack('<f', d)",
+          "f = struct.unpack('<f', b)[0]",
+          "w = struct.unpack('<I', b)[0]",
+          "print(format(w, '08x'), 'exato' if f == d else 'arredondado')"
+        ]
+      }
+    }
+  ]
+}

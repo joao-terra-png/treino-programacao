@@ -34,7 +34,18 @@ export type BlocoTeoria =
   /** Corrida de dois algoritmos de ordenação (CORREDORES de src/visualizacao/registro.ts). */
   | { tipo: 'corrida'; linha: number; texto: string; a?: string; b?: string }
   /** Terminal de Git com o grafo de commits; `preparacao` monta o repositório antes (o aluno não vê). */
-  | { tipo: 'terminal'; linha: number; texto: string; preparacao: string };
+  | { tipo: 'terminal'; linha: number; texto: string; preparacao: string }
+  /** AOC: simulador RISC-V com o código (e a entrada das ecalls). */
+  | { tipo: 'riscv'; linha: number; texto: string; codigo: string; entrada: string }
+  /** AOC: decodificador de instruções começando numa instrução ou palavra. */
+  | { tipo: 'decodificador'; linha: number; texto: string; inicial: string }
+  /** AOC: mapa de Karnaugh com as variáveis e, opcional, a função ("m(1,3) d(7)"). */
+  | { tipo: 'karnaugh'; linha: number; texto: string; nomes: string[]; funcao: string }
+  /** AOC: circuito de portas (texto de src/digital/circuito.ts) e máquina de estados (src/digital/fsm.ts). */
+  | { tipo: 'circuito'; linha: number; texto: string; circuito: string }
+  | { tipo: 'fsm'; linha: number; texto: string; fsm: string }
+  /** AOC: conversores (bases numéricas, IEEE 754, bytes/UTF-8/endianness) com um valor inicial. */
+  | { tipo: 'bases' | 'ieee754' | 'bytes'; linha: number; texto: string; valor: string };
 
 export type ModoTabelaVerdade = 'preencher' | 'mostrar' | 'livre';
 
@@ -50,6 +61,7 @@ const TIPOS = [
   'executar', 'preveja', 'quiz', 'lacuna', 'erro-comum', 'comparacao', 'nota',
   'visualizar', 'passo-a-passo', 'fluxograma', 'teste-de-mesa', 'tabela-verdade',
   'complexidade', 'teorema-mestre', 'medicao', 'corrida', 'terminal',
+  'riscv', 'decodificador', 'karnaugh', 'circuito', 'fsm', 'bases', 'ieee754', 'bytes',
 ] as const;
 
 /** Ids das funções de crescimento aceitas por ":::complexidade" (iguais aos de src/analise/complexidade.ts). */
@@ -227,6 +239,43 @@ function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number
       const [a, b, ...resto] = args.split(/[\s,]+/).filter(Boolean);
       if (resto.length || (a && !b)) throw new ErroTeoria(linha, 'use ":::corrida" ou ":::corrida algoritmo-a algoritmo-b"');
       return { tipo, linha, texto: soTexto(tipo, linhas, linha), ...(a && b ? { a, b } : {}) };
+    }
+    case 'riscv': {
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      let codigo = '', entrada = '';
+      for (const c of cercas) {
+        if (c.info === 'riscv') codigo = c.conteudo;
+        else if (c.info === 'entrada') entrada = c.conteudo;
+        else throw new ErroTeoria(c.linha, 'o bloco "riscv" aceita uma cerca ```riscv e uma ```entrada');
+      }
+      if (!codigo.trim()) throw new ErroTeoria(linha, 'o bloco "riscv" precisa de uma cerca ```riscv');
+      return { tipo, linha, texto, codigo, entrada };
+    }
+    case 'decodificador':
+      return { tipo, linha, texto: soTexto(tipo, linhas, linha), inicial: args || 'add a0, a1, a2' };
+    case 'bases':
+    case 'ieee754':
+    case 'bytes':
+      return { tipo, linha, texto: soTexto(tipo, linhas, linha), valor: args };
+    case 'karnaugh': {
+      const nomes = args.split(/[\s,]+/).filter(Boolean);
+      if (nomes.length < 2 || nomes.length > 4 || nomes.some((n) => !/^[A-Z]\d*$/.test(n))) {
+        throw new ErroTeoria(linha, 'diga de 2 a 4 variáveis (maiúsculas): ":::karnaugh A B C"');
+      }
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      let funcao = '';
+      for (const c of cercas) {
+        if (c.info !== 'funcao') throw new ErroTeoria(c.linha, 'o bloco "karnaugh" só aceita uma cerca ```funcao');
+        funcao = c.conteudo.trim();
+      }
+      return { tipo, linha, texto, nomes, funcao };
+    }
+    case 'circuito':
+    case 'fsm': {
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      const c = cercas[0];
+      if (!c || cercas.length > 1 || c.info !== tipo) throw new ErroTeoria(linha, `o bloco "${tipo}" precisa de uma cerca \`\`\`${tipo}`);
+      return tipo === 'circuito' ? { tipo, linha, texto, circuito: c.conteudo } : { tipo, linha, texto, fsm: c.conteudo };
     }
     case 'terminal': {
       if (args) throw new ErroTeoria(linha, `argumento "${args}" desconhecido (o bloco "terminal" não tem argumentos)`);

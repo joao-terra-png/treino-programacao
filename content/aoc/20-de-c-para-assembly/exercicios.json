@@ -1,0 +1,313 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-c2asm-01",
+      "titulo": "Traduzindo um if-else",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Traduza para RISC-V, com `x` e `y` no `.data` (o resultado tem de ficar em `y`):",
+        "",
+        "```c",
+        "if (x % 2 == 0) y = x / 2;",
+        "else y = 3 * x + 1;",
+        "```"
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "# if (x % 2 == 0) y = x / 2;",
+          "# else y = 3 * x + 1;",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "x: .word 7",
+          "y: .word 0"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, x",
+          "    lw   t1, 0(t0)",
+          "    andi t2, t1, 1",
+          "    bnez t2, impar",
+          "    srai t3, t1, 1",
+          "    j    fimse",
+          "impar:",
+          "    slli t3, t1, 1",
+          "    add  t3, t3, t1",
+          "    addi t3, t3, 1",
+          "fimse:",
+          "    la   t0, y",
+          "    sw   t3, 0(t0)",
+          "",
+          ".data",
+          "x: .word 7",
+          "y: .word 0"
+        ]
+      },
+      "conferir": "y",
+      "dicas": [
+        "Par: o bit 0 é zero (`andi` com 1).",
+        "Desvie quando a condição do `if` for falsa.",
+        "Para x par (até negativo), `x / 2` é o `srai` por 1."
+      ],
+      "variacoes": [
+        "x = 10",
+        "x = -6",
+        "x = 0"
+      ]
+    },
+    {
+      "id": "aoc-c2asm-02",
+      "titulo": "Traduzindo um for",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Traduza para RISC-V; `n`, `lim`, `v` e `cont` estão no `.data` e o resultado tem de ficar em `cont`:",
+        "",
+        "```c",
+        "int cont = 0;",
+        "for (int i = 0; i < n; i++)",
+        "    if (v[i] > lim) cont++;",
+        "```"
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "# int cont = 0;",
+          "# for (int i = 0; i < n; i++)",
+          "#     if (v[i] > lim) cont++;",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "n:    .word 6",
+          "lim:  .word 4",
+          "v:    .word 5, -2, 9, 4, 8, 1, 0, 0",
+          "cont: .word 0"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, n",
+          "    lw   t0, 0(t0)",
+          "    la   t1, lim",
+          "    lw   t1, 0(t1)",
+          "    la   t2, v",
+          "    li   t3, 0",
+          "    li   t4, 0",
+          "for:",
+          "    bge  t4, t0, fimfor",
+          "    slli t5, t4, 2",
+          "    add  t5, t2, t5",
+          "    lw   t6, 0(t5)",
+          "    ble  t6, t1, prox",
+          "    addi t3, t3, 1",
+          "prox:",
+          "    addi t4, t4, 1",
+          "    j    for",
+          "fimfor:",
+          "    la   t0, cont",
+          "    sw   t3, 0(t0)",
+          "",
+          ".data",
+          "n:    .word 6",
+          "lim:  .word 4",
+          "v:    .word 5, -2, 9, 4, 8, 1, 0, 0",
+          "cont: .word 0"
+        ]
+      },
+      "conferir": "cont",
+      "dicas": [
+        "Um registrador para cada variável: n, lim, o endereço de v, cont e i.",
+        "`if (v[i] > lim)`: pule o incremento quando `v[i] <= lim` (`ble`)."
+      ],
+      "variacoes": [
+        "lim = -5",
+        [
+          "n = 8",
+          "lim = 0",
+          "v = 1 -1 2 -2 3 -3 4 -4"
+        ]
+      ]
+    },
+    {
+      "id": "aoc-c2asm-03",
+      "titulo": "Contando palavras",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Traduza para RISC-V e guarde o resultado em `palavras` (no `.data`). `s` é a string do `.data`:",
+        "",
+        "```c",
+        "int palavras = 0, dentro = 0;",
+        "for (int i = 0; s[i] != '\\0'; i++) {",
+        "    if (s[i] == ' ') dentro = 0;",
+        "    else if (!dentro) { dentro = 1; palavras++; }",
+        "}",
+        "```"
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "# int palavras = 0, dentro = 0;",
+          "# for (int i = 0; s[i] != '\\0'; i++) {",
+          "#     if (s[i] == ' ') dentro = 0;",
+          "#     else if (!dentro) { dentro = 1; palavras++; }",
+          "# }",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data",
+          "s: .string \"  ola  mundo da AOC \"",
+          "    .space 64",
+          "    .align 2",
+          "palavras: .word 0"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, s",
+          "    li   t1, 0          # palavras",
+          "    li   t2, 0          # dentro",
+          "    li   t4, 32",
+          "for:",
+          "    lbu  t3, 0(t0)",
+          "    beqz t3, fimfor",
+          "    bne  t3, t4, letra",
+          "    li   t2, 0",
+          "    j    prox",
+          "letra:",
+          "    bnez t2, prox",
+          "    li   t2, 1",
+          "    addi t1, t1, 1",
+          "prox:",
+          "    addi t0, t0, 1",
+          "    j    for",
+          "fimfor:",
+          "    la   t0, palavras",
+          "    sw   t1, 0(t0)",
+          "",
+          ".data",
+          "s: .string \"  ola  mundo da AOC \"",
+          "    .space 64",
+          "    .align 2",
+          "palavras: .word 0"
+        ]
+      },
+      "conferir": "palavras",
+      "dicas": [
+        "`dentro` lembra se o caractere anterior era parte de uma palavra.",
+        "Uma palavra começa quando aparece um não-espaço com `dentro == 0`."
+      ],
+      "variacoes": [
+        "s = \"uma\"",
+        "s = \"   \"",
+        "s = \"a b c d e f\""
+      ]
+    },
+    {
+      "id": "aoc-c2asm-04",
+      "titulo": "Traduzindo uma função",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Traduza a função e o `main` para RISC-V (`r` no `.data` recebe o resultado):",
+        "",
+        "```c",
+        "int mdc(int a, int b) {        // a, b > 0",
+        "    while (b != 0) { int t = a % b; a = b; b = t; }",
+        "    return a;",
+        "}",
+        "int main(void) { r = mdc(x, y); }",
+        "```"
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # chame mdc(x, y) e guarde em r",
+          "    li   a7, 10",
+          "    ecall",
+          "",
+          "mdc:",
+          "    # seu código aqui",
+          "    ret",
+          "",
+          ".data",
+          "x: .word 84",
+          "y: .word 36",
+          "r: .word 0"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, x",
+          "    lw   a0, 0(t0)",
+          "    la   t0, y",
+          "    lw   a1, 0(t0)",
+          "    call mdc",
+          "    la   t0, r",
+          "    sw   a0, 0(t0)",
+          "    li   a7, 10",
+          "    ecall",
+          "",
+          "mdc:",
+          "    beqz a1, fim",
+          "    rem  t0, a0, a1",
+          "    mv   a0, a1",
+          "    mv   a1, t0",
+          "    j    mdc",
+          "fim:",
+          "    ret",
+          "",
+          ".data",
+          "x: .word 84",
+          "y: .word 36",
+          "r: .word 0"
+        ]
+      },
+      "conferir": "r",
+      "dicas": [
+        "Os argumentos chegam em a0 e a1; o resultado volta em a0.",
+        "`mdc` não chama ninguém: não precisa guardar `ra`."
+      ],
+      "variacoes": [
+        [
+          "x = 17",
+          "y = 5"
+        ],
+        [
+          "x = 1000",
+          "y = 1000"
+        ],
+        [
+          "x = 13",
+          "y = 39"
+        ]
+      ]
+    }
+  ]
+}

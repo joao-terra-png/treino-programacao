@@ -1,0 +1,291 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-pilha-01",
+      "titulo": "Empilhar e desempilhar",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O código inicial põe 10, 20 e 30 em `t0`, `t1` e `t2`. **Empilhe** os três (nessa ordem) e depois",
+        "**desempilhe** para `a0`, `a1` e `a2`, de modo que `a0` receba o último empilhado. No fim, `sp` tem de voltar",
+        "ao valor inicial."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   t0, 10",
+          "    li   t1, 20",
+          "    li   t2, 30",
+          "    # seu código aqui"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   t0, 10",
+          "    li   t1, 20",
+          "    li   t2, 30",
+          "    addi sp, sp, -16",
+          "    sw   t0, 8(sp)",
+          "    sw   t1, 4(sp)",
+          "    sw   t2, 0(sp)",
+          "    lw   a0, 0(sp)",
+          "    lw   a1, 4(sp)",
+          "    lw   a2, 8(sp)",
+          "    addi sp, sp, 16"
+        ]
+      },
+      "conferir": "a0 a1 a2 sp",
+      "dicas": [
+        "Reserve espaço com `addi sp, sp, -16` antes de guardar.",
+        "O último guardado (30) sai primeiro: a0 = 30, a1 = 20, a2 = 10.",
+        "Devolva o espaço no fim."
+      ]
+    },
+    {
+      "id": "aoc-pilha-02",
+      "titulo": "Fatorial recursivo",
+      "dificuldade": "medio",
+      "enunciado": "Escreva a função **recursiva** `fat(n)` (0 ≤ n ≤ 12). O `main` chama `fat(n)` e guarda em `r`. A correção confere `r` e o `sp` no fim.",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, n",
+          "    lw   a0, 0(t0)",
+          "    call fat",
+          "    la   t0, r",
+          "    sw   a0, 0(t0)",
+          "    li   a7, 10",
+          "    ecall",
+          "",
+          "fat:",
+          "    # seu código aqui",
+          "    ret",
+          "",
+          ".data",
+          "n: .word 5",
+          "r: .word 0"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, n",
+          "    lw   a0, 0(t0)",
+          "    call fat",
+          "    la   t0, r",
+          "    sw   a0, 0(t0)",
+          "    li   a7, 10",
+          "    ecall",
+          "",
+          "fat:",
+          "    bnez a0, rec",
+          "    li   a0, 1",
+          "    ret",
+          "rec:",
+          "    addi sp, sp, -16",
+          "    sw   ra, 12(sp)",
+          "    sw   a0, 8(sp)",
+          "    addi a0, a0, -1",
+          "    call fat",
+          "    lw   t0, 8(sp)",
+          "    mul  a0, t0, a0",
+          "    lw   ra, 12(sp)",
+          "    addi sp, sp, 16",
+          "    ret",
+          "",
+          ".data",
+          "n: .word 5",
+          "r: .word 0"
+        ]
+      },
+      "conferir": "r sp",
+      "dicas": [
+        "Caso base: `fat(0) = 1`, sem mexer na pilha.",
+        "No caso recursivo, guarde `ra` e `n` antes de chamar `fat(n - 1)`."
+      ],
+      "variacoes": [
+        "n = 0",
+        "n = 10"
+      ]
+    },
+    {
+      "id": "aoc-pilha-03",
+      "titulo": "Soma recursiva de um vetor",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escreva `soma(v, n)` **recursiva**: recebe o endereço do vetor em `a0` e o tamanho em `a1` e devolve a soma.",
+        "`soma(v, 0) = 0` e `soma(v, n) = v[0] + soma(v + 1 elemento, n - 1)`."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   a0, v",
+          "    la   t0, n",
+          "    lw   a1, 0(t0)",
+          "    call soma",
+          "    la   t0, r",
+          "    sw   a0, 0(t0)",
+          "    li   a7, 10",
+          "    ecall",
+          "",
+          "soma:",
+          "    # seu código aqui",
+          "    ret",
+          "",
+          ".data",
+          "n: .word 5",
+          "v: .word 3, 1, 4, 1, 5, 0, 0, 0",
+          "r: .word 0"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   a0, v",
+          "    la   t0, n",
+          "    lw   a1, 0(t0)",
+          "    call soma",
+          "    la   t0, r",
+          "    sw   a0, 0(t0)",
+          "    li   a7, 10",
+          "    ecall",
+          "",
+          "soma:",
+          "    bnez a1, rec",
+          "    li   a0, 0",
+          "    ret",
+          "rec:",
+          "    addi sp, sp, -16",
+          "    sw   ra, 12(sp)",
+          "    sw   a0, 8(sp)",
+          "    addi a0, a0, 4",
+          "    addi a1, a1, -1",
+          "    call soma",
+          "    lw   t0, 8(sp)",
+          "    lw   t0, 0(t0)",
+          "    add  a0, a0, t0",
+          "    lw   ra, 12(sp)",
+          "    addi sp, sp, 16",
+          "    ret",
+          "",
+          ".data",
+          "n: .word 5",
+          "v: .word 3, 1, 4, 1, 5, 0, 0, 0",
+          "r: .word 0"
+        ]
+      },
+      "conferir": "r sp",
+      "dicas": [
+        "\"Um elemento depois\" é `a0 + 4`.",
+        "Guarde o endereço (ou `v[0]`) e o `ra` na pilha antes de chamar."
+      ],
+      "variacoes": [
+        [
+          "n = 8",
+          "v = 1 2 3 4 5 6 7 8"
+        ],
+        "n = 0"
+      ]
+    },
+    {
+      "id": "aoc-pilha-04",
+      "titulo": "Fibonacci recursivo",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Escreva `fib(n)` **recursiva**, com `fib(0) = 0`, `fib(1) = 1` e `fib(n) = fib(n - 1) + fib(n - 2)`",
+        "(0 ≤ n ≤ 20). Duas chamadas recursivas: o resultado da primeira precisa sobreviver à segunda."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, n",
+          "    lw   a0, 0(t0)",
+          "    call fib",
+          "    la   t0, r",
+          "    sw   a0, 0(t0)",
+          "    li   a7, 10",
+          "    ecall",
+          "",
+          "fib:",
+          "    # seu código aqui",
+          "    ret",
+          "",
+          ".data",
+          "n: .word 10",
+          "r: .word 0"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   t0, n",
+          "    lw   a0, 0(t0)",
+          "    call fib",
+          "    la   t0, r",
+          "    sw   a0, 0(t0)",
+          "    li   a7, 10",
+          "    ecall",
+          "",
+          "fib:",
+          "    li   t0, 2",
+          "    blt  a0, t0, base",
+          "    addi sp, sp, -16",
+          "    sw   ra, 12(sp)",
+          "    sw   s0, 8(sp)",
+          "    sw   s1, 4(sp)",
+          "    mv   s0, a0",
+          "    addi a0, s0, -1",
+          "    call fib",
+          "    mv   s1, a0",
+          "    addi a0, s0, -2",
+          "    call fib",
+          "    add  a0, s1, a0",
+          "    lw   s1, 4(sp)",
+          "    lw   s0, 8(sp)",
+          "    lw   ra, 12(sp)",
+          "    addi sp, sp, 16",
+          "base:",
+          "    ret",
+          "",
+          ".data",
+          "n: .word 10",
+          "r: .word 0"
+        ]
+      },
+      "conferir": "r sp",
+      "dicas": [
+        "Para n < 2, `fib(n) = n`: só `ret`.",
+        "Guarde `ra`, `n` e o resultado de `fib(n - 1)` (em registradores `s`, salvos na pilha)."
+      ],
+      "variacoes": [
+        "n = 1",
+        "n = 20",
+        "n = 0"
+      ]
+    }
+  ]
+}

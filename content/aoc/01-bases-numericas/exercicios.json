@@ -1,0 +1,302 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-bases-01",
+      "titulo": "Decimal para binário",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia um inteiro `n` (0 ≤ n ≤ 10⁹) e imprima `n` em binário, **sem zeros à esquerda** (o 0 é `0`).",
+        "",
+        "Faça as divisões sucessivas você mesmo (sem `bin()` nem `itoa`)."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "13",
+          "saida": "1101"
+        },
+        {
+          "entrada": "0",
+          "saida": "0"
+        },
+        {
+          "entrada": "255",
+          "saida": "11111111"
+        },
+        {
+          "entrada": "1",
+          "saida": "1",
+          "oculto": true
+        },
+        {
+          "entrada": "1000000000",
+          "saida": "111011100110101100101000000000",
+          "oculto": true
+        },
+        {
+          "entrada": "1024",
+          "saida": "10000000000",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Guarde os restos de `n % 2` e divida `n` por 2 até zerar.",
+        "Os restos saem do LSB para o MSB: imprima de trás para frente.",
+        "Trate o 0 à parte: o laço não roda nenhuma vez."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    long n;",
+          "    scanf(\"%ld\", &n);",
+          "    if (n == 0) { printf(\"0\\n\"); return 0; }",
+          "    int bits[64], k = 0;",
+          "    while (n > 0) { bits[k++] = n % 2; n /= 2; }",
+          "    for (int i = k - 1; i >= 0; i--) printf(\"%d\", bits[i]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "n = int(input())",
+          "bits = ''",
+          "while n > 0:",
+          "    bits = str(n % 2) + bits",
+          "    n //= 2",
+          "print(bits or '0')"
+        ]
+      }
+    },
+    {
+      "id": "aoc-bases-02",
+      "titulo": "Binário para decimal",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia uma sequência de até 31 bits (só `0` e `1`) e imprima o valor em decimal.",
+        "",
+        "Use a ideia de Horner: percorrendo da esquerda para a direita, `valor = valor * 2 + bit`."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "1101",
+          "saida": "13"
+        },
+        {
+          "entrada": "0",
+          "saida": "0"
+        },
+        {
+          "entrada": "11111111",
+          "saida": "255"
+        },
+        {
+          "entrada": "0001",
+          "saida": "1",
+          "oculto": true
+        },
+        {
+          "entrada": "1111111111111111111111111111111",
+          "saida": "2147483647",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Comece com `valor = 0`.",
+        "Para cada caractere, `valor = valor * 2 + (c - '0')` em C ou `int(c)` em Python."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    char s[40];",
+          "    scanf(\"%39s\", s);",
+          "    long valor = 0;",
+          "    for (int i = 0; s[i]; i++) valor = valor * 2 + (s[i] - '0');",
+          "    printf(\"%ld\\n\", valor);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "valor = 0",
+          "for c in input().strip():",
+          "    valor = valor * 2 + int(c)",
+          "print(valor)"
+        ]
+      }
+    },
+    {
+      "id": "aoc-bases-03",
+      "titulo": "De uma base para outra",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um número escrito na base `b` e a base de destino `d` (2 ≤ b, d ≤ 16), no formato `numero b d`.",
+        "Os algarismos acima de 9 são as letras maiúsculas `A`–`F`. Imprima o número na base `d` (letras maiúsculas,",
+        "sem zeros à esquerda). O valor cabe em 32 bits sem sinal.",
+        "",
+        "Exemplo: `FF 16 2` → `11111111`; `777 8 10` → `511`."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "FF 16 2",
+          "saida": "11111111"
+        },
+        {
+          "entrada": "777 8 10",
+          "saida": "511"
+        },
+        {
+          "entrada": "255 10 16",
+          "saida": "FF"
+        },
+        {
+          "entrada": "0 10 2",
+          "saida": "0",
+          "oculto": true
+        },
+        {
+          "entrada": "11111111111111111111111111111111 2 16",
+          "saida": "FFFFFFFF",
+          "oculto": true
+        },
+        {
+          "entrada": "1A 16 3",
+          "saida": "222",
+          "oculto": true
+        },
+        {
+          "entrada": "ABC 13 7",
+          "saida": "5244",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "Passe pela base 10 (um inteiro comum): primeiro some algarismo × potência (Horner), depois faça as divisões sucessivas pela base de destino.",
+        "O valor de um algarismo: `c - '0'` se for dígito, `c - 'A' + 10` se for letra.",
+        "Em C use `unsigned long long` para não estourar."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    char s[40];",
+          "    int b, d;",
+          "    scanf(\"%39s %d %d\", s, &b, &d);",
+          "    unsigned long long v = 0;",
+          "    for (int i = 0; s[i]; i++) {",
+          "        int a = s[i] <= '9' ? s[i] - '0' : s[i] - 'A' + 10;",
+          "        v = v * b + a;",
+          "    }",
+          "    char out[70];",
+          "    int k = 0;",
+          "    do { int r = v % d; out[k++] = r < 10 ? '0' + r : 'A' + r - 10; v /= d; } while (v > 0);",
+          "    for (int i = k - 1; i >= 0; i--) putchar(out[i]);",
+          "    putchar('\\n');",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "s, b, d = input().split()",
+          "v = int(s, int(b))",
+          "d = int(d)",
+          "digitos = '0123456789ABCDEF'",
+          "out = ''",
+          "while True:",
+          "    out = digitos[v % d] + out",
+          "    v //= d",
+          "    if v == 0:",
+          "        break",
+          "print(out)"
+        ]
+      }
+    },
+    {
+      "id": "aoc-bases-04",
+      "titulo": "Contando bits",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia um inteiro `n` de 32 bits **sem sinal** (0 ≤ n < 2³²) e imprima duas coisas: quantos bits valem 1 e a",
+        "posição do bit 1 mais significativo (bit 0 = o da direita). Para `n = 0`, a posição é `-1`.",
+        "",
+        "Exemplo: `n = 40 = 101000₂` → `2 5`. Use operações de bits (`&`, `>>`), não strings."
+      ],
+      "linguagens": [
+        "c",
+        "python"
+      ],
+      "testes": [
+        {
+          "entrada": "40",
+          "saida": "2 5"
+        },
+        {
+          "entrada": "0",
+          "saida": "0 -1"
+        },
+        {
+          "entrada": "1",
+          "saida": "1 0"
+        },
+        {
+          "entrada": "4294967295",
+          "saida": "32 31",
+          "oculto": true
+        },
+        {
+          "entrada": "2147483648",
+          "saida": "1 31",
+          "oculto": true
+        },
+        {
+          "entrada": "255",
+          "saida": "8 7",
+          "oculto": true
+        }
+      ],
+      "dicas": [
+        "`n & 1` é o bit 0; `n >> 1` desloca todos os bits uma posição para a direita.",
+        "Repita 32 vezes: olhe o bit `i` com `(n >> i) & 1`.",
+        "Em C, leia em `unsigned int` com `%u`."
+      ],
+      "solucao": {
+        "c": [
+          "#include <stdio.h>",
+          "",
+          "int main(void) {",
+          "    unsigned int n;",
+          "    scanf(\"%u\", &n);",
+          "    int uns = 0, maior = -1;",
+          "    for (int i = 0; i < 32; i++) {",
+          "        if ((n >> i) & 1) { uns++; maior = i; }",
+          "    }",
+          "    printf(\"%d %d\\n\", uns, maior);",
+          "    return 0;",
+          "}"
+        ],
+        "python": [
+          "n = int(input())",
+          "uns, maior = 0, -1",
+          "for i in range(32):",
+          "    if (n >> i) & 1:",
+          "        uns += 1",
+          "        maior = i",
+          "print(uns, maior)"
+        ]
+      }
+    }
+  ]
+}

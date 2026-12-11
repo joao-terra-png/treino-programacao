@@ -26,27 +26,37 @@ src/inicio/MapaLinhas.tsx     → mapa de metrô das trilhas (tela inicial) e a 
 src/config.ts                 → preferências no localStorage (tema, papel de parede, sons, editor, mudo do player) e useConfig
 src/sons/                     → sons sintetizados com Web Audio (sem arquivos)
 src/pages/                    → páginas (Inicio, Trilha, Topico, Exercicio, Problemas, Problema, Estatisticas, Historico, Laboratorio, Visualizacoes, Configuracoes,
-                                GuiaGit: terminal livre + cola)
+                                GuiaGit: terminal livre + cola; SimuladorRiscv: #/riscv com simulador, decodificador e cola)
 src/components/               → componentes pequenos e reutilizáveis (Markdown, useExecucao, …)
 src/conteudo/                 → schema zod, parser da teoria, comparador, correção (+ correcao-dom.ts, correcao-sql.ts), carregamento; indice-conteudo.ts (títulos
                                 e busca a partir do módulo `virtual:indice-conteudo`, gerado no vite.config.ts)
 src/teoria/                   → blocos interativos da teoria (executar, preveja, quiz, lacuna; BlocosLogica; BlocosAnalise:
-                                complexidade, teorema-mestre, medicao, corrida); BlocoWeb (HTML com prévia); BlocoTerminal (Git); PainelTopico
+                                complexidade, teorema-mestre, medicao, corrida); BlocoWeb (HTML com prévia); BlocoTerminal (Git);
+                                BlocosAoc (riscv, decodificador, karnaugh, circuito, fsm, bases, ieee754, bytes); PainelTopico
                                 ("Nesta página" e "Minhas notas")
 src/exercicio/                → TelaExercicio (tela comum de trilhas e problemas), TelaWeb (correção pelo DOM, com prévia),
                                 TelaSql (consulta, tabelas do banco no enunciado), ModulosProntos, TelaTabela (teste de mesa e tabela-verdade),
                                 TelaEstado ("qual o estado depois do passo X?"), TelaGit (terminal; correção pelo estado do repositório),
+                                TelaAoc (riscv, expressao, circuito, fsm),
                                 modelos de código, resultado, dicas e solução
 src/git/                      → Guia de Git: fs-memoria.ts (sistema de arquivos em memória), sessao.ts (shell simulado), git.ts
                                 (comandos sobre o isomorphic-git, saída em português), diff.ts, grafo.ts (leitura e layout do
                                 grafo), rodar.ts (scripts "bash -e", preparação), verificar.ts (ajudantes da correção "git"),
                                 cola.ts (cola de comandos), Terminal.tsx (tela, nano, painel com grafo/remoto/arquivos)
+src/riscv/                    → simulador RISC-V: vendor/ (rvasm.js e rvdis.js do simulador DE0-CV, cópias idênticas; LEIAME.md),
+                                montador.ts (criarFerramentas: extensão M, rótulos, LAYOUT e ES), cpu.ts (Maquina RV32IM, ecalls,
+                                histórico para voltar), nucleo.ts (executarRiscv, preparação "nome = valor", conferir), correcao.ts,
+                                formato.ts (campos da instrução), instrucoes.ts (cola), Simulador.tsx, Decodificador.tsx
+src/digital/                  → lógica digital: booleana.ts (Quine-McCluskey, expressões, mapa), circuito.ts, fsm.ts, correcao.ts
+                                (expressao, circuito, fsm), representacao.ts (bases, complemento de dois, IEEE 754, UTF-8);
+                                MapaKarnaugh, EditorCircuito, EditorFsm, Conversores (bases, ieee754, bytes)
 src/analise/                  → complexidade.ts (funções de crescimento, Teorema Mestre, níveis da árvore de recursão) e
                                 medicao.ts (algoritmos instrumentados, ajuste da constante); puros e testados
 src/pseudo/                   → pseudocódigo: sintaxe.ts (tokens, AST, checagem), execucao.ts (interpretador-gerador de eventos),
                                 index.ts (RunResult), fluxograma.ts (layout), teste-de-mesa.ts, tabela-verdade.ts (puros, testados)
 src/visualizacao/             → motor de visualização: tipos.ts (+ lerGrafo), registro.ts (+ CORREDORES), algoritmos/ (geradores:
-                                ordenacao, lineares, busca-binaria, memoria-c, recursao, hashing, arvores, grafos, tecnicas…),
+                                ordenacao, lineares, busca-binaria, memoria-c, recursao, hashing, arvores, grafos, tecnicas,
+                                sequenciais: latch, flip-flop, contador, registrador…),
                                 Desenho.tsx (vetor, pilha, fila, tabela), DesenhoMemoria.tsx (memória e lista ligada),
                                 DesenhoArvore.tsx (árvore e grafo), layout.ts (posições da árvore), EditorGrafo.tsx (desenhar o grafo),
                                 Grafico.tsx, Corrida.tsx, memoria.ts (máquina de memória de C), estado.ts (respostas dos
@@ -113,6 +123,8 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
   devolve o texto em caixas e também `tabelas` (as do código) no `RunResult`. `compararTabelas` é a comparação da correção.
 - `express-simulado.ts` — `moduloExpress` (autocontida, vira o módulo `'express'` no `js-nucleo` por `bibliotecas`): lê as
   requisições da entrada e imprime as respostas.
+- `riscv-host.ts` — RISC-V (`RiscvHost`) e lógica digital (`DigitalHost`, tabela-verdade de expressões) na própria página, sem
+  worker: o simulador para sozinho em 2 milhões de instruções.
 - `git-host.ts` — Git: roda o script em `src/git/rodar.ts` (carregado sob demanda) numa sessão nova; sem worker (é rápido e
   não trava em laço: não há laços no shell).
 - `diagnostics.ts` — leitura das mensagens do clang e tradução dos traps do WebAssembly.
@@ -355,6 +367,33 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     `"guia": true`**: sem `exercicios.json` (o schema exige a ausência) e concluídos quando a teoria foi vista (`topicoCompleto` em
     `src/moldura/progresso.ts`, usado no mapa, na lateral e na página da trilha).
 65. **Tabelas em caixas não quebram linha** (`.tabelas-sql pre.saida`, rolam de lado): quebrar desmonta o desenho, mais ainda no celular.
+
+66. **RISC-V com o rvasm/rvdis do simulador DE0-CV**, copiados sem mudança para `src/riscv/vendor/` (um teste confere o SHA-256) e
+    carregados como texto (`?raw` no navegador, do disco no validador) e avaliados com `new Function`. O que falta fica por fora em
+    `montador.ts`: a **extensão M** (a linha vira um `add` e a palavra é corrigida depois), os endereços dos rótulos (segunda montagem
+    com `la x0, rótulo`) e strings em UTF-8. Limites herdados: não há `lw rd, rótulo` (use `la` + `lw 0(reg)`) e rótulos usados
+    antes de definidos em `la`/`li` precisam estar abaixo de 0x800.
+67. **Mapa de memória dos labs**: código em 0x0 (até 0x1FF, a busca de instruções é separada), E/S mapeada para `lw`/`sw` de 0x100 a
+    0x1FF (LEDs 0x104, displays 0x108, botões 0x110 ativos em zero, chaves 0x120), `.data` em 0x200, 64 KB, `sp` = 0x10000 e
+    `gp` = 0x200. Ecalls do RARS (1, 4, 5, 8, 10, 11, 12, 34, 35, 36, 63, 64, 93). O programa acaba no fim do código, numa ecall 10
+    ou num `j` para ele mesmo (o laço final dos labs).
+68. **CPU própria em TypeScript** (`cpu.ts`), não o simulador da placa: precisamos de passo para trás (histórico de mudanças), das
+    paradas explicadas em português e de rodar no validador. **Sem parameter properties nem enums** nos arquivos importados pelo
+    validador: o Node só remove tipos (`ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`).
+69. **Correção "riscv" contra a solução de referência** (mesma ideia das decisões 22, 25 e 61): o `conferir` lista o que comparar
+    (registradores, rótulos em palavras ou bytes, texto, saída, LEDs, displays) e cada `variacao` ("nome = valor": registrador,
+    rótulo, `sw`, `key`, `entrada`) é um caso oculto no envio. A preparação escreve palavras de 4 bytes nos rótulos e strings com o
+    `\0`: os exercícios deixam `.space` depois dos rótulos que as variações podem aumentar.
+70. **Lógica digital corrigida na página** (linguagem `digital`, sem worker): `expressao` compara a tabela-verdade com a `funcao`
+    (mintermos e don't cares) e só exige a forma mínima quando `minimizar`; `circuito` compara com o circuito da solução e confere
+    `portas` e `maxPortas` (o código inicial fixa entradas e saídas); `fsm` procura em largura uma sequência que diferencie as duas
+    máquinas (equivalência de comportamento, não de nomes de estado).
+71. **Quine-McCluskey com cobertura mínima exata** (porte do boolmin.js, MIT): menos termos, depois menos literais. Funções de
+    até 4 variáveis nos exercícios (é o que o mapa de Karnaugh desenha).
+72. **Circuitos sequenciais como visualizações** (`sequenciais.ts`, tabela "linha do tempo"), não um renderizador de formas de onda:
+    os exercícios de estado (decisão 25) servem para "qual é Q depois do pulso 3?".
+73. **Simuladores pesados lazy**: `TelaAoc`, `BlocosAoc`, a página `#/riscv` e o montador (o `?raw` do rvasm) só entram quando
+    usados. Blocos `:::riscv` podem ter laço infinito (programas de E/S): o validador aceita tempo esgotado neles, mas não erro.
 
 ## Convenções
 

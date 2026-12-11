@@ -1,0 +1,197 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-rv1-01",
+      "titulo": "Olá, AOC",
+      "dificuldade": "facil",
+      "enunciado": "Imprima exatamente `Olá, AOC!` (sem quebra de linha) com a ecall 4 e termine o programa.",
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui",
+          "",
+          ".data"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    la   a0, msg",
+          "    li   a7, 4",
+          "    ecall",
+          "    li   a7, 10",
+          "    ecall",
+          "",
+          ".data",
+          "msg: .string \"Olá, AOC!\""
+        ]
+      },
+      "conferir": "saida",
+      "dicas": [
+        "Guarde o texto no `.data` com `.string`.",
+        "`la a0, rotulo` põe o endereço do texto em a0; depois `li a7, 4` e `ecall`."
+      ]
+    },
+    {
+      "id": "aoc-rv1-02",
+      "titulo": "Soma de dois números",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Leia dois inteiros (ecall 5, um de cada vez) e imprima a soma (ecall 1). A soma também deve ficar em `a0` no",
+        "fim."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall",
+          "    mv   t0, a0",
+          "    li   a7, 5",
+          "    ecall",
+          "    add  a0, t0, a0",
+          "    li   a7, 1",
+          "    ecall"
+        ]
+      },
+      "conferir": "saida a0",
+      "dicas": [
+        "Depois da primeira leitura, guarde a0 em outro registrador (ele será sobrescrito).",
+        "`add a0, t0, a0` e imprima com `li a7, 1` + `ecall`."
+      ],
+      "variacoes": [
+        "entrada = \"-3\\n10\"",
+        "entrada = \"1000\\n2345\""
+      ],
+      "entrada": [
+        "20",
+        "22"
+      ]
+    },
+    {
+      "id": "aoc-rv1-03",
+      "titulo": "Dobro e triplo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Leia um inteiro `n` e imprima o dobro e o triplo separados por um espaço (use a ecall 11 para imprimir o",
+        "caractere de espaço, código 32). Exemplo: com `7`, a saída é `14 21`."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall",
+          "    mv   t0, a0",
+          "    add  a0, t0, t0",
+          "    li   a7, 1",
+          "    ecall",
+          "    li   a0, 32",
+          "    li   a7, 11",
+          "    ecall",
+          "    add  a0, t0, t0",
+          "    add  a0, a0, t0",
+          "    li   a7, 1",
+          "    ecall",
+          "    li   a7, 10",
+          "    ecall"
+        ]
+      },
+      "conferir": "saida",
+      "dicas": [
+        "O dobro é `n + n`; o triplo, o dobro `+ n`.",
+        "Para o espaço: `li a0, 32`, `li a7, 11`, `ecall`."
+      ],
+      "variacoes": [
+        "entrada = \"-5\"",
+        "entrada = \"1000\""
+      ],
+      "entrada": "7"
+    },
+    {
+      "id": "aoc-rv1-04",
+      "titulo": "Média de três",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Leia três inteiros e deixe em `a0` a **média inteira** deles (a soma dividida por 3, truncando como em C) e em",
+        "`a1` o **resto** dessa divisão. Imprima a média.",
+        "",
+        "Use `div rd, rs1, rs2` e `rem rd, rs1, rs2` (da extensão M)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "riscv",
+      "codigoInicial": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    # seu código aqui"
+        ]
+      },
+      "solucao": {
+        "riscv": [
+          ".text",
+          "main:",
+          "    li   a7, 5",
+          "    ecall",
+          "    mv   t0, a0",
+          "    li   a7, 5",
+          "    ecall",
+          "    add  t0, t0, a0",
+          "    li   a7, 5",
+          "    ecall",
+          "    add  t0, t0, a0",
+          "    li   t1, 3",
+          "    rem  a1, t0, t1",
+          "    div  a0, t0, t1",
+          "    li   a7, 1",
+          "    ecall"
+        ]
+      },
+      "conferir": "saida a0 a1",
+      "dicas": [
+        "Some os três num registrador.",
+        "O divisor também precisa estar num registrador: `li t1, 3`.",
+        "Calcule o resto antes de sobrescrever a soma (ou use outro registrador)."
+      ],
+      "variacoes": [
+        "entrada = \"-7\\n-1\\n0\"",
+        "entrada = \"100\\n200\\n301\""
+      ],
+      "entrada": [
+        "4",
+        "8",
+        "9"
+      ]
+    }
+  ]
+}

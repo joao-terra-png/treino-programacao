@@ -1,6 +1,7 @@
 import { WorkerHost, type Host } from './host';
 import { IframeHost } from './iframe-host';
 import { GitHost } from './git-host';
+import { DigitalHost, RiscvHost } from './riscv-host';
 import type { Lang, Modulos, RunResult } from './types';
 
 // Um worker por runtime. C e C++ compartilham o mesmo clang.
@@ -18,6 +19,10 @@ const hosts = {
   git: new GitHost(),
   // SQL: SQLite em WebAssembly (sql.js), baixado na primeira consulta.
   sql: new WorkerHost(() => new Worker(new URL('./sql.worker.ts', import.meta.url), { type: 'module', name: 'sql' })),
+  // RISC-V: simulador próprio (src/riscv) na página, com o montador do simulador DE0-CV.
+  riscv: new RiscvHost(),
+  // Lógica digital: tabela-verdade das expressões (src/digital).
+  digital: new DigitalHost(),
 };
 
 export type RuntimeId = keyof typeof hosts;
@@ -45,6 +50,8 @@ export const LANG_LABEL: Record<Lang, string> = {
   html: 'HTML',
   git: 'Git (terminal)',
   sql: 'SQL',
+  riscv: 'RISC-V',
+  digital: 'Lógica digital',
 };
 
 export type { Lang, RunResult } from './types';

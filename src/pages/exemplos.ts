@@ -143,4 +143,13 @@ class Programa
     { nome: 'Criar e consultar', codigo: "CREATE TABLE notas (aluno TEXT, nota REAL);\nINSERT INTO notas VALUES ('Ana', 8.5), ('Bia', 6), ('Caio', 9);\nSELECT AVG(nota) AS media FROM notas;\n", stdin: '' },
     { nome: 'Erro de sintaxe', codigo: 'SELECT nome preco FROM produtos WHERE;\n', stdin: '.banco loja' },
   ],
+  riscv: [
+    { nome: 'Soma de 1 a n', codigo: '.text\n    li a7, 5        # lê n\n    ecall\n    li t0, 0        # soma\nlaco:\n    beqz a0, fim\n    add t0, t0, a0\n    addi a0, a0, -1\n    j laco\nfim:\n    mv a0, t0\n    li a7, 1        # imprime a soma\n    ecall\n', stdin: '10' },
+    { nome: 'Olá (ecall 4)', codigo: '.text\n    la a0, msg\n    li a7, 4\n    ecall\n    li a7, 10\n    ecall\n.data\nmsg: .string "Olá, RISC-V!\\n"\n', stdin: '' },
+    { nome: 'Laço infinito', codigo: 'laco:\n    addi t0, t0, 1\n    j laco\n', stdin: '' },
+    { nome: 'Endereço desalinhado', codigo: 'li t0, 0x202\nlw a0, 0(t0)\n', stdin: '' },
+  ],
+  digital: [
+    { nome: 'De Morgan', codigo: "F = (AB)'\nG = A' + B'\n", stdin: '' },
+  ],
 };

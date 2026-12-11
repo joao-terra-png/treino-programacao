@@ -24,6 +24,9 @@
 // também (src/conteudo/correcao-dom.ts). CHROME_CANAL=chrome|msedge escolhe o navegador.
 // Git roda no MESMO terminal simulado do site (src/git: isomorphic-git sobre um sistema de arquivos em memória):
 // a preparação de cada exercício, a solução (comandos) e as verificações do repositório.
+// RISC-V roda no MESMO montador e simulador do site (src/riscv; o rvasm/rvdis de src/riscv/vendor lidos do disco):
+// a solução de cada exercício precisa rodar até o fim e cada variação precisa mudar o estado conferido. A lógica
+// digital (expressão, circuito, máquina de estados) usa as mesmas correções do site (src/digital/correcao.ts).
 // SQL roda no MESMO sql.js do site (pacote npm; o site baixa o .wasm da mesma versão) com o mesmo código
 // (src/runners/sql-nucleo.ts) e os bancos de content/bancos; o back-end usa o mesmo Express simulado.
 import { readdir, readFile } from 'node:fs/promises';
@@ -53,6 +56,15 @@ import { corrigirGit } from '../src/git/verificar.ts';
 import { compararTabelas, executarSql } from '../src/runners/sql-nucleo.ts';
 import { casosSql, corrigirSql } from '../src/conteudo/correcao-sql.ts';
 import { BIBLIOTECAS } from '../src/runners/express-simulado.ts';
+import { criarFerramentas } from '../src/riscv/montador.ts';
+import { descreverEstado, executarRiscv, lerConferir, lerPreparacao } from '../src/riscv/nucleo.ts';
+import { casosRiscv, corrigirRiscv } from '../src/riscv/correcao.ts';
+import { lerPalavra } from '../src/riscv/formato.ts';
+import { corrigirCircuito, corrigirExpressao, corrigirFsm } from '../src/digital/correcao.ts';
+import { lerFuncao, tabelaDeExpressoes } from '../src/digital/booleana.ts';
+import { entradasDe, lerCircuito, saidasDe } from '../src/digital/circuito.ts';
+import { lerFsm, problemasDaFsm } from '../src/digital/fsm.ts';
+import { lerInteiro } from '../src/digital/representacao.ts';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filtro = process.argv[2] ?? '';
@@ -213,8 +225,24 @@ async function rodarIframe(a) {
   return comTempo((await paginaWeb()).evaluate(rodarNoIframe, a), a.tempoMs + 5000, 'iframe');
 }
 
+// O montador do simulador DE0-CV (src/riscv/vendor), lido do disco: no navegador ele vem pelo "?raw" do Vite.
+let ferramentasRiscv;
+async function riscv() {
+  ferramentasRiscv ??= criarFerramentas({
+    rvasm: await readFile(path.join(raiz, 'src/riscv/vendor/rvasm.js'), 'utf8'),
+    rvdis: await readFile(path.join(raiz, 'src/riscv/vendor/rvdis.js'), 'utf8'),
+  });
+  return ferramentasRiscv;
+}
+
 const runners = {};
 async function runnerPara(lang) {
+  if (lang === 'riscv') { const f = await riscv(); return async (_l, code, stdin) => executarRiscv(f, code, stdin).r; }
+  if (lang === 'digital') {
+    return async (_l, code) => {
+      try { return { status: 'ok', stdout: tabelaDeExpressoes(code), stderr: '', timeMs: 0 }; } catch (e) { return { status: 'runtime_error', stdout: '', stderr: e.message, timeMs: 0 }; }
+    };
+  }
   if (lang === 'python') return (runners.python ??= criarPython());
   if (lang === 'csharp') return (runners.csharp ??= criarCSharp());
   if (lang === 'c' || lang === 'cpp') return (runners.clang ??= criarClang());
@@ -319,6 +347,47 @@ async function validarExercicio(ex, caminho, contagem) {
     }
     return;
   }
+  if (ex.correcao === 'riscv') {
+    contagem.solucoes++;
+    const f = await riscv();
+    const onde = `${caminho} ${ex.id} (riscv)`;
+    const itens = lerConferir(ex.conferir);
+    if (typeof itens === 'string') { erros.push(`${onde}: "conferir": ${itens}`); return; }
+    for (const v of ex.variacoes ?? []) { const p = lerPreparacao(v); if (typeof p === 'string') erros.push(`${onde}: variação "${v}": ${p}`); }
+    let r;
+    try { r = corrigirRiscv(ex, ex.solucao.riscv, f, true); } catch (e) { erros.push(`${onde}: ${e.message}`); return; }
+    if (r.veredito !== 'aceito') { erros.push(`${onde}: a solução não bate com ela mesma`); return; }
+    // Cada variação precisa mudar o estado conferido (senão não testa nada).
+    const estados = casosRiscv(ex).map((c) => {
+      const { maquina } = executarRiscv(f, ex.solucao.riscv, ex.entrada ?? '', c.preparacao);
+      return descreverEstado(maquina, itens).join('\n');
+    });
+    estados.slice(1).forEach((e, i) => { if (e === estados[0]) avisos.push(`${onde}: a variação ${i + 1} não muda o estado conferido`); });
+    const inicial = ex.codigoInicial.riscv ?? '.text\nmain:\n';
+    if (corrigirRiscv(ex, inicial, f, true).veredito === 'aceito') avisos.push(`${onde}: o código inicial já passa`);
+    return;
+  }
+  if (ex.correcao === 'expressao' || ex.correcao === 'circuito' || ex.correcao === 'fsm') {
+    contagem.solucoes++;
+    const onde = `${caminho} ${ex.id} (${ex.correcao})`;
+    const corrigirDigital = { expressao: corrigirExpressao, circuito: corrigirCircuito, fsm: corrigirFsm }[ex.correcao];
+    try {
+      if (ex.correcao === 'expressao') lerFuncao(ex.funcao, ex.variaveis);
+      if (ex.correcao === 'fsm') { const p = problemasDaFsm(lerFsm(ex.solucao.digital)); if (p.length) throw new Error(`solução incompleta: ${p[0]}`); }
+      const r = corrigirDigital(ex, ex.solucao.digital);
+      if (r.veredito !== 'aceito') { erros.push(`${onde}: a solução de referência falhou: ${r.casos[0]?.stderr}`); return; }
+      const inicial = ex.codigoInicial.digital;
+      if (ex.correcao === 'circuito') {
+        const sol = lerCircuito(ex.solucao.digital), ini = lerCircuito(inicial);
+        if (entradasDe(sol).join() !== entradasDe(ini).join() || saidasDe(sol).join() !== saidasDe(ini).join()) {
+          erros.push(`${onde}: o código inicial precisa ter as mesmas entradas e saídas da solução`);
+        }
+      }
+      if (ex.correcao === 'fsm' && inicial !== undefined) lerFsm(inicial);
+      if (inicial !== undefined && corrigirDigital(ex, inicial).veredito === 'aceito') avisos.push(`${onde}: o código inicial já passa`);
+    } catch (e) { erros.push(`${onde}: ${e.message}`); }
+    return;
+  }
   if (ex.correcao === 'dom') {
     contagem.solucoes++;
     const opcoes = { tempoLimiteMs: ex.tempoLimiteMs, canal, ...(ex.modulos ? { modulos: ex.modulos } : {}) };
@@ -404,6 +473,29 @@ async function validarBloco(b, caminho, contagem) {
   if (b.tipo === 'terminal') {
     contagem.blocos++;
     try { await prepararSessao(b.preparacao); } catch (e) { erros.push(`${caminho} linha ${b.linha} (terminal): ${e.message}`); }
+    return;
+  }
+  if (['riscv', 'decodificador', 'karnaugh', 'circuito', 'fsm', 'bases', 'ieee754', 'bytes'].includes(b.tipo)) {
+    contagem.blocos++;
+    const onde = `${caminho} linha ${b.linha} (${b.tipo})`;
+    try {
+      if (b.tipo === 'riscv') {
+        const r = executarRiscv(await riscv(), b.codigo, b.entrada).r;
+        // Laço infinito é normal em programas de E/S (como nos labs: lê as chaves para sempre); erro de montagem
+        // ou de execução, não.
+        if (r.status !== 'ok' && r.status !== 'timeout') erros.push(`${onde}: ${r.status}\n      ${recortar(r.stderr.trim())}`);
+      } else if (b.tipo === 'decodificador') {
+        if (lerPalavra(b.inicial) === null) {
+          const m = (await riscv()).montar(`.text\n${b.inicial}\n`);
+          if (m.erros.length) erros.push(`${onde}: ${m.erros[0].mensagem}`);
+        }
+      } else if (b.tipo === 'karnaugh') { if (b.funcao) lerFuncao(b.funcao, b.nomes); }
+      else if (b.tipo === 'circuito') lerCircuito(b.circuito);
+      else if (b.tipo === 'fsm') lerFsm(b.fsm);
+      else if (b.valor && (b.tipo === 'bases' ? lerInteiro(b.valor) === null : b.tipo === 'ieee754' && Number.isNaN(Number(b.valor.replace(',', '.'))))) {
+        erros.push(`${onde}: valor inicial "${b.valor}" inválido`);
+      }
+    } catch (e) { erros.push(`${onde}: ${e.message}`); }
     return;
   }
   if (['visualizar', 'passo-a-passo', 'teste-de-mesa', 'tabela-verdade', 'complexidade', 'teorema-mestre', 'medicao', 'corrida'].includes(b.tipo)) {

@@ -9,6 +9,7 @@ import { StreamLanguage, type Language } from '@codemirror/language';
 import { c, clike, cpp } from '@codemirror/legacy-modes/mode/clike';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { sqlite } from '@codemirror/legacy-modes/mode/sql';
+import { INSTRUCOES, PSEUDO_INSTRUCOES, REGISTRADORES } from '../riscv/instrucoes';
 
 const palavras = (s: string) => Object.fromEntries(s.split(' ').map((p) => [p, true]));
 
@@ -132,3 +133,35 @@ LINGUAGENS_REALCE.javascript = javascriptLanguage;
 LINGUAGENS_REALCE.js = javascriptLanguage;
 LINGUAGENS_REALCE.html = htmlLanguage;
 LINGUAGENS_REALCE.css = cssLanguage;
+
+// Assembly RISC-V (simulador em src/riscv): instruções, registradores, diretivas, rótulos e comentários com #.
+const RV_INSTRUCOES = new Set(INSTRUCOES.concat(PSEUDO_INSTRUCOES).map(([n]) => n));
+const RV_REGISTRADORES = new Set([...REGISTRADORES.flatMap(([a, x]) => [a, x]), 'fp']);
+
+export const riscvLanguage = StreamLanguage.define<Record<string, never>>({
+  name: 'riscv',
+  startState: () => ({}),
+  token(stream: FluxoPseudo) {
+    if (stream.eatSpace()) return null;
+    if (stream.match(/^(#|\/\/)/)) { stream.skipToEnd(); return 'comment'; }
+    if (stream.match(/^"(?:[^"\\]|\\.)*"?/) || stream.match(/^'(?:[^'\\]|\\.)'?/)) return 'string';
+    if (stream.match(/^-?(0x[0-9a-f]+|0b[01]+|\d+)\b/i)) return 'number';
+    if (stream.match(/^\.[a-z0-9_]+/i)) return 'meta';
+    if (stream.match(/^%(hi|lo)\b/i)) return 'builtin';
+    const m = stream.match(/^[A-Za-z_.$][\w.$]*/);
+    if (m && typeof m !== 'boolean') {
+      if (stream.match(/^\s*:/)) return 'def';
+      const p = m[0].toLowerCase();
+      if (RV_REGISTRADORES.has(p)) return 'variable-2';
+      if (RV_INSTRUCOES.has(p)) return 'keyword';
+      return 'variable';
+    }
+    stream.next();
+    return null;
+  },
+  languageData: { commentTokens: { line: '#' } },
+});
+
+LINGUAGENS_REALCE.riscv = riscvLanguage;
+LINGUAGENS_REALCE.asm = riscvLanguage;
+LINGUAGENS_REALCE.s = riscvLanguage;

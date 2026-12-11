@@ -107,6 +107,25 @@ describe('lerTeoria', () => {
     expect(() => lerTeoria(md([':::terminal', '```git', 'x', '```', ':::']), 'git')).toThrow(ErroTeoria);
   });
 
+  it('lê os blocos da AOC', () => {
+    const blocos = lerTeoria(md([
+      ':::riscv', 'Rode.', '```riscv', 'li a0, 1', '```', '```entrada', '5', '```', ':::',
+      ':::decodificador lw t0, 8(sp)', ':::',
+      ':::karnaugh A B C', '```funcao', 'm(3,5,6,7)', '```', ':::',
+      ':::circuito', '```circuito', 'entrada A', '```', ':::',
+      ':::fsm', '```fsm', 'moore', '```', ':::',
+      ':::ieee754 -6.25', ':::',
+    ]), 'c');
+    expect(blocos.map((b) => b.tipo)).toEqual(['riscv', 'decodificador', 'karnaugh', 'circuito', 'fsm', 'ieee754']);
+    expect(blocos[0]).toMatchObject({ codigo: 'li a0, 1', entrada: '5' });
+    expect(blocos[1]).toMatchObject({ inicial: 'lw t0, 8(sp)' });
+    expect(blocos[2]).toMatchObject({ nomes: ['A', 'B', 'C'], funcao: 'm(3,5,6,7)' });
+    expect(blocos[5]).toMatchObject({ valor: '-6.25' });
+    expect(() => lerTeoria(md([':::karnaugh A', ':::']), 'c')).toThrow(ErroTeoria);
+    expect(() => lerTeoria(md([':::riscv', 'sem código', ':::']), 'c')).toThrow(ErroTeoria);
+    expect(() => lerTeoria(md([':::circuito', '```fsm', 'x', '```', ':::']), 'c')).toThrow(ErroTeoria);
+  });
+
   it('informa a linha do erro', () => {
     try {
       lerTeoria(md(['a', 'b', ':::quiz', '- [ ] x', ':::']), 'python');

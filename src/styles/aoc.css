@@ -1,0 +1,164 @@
+/* Trilha de AOC: simulador RISC-V, decodificador, conversores, mapas de Karnaugh, circuitos e máquinas de estados.
+   Só tokens de tokens.css. Carregado com os componentes (pedaços lazy), não com a página inicial. */
+
+.mono { font-family: var(--fonte-codigo); font-variant-ligatures: none; }
+
+/* abas próprias (as .abas globais só existem no celular) */
+.rv-abas { display: flex; gap: 2px; border-bottom: 1px solid var(--cor-borda); margin-bottom: 6px; }
+.rv-abas button { border: 0; background: none; padding: 6px 12px; border-bottom: 2px solid transparent; cursor: pointer; color: var(--cor-texto); font: inherit; }
+.rv-abas button[aria-selected='true'] { border-bottom-color: var(--cor-primaria); font-weight: 600; }
+.rv-abas.pequenas { border-bottom: 0; margin: 0; }
+.rv-abas.pequenas button { padding: 2px 8px; font-size: 13px; }
+
+/* ---------- simulador RISC-V ---------- */
+.rv-sim { container-type: inline-size; }
+.rv-barra { gap: 6px; flex-wrap: wrap; }
+.rv-status { font-size: 13px; margin: 6px 0; min-height: 1.4em; }
+.rv-grade { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 820px) { .rv-grade { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); } }
+.rv-esquerda, .rv-direita { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.rv-listagem { max-height: 60vh; overflow: auto; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); background: var(--cor-codigo-fundo); position: relative; }
+.compacto .rv-listagem { max-height: 40vh; }
+.rv-linha { display: grid; grid-template-columns: 26px 8.5ch 9ch minmax(14ch, 1fr) minmax(10ch, 1.2fr); gap: 8px; align-items: center; padding: 1px 6px; font-size: 13px; white-space: nowrap; }
+.rv-linha > span { overflow: hidden; text-overflow: ellipsis; }
+.rv-linha.cab { position: sticky; top: 0; background: var(--cor-superficie-2); font-weight: 600; font-size: 12px; color: var(--cor-texto-2); z-index: 1; }
+.rv-linha.atual { background: var(--sel-fundo); box-shadow: inset 3px 0 0 var(--cor-primaria); }
+.rv-linha b { color: var(--cod-tipo, var(--cor-primaria)); font-weight: 600; }
+.rv-bp { width: 14px; height: 14px; border-radius: 50%; border: 1px dashed var(--cor-texto-2); background: transparent; padding: 0; cursor: pointer; display: block; }
+.rv-bp.ligado { background: var(--cor-erro); border: 1px solid var(--cor-erro); }
+
+.rv-console summary, .rv-painel summary { cursor: pointer; font-size: 14px; }
+.rv-console pre.saida { margin: 6px 0; max-height: 200px; overflow: auto; }
+.rv-entrada textarea { width: 100%; font-family: var(--fonte-codigo); font-size: 13px; background: var(--campo-fundo); color: var(--cor-texto); border: 1px solid var(--campo-borda); border-radius: var(--raio-pequeno); padding: 4px 6px; box-sizing: border-box; }
+
+.rv-painel { border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); padding: 8px; background: var(--cor-superficie); }
+.rv-painel-titulo { gap: 8px; margin-bottom: 6px; font-size: 14px; }
+.rv-painel-titulo select { font: inherit; font-size: 13px; }
+.rv-regs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; font-size: 13px; }
+.rv-regs.base-bin { grid-template-columns: minmax(0, 1fr); }
+.rv-reg { display: flex; justify-content: space-between; gap: 6px; padding: 1px 4px; border-radius: 3px; }
+.rv-reg .nome { font-weight: 600; }
+.rv-reg .nome small { font-weight: 400; color: var(--cor-texto-2); margin-left: 4px; font-size: 11px; }
+.rv-reg.zero .valor { color: var(--cor-texto-2); }
+.rv-reg.mudou, .rv-linha-mem.mudou { background: var(--cor-aviso-fundo); outline: 1px solid var(--cor-aviso); }
+.rv-mem { max-height: 260px; overflow: auto; font-size: 13px; }
+.rv-linha-mem { display: grid; grid-template-columns: 4ch 1fr auto 5ch; gap: 8px; padding: 1px 4px; border-radius: 3px; }
+.rv-linha-mem.sp { box-shadow: inset 3px 0 0 var(--cor-primaria); }
+.rotulo-mem { color: var(--cod-tipo, var(--cor-primaria)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.rv-placa { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.rv-placa-linha { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.rv-hex { width: 22px; height: 36px; background: var(--cor-codigo-fundo); border-radius: 3px; padding: 2px; }
+.rv-hex rect { fill: color-mix(in srgb, var(--cor-texto-2) 18%, transparent); }
+.rv-hex rect.aceso { fill: var(--cor-erro); }
+.rv-led { width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--cor-erro) 18%, var(--cor-superficie-2)); border: 1px solid var(--cor-borda); }
+.rv-led.aceso { background: var(--cor-erro); box-shadow: 0 0 6px var(--cor-erro); }
+.rv-chave { width: 18px; height: 30px; border-radius: 3px; border: 1px solid var(--cor-borda); background: linear-gradient(var(--cor-superficie-2) 50%, var(--cor-texto-2) 50%); cursor: pointer; padding: 0; }
+.rv-chave.ligada { background: linear-gradient(var(--cor-texto-2) 50%, var(--cor-superficie-2) 50%); border-color: var(--cor-primaria); }
+.botao.apertado { background: var(--botao-apertado-fundo); }
+
+@media (max-width: 600px) {
+  .rv-linha { grid-template-columns: 22px 6ch minmax(12ch, 1fr) minmax(8ch, 1fr); }
+  .rv-linha > span:nth-child(3) { display: none; }
+  .rv-regs { font-size: 12px; }
+}
+
+/* ---------- decodificador de instruções ---------- */
+.rv-dec { display: flex; flex-direction: column; gap: 8px; container-type: inline-size; }
+.rv-dec-rotulo { display: flex; flex-direction: column; gap: 4px; }
+.rv-dec-entrada { font-size: 15px; padding: 6px 8px; background: var(--campo-fundo); color: var(--cor-texto); border: 1px solid var(--campo-borda); border-radius: var(--raio-pequeno); max-width: 32em; }
+.rv-dec-resumo { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; align-items: baseline; }
+.c-op { --c: var(--serie-1); } .c-reg { --c: var(--serie-3); } .c-funct { --c: var(--serie-2); } .c-imm { --c: var(--serie-5); }
+.rv-bits { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 1px; }
+.rv-bit { border: 0; border-top: 4px solid var(--c); background: color-mix(in srgb, var(--c) 14%, var(--cor-superficie)); color: var(--cor-texto); font-family: var(--fonte-codigo); font-size: 14px; padding: 2px 0 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; min-width: 0; border-radius: 2px; }
+.rv-bit small { font-size: 9px; color: var(--cor-texto-2); }
+.rv-bit.fim-campo { margin-right: 4px; }
+.rv-bit:hover { background: color-mix(in srgb, var(--c) 30%, var(--cor-superficie)); }
+.rv-marca { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--c); margin-right: 6px; }
+.rv-campos td, .rv-campos th { padding: 3px 8px; text-align: left; border-bottom: 1px solid var(--cor-borda); }
+@container (max-width: 520px) {
+  .rv-bits { grid-template-columns: repeat(16, minmax(0, 1fr)); row-gap: 6px; }
+  .rv-bit.fim-campo { margin-right: 0; }
+}
+
+/* cola da página #/riscv */
+.rv-cola { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 10px; align-items: start; }
+.rv-cola h3 { margin: 0 0 6px; font-size: 15px; }
+.rv-cola h3:not(:first-child) { margin-top: 14px; }
+.rv-cola dl { margin: 0; font-size: 13px; }
+.rv-cola dl > div { padding: 3px 0; border-bottom: 1px solid var(--cor-borda); }
+.rv-cola dt { font-weight: 600; }
+.rv-cola dd { margin: 0; color: var(--cor-texto-2); }
+
+/* ---------- mapa de Karnaugh ---------- */
+.kmapa { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.kmapa-grade { width: auto; border-collapse: separate; border-spacing: 3px; }
+.kmapa-grade th { font-size: 13px; color: var(--cor-texto-2); font-weight: 600; padding: 2px 6px; }
+.kmapa-canto { position: relative; min-width: 44px; height: 34px; }
+.kmapa-canto span:first-child { position: absolute; left: 4px; bottom: 2px; }
+.kmapa-canto span:last-child { position: absolute; right: 4px; top: 2px; }
+.kmapa-grade td { padding: 0; }
+.kmapa-celula { width: 48px; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); background: var(--cor-superficie); color: var(--cor-texto); cursor: pointer; font-size: 18px; padding: 0; }
+.kmapa-celula small { position: absolute; top: 1px; left: 3px; font-size: 9px; color: var(--cor-texto-2); }
+.kmapa-celula.v1 { background: color-mix(in srgb, var(--cor-primaria) 16%, var(--cor-superficie)); font-weight: 700; }
+.kmapa-celula.vX { color: var(--cor-texto-2); }
+.kmapa-marcas { position: absolute; bottom: 2px; display: flex; gap: 2px; }
+.kmapa-marcas i, .kmapa-termos i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.kmapa-termos { list-style: none; padding: 0; margin: 4px 0; font-size: 14px; }
+.kmapa-lado { min-width: 200px; flex: 1; }
+.g0 { background: var(--serie-1); } .g1 { background: var(--serie-2); } .g2 { background: var(--serie-3); }
+.g3 { background: var(--serie-4); } .g4 { background: var(--serie-5); } .g5 { background: var(--serie-6); }
+
+/* ---------- editor de circuitos e de máquinas de estados ---------- */
+.circ, .fsm { display: flex; flex-direction: column; gap: 6px; }
+.circ-paleta { gap: 4px; flex-wrap: wrap; }
+.circ-ajuda { font-size: 13px; margin: 0; }
+.circ-area { overflow-x: auto; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); background: var(--cor-codigo-fundo); }
+.circ-svg, .fsm-svg { display: block; touch-action: none; user-select: none; }
+.circ-fio { fill: none; stroke-width: 2.5; }
+.circ-fio.v1 { stroke: var(--cor-primaria); }
+.circ-fio.v0 { stroke: var(--cor-texto-2); }
+.circ-fio.vnull { stroke: var(--cor-texto-2); stroke-dasharray: 4 3; }
+.circ-peca .corpo, .circ-peca .corpo path, .circ-peca .corpo circle { fill: var(--cor-superficie); stroke: var(--cor-texto); stroke-width: 1.8; }
+.circ-peca .corpo path.aberto { fill: none; }
+.circ-peca.v1 rect.corpo { fill: color-mix(in srgb, var(--cor-primaria) 25%, var(--cor-superficie)); }
+.circ-peca.sel .corpo, .circ-peca.sel .corpo path { stroke: var(--cor-primaria); stroke-width: 2.5; }
+.circ-peca text { fill: var(--cor-texto); font-family: var(--fonte-codigo); font-size: 12px; pointer-events: none; }
+.circ-peca text.valor { font-weight: 700; font-size: 13px; }
+.circ-peca text.rotulo-porta { fill: var(--cor-texto-2); font-size: 10px; }
+.circ-pino { fill: var(--cor-superficie-2); stroke: var(--cor-texto-2); stroke-width: 1.5; cursor: crosshair; }
+.circ-pino.ligado { fill: var(--cor-texto-2); }
+.circ-pino.ativo { fill: var(--cor-primaria); stroke: var(--cor-primaria); }
+.circ-texto { width: 100%; box-sizing: border-box; font-size: 13px; background: var(--campo-fundo); color: var(--cor-texto); border: 1px solid var(--campo-borda); border-radius: var(--raio-pequeno); padding: 6px; }
+.circ-expressoes { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.circ-tabela, .fsm-tabela { width: auto; font-size: 13px; }
+.circ-tabela td, .circ-tabela th, .fsm-tabela td, .fsm-tabela th { border: 1px solid var(--cor-borda); padding: 2px 8px; text-align: center; }
+.fsm-grade { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.fsm-grade .circ-area { flex: 1 1 360px; }
+.fsm-tabela caption { font-size: 12px; text-align: left; }
+.fsm-tabela select { font: inherit; }
+.fsm-campo { width: 3.5em; font-size: 13px; margin-left: 4px; }
+.fsm-estado circle { fill: var(--cor-superficie); stroke: var(--cor-texto); stroke-width: 2; }
+.fsm-estado.ativo circle { fill: color-mix(in srgb, var(--cor-primaria) 25%, var(--cor-superficie)); stroke: var(--cor-primaria); }
+.fsm-estado text { fill: var(--cor-texto); font-size: 13px; pointer-events: none; }
+.fsm-estado text.saida { font-family: var(--fonte-codigo); font-size: 11px; fill: var(--cor-texto-2); }
+.fsm-arco path { fill: none; stroke: var(--cor-texto-2); stroke-width: 1.6; }
+.fsm-arco text { fill: var(--cor-texto); font-family: var(--fonte-codigo); font-size: 12px; }
+#fsm-seta path, .fsm-svg marker path { fill: var(--cor-texto-2); }
+.fsm-sim { display: flex; flex-direction: column; gap: 2px; max-width: 28em; }
+.fsm-sim input { font-size: 14px; padding: 4px 6px; background: var(--campo-fundo); color: var(--cor-texto); border: 1px solid var(--campo-borda); border-radius: var(--raio-pequeno); }
+.fsm-svg path.fsm-arco { fill: none; stroke: var(--cor-texto-2); stroke-width: 1.6; }
+
+/* exercício de RISC-V: o simulador precisa de mais largura e é alto demais para ficar grudado */
+.exercicio-largo .painel-codigo { position: static; }
+
+/* ---------- conversores (representação de dados) ---------- */
+.conv { display: flex; flex-direction: column; gap: 8px; }
+.conv-tabela { width: auto; font-size: 14px; }
+.conv-tabela th, .conv-tabela td { text-align: left; padding: 3px 10px 3px 0; border-bottom: 1px solid var(--cor-borda); font-weight: 400; }
+.conv-tabela th { color: var(--cor-texto-2); white-space: nowrap; }
+.conv-soma { font-size: 14px; margin: 0; font-family: var(--fonte-codigo); overflow-wrap: anywhere; }
+.conv-chars { display: flex; flex-wrap: wrap; gap: 4px; }
+.conv-char { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); padding: 4px 8px; min-width: 3em; background: var(--cor-superficie); }
+.conv-char strong { font-size: 18px; }

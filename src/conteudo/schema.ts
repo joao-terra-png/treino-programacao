@@ -12,7 +12,8 @@ export const Texto = z
   .transform((v) => (Array.isArray(v) ? v.join('\n') : v));
 
 /** Linguagens com runner (mesmos nomes de src/runners/types.ts). */
-export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql'] as const;
+/** "digital": as respostas de lógica digital (expressão, circuito, máquina de estados), como texto. */
+export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql', 'riscv', 'digital'] as const;
 export const LinguagemSchema = z.enum(LINGUAGENS);
 export type Linguagem = z.infer<typeof LinguagemSchema>;
 
@@ -36,7 +37,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -111,10 +112,26 @@ export const ExercicioSchema = z
     modulos: Modulos.optional(),
     /** sql: banco de exemplo (content/bancos/<banco>.sql) onde a consulta roda; sem ele, o banco começa vazio. */
     banco: Slug.optional(),
-    /** sql: consulta que roda depois do código do aluno e da solução (exercícios de INSERT/UPDATE/CREATE…). */
+    /**
+     * sql: consulta que roda depois do código do aluno e da solução (exercícios de INSERT/UPDATE/CREATE…).
+     * riscv: o que a correção compara no estado final (src/riscv/nucleo.ts, lerConferir): "a0 soma vetor:5 saida leds".
+     */
     conferir: Texto.optional(),
-    /** sql: SQL que muda os dados do banco; cada uma vira um caso oculto (pega a consulta que só serve para os dados do exemplo). */
+    /**
+     * sql: SQL que muda os dados do banco; cada uma vira um caso oculto (pega a consulta que só serve para os dados do exemplo).
+     * riscv: linhas "nome = valor" que mudam o estado antes de rodar (registradores, rótulos do .data, sw, key, entrada).
+     */
     variacoes: z.array(Texto).min(1).optional(),
+    /** expressao: a função ("m(1,3,5) d(7)" ou uma expressão como "A'B + AC"). */
+    funcao: z.string().min(1).optional(),
+    /** expressao: os nomes das entradas, do bit mais significativo ao menos (padrão: A, B, C…). */
+    variaveis: z.array(z.string().regex(/^[A-Z]\d*$/, 'use uma letra maiúscula (e dígitos)')).min(1).max(4).optional(),
+    /** expressao: exige a soma de produtos mínima (padrão: sim); false aceita qualquer expressão equivalente. */
+    minimizar: z.boolean().optional(),
+    /** circuito: as portas que o aluno pode usar (padrão: todas). */
+    portas: z.array(z.enum(['and', 'or', 'not', 'nand', 'nor', 'xor', 'xnor'])).min(1).optional(),
+    /** circuito: número máximo de portas. */
+    maxPortas: z.number().int().positive().optional(),
     /** teste-de-mesa: o programa em pseudocódigo. */
     algoritmo: Texto.optional(),
     /** teste-de-mesa: a entrada (stdin) do programa; estado: a entrada da visualização (como na cerca ```entrada). */
@@ -137,7 +154,25 @@ export const ExercicioSchema = z
     const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
     if (ex.correcao !== 'dom' && ex.correcao !== 'git' && ex.verificacoes) erro('verificacoes', '"verificacoes" só vale nas correções "dom" e "git"');
     for (const c of ['preparacao', 'pasta'] as const) if (ex.correcao !== 'git' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "git"`);
-    for (const c of ['banco', 'conferir', 'variacoes'] as const) if (ex.correcao !== 'sql' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "sql"`);
+    if (ex.correcao !== 'sql' && ex.banco !== undefined) erro('banco', '"banco" só vale na correção "sql"');
+    for (const c of ['conferir', 'variacoes'] as const) if (ex.correcao !== 'sql' && ex.correcao !== 'riscv' && ex[c] !== undefined) erro(c, `"${c}" só vale nas correções "sql" e "riscv"`);
+    for (const c of ['funcao', 'variaveis', 'minimizar'] as const) if (ex.correcao !== 'expressao' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "expressao"`);
+    for (const c of ['portas', 'maxPortas'] as const) if (ex.correcao !== 'circuito' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "circuito"`);
+    if (ex.correcao === 'riscv' || ex.correcao === 'expressao' || ex.correcao === 'circuito' || ex.correcao === 'fsm') {
+      // AOC: a solução de referência é a fonte da verdade (o estado final, o circuito, a máquina); não há testes.
+      const lang = ex.correcao === 'riscv' ? 'riscv' : 'digital';
+      if (ex.linguagens.join() !== lang) erro('linguagens', `exercícios de ${ex.correcao} são em ["${lang}"]`);
+      if (ex.solucao[lang] === undefined) erro('solucao', `falta a solução em ${lang}`);
+      if (ex.testes.length) erro('testes', `exercícios de ${ex.correcao} não têm testes`);
+      if (ex.correcao === 'riscv' && !ex.conferir) erro('conferir', 'diga o que conferir no estado final ("a0 soma vetor:5")');
+      if (ex.correcao === 'expressao' && !ex.funcao) erro('funcao', 'falta a função');
+      if (ex.correcao === 'circuito' && ex.codigoInicial.digital === undefined) erro('codigoInicial', 'o circuito inicial precisa das entradas e saídas');
+      if (ex.entrada !== undefined && ex.correcao !== 'riscv') erro('entrada', `"entrada" não vale na correção "${ex.correcao}"`);
+      for (const c of ['verificacoes', 'algoritmo', 'colunas', 'expressao', 'visualizacao', 'perguntas', 'modulos'] as const) {
+        if (ex[c] !== undefined) erro(c, `"${c}" não vale na correção "${ex.correcao}"`);
+      }
+      return;
+    }
     if (ex.correcao === 'sql') {
       if (ex.linguagens.join() !== 'sql') erro('linguagens', 'exercícios de sql são em ["sql"]');
       if (ex.solucao.sql === undefined) erro('solucao', 'falta a solução em sql');

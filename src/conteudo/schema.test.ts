@@ -95,6 +95,35 @@ describe('exercícios de Git', () => {
   });
 });
 
+describe('ExercicioSchema: correções da AOC', () => {
+  const rv = {
+    id: 'aoc-t-01', titulo: 'Soma', enunciado: 'x', dificuldade: 'facil', linguagens: ['riscv'], correcao: 'riscv',
+    solucao: { riscv: '.text\nmain:' }, conferir: 'a0', variacoes: ['a1 = 2'],
+  };
+  const exp = { ...rv, linguagens: ['digital'], correcao: 'expressao', solucao: { digital: 'A' }, funcao: 'm(1)', variaveis: ['A'], conferir: undefined, variacoes: undefined };
+  const circ = { ...exp, correcao: 'circuito', funcao: undefined, variaveis: undefined, codigoInicial: { digital: 'entrada A' }, portas: ['nand'], maxPortas: 2 };
+
+  it('aceita riscv, expressao, circuito e fsm', () => {
+    expect(ExercicioSchema.safeParse(rv).success).toBe(true);
+    expect(ExercicioSchema.safeParse(exp).success).toBe(true);
+    expect(ExercicioSchema.safeParse(circ).success).toBe(true);
+    expect(ExercicioSchema.safeParse({ ...circ, correcao: 'fsm', portas: undefined, maxPortas: undefined }).success).toBe(true);
+  });
+
+  it.each([
+    ['riscv sem conferir', { ...rv, conferir: undefined }],
+    ['riscv com testes', { ...rv, testes: [{ saida: '1' }] }],
+    ['riscv em outra linguagem', { ...rv, linguagens: ['c'], solucao: { c: 'x' } }],
+    ['expressao sem função', { ...exp, funcao: undefined }],
+    ['função fora da expressao', { ...rv, funcao: 'm(1)' }],
+    ['portas fora do circuito', { ...exp, portas: ['and'] }],
+    ['circuito sem código inicial', { ...circ, codigoInicial: {} }],
+    ['variável inválida', { ...exp, variaveis: ['a'] }],
+  ])('rejeita: %s', (_nome, ex) => {
+    expect(ExercicioSchema.safeParse(ex).success).toBe(false);
+  });
+});
+
 describe('TrilhaSchema', () => {
   it('exige pastas no formato "NN-nome"', () => {
     const base = { titulo: 'Python', descricao: 'x', linguagem: 'python' };
