@@ -1,0 +1,145 @@
+{
+  "exercicios": [
+    {
+      "id": "el-cor-01",
+      "titulo": "Marrom, preto, vermelho, ouro",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um resistor com as faixas **marrom, preto, vermelho e ouro**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cores",
+      "entrada": "marrom preto vermelho ouro",
+      "perguntas": [
+        {
+          "campo": "resistencia",
+          "texto": "Resistência, em Ω"
+        },
+        {
+          "campo": "tolerancia",
+          "texto": "Tolerância, em %"
+        }
+      ],
+      "dicas": [
+        "Marrom = 1, preto = 0, vermelho = ×100.",
+        "10 × 100 = 1000 Ω; ouro = ±5%."
+      ]
+    },
+    {
+      "id": "el-cor-02",
+      "titulo": "A faixa de valores aceita",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um resistor **amarelo, violeta, laranja, ouro**. Pela tolerância, entre que valores ele pode estar?",
+        "",
+        "Responda em kΩ."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cores",
+      "entrada": "amarelo violeta laranja ouro",
+      "perguntas": [
+        {
+          "campo": "resistencia kΩ",
+          "texto": "Valor nominal, em kΩ"
+        },
+        {
+          "campo": "minimo kΩ",
+          "texto": "Menor valor aceito, em kΩ"
+        },
+        {
+          "campo": "maximo kΩ",
+          "texto": "Maior valor aceito, em kΩ"
+        }
+      ],
+      "dicas": [
+        "Amarelo = 4, violeta = 7, laranja = ×1000: 47 kΩ.",
+        "±5% de 47 kΩ = ±2,35 kΩ."
+      ]
+    },
+    {
+      "id": "el-cor-03",
+      "titulo": "As cores de 220 Ω",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Quais as quatro faixas de um resistor de **220 Ω ± 5%**?",
+        "",
+        "Escreva as cores separadas por espaço, da primeira à última (ex.: `marrom preto vermelho ouro`)."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cores",
+      "entrada": "220",
+      "perguntas": [
+        {
+          "campo": "cores",
+          "texto": "As quatro faixas"
+        }
+      ],
+      "dicas": [
+        "2, 2 e o multiplicador: 22 × 10 = 220.",
+        "vermelho vermelho marrom ouro"
+      ]
+    },
+    {
+      "id": "el-cor-04",
+      "titulo": "Cinco faixas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Resistores de precisão têm **cinco faixas**: três algarismos, o multiplicador e a tolerância. Leia",
+        "**vermelho, vermelho, preto, preto, marrom**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cores",
+      "entrada": "vermelho vermelho preto preto marrom",
+      "perguntas": [
+        {
+          "campo": "resistencia",
+          "texto": "Resistência, em Ω"
+        },
+        {
+          "campo": "tolerancia",
+          "texto": "Tolerância, em %"
+        }
+      ],
+      "dicas": [
+        "Três algarismos: 2, 2, 0 = 220; multiplicador preto = ×1.",
+        "A última faixa, marrom, é ±1%."
+      ]
+    },
+    {
+      "id": "el-cor-05",
+      "titulo": "As cores de 4,7 kΩ",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Quais as faixas de um resistor de **4,7 kΩ ± 5%**?"
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cores",
+      "entrada": "4k7",
+      "perguntas": [
+        {
+          "campo": "cores",
+          "texto": "As quatro faixas, separadas por espaço"
+        }
+      ],
+      "dicas": [
+        "4700 = 47 × 100.",
+        "amarelo violeta vermelho ouro"
+      ]
+    }
+  ]
+}

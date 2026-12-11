@@ -1,0 +1,166 @@
+{
+  "exercicios": [
+    {
+      "id": "el-pot-01",
+      "titulo": "Potência num resistor de 100 Ω",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Uma fonte de **12 V** está ligada num resistor de **100 Ω**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 12",
+        "G 4,12",
+        "W 4,4 12,4",
+        "R R1 12,4 12,12 100",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente no R1, em mA"
+        },
+        {
+          "campo": "P(R1) W",
+          "texto": "Potência no R1, em W"
+        }
+      ],
+      "dicas": [
+        "I = 12 / 100 = 0,12 A.",
+        "P = V · I = 12 · 0,12."
+      ]
+    },
+    {
+      "id": "el-pot-02",
+      "titulo": "Quem esquenta mais?",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um LED vermelho com um resistor de 220 Ω numa fonte de 5 V. Considere o LED com 1,8 V.",
+        "",
+        "Responda com uma casa decimal."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "R R1 4,4 12,4 220",
+        "D LED1 12,4 12,12 vermelho",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "P(R1) mW",
+          "texto": "Potência no R1, em mW"
+        },
+        {
+          "campo": "P(LED1) mW",
+          "texto": "Potência no LED1, em mW"
+        },
+        {
+          "campo": "P(V1) mW",
+          "texto": "Potência que a fonte entrega, em mW"
+        }
+      ],
+      "dicas": [
+        "A corrente é a mesma nos dois: (5 − 1,8) / 220.",
+        "P(R1) = 3,2 V · I; P(LED1) = 1,8 V · I; a fonte entrega a soma."
+      ]
+    },
+    {
+      "id": "el-pot-03",
+      "titulo": "Um resistor que não queime",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A fonte **V1** tem 9 V e o resistor **R1** é de ¼ W (0,25 W). Escolha o valor de R1 para que:",
+        "",
+        "- a potência nele fique em **no máximo 0,25 W**;",
+        "- a corrente seja de **pelo menos 20 mA**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,4 4,12 9",
+          "G 4,12",
+          "W 4,4 12,4",
+          "R R1 12,4 12,12 100",
+          "W 12,12 4,12"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,4 4,12 9",
+          "G 4,12",
+          "W 4,4 12,4",
+          "R R1 12,4 12,12 390",
+          "W 12,12 4,12"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "P(R1) W",
+          "max": 0.25,
+          "texto": "potência no R1"
+        },
+        {
+          "medida": "I(R1) mA",
+          "min": 20,
+          "texto": "corrente no R1"
+        }
+      ],
+      "pecas": "V1",
+      "dicas": [
+        "P = V² / R: para ficar abaixo de 0,25 W, R ≥ 81 / 0,25 = 324 Ω.",
+        "I = 9 / R ≥ 0,02 → R ≤ 450 Ω. Um valor comercial no meio: 330 ou 390 Ω."
+      ]
+    },
+    {
+      "id": "el-pot-04",
+      "titulo": "Dois resistores, duas potências",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Dois resistores em série numa fonte de 10 V: **R1 = 100 Ω** e **R2 = 400 Ω**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 10",
+        "G 4,12",
+        "R R1 4,4 12,4 100",
+        "R R2 12,4 12,12 400",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente, em mA"
+        },
+        {
+          "campo": "P(R1) mW",
+          "texto": "Potência no R1, em mW"
+        },
+        {
+          "campo": "P(R2) mW",
+          "texto": "Potência no R2, em mW"
+        }
+      ],
+      "dicas": [
+        "A corrente é 10 / (100 + 400) = 20 mA.",
+        "P = R · I²: 100 · 0,02² e 400 · 0,02²."
+      ]
+    }
+  ]
+}

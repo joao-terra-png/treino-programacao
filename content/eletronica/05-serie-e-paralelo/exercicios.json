@@ -1,0 +1,162 @@
+{
+  "exercicios": [
+    {
+      "id": "el-sp-01",
+      "titulo": "Dois resistores em série",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Numa fonte de **9 V**: R1 = 100 Ω e R2 = 200 Ω em série."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 9",
+        "G 4,12",
+        "R R1 4,4 12,4 100",
+        "R R2 12,4 12,12 200",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente, em mA"
+        },
+        {
+          "campo": "V(R2)",
+          "texto": "Tensão no R2, em V"
+        }
+      ],
+      "dicas": [
+        "Em série, as resistências somam: 300 Ω.",
+        "I = 9 / 300 = 30 mA; V(R2) = 200 · 0,03."
+      ]
+    },
+    {
+      "id": "el-sp-02",
+      "titulo": "Dois resistores em paralelo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Numa fonte de **12 V**: R1 = 1 kΩ e R2 = 2 kΩ em paralelo."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 12",
+        "G 4,12",
+        "W 4,4 10,4",
+        "R R1 10,4 10,12 1k",
+        "W 10,4 16,4",
+        "R R2 16,4 16,12 2k",
+        "W 16,12 10,12",
+        "W 10,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R2) mA",
+          "texto": "Corrente no R2, em mA"
+        },
+        {
+          "campo": "I(V1) mA",
+          "texto": "Corrente que a fonte entrega, em mA"
+        }
+      ],
+      "dicas": [
+        "Em paralelo, cada resistor tem a tensão da fonte.",
+        "I(R1) = 12 mA, I(R2) = 6 mA; a fonte entrega a soma."
+      ]
+    },
+    {
+      "id": "el-sp-03",
+      "titulo": "Série com paralelo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "R1 = 100 Ω em série com o paralelo de R2 = 220 Ω e R3 = 330 Ω, numa fonte de **9 V**. Duas casas decimais."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 9",
+        "G 4,12",
+        "R R1 4,4 10,4 100",
+        "R R2 10,4 10,12 220",
+        "W 10,4 16,4",
+        "R R3 16,4 16,12 330",
+        "W 16,12 10,12",
+        "W 10,12 4,12",
+        "N A 10,4"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(V1) mA",
+          "texto": "Corrente da fonte, em mA"
+        },
+        {
+          "campo": "V(A)",
+          "texto": "Tensão no ponto A, em V"
+        }
+      ],
+      "dicas": [
+        "220 // 330 = (220 · 330) / (220 + 330) = 132 Ω; total 232 Ω.",
+        "I = 9 / 232; V(A) = 132 · I."
+      ]
+    },
+    {
+      "id": "el-sp-04",
+      "titulo": "Puxe 15 mA",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Monte, na fonte **V1** de 10 V, uma associação de resistores que puxe **15 mA** da fonte.",
+        "",
+        "Dica de bancada: dá para fazer só com resistores de 1 kΩ (série e paralelo)."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,4 4,12 10",
+          "G 4,12",
+          "W 4,4 12,4",
+          "R R1 12,4 12,12 1k",
+          "W 12,12 4,12"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,4 4,12 10",
+          "G 4,12",
+          "W 4,4 10,4",
+          "R R1 10,4 10,12 1k",
+          "W 10,4 16,4",
+          "R R2 16,4 16,8 1k",
+          "R R3 16,8 16,12 1k",
+          "W 16,12 10,12",
+          "W 10,12 4,12"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "I(V1) mA",
+          "valor": 15,
+          "tolerancia": 0.02,
+          "texto": "corrente da fonte"
+        }
+      ],
+      "pecas": "V1",
+      "dicas": [
+        "Precisa de R = 10 / 0,015 ≈ 667 Ω.",
+        "1 kΩ em paralelo com 2 kΩ (dois de 1 kΩ em série) = 667 Ω."
+      ]
+    }
+  ]
+}

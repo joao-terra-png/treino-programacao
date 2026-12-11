@@ -8,13 +8,16 @@ import { datapath, NOMES_SINAIS, textoDoSinal, type Datapath } from './datapath.
 import { amdahl, cpiMedio, lerMix, limiteAmdahl, tempoCpu } from './desempenho.ts';
 import { ciclosMulticiclo, OPCOES_PADRAO, PREDICOES, simularPipeline, type OpcoesPipeline, type Predicao } from './pipeline.ts';
 import { rastrear, rastrearMontagem } from './rastro.ts';
+import { campoEletronica, SIMULADORES_ELETRONICA, type SimuladorEletronica } from '../eletronica/medidas.ts';
 
 export const SIMULADORES = ['datapath', 'pipeline', 'cache', 'desempenho'] as const;
-export type Simulador = (typeof SIMULADORES)[number];
+/** Os da AOC e os de eletrônica (src/eletronica/medidas.ts: circuito, cores, protoboard). */
+export type Simulador = (typeof SIMULADORES)[number] | SimuladorEletronica;
+export const ehEletronica = (s: string | undefined): s is SimuladorEletronica => (SIMULADORES_ELETRONICA as readonly string[]).includes(s ?? '');
 export type Opcoes = Record<string, string | number | boolean>;
 
 /** Campos que cada simulador responde (o validador recusa os outros). "EX 3" = ciclo em que a instrução 3 faz EX. */
-export const CAMPOS: Record<Simulador, string[]> = {
+export const CAMPOS: Record<(typeof SIMULADORES)[number], string[]> = {
   datapath: [...NOMES_SINAIS, 'sinais', 'imediato', 'alu', 'endereco', 'resultado', 'proximo-pc', 'instrucao'],
   pipeline: ['ciclos', 'cpi', 'instrucoes', 'bolhas', 'bolhas-dados', 'bolhas-controle', 'adiantamentos', 'descartadas',
     'previsoes-erradas', 'ciclos-multiciclo', 'IF n', 'ID n', 'EX n', 'MEM n', 'WB n'],
@@ -93,6 +96,7 @@ export function calcularCampo(ex: ExSimulacao, campo: string, f: Ferramentas, ca
     if (!cache.has(k)) cache.set(k, fn());
     return cache.get(k) as T;
   };
+  if (ehEletronica(ex.simulador)) return campoEletronica(ex, campo, cache);
   switch (ex.simulador) {
     case 'pipeline': {
       const r = memo('rastro', () => rastrear(f, entrada));
@@ -182,7 +186,7 @@ export function calcularCampo(ex: ExSimulacao, campo: string, f: Ferramentas, ca
       break;
     }
   }
-  throw new Error(`campo "${campo}" não existe no simulador ${ex.simulador} (campos: ${CAMPOS[ex.simulador ?? 'pipeline'].join(', ')})`);
+  throw new Error(`campo "${campo}" não existe no simulador ${ex.simulador} (campos: ${CAMPOS[(ex.simulador ?? 'pipeline') as 'pipeline'].join(', ')})`);
 }
 
 export interface RespostasSimulacao { certas: string[][]; rotulos: string[] }

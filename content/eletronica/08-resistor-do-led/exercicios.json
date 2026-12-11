@@ -1,0 +1,158 @@
+{
+  "exercicios": [
+    {
+      "id": "el-led-01",
+      "titulo": "LED vermelho em 5 V",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um LED vermelho (1,8 V) com um resistor de **220 Ω** numa fonte de **5 V**. Duas casas decimais."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "R R1 4,4 12,4 220",
+        "D LED1 12,4 12,12 vermelho",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(LED1) mA",
+          "texto": "Corrente no LED, em mA"
+        },
+        {
+          "campo": "V(R1)",
+          "texto": "Tensão no resistor, em V"
+        }
+      ],
+      "dicas": [
+        "O resistor fica com o que sobra: 5 − 1,8 = 3,2 V.",
+        "I = 3,2 / 220."
+      ]
+    },
+    {
+      "id": "el-led-02",
+      "titulo": "LED verde em 9 V",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um LED **verde** (2,2 V) numa fonte de **9 V**. Escolha **R1** para a corrente ficar entre **10 e 15 mA**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,4 4,12 9",
+          "G 4,12",
+          "R R1 4,4 12,4 100",
+          "D LED1 12,4 12,12 verde",
+          "W 12,12 4,12"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,4 4,12 9",
+          "G 4,12",
+          "R R1 4,4 12,4 560",
+          "D LED1 12,4 12,12 verde",
+          "W 12,12 4,12"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "I(LED1) mA",
+          "min": 10,
+          "max": 15
+        }
+      ],
+      "pecas": "V1 LED1",
+      "dicas": [
+        "R = (9 − 2,2) / I.",
+        "Entre 453 Ω (15 mA) e 680 Ω (10 mA): 470 ou 560 Ω."
+      ]
+    },
+    {
+      "id": "el-led-03",
+      "titulo": "Dois LEDs em série",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Dois LEDs **vermelhos** em série com R1, numa fonte de **12 V**. Escolha R1 para passarem entre **12 e 18 mA**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,4 4,12 12",
+          "G 4,12",
+          "R R1 4,4 12,4 1k",
+          "D LED1 12,4 12,8 vermelho",
+          "D LED2 12,8 12,12 vermelho",
+          "W 12,12 4,12"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,4 4,12 12",
+          "G 4,12",
+          "R R1 4,4 12,4 560",
+          "D LED1 12,4 12,8 vermelho",
+          "D LED2 12,8 12,12 vermelho",
+          "W 12,12 4,12"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "I(LED1) mA",
+          "min": 12,
+          "max": 18
+        }
+      ],
+      "pecas": "V1 LED1 LED2",
+      "dicas": [
+        "Os dois LEDs juntos ficam com 3,6 V; o resistor com 12 − 3,6 = 8,4 V.",
+        "8,4 / 0,015 = 560 Ω."
+      ]
+    },
+    {
+      "id": "el-led-04",
+      "titulo": "Por que o LED azul fica fraco?",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um LED **azul** (3,2 V) com um resistor de **47 Ω** numa fonte de **3,3 V** (como a de um ESP32)."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 3.3",
+        "G 4,12",
+        "R R1 4,4 12,4 47",
+        "D LED1 12,4 12,12 azul",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(LED1) mA",
+          "texto": "Corrente no LED, em mA"
+        },
+        {
+          "campo": "V(R1)",
+          "texto": "Tensão no resistor, em V"
+        }
+      ],
+      "dicas": [
+        "Sobram só 3,3 − 3,2 = 0,1 V para o resistor.",
+        "I = 0,1 / 47 ≈ 2,1 mA: o LED quase não acende. Com 3,3 V, prefira LEDs vermelhos."
+      ]
+    }
+  ]
+}

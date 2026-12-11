@@ -1,0 +1,149 @@
+{
+  "exercicios": [
+    {
+      "id": "el-pull-01",
+      "titulo": "Pull-up com o botão solto",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um pino de entrada (o rótulo **Pino**) com um resistor de **pull-up** de 10 kΩ até 5 V e um botão até o terra.",
+        "O botão está **solto**. A entrada do microcontrolador quase não puxa corrente."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "W 4,4 12,4",
+        "R R1 12,4 12,8 10k",
+        "N Pino 12,8",
+        "S S1 12,8 12,12 aberta",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(Pino)",
+          "texto": "Tensão no Pino, em V"
+        },
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente no R1, em mA"
+        }
+      ],
+      "dicas": [
+        "Sem corrente, o resistor não derruba tensão.",
+        "O pino fica em 5 V: nível alto (HIGH)."
+      ]
+    },
+    {
+      "id": "el-pull-02",
+      "titulo": "Pull-up com o botão apertado",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O mesmo circuito com o botão **apertado**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "W 4,4 12,4",
+        "R R1 12,4 12,8 10k",
+        "N Pino 12,8",
+        "S S1 12,8 12,12 fechada",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(Pino)",
+          "texto": "Tensão no Pino, em V"
+        },
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente no R1, em mA"
+        }
+      ],
+      "dicas": [
+        "O botão liga o pino direto ao terra.",
+        "O resistor fica com 5 V: 5 / 10k = 0,5 mA."
+      ]
+    },
+    {
+      "id": "el-pull-03",
+      "titulo": "Pull-down",
+      "dificuldade": "facil",
+      "enunciado": [
+        "No **pull-down**, o resistor vai para o terra e o botão para os 5 V. Com o botão **apertado**:"
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "W 4,4 12,4",
+        "S S1 12,4 12,8 fechada",
+        "N Pino 12,8",
+        "R R1 12,8 12,12 10k",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(Pino)",
+          "texto": "Tensão no Pino, em V"
+        },
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente no R1, em mA"
+        }
+      ],
+      "dicas": [
+        "O botão liga o pino aos 5 V.",
+        "O resistor fica com 5 V até o terra."
+      ]
+    },
+    {
+      "id": "el-pull-04",
+      "titulo": "Resistor pequeno demais",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um pull-down de **220 Ω** em vez de 10 kΩ, com o botão apertado. Funciona, mas gasta muito mais."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "W 4,4 12,4",
+        "S S1 12,4 12,8 fechada",
+        "N Pino 12,8",
+        "R R1 12,8 12,12 220",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente no R1, em mA"
+        },
+        {
+          "campo": "P(R1) mW",
+          "texto": "Potência no R1, em mW"
+        }
+      ],
+      "dicas": [
+        "5 / 220 ≈ 22,7 mA: mais que um LED!",
+        "P = 5 · 0,0227 ≈ 114 mW, à toa, enquanto o botão estiver apertado."
+      ]
+    }
+  ]
+}

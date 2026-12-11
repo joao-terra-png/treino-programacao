@@ -1,6 +1,7 @@
 // Tela dos exercícios de AOC: "riscv" (simulador + correção pelo estado final), "expressao" (mapa de Karnaugh de
-// rascunho + a expressão), "circuito" (editor de portas) e "fsm" (diagrama + tabela). A correção roda aqui mesmo
-// (é rápida e não precisa de worker); cada envio é uma submissão normal (linguagem "riscv" ou "digital").
+// rascunho + a expressão), "circuito" (editor de portas) e "fsm" (diagrama + tabela); e de Eletrônica: "medidas"
+// (o aluno monta o circuito elétrico e a correção mede). A correção roda aqui mesmo (é rápida e não precisa de
+// worker); cada envio é uma submissão normal (linguagem "riscv", "digital" ou "circuito").
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Exercicio } from '../conteudo/schema';
@@ -25,6 +26,8 @@ import { lerFuncao } from '../digital/booleana';
 import { MapaKarnaugh } from '../digital/MapaKarnaugh';
 import { EditorCircuito } from '../digital/EditorCircuito';
 import { EditorFsm } from '../digital/EditorFsm';
+import { EditorEletrico } from '../eletronica/EditorEletrico';
+import { corrigirMedidas, descreverPedido, lerPedido, textoDaFaixa } from '../eletronica/medidas';
 
 interface Props { ex: Exercicio; contexto: ContextoExercicio; rascunho: string | undefined }
 
@@ -32,7 +35,7 @@ const MAQUINA_VAZIA = 'moore\nentradas 0 1\nestado S0 0\ninicio S0\n';
 
 export function TelaAoc({ ex, contexto, rascunho }: Props) {
   const { local, anterior, proximo, rotaDe } = contexto;
-  const lang = ex.correcao === 'riscv' ? 'riscv' : 'digital';
+  const lang = ex.correcao === 'riscv' ? 'riscv' : ex.correcao === 'medidas' ? 'circuito' : 'digital';
   const inicial = () => (ex.correcao === 'fsm' ? ex.codigoInicial.digital ?? MAQUINA_VAZIA : codigoInicialDe(ex, lang));
   const codigo = useRef(rascunho ?? inicial());
   const editor = useRef<EditorHandle>(null);
@@ -69,6 +72,7 @@ export function TelaAoc({ ex, contexto, rascunho }: Props) {
       case 'riscv': return corrigirRiscv(ex, c, riscv, envio);
       case 'expressao': return corrigirExpressao(ex, c);
       case 'circuito': return corrigirCircuito(ex, c);
+      case 'medidas': return corrigirMedidas(ex, c);
       default: return corrigirFsm(ex, c);
     }
   };
@@ -125,6 +129,22 @@ export function TelaAoc({ ex, contexto, rascunho }: Props) {
         <div className="linha">{botoes}</div>
       </>
     );
+  } else if (ex.correcao === 'medidas') {
+    area = (
+      <>
+        <EditorEletrico key={versao} inicial={codigo.current} aoMudar={aoMudar} extras={<><span className="espaco" />{botoes}</>} />
+        <div className="bloco" style={{ marginTop: 8 }}>
+          <div className="bloco-titulo">O que a correção mede</div>
+          <ul style={{ margin: 0 }}>
+            {(ex.medidas ?? []).map((m) => {
+              const p = lerPedido(m.medida);
+              return <li key={m.medida}>{m.texto ?? descreverPedido(p)}: <b>{textoDaFaixa(m, p.unidade)}</b> <span className="muted mono">({m.medida.split(' ')[0]})</span></li>;
+            })}
+            {ex.pecas && <li>sem mudar {ex.pecas.split(/\s+/).join(', ')}</li>}
+          </ul>
+        </div>
+      </>
+    );
   } else {
     area = (
       <>
@@ -151,10 +171,10 @@ export function TelaAoc({ ex, contexto, rascunho }: Props) {
 
       <div className="abas" role="tablist">
         <button role="tab" aria-selected={aba === 'enunciado'} onClick={() => setAba('enunciado')}>Enunciado</button>
-        <button role="tab" aria-selected={aba === 'codigo'} onClick={() => setAba('codigo')}>{lang === 'riscv' ? 'Código' : 'Resposta'}</button>
+        <button role="tab" aria-selected={aba === 'codigo'} onClick={() => setAba('codigo')}>{lang === 'riscv' ? 'Código' : lang === 'circuito' ? 'Circuito' : 'Resposta'}</button>
       </div>
 
-      <div className={`exercicio${lang === 'riscv' ? ' exercicio-largo' : ''}`}>
+      <div className={`exercicio${lang === 'riscv' || lang === 'circuito' ? ' exercicio-largo' : ''}`}>
         <section className="painel cartao" data-ativo={aba === 'enunciado'} aria-label="Enunciado">
           <Markdown texto={ex.enunciado} />
           {ex.correcao === 'riscv' && (ex.variacoes ?? []).length > 0 && (

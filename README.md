@@ -429,6 +429,46 @@ A resposta de cada pergunta é calculada pelo simulador (`src/organizacao/pergun
   s/ms/us/ns, e para comparar `instrucoesB`, `cpiB`, `mixB`, `frequenciaB`; `fracao` e `fator` para Amdahl): `cpi`, `ciclos`,
   `tempo`, `tempo-b`, `aceleracao`, `speedup`, `limite`.
 
+### Exercícios de eletrônica (`correcao: "medidas"` e `simulacao` com `circuito`, `cores`, `protoboard`)
+
+Os circuitos são texto, uma peça por linha, com os pontos da grade (`x,y`, 20 px cada):
+
+```
+V V1 4,4 4,12 5          fonte: + no primeiro ponto
+F F1 4,4 4,12 5 1k 25    onda quadrada: amplitude, frequência, ciclo de trabalho (%)
+R R1 4,4 12,4 4k7        resistor (valores com prefixo: 220, 4k7, 1.2k, 1M)
+C C1 12,4 12,12 100u 9   capacitor (tensão inicial opcional); L = indutor (corrente inicial opcional)
+D LED1 12,4 12,12 verde  diodo do anodo ao catodo: diodo, vermelho, amarelo, verde, azul, branco
+S S1 8,2 8,4 aberta      chave (aberta/fechada)
+P P1 10,4 10,10 10k 0.5  potenciômetro (posição do cursor, 0 a 1; o cursor fica 2 pontos à direita)
+Q Q1 12,8 100            NPN: base em x,y; coletor em x+2,y−2; emissor em x+2,y+2; β opcional
+W 4,12 12,12             fio (só liga pelas pontas)
+G 4,12                   terra
+N Vout 12,4              rótulo (nome de um ponto)
+```
+
+**`medidas`**: o aluno monta ou ajusta o circuito (`codigoInicial.circuito`) e a correção mede. `solucao.circuito` é obrigatória
+(o validador confere que ela passa), `pecas` lista as peças que não podem mudar (tipo, valor, modelo), e cada medida é
+`V(peça)`, `I(peça)`, `P(peça)`, `Vbe`/`Ib` (transistor), `V(rótulo)`; `Vmed`/`Imed`/`Pmed` = média no PWM; `@2ms` = no instante;
+a unidade no fim (`mA`, `mW`, `uA`). Faixa por `min`/`max`, ou `valor` com `tolerancia` (padrão 2%); `texto` descreve a medida.
+
+```json
+{
+  "linguagens": ["circuito"], "correcao": "medidas",
+  "codigoInicial": { "circuito": ["V V1 4,4 4,12 9", "…"] }, "solucao": { "circuito": ["…"] },
+  "medidas": [{ "medida": "I(LED1) mA", "min": 10, "max": 15 }], "pecas": "V1 LED1"
+}
+```
+
+**`simulacao`** (mesmo formato da seção anterior, `linguagens: ["circuito"]`):
+
+- **`circuito`**: a `entrada` é o circuito, desenhado sem valores medidos; os campos são medidas como acima (`I(R1) mA`, `V(A)`,
+  `V(C1)@1s`, `Vmed(F1)`). Depois de responder, o aluno pode mexer no circuito.
+- **`cores`**: a `entrada` são as faixas (`amarelo violeta laranja ouro`) ou um valor (`4k7`; `opcoes.faixas` 4 ou 5,
+  `opcoes.tolerancia`); campos `resistencia` (com `kΩ`/`MΩ` opcional), `minimo`, `maximo`, `tolerancia`, `comercial` (E12
+  acima) e `cores`.
+- **`protoboard`** (sem `entrada`): `ligados a5 e5` → `sim`/`nao` (colunas 1–30, linhas a–j, trilhas `S+ S- I+ I-`).
+
 ### Exercícios de SystemVerilog (`correcao: "verilog"`)
 
 ```json
@@ -697,6 +737,16 @@ saida S = p1
 
 :::desempenho amdahl fracao=0.8 fator=4
 :::
+
+:::eletrico pecas=R,V,W,G,LED
+```circuito
+V V1 4,4 4,12 5
+G 4,12
+R R1 4,4 12,4 220
+D LED1 12,4 12,12 vermelho
+W 12,12 4,12
+```
+:::
 ````
 
 | Bloco | O que faz |
@@ -726,6 +776,10 @@ saida S = p1
 | `pipeline [opções]` | diagrama do pipeline do programa (cerca ` ```riscv `); opções `forwarding`/`sem-forwarding` e `parar`/`nao-tomado`/`1-bit`/`2-bits` |
 | `cache [opções]` | simulador de cache com ` ```enderecos ` ou com os loads/stores de um ` ```riscv `; opções `tamanho=`, `bloco=`, `vias=` (ou `total`), `LRU`/`FIFO`, `write-back`/`write-through` |
 | `desempenho cpu\|mix\|amdahl\|comparar` | calculadoras de tempo de CPU, CPI de uma mistura (cerca ` ```mix `), Amdahl (`fracao=`, `fator=`) e a comparação monociclo/multiciclo/pipeline de um ` ```riscv ` |
+| `eletrico [escala=s] [pecas=R,V,LED…] [estatico]` | simulador de circuitos com a cerca ` ```circuito `: fios coloridos pela tensão, corrente animada, multímetro, ponta de prova e osciloscópio; `escala` = segundos simulados por segundo, `pecas` limita a paleta, `estatico` só desenha |
+| `cores-resistor [faixas ou valor]` | código de cores: escolher as faixas ou digitar o valor |
+| `protoboard` | protoboard clicável (mostra os furos ligados) |
+| `led` | calculadora do resistor do LED |
 | `placa` | SystemVerilog editável (cerca ` ```verilog `, um arquivo ou um pacote) e "Rodar na placa", que abre o simulador DE0-CV embutido |
 
 ### Validação

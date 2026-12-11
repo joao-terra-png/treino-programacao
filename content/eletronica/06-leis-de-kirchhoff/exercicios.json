@@ -1,0 +1,167 @@
+{
+  "exercicios": [
+    {
+      "id": "el-kir-01",
+      "titulo": "Lei das malhas",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Três resistores em série numa fonte de **12 V**: 1 kΩ, 2 kΩ e 3 kΩ. Pela lei das malhas, as três tensões somam 12 V."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 12",
+        "G 4,12",
+        "R R1 4,4 10,4 1k",
+        "R R2 10,4 16,4 2k",
+        "R R3 16,4 16,12 3k",
+        "W 16,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(R1)",
+          "texto": "Tensão no R1, em V"
+        },
+        {
+          "campo": "V(R2)",
+          "texto": "Tensão no R2, em V"
+        },
+        {
+          "campo": "V(R3)",
+          "texto": "Tensão no R3, em V"
+        }
+      ],
+      "dicas": [
+        "I = 12 / 6000 = 2 mA.",
+        "V = R · I em cada um: 2, 4 e 6 V."
+      ]
+    },
+    {
+      "id": "el-kir-02",
+      "titulo": "Lei dos nós",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Três resistores em paralelo numa fonte de **6 V**: 1 kΩ, 2 kΩ e 3 kΩ. Toda a corrente que sai da fonte se divide no nó."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 6",
+        "G 4,12",
+        "W 4,4 10,4",
+        "R R1 10,4 10,12 1k",
+        "W 10,4 16,4",
+        "R R2 16,4 16,12 2k",
+        "W 16,4 22,4",
+        "R R3 22,4 22,12 3k",
+        "W 22,12 16,12",
+        "W 16,12 10,12",
+        "W 10,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R3) mA",
+          "texto": "Corrente no R3, em mA"
+        },
+        {
+          "campo": "I(V1) mA",
+          "texto": "Corrente da fonte, em mA"
+        }
+      ],
+      "dicas": [
+        "Cada resistor tem 6 V: 6 mA, 3 mA e 2 mA.",
+        "Lei dos nós: a fonte entrega a soma."
+      ]
+    },
+    {
+      "id": "el-kir-03",
+      "titulo": "Duas fontes",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Duas fontes, **V1 = 10 V** e **V2 = 9 V**, ligadas ao ponto **A** por R1 = 1 kΩ e R2 = 2 kΩ; R3 = 1 kΩ liga A ao terra.",
+        "",
+        "Escreva a lei dos nós no ponto A: (10 − V<sub>A</sub>)/1k + (9 − V<sub>A</sub>)/2k = V<sub>A</sub>/1k."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 10",
+        "G 4,12",
+        "R R1 4,4 12,4 1k",
+        "N A 12,4",
+        "R R3 12,4 12,12 1k",
+        "R R2 12,4 20,4 2k",
+        "V V2 20,4 20,12 9",
+        "W 20,12 12,12",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(A)",
+          "texto": "Tensão no ponto A, em V"
+        },
+        {
+          "campo": "I(R3) mA",
+          "texto": "Corrente no R3, em mA"
+        },
+        {
+          "campo": "I(V2) mA",
+          "texto": "Corrente que a fonte V2 entrega, em mA"
+        }
+      ],
+      "dicas": [
+        "Multiplique tudo por 2000: 20 − 2V + 9 − V = 2V.",
+        "V(A) = 29 / 5 = 5,8 V; I(R3) = 5,8 mA; V2 entrega (9 − 5,8) / 2k."
+      ]
+    },
+    {
+      "id": "el-kir-04",
+      "titulo": "Corrente que volta",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O mesmo circuito, mas agora **V2 = 3 V**. A fonte V2 continua entregando corrente, ou passa a recebê-la?",
+        "",
+        "A corrente que a fonte \"entrega\" fica **negativa** quando ela recebe."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 10",
+        "G 4,12",
+        "R R1 4,4 12,4 1k",
+        "N A 12,4",
+        "R R3 12,4 12,12 1k",
+        "R R2 12,4 20,4 2k",
+        "V V2 20,4 20,12 3",
+        "W 20,12 12,12",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(A)",
+          "texto": "Tensão no ponto A, em V"
+        },
+        {
+          "campo": "I(V2) mA",
+          "texto": "Corrente que V2 entrega, em mA (com sinal)"
+        }
+      ],
+      "dicas": [
+        "(10 − V)/1k + (3 − V)/2k = V/1k → 23 = 5V.",
+        "V(A) = 4,6 V, maior que 3 V: a corrente entra em V2, (3 − 4,6)/2k = −0,8 mA."
+      ]
+    }
+  ]
+}

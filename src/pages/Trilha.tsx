@@ -40,6 +40,9 @@ export function Trilha() {
           <Link className="botao" to="/processador"><Icone nome="trilha-aoc" tamanho={16} />Processador e memória: datapath, pipeline e cache</Link>
         </p>
       )}
+      {trilha.id === 'eletronica' && (
+        <p><Link className="botao" to="/circuitos"><Icone nome="trilha-eletronica" tamanho={16} />Simulador de circuitos</Link></p>
+      )}
       {trilha.id === 'git' && (
         <p><Link className="botao" to="/git"><Icone nome="trilha-git" tamanho={16} />Guia de Git: terminal livre e cola de comandos</Link></p>
       )}

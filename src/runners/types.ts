@@ -1,6 +1,6 @@
 // Interface comum dos runners (ver docs/ESPECIFICACAO.md, "Execução de código").
 
-export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo' | 'javascript' | 'html' | 'git' | 'sql' | 'riscv' | 'digital' | 'verilog';
+export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo' | 'javascript' | 'html' | 'git' | 'sql' | 'riscv' | 'digital' | 'verilog' | 'circuito';
 
 /** Módulos prontos que o código JavaScript pode importar ("./util.js" → código). */
 export type Modulos = Record<string, string>;

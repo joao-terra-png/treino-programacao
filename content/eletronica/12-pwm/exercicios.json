@@ -1,0 +1,149 @@
+{
+  "exercicios": [
+    {
+      "id": "el-pwm-01",
+      "titulo": "Valor médio",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Uma onda quadrada de **0 a 5 V** fica ligada **25%** do tempo (ciclo de trabalho de 25%)."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "F F1 4,4 4,12 5 1k 25",
+        "G 4,12",
+        "W 4,4 12,4",
+        "R R1 12,4 12,12 1k",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "Vmed(F1)",
+          "texto": "Tensão média, em V"
+        },
+        {
+          "campo": "Imed(R1) mA",
+          "texto": "Corrente média no R1, em mA"
+        }
+      ],
+      "dicas": [
+        "Média = ciclo · amplitude.",
+        "1,25 V; I = 1,25 / 1000."
+      ]
+    },
+    {
+      "id": "el-pwm-02",
+      "titulo": "O brilho do LED",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um LED vermelho (1,8 V) com 220 Ω, ligado por um PWM de 5 V com ciclo de **50%**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "F F1 4,4 4,12 5 1k 50",
+        "G 4,12",
+        "R R1 4,4 12,4 220",
+        "D LED1 12,4 12,12 vermelho",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "Imed(LED1) mA",
+          "texto": "Corrente média no LED, em mA"
+        },
+        {
+          "campo": "I(LED1)@0.2ms mA",
+          "texto": "Corrente com o PWM ligado (t = 0,2 ms), em mA"
+        }
+      ],
+      "dicas": [
+        "Ligado, I = (5 − 1,8) / 220 ≈ 14,5 mA.",
+        "Na média, metade: o LED parece brilhar pela metade."
+      ]
+    },
+    {
+      "id": "el-pwm-03",
+      "titulo": "Ajuste o ciclo de trabalho",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Ajuste o **ciclo de trabalho** da onda **F1** para a corrente **média** no LED ser **5 mA**.",
+        "",
+        "Clique na onda quadrada e mexa no controle \"Ciclo de trabalho\"."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "F F1 4,4 4,12 5 1k 50",
+          "G 4,12",
+          "R R1 4,4 12,4 220",
+          "D LED1 12,4 12,12 vermelho",
+          "W 12,12 4,12"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "F F1 4,4 4,12 5 1k 34.5",
+          "G 4,12",
+          "R R1 4,4 12,4 220",
+          "D LED1 12,4 12,12 vermelho",
+          "W 12,12 4,12"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "Imed(LED1) mA",
+          "valor": 5,
+          "tolerancia": 0.03,
+          "texto": "corrente média no LED"
+        }
+      ],
+      "pecas": "R1 LED1",
+      "dicas": [
+        "Ligado, passam 14,5 mA.",
+        "Ciclo = 5 / 14,5 ≈ 34%."
+      ]
+    },
+    {
+      "id": "el-pwm-04",
+      "titulo": "PWM com filtro RC",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Um filtro RC (1 kΩ e 10 µF, τ = 10 ms) na saída de um PWM de 1 kHz transforma a onda quadrada numa tensão quase",
+        "constante: um \"conversor digital-analógico\" barato."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "F F1 4,4 4,12 5 1k 50",
+        "G 4,12",
+        "R R1 4,4 12,4 1k",
+        "C C1 12,4 12,12 10u",
+        "W 12,12 4,12",
+        "N Vout 12,4"
+      ],
+      "perguntas": [
+        {
+          "campo": "Vmed(Vout)",
+          "texto": "Tensão média em Vout, em V"
+        }
+      ],
+      "dicas": [
+        "O capacitor fica na média da onda.",
+        "Ciclo de 50% de 5 V."
+      ]
+    }
+  ]
+}

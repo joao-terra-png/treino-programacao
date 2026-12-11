@@ -1,0 +1,141 @@
+{
+  "exercicios": [
+    {
+      "id": "el-dio-01",
+      "titulo": "Diodo conduzindo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um diodo de silício (0,7 V) em série com 1 kΩ numa fonte de 5 V."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "D D1 4,4 12,4",
+        "R R1 12,4 12,12 1k",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente, em mA"
+        },
+        {
+          "campo": "V(D1)",
+          "texto": "Tensão no diodo, em V"
+        }
+      ],
+      "dicas": [
+        "O diodo conduzindo fica com 0,7 V.",
+        "I = (5 − 0,7) / 1000."
+      ]
+    },
+    {
+      "id": "el-dio-02",
+      "titulo": "Diodo ao contrário",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O mesmo circuito com o diodo **virado** (catodo para o lado da fonte)."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "D D1 12,4 4,4",
+        "R R1 12,4 12,12 1k",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente, em mA"
+        },
+        {
+          "campo": "V(D1)",
+          "texto": "Tensão no diodo (anodo − catodo), em V"
+        }
+      ],
+      "dicas": [
+        "Polarizado ao contrário, o diodo não conduz.",
+        "Sem corrente, o resistor fica com 0 V; o diodo fica com toda a tensão, invertida."
+      ]
+    },
+    {
+      "id": "el-dio-03",
+      "titulo": "Dois diodos em série",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Dois diodos em série com 1 kΩ numa fonte de 5 V."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "D D1 4,4 8,4",
+        "D D2 8,4 12,4",
+        "R R1 12,4 12,12 1k",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente, em mA"
+        }
+      ],
+      "dicas": [
+        "Cada diodo come 0,7 V.",
+        "(5 − 1,4) / 1000."
+      ]
+    },
+    {
+      "id": "el-dio-04",
+      "titulo": "Uma porta OU com diodos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Duas entradas, **VA = 5 V** e **VB = 0 V**, cada uma com um diodo até a **Saida**, que tem um resistor para o terra."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "G 4,12",
+        "V VA 4,4 4,12 5",
+        "D D1 4,4 10,4",
+        "N Saida 10,4",
+        "R R1 10,4 10,12 1k",
+        "D D2 16,4 10,4",
+        "V VB 16,4 16,12 0",
+        "W 4,12 10,12",
+        "W 10,12 16,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(Saida)",
+          "texto": "Tensão na Saida, em V"
+        },
+        {
+          "campo": "I(D2) mA",
+          "texto": "Corrente no D2, em mA"
+        }
+      ],
+      "dicas": [
+        "O diodo de VA conduz: a saída fica 0,7 V abaixo de 5 V.",
+        "O D2 tem o catodo em 4,3 V e o anodo em 0 V: não conduz."
+      ]
+    }
+  ]
+}

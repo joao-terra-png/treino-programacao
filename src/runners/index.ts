@@ -1,7 +1,7 @@
 import { WorkerHost, type Host } from './host';
 import { IframeHost } from './iframe-host';
 import { GitHost } from './git-host';
-import { DigitalHost, RiscvHost, VerilogHost } from './riscv-host';
+import { CircuitoHost, DigitalHost, RiscvHost, VerilogHost } from './riscv-host';
 import type { Lang, Modulos, RunResult } from './types';
 
 // Um worker por runtime. C e C++ compartilham o mesmo clang.
@@ -25,6 +25,8 @@ const hosts = {
   digital: new DigitalHost(),
   // Verilog: na placa do simulador DE0-CV (src/de0), não por run().
   verilog: new VerilogHost(),
+  // Circuitos elétricos: a análise DC do simulador (src/eletronica), na própria página.
+  circuito: new CircuitoHost(),
 };
 
 export type RuntimeId = keyof typeof hosts;
@@ -55,6 +57,7 @@ export const LANG_LABEL: Record<Lang, string> = {
   riscv: 'RISC-V',
   digital: 'Lógica digital',
   verilog: 'SystemVerilog',
+  circuito: 'Circuito',
 };
 
 export type { Lang, RunResult } from './types';

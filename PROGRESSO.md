@@ -4,7 +4,7 @@
 
 ## Fase atual
 
-**Fase 14 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 15 — Eletrônica: simulador de circuitos e lições.**
+**Fase 15 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 16 — Arduino: protótipo da compilação/simulação (relatório antes de seguir), componentes virtuais, lições e monitor serial.**
 
 **Ajuste depois da Fase 10:** o mapa de linhas da tela inicial foi redesenhado: cada trilha na sua fileira, ramos por
 baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletrônica (prévia em
@@ -42,6 +42,25 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 15 — Eletrônica: simulador de circuitos e lições (2026-12-11)
+
+- **Simulador de circuitos próprio** (`src/eletronica/`, puro e testado): análise nodal modificada em DC e no tempo (RC, RL, PWM),
+  fonte, onda quadrada, resistor, capacitor, indutor, diodo, LEDs de 5 cores, chave, potenciômetro, transistor NPN, terra e rótulos;
+  avisos de curto e de LED acima de 20 mA.
+- **Página `#/circuitos`** ("Simulador de circuitos", nas Ferramentas): desenhar arrastando sobre a grade, fios coloridos pela tensão,
+  pontos da corrente andando, multímetro da peça (com o valor editável), ponta de prova, osciloscópio (2 traços), velocidade do
+  tempo, o circuito em texto e 9 exemplos.
+- **Blocos da teoria** `:::eletrico`, `:::cores-resistor`, `:::protoboard` e `:::led`.
+- **Correção nova `medidas`** (monte o circuito; a correção mede) e a `simulacao` com os simuladores `circuito`, `cores` e
+  `protoboard` (calcule; o circuito fica vivo depois de responder). Linguagem nova `circuito` nas submissões (`.txt` no zip).
+- **Trilha nova `eletronica`** ("Eletrônica, Arduino e Robótica", 13 tópicos, 53 exercícios): lei de Ohm, potência, código de cores,
+  protoboard, série e paralelo, Kirchhoff, divisor de tensão, resistor do LED, capacitores e RC (com o indutor), diodos, transistor
+  como chave, PWM, pull-up e pull-down.
+- Validador: a solução dos `medidas` precisa passar e as `pecas` existir; avisa se o circuito inicial já passa; os circuitos dos
+  blocos precisam simular.
+- Também: o backup passou a aceitar submissões em `verilog` (faltava no schema da importação desde a Fase 13).
+- **Decisões novas**: 89–95 no `CLAUDE.md`.
 
 ### Fase 14 — AOC parte 3: datapath monociclo, pipeline, cache e desempenho (2026-12-11)
 
@@ -584,6 +603,10 @@ O que cada runner já trata:
   Express simulado não tem `express.static`, `Router`, cookies nem `res.redirect`, e o back-end simulado não fala com o SQLite (os
   dados ficam em variáveis, como nos guias antes do "E o banco?"). Teoria de SQL sem `preveja` (a saída em caixas é ruim de
   digitar): usa quizzes. Sem transações (`BEGIN`/`COMMIT`) nem `JOIN` além de INNER/LEFT na teoria.
+- **Fase 15, o que ficou de fora**: corrente alternada senoidal, amplificadores e transistor PNP/MOSFET; diodo com a curva
+  exponencial (o modelo é de queda constante); fios só ligam pelas pontas (um fio que cruza outro não liga); a correção `medidas`
+  mede um estado só (não há "com a chave aberta, X; fechada, Y" no mesmo exercício); protoboard só para consulta (montar nela fica
+  para o Arduino).
 - **Fase 14, o que ficou de fora**: memória virtual e TLB, E/S por interrupção e DMA (só os conceitos estavam previstos; ficam para
   uma revisão da trilha); a cache vê só os acessos a dados (sem cache de instruções); `mul`/`div` passam pela ULA em 1 ciclo no
   pipeline; o desvio é sempre resolvido no fim do EX (2 ciclos de penalidade), sem a variante que resolve no ID; o diagrama mostra no

@@ -11,7 +11,7 @@ import { TelaSql } from '../exercicio/TelaSql';
 
 
 // O terminal de Git traz o isomorphic-git: só baixa nos exercícios de Git.
-// Simulador RISC-V e editores de lógica digital: só nos exercícios de AOC.
+// Simulador RISC-V, editores de lógica digital e o de circuitos elétricos (correção "medidas").
 const TelaAoc = lazy(() => import('../exercicio/TelaAoc').then((m) => ({ default: m.TelaAoc })));
 // Verilog: a placa do simulador DE0-CV num iframe (src/de0).
 const TelaVerilog = lazy(() => import('../exercicio/TelaVerilog').then((m) => ({ default: m.TelaVerilog })));
@@ -51,7 +51,7 @@ export function Exercicio() {
   };
   // Teste de mesa, tabela-verdade e "estado depois do passo" não têm editor: outras telas.
   if (ex.correcao === 'git') return <Suspense fallback={<p className="muted">Carregando o terminal…</p>}><TelaGit key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
-  if (ex.correcao === 'riscv' || ex.correcao === 'expressao' || ex.correcao === 'circuito' || ex.correcao === 'fsm') {
+  if (ex.correcao === 'riscv' || ex.correcao === 'expressao' || ex.correcao === 'circuito' || ex.correcao === 'fsm' || ex.correcao === 'medidas') {
     return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaAoc key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
   }
   if (ex.correcao === 'verilog') return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaVerilog key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;

@@ -57,7 +57,7 @@ function linguagemExt(l: Lang, modulos?: Record<string, string>): Extension[] {
     case 'sql': return [new LanguageSupport(sqlLanguage), completar(l)];
     case 'riscv': return [new LanguageSupport(riscvLanguage), completar(l)];
     case 'verilog': return [new LanguageSupport(verilogLanguage), completar(l)];
-    case 'digital': return [];
+    case 'digital': case 'circuito': return [];
   }
 }
 

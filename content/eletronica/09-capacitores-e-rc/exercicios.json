@@ -1,0 +1,151 @@
+{
+  "exercicios": [
+    {
+      "id": "el-rc-01",
+      "titulo": "Uma constante de tempo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um capacitor de **1 mF** (1000 µF), descarregado, começa a carregar por um resistor de **1 kΩ** numa fonte de **5 V**.",
+        "",
+        "τ = R · C = 1 s. Duas casas decimais."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "R R1 4,4 12,4 1k",
+        "C C1 12,4 12,12 1m",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(C1)@1s",
+          "texto": "Tensão no C1 depois de 1 s, em V"
+        },
+        {
+          "campo": "V(C1)@5s",
+          "texto": "Depois de 5 s, em V"
+        }
+      ],
+      "dicas": [
+        "V(t) = 5 · (1 − e^(−t/τ)).",
+        "Em 1 τ: 63%; em 5 τ: mais de 99%."
+      ]
+    },
+    {
+      "id": "el-rc-02",
+      "titulo": "A corrente no começo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "No mesmo circuito (5 V, 1 kΩ, 1 mF descarregado), quanto vale a corrente logo no começo e depois de 2 s?"
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "R R1 4,4 12,4 1k",
+        "C C1 12,4 12,12 1m",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1)@1ms mA",
+          "texto": "Corrente no R1 em t = 1 ms, em mA"
+        },
+        {
+          "campo": "I(R1)@2s mA",
+          "texto": "Em t = 2 s, em mA"
+        }
+      ],
+      "dicas": [
+        "No começo o capacitor descarregado é como um fio: I = 5 / 1000.",
+        "Depois cai como 5 mA · e^(−t/τ)."
+      ]
+    },
+    {
+      "id": "el-rc-03",
+      "titulo": "Descarga",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um capacitor de **100 µF** carregado com **9 V** descarrega por um resistor de **10 kΩ**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "G 4,12",
+        "W 4,4 4,12",
+        "R R1 4,4 12,4 10k",
+        "C C1 12,4 12,12 100u 9",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(C1)@1s",
+          "texto": "Tensão no C1 depois de 1 s, em V"
+        },
+        {
+          "campo": "V(C1)@3s",
+          "texto": "Depois de 3 s, em V"
+        }
+      ],
+      "dicas": [
+        "τ = 10 kΩ · 100 µF = 1 s.",
+        "V(t) = 9 · e^(−t/τ)."
+      ]
+    },
+    {
+      "id": "el-rc-04",
+      "titulo": "Um temporizador de meio segundo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Escolha **R1** para que o capacitor de **100 µF** chegue a **63%** de 5 V (3,16 V) em **0,5 s**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,4 4,12 5",
+          "G 4,12",
+          "R R1 4,4 12,4 1k",
+          "C C1 12,4 12,12 100u",
+          "W 12,12 4,12"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,4 4,12 5",
+          "G 4,12",
+          "R R1 4,4 12,4 5k",
+          "C C1 12,4 12,12 100u",
+          "W 12,12 4,12"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "V(C1)@0.5s",
+          "valor": 3.16,
+          "tolerancia": 0.03,
+          "texto": "tensão no C1 em t = 0,5 s"
+        }
+      ],
+      "pecas": "V1 C1",
+      "dicas": [
+        "63% acontece em uma constante de tempo: τ = 0,5 s.",
+        "R = τ / C = 0,5 / 0,0001 = 5 kΩ."
+      ]
+    }
+  ]
+}
