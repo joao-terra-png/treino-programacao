@@ -6,7 +6,8 @@
 //     "visualizar", "passo-a-passo", "teste-de-mesa" e "tabela-verdade" só precisam montar sem erro;
 //     "complexidade", "teorema-mestre", "medicao" e "corrida" precisam citar funções/algoritmos que existem;
 //  4. exercícios de teste de mesa, tabela-verdade e estado: o programa/expressão precisa montar a tabela, e
-//     cada marco das perguntas de estado precisa acontecer com a entrada dada.
+//     cada marco das perguntas de estado precisa acontecer com a entrada dada; as perguntas de simulacao (AOC)
+//     precisam ter resposta calculada pelo simulador.
 // Também avisa se o código inicial de um exercício já passar em todos os testes.
 //
 // Uso: npm run validar-conteudo [-- filtro]   (filtro = trecho do caminho ou do id do exercício)
@@ -71,6 +72,10 @@ import { lerInteiro } from '../src/digital/representacao.ts';
 import { arquivosDoCodigo, paraSimulador, resultadoDosVetores, resultadoSemCircuito } from '../src/de0/correcao.ts';
 import { ORIGEM_SIMULADOR, URL_SIMULADOR } from '../src/de0/link.ts';
 import { separarArquivos } from '../src/conteudo/arquivos.ts';
+import { configCache, opcoesPipeline, respostasSimulacao } from '../src/organizacao/perguntas.ts';
+import { rastrear as rastrearRiscv } from '../src/organizacao/rastro.ts';
+import { lerAcessos, validarCache } from '../src/organizacao/cache.ts';
+import { lerMix } from '../src/organizacao/desempenho.ts';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const filtro = process.argv[2] ?? '';
@@ -367,6 +372,14 @@ async function validarExercicio(ex, caminho, contagem) {
     else if (r.certas.some((c) => c.some((v) => !v.trim() || v.includes('∞')))) erros.push(`${caminho} ${ex.id}: resposta com valor vazio ou ∞`);
     return;
   }
+  if (ex.correcao === 'simulacao') {
+    // As respostas saem da simulação (src/organizacao): precisam existir e dar para digitar.
+    contagem.solucoes++;
+    const r = respostasSimulacao({ ...ex, entrada: ex.entrada ?? '' }, await riscv());
+    if ('erro' in r) erros.push(`${caminho} ${ex.id}: ${r.erro}`);
+    else if (r.certas.some((c) => !c.length || c.some((v) => !v.trim() || v === '—' || v === 'NaN'))) erros.push(`${caminho} ${ex.id}: alguma pergunta tem resposta vazia`);
+    return;
+  }
   if (ex.correcao === 'git') {
     contagem.solucoes++;
     const pasta = ex.pasta ?? '~/projeto';
@@ -569,6 +582,25 @@ async function validarBloco(b, caminho, contagem) {
       else if (b.valor && (b.tipo === 'bases' ? lerInteiro(b.valor) === null : b.tipo === 'ieee754' && Number.isNaN(Number(b.valor.replace(',', '.'))))) {
         erros.push(`${onde}: valor inicial "${b.valor}" inválido`);
       }
+    } catch (e) { erros.push(`${onde}: ${e.message}`); }
+    return;
+  }
+  if (['datapath', 'pipeline', 'cache', 'desempenho'].includes(b.tipo)) {
+    contagem.blocos++;
+    const onde = `${caminho} linha ${b.linha} (${b.tipo})`;
+    try {
+      if (b.codigo.trim()) {
+        const r = rastrearRiscv(await riscv(), b.codigo);
+        if (r.erro) erros.push(`${onde}: o programa falhou: ${r.erro}`);
+        else if (r.truncado) erros.push(`${onde}: o programa passou do limite de instruções`);
+        else if (!r.instrucoes.length) erros.push(`${onde}: o programa não executa nenhuma instrução`);
+      }
+      if (b.tipo === 'pipeline') opcoesPipeline(b.opcoes);
+      if (b.tipo === 'cache') {
+        const ruim = validarCache(configCache(b.opcoes)) ?? (b.enderecos && typeof lerAcessos(b.enderecos) === 'string' ? lerAcessos(b.enderecos) : null);
+        if (ruim) erros.push(`${onde}: ${ruim}`);
+      }
+      if (b.tipo === 'desempenho' && typeof b.opcoes.mix === 'string' && typeof lerMix(b.opcoes.mix) === 'string') erros.push(`${onde}: ${lerMix(b.opcoes.mix)}`);
     } catch (e) { erros.push(`${onde}: ${e.message}`); }
     return;
   }

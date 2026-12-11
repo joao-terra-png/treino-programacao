@@ -126,6 +126,23 @@ describe('lerTeoria', () => {
     expect(() => lerTeoria(md([':::circuito', '```fsm', 'x', '```', ':::']), 'c')).toThrow(ErroTeoria);
   });
 
+  it('lê os blocos do processador (datapath, pipeline, cache, desempenho)', () => {
+    const blocos = lerTeoria(md([
+      ':::pipeline sem-forwarding 2-bits', 'Veja.', '```riscv', 'li a0, 1', '```', ':::',
+      ':::cache tamanho=64 vias=total FIFO write-through', '```enderecos', '0x0 E:0x10', '```', ':::',
+      ':::desempenho mix', '```mix', 'alu 50% 1, load 50% 5', '```', ':::',
+      ':::desempenho amdahl fracao=0.8', ':::',
+    ]), 'c');
+    expect(blocos[0]).toMatchObject({ tipo: 'pipeline', texto: 'Veja.', codigo: 'li a0, 1', opcoes: { forwarding: false, predicao: '2-bits' } });
+    expect(blocos[1]).toMatchObject({ enderecos: '0x0 E:0x10', opcoes: { tamanho: 64, vias: 'total', substituicao: 'FIFO', escrita: 'write-through' } });
+    expect(blocos[2]).toMatchObject({ opcoes: { modo: 'mix', mix: 'alu 50% 1, load 50% 5' } });
+    expect(blocos[3]).toMatchObject({ opcoes: { modo: 'amdahl', fracao: 0.8 } });
+    expect(() => lerTeoria(md([':::datapath', 'sem programa', ':::']), 'c')).toThrow(ErroTeoria);
+    expect(() => lerTeoria(md([':::cache', ':::']), 'c')).toThrow(ErroTeoria);
+    expect(() => lerTeoria(md([':::desempenho', ':::']), 'c')).toThrow(ErroTeoria);
+    expect(() => lerTeoria(md([':::pipeline voar', '```riscv', 'nop', '```', ':::']), 'c')).toThrow(ErroTeoria);
+  });
+
   it('lê o bloco da placa (Verilog, um arquivo ou vários)', () => {
     const [b] = lerTeoria(md([':::placa', 'Mexa nas chaves.', '```verilog', 'module top(); endmodule', '```', ':::']), 'c');
     expect(b).toMatchObject({ tipo: 'placa', texto: 'Mexa nas chaves.', codigo: 'module top(); endmodule' });

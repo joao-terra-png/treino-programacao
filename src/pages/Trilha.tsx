@@ -34,6 +34,12 @@ export function Trilha() {
           <p className="muted">{trilha.descricao}</p>
         </div>
       </header>
+      {trilha.id === 'aoc' && (
+        <p className="linha">
+          <Link className="botao" to="/riscv"><Icone nome="trilha-aoc" tamanho={16} />Simulador RISC-V</Link>
+          <Link className="botao" to="/processador"><Icone nome="trilha-aoc" tamanho={16} />Processador e memória: datapath, pipeline e cache</Link>
+        </p>
+      )}
       {trilha.id === 'git' && (
         <p><Link className="botao" to="/git"><Icone nome="trilha-git" tamanho={16} />Guia de Git: terminal livre e cola de comandos</Link></p>
       )}

@@ -1,0 +1,173 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-pipe-01",
+      "titulo": "Encher o pipeline",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Seis instruções sem nenhuma dependência passam pelo pipeline de 5 estágios."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "pipeline",
+      "entrada": [
+        ".text",
+        "    li   t0, 1",
+        "    li   t1, 2",
+        "    li   t2, 3",
+        "    li   t3, 4",
+        "    li   t4, 5",
+        "    li   t5, 6"
+      ],
+      "perguntas": [
+        {
+          "campo": "WB 1",
+          "texto": "Em que ciclo a primeira instrução sai (WB)?"
+        },
+        {
+          "campo": "ciclos",
+          "texto": "Quantos ciclos o programa todo leva?"
+        },
+        {
+          "campo": "cpi",
+          "texto": "Qual o CPI (ciclos ÷ instruções)?"
+        }
+      ],
+      "dicas": [
+        "A primeira leva 5 ciclos; depois sai uma por ciclo.",
+        "n + 4."
+      ]
+    },
+    {
+      "id": "aoc-pipe-02",
+      "titulo": "Em que ciclo?",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Mesmo programa: diga em que ciclo cada instrução está em cada estágio. A instrução 1 faz IF no ciclo 1."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "pipeline",
+      "entrada": [
+        ".text",
+        "    li   t0, 1",
+        "    li   t1, 2",
+        "    li   t2, 3",
+        "    li   t3, 4",
+        "    li   t4, 5",
+        "    li   t5, 6"
+      ],
+      "perguntas": [
+        {
+          "campo": "IF 4",
+          "texto": "Ciclo do IF da instrução 4"
+        },
+        {
+          "campo": "EX 3",
+          "texto": "Ciclo do EX da instrução 3"
+        },
+        {
+          "campo": "WB 6",
+          "texto": "Ciclo do WB da instrução 6"
+        }
+      ],
+      "dicas": [
+        "A instrução k entra no IF no ciclo k.",
+        "IF, ID, EX, MEM, WB: o EX é 2 ciclos depois do IF."
+      ]
+    },
+    {
+      "id": "aoc-pipe-03",
+      "titulo": "Multiciclo × pipeline",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Compare quantos ciclos o mesmo programa leva no **multiciclo** do lab 10 (lw 5, sw/tipo R/tipo I 4, desvio 3)",
+        "e no **pipeline** (com forwarding; o desvio não é tomado)."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "pipeline",
+      "entrada": [
+        ".text",
+        "    la   t0, x",
+        "    lw   t1, 0(t0)",
+        "    addi t2, t0, 8",
+        "    sw   t2, 4(t0)",
+        "    beq  t2, zero, fim",
+        "    add  t3, t0, t2",
+        "fim:",
+        "",
+        ".data",
+        "x: .word 5, 0, 0"
+      ],
+      "perguntas": [
+        {
+          "campo": "instrucoes",
+          "texto": "Quantas instruções são executadas?"
+        },
+        {
+          "campo": "ciclos-multiciclo",
+          "texto": "Ciclos no multiciclo"
+        },
+        {
+          "campo": "ciclos",
+          "texto": "Ciclos no pipeline"
+        }
+      ],
+      "dicas": [
+        "`la` de um rótulo do `.data` vira uma instrução só aqui (addi).",
+        "No pipeline, nenhuma instrução usa o valor do `lw` logo depois e o desvio não é tomado: não há bolhas."
+      ]
+    },
+    {
+      "id": "aoc-pipe-04",
+      "titulo": "CPI de um laço",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O laço roda 4 vezes. Com forwarding e prevendo **não tomado**, cada volta do `bnez` é uma previsão errada."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "pipeline",
+      "entrada": [
+        ".text",
+        "    li   t1, 4",
+        "    li   a0, 0",
+        "laco:",
+        "    add  a0, a0, t1",
+        "    addi t1, t1, -1",
+        "    bnez t1, laco"
+      ],
+      "opcoes": {
+        "forwarding": true,
+        "predicao": "nao-tomado"
+      },
+      "perguntas": [
+        {
+          "campo": "instrucoes",
+          "texto": "Quantas instruções são executadas?"
+        },
+        {
+          "campo": "ciclos",
+          "texto": "Quantos ciclos?"
+        },
+        {
+          "campo": "cpi",
+          "texto": "Qual o CPI?"
+        }
+      ],
+      "dicas": [
+        "2 + 3 × 4 instruções.",
+        "Cada previsão errada custa 2 ciclos; a última saída do laço é acertada."
+      ]
+    }
+  ]
+}

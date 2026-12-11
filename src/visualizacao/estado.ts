@@ -3,8 +3,8 @@
 import { todosOsPassos, type Desenho, type Entrada, type Passo, type Visualizacao } from './tipos.ts';
 
 export interface PerguntaEstado {
-  /** Marco do gerador (ex.: "passada 2"). */
-  marco: string;
+  /** Marco do gerador (ex.: "passada 2"); o schema exige nos exercícios de estado. */
+  marco?: string | undefined;
   /** Em vez do desenho, o valor de uma variável do passo (ex.: "meio"). */
   campo?: string;
   /** Qual desenho do passo (padrão: o primeiro vetor, lista, pilha ou fila). */
@@ -59,6 +59,7 @@ export function respostasEstado(vis: Visualizacao, entrada: Entrada, perguntas: 
   const rotulos: string[] = [];
   const indices: number[] = [];
   for (const q of perguntas) {
+    if (!q.marco) return { erro: 'pergunta sem "marco"' };
     const i = passos.findIndex((p) => p.marco === q.marco);
     if (i < 0) {
       const existentes = [...new Set(passos.map((p) => p.marco).filter(Boolean))];

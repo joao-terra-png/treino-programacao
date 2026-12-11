@@ -1,6 +1,6 @@
 {
   "titulo": "Arquitetura e Organização de Computadores",
-  "descricao": "Como o computador guarda números e textos, portas lógicas, circuitos, máquinas de estados, Assembly RISC-V e SystemVerilog no simulador da placa dos labs.",
+  "descricao": "Como o computador guarda números e textos, portas lógicas, circuitos, máquinas de estados, Assembly RISC-V, SystemVerilog no simulador da placa dos labs, o processador por dentro (caminho de dados e pipeline), cache e desempenho.",
   "linguagem": "c",
   "topicos": [
     { "pasta": "01-bases-numericas", "titulo": "Bases numéricas", "resumo": "Binário, hexadecimal e octal; converter de uma base para outra." },
@@ -29,6 +29,12 @@
     { "pasta": "24-hierarquia-de-modulos", "titulo": "Hierarquia de módulos", "resumo": "Vários arquivos, instâncias, parâmetros e testbench." },
     { "pasta": "25-maquinas-de-estados-sv", "titulo": "Máquinas de estados em SystemVerilog", "resumo": "enum, typedef, próximo estado e detecção de borda." },
     { "pasta": "26-memorias-sv", "titulo": "Memórias e $readmemh", "resumo": "ROM, RAM, banco de registradores e arquivos .hex." },
-    { "pasta": "27-da-simulacao-para-a-placa", "titulo": "Da simulação para a placa", "resumo": "Guia: o .zip do lab, Quartus, testbench no PC e VGA.", "guia": true }
+    { "pasta": "27-da-simulacao-para-a-placa", "titulo": "Da simulação para a placa", "resumo": "Guia: o .zip do lab, Quartus, testbench no PC e VGA.", "guia": true },
+    { "pasta": "28-caminho-de-dados", "titulo": "Caminho de dados monociclo", "resumo": "Banco de registradores, ULA, memórias e os sinais de controle de cada instrução." },
+    { "pasta": "29-multiciclo-e-pipeline", "titulo": "Multiciclo e pipeline", "resumo": "As 5 etapas, o multiciclo do lab 10 e o pipeline como linha de montagem." },
+    { "pasta": "30-hazards-e-predicao", "titulo": "Conflitos e predição de desvios", "resumo": "Bolhas, forwarding, load-use, flush e preditores de 1 e 2 bits." },
+    { "pasta": "31-cache", "titulo": "Hierarquia de memória e cache", "resumo": "Localidade, tag/índice/deslocamento, acertos, falhas e AMAT." },
+    { "pasta": "32-associatividade-e-escrita", "titulo": "Associatividade e escrita", "resumo": "Conjuntos e vias, LRU × FIFO, write-through × write-back." },
+    { "pasta": "33-desempenho", "titulo": "Desempenho", "resumo": "Tempo de CPU, CPI de uma mistura, comparar processadores e Lei de Amdahl." }
   ]
 }

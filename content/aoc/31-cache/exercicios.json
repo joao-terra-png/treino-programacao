@@ -1,0 +1,183 @@
+{
+  "exercicios": [
+    {
+      "id": "aoc-cache-01",
+      "titulo": "Os bits do endereço",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Uma cache de **mapeamento direto** com **256 bytes** e blocos de **16 bytes**, endereços de 32 bits.",
+        "Quantos bits do endereço são tag, índice e deslocamento?"
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": "0x0 0x34 0x100 0x1F8",
+      "opcoes": {
+        "tamanho": 256,
+        "bloco": 16,
+        "vias": 1
+      },
+      "perguntas": [
+        {
+          "campo": "bits",
+          "texto": "Bits de tag, índice e deslocamento, nessa ordem (ex.: 20 8 4)"
+        },
+        {
+          "campo": "conjuntos",
+          "texto": "Linha (índice) de cada endereço da sequência"
+        }
+      ],
+      "dicas": [
+        "16 bytes por bloco → 4 bits de deslocamento.",
+        "256 / 16 = 16 linhas → 4 bits de índice; o resto é tag."
+      ]
+    },
+    {
+      "id": "aoc-cache-02",
+      "titulo": "Acerto ou falha?",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Cache de mapeamento direto, **64 bytes**, blocos de **16 bytes** (4 linhas), começando vazia."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": "0x00 0x04 0x10 0x00 0x40 0x00",
+      "opcoes": {
+        "tamanho": 64,
+        "bloco": 16,
+        "vias": 1
+      },
+      "perguntas": [
+        {
+          "campo": "resultados",
+          "texto": "H (acerto) ou M (falha) para cada acesso, em ordem"
+        },
+        {
+          "campo": "acertos",
+          "texto": "Quantos acertos?"
+        }
+      ],
+      "dicas": [
+        "0x00 e 0x04 estão no mesmo bloco.",
+        "0x40 cai na mesma linha de 0x00 (índice 0) e o expulsa."
+      ]
+    },
+    {
+      "id": "aoc-cache-03",
+      "titulo": "Conflito",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Na mesma cache (64 bytes, blocos de 16, mapeamento direto), dois endereços se revezam. A cache está quase vazia,",
+        "mas todo acesso falha. Classifique as falhas com os 3 Cs."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": "0x00 0x40 0x00 0x40 0x00 0x40",
+      "opcoes": {
+        "tamanho": 64,
+        "bloco": 16,
+        "vias": 1
+      },
+      "perguntas": [
+        {
+          "campo": "falhas",
+          "texto": "Quantas falhas?"
+        },
+        {
+          "campo": "falhas-compulsorias",
+          "texto": "Quantas são compulsórias?"
+        },
+        {
+          "campo": "falhas-conflito",
+          "texto": "Quantas são de conflito?"
+        }
+      ],
+      "dicas": [
+        "Compulsória: a primeira vez que o bloco é usado.",
+        "Numa cache totalmente associativa do mesmo tamanho os dois caberiam juntos."
+      ]
+    },
+    {
+      "id": "aoc-cache-04",
+      "titulo": "Percorrendo um vetor",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A cache vê só os **loads e stores** do programa, que soma um vetor de 8 palavras. Cache de 64 bytes, mapeamento",
+        "direto, blocos de 16 bytes."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": ".text\n    la   t0, v\n    li   t1, 8\n    li   a0, 0\nlaco:\n    lw   t2, 0(t0)\n    add  a0, a0, t2\n    addi t0, t0, 4\n    addi t1, t1, -1\n    bnez t1, laco\n\n.data\nv: .word 1, 2, 3, 4, 5, 6, 7, 8",
+      "opcoes": {
+        "tamanho": 64,
+        "bloco": 16,
+        "vias": 1,
+        "fonte": "programa"
+      },
+      "perguntas": [
+        {
+          "campo": "falhas",
+          "texto": "Quantas falhas?"
+        },
+        {
+          "campo": "acertos",
+          "texto": "Quantos acertos?"
+        },
+        {
+          "campo": "taxa-acertos",
+          "texto": "Taxa de acertos (%)"
+        }
+      ],
+      "dicas": [
+        "Cada bloco de 16 bytes guarda 4 palavras.",
+        "A primeira palavra de cada bloco falha; as outras 3 acertam (localidade espacial)."
+      ]
+    },
+    {
+      "id": "aoc-cache-05",
+      "titulo": "Tempo médio de acesso",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Mesma sequência do exercício \"Acerto ou falha?\". O acerto leva **1 ciclo** e a falha custa **mais 100 ciclos**.",
+        "Calcule o AMAT = tempo de acerto + taxa de falhas × penalidade."
+      ],
+      "linguagens": [
+        "riscv"
+      ],
+      "correcao": "simulacao",
+      "simulador": "cache",
+      "entrada": "0x00 0x04 0x10 0x00 0x40 0x00",
+      "opcoes": {
+        "tamanho": 64,
+        "bloco": 16,
+        "vias": 1,
+        "tempoAcerto": 1,
+        "penalidade": 100
+      },
+      "perguntas": [
+        {
+          "campo": "taxa-falhas",
+          "texto": "Taxa de falhas (%)"
+        },
+        {
+          "campo": "amat",
+          "texto": "AMAT (ciclos)"
+        }
+      ],
+      "dicas": [
+        "Use a taxa como fração (por exemplo, 0,5), não em %."
+      ]
+    }
+  ]
+}

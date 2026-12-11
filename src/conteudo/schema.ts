@@ -39,7 +39,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm', 'verilog'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm', 'verilog', 'simulacao'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -168,11 +168,19 @@ export const ExercicioSchema = z
     visualizacao: z.string().regex(/^[a-z0-9-]+$/).optional(),
     /** estado: as perguntas, uma por marco do gerador ("passada 2"); `campo` pergunta uma variável. */
     perguntas: z.array(z.object({
-      marco: z.string().min(1),
+      /** estado: o marco do gerador. */
+      marco: z.string().min(1).optional(),
       campo: z.string().min(1).optional(),
       desenho: z.number().int().min(0).optional(),
       texto: z.string().min(1).optional(),
     }).strict()).min(1).optional(),
+    /**
+     * simulacao: o simulador da AOC que calcula as respostas (src/organizacao/perguntas.ts). A `entrada` é o programa
+     * RISC-V (datapath, pipeline e cache com fonte "programa") ou os endereços (cache); `perguntas` pedem um `campo`.
+     */
+    simulador: z.enum(['datapath', 'pipeline', 'cache', 'desempenho']).optional(),
+    /** simulacao: as opções do simulador (forwarding, predicao, tamanho, bloco, vias, mix, fracao…). */
+    opcoes: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
   })
   .superRefine((ex, ctx) => {
     const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
@@ -187,6 +195,22 @@ export const ExercicioSchema = z
       }
     }
     if (ex.correcao !== 'verilog' && ex.vetores) erro('vetores', '"vetores" só vale na correção "verilog"');
+    for (const c of ['simulador', 'opcoes'] as const) if (ex.correcao !== 'simulacao' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "simulacao"`);
+    if (ex.correcao === 'estado' && ex.perguntas?.some((q) => !q.marco)) erro('perguntas', 'cada pergunta de estado precisa do "marco"');
+    if (ex.correcao === 'simulacao') {
+      // A simulação é a fonte da verdade: não há testes nem solução (a resposta é calculada).
+      if (!ex.simulador) erro('simulador', 'diga qual simulador calcula as respostas');
+      if (!ex.perguntas) erro('perguntas', 'faltam as perguntas');
+      else if (ex.perguntas.some((q) => !q.campo || q.marco !== undefined || q.desenho !== undefined)) erro('perguntas', 'nas perguntas de simulação use só "campo" e "texto"');
+      if (ex.simulador !== 'desempenho' && !ex.entrada) erro('entrada', 'falta a entrada (o programa ou os endereços)');
+      if (ex.linguagens.join() !== 'riscv') erro('linguagens', 'exercícios de simulacao são em ["riscv"]');
+      if (ex.testes.length) erro('testes', 'exercícios de simulacao não têm testes');
+      if (Object.keys(ex.solucao).length) erro('solucao', 'exercícios de simulacao não têm solução (a resposta é calculada)');
+      for (const c of ['verificacoes', 'algoritmo', 'colunas', 'expressao', 'visualizacao', 'modulos', 'conferir', 'variacoes'] as const) {
+        if (ex[c] !== undefined) erro(c, `"${c}" não vale na correção "simulacao"`);
+      }
+      return;
+    }
     if (ex.correcao === 'verilog') {
       if (ex.linguagens.join() !== 'verilog') erro('linguagens', 'exercícios de verilog são em ["verilog"]');
       if (ex.solucao.verilog === undefined) erro('solucao', 'falta a solução em verilog');
