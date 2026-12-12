@@ -1,0 +1,229 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-se-01",
+      "titulo": "Eco em maiúsculas",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Tudo que chegar pela serial volta em **maiúsculas**, caractere por caractere (use `toupper`)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "cenarios": [
+        {
+          "nome": "Duas linhas",
+          "roteiro": [
+            "duracao=2s",
+            "500 serial=ola",
+            "1500 serial=\"Bom dia!\\n\""
+          ]
+        },
+        {
+          "nome": "Números e letras",
+          "roteiro": [
+            "duracao=1s",
+            "200 serial=r2d2"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (Serial.available() > 0) {",
+          "    char c = Serial.read();",
+          "    Serial.write(toupper(c));",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`Serial.available()` diz se chegou algo; `Serial.read()` pega um caractere.",
+        "`Serial.write(c)` devolve o caractere como está (sem virar número)."
+      ]
+    },
+    {
+      "id": "ard-se-02",
+      "titulo": "Liga e desliga por comando",
+      "dificuldade": "medio",
+      "enunciado": [
+        "LED no pino **13**. Leia linhas da serial (`Serial.readStringUntil('\\n')`):",
+        "",
+        "- `liga` acende o LED e responde `LED aceso`;",
+        "- `desliga` apaga e responde `LED apagado`;",
+        "- qualquer outra coisa responde `Comando desconhecido: ` seguido do texto."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D13 vermelho",
+      "cenarios": [
+        {
+          "nome": "Liga, desliga e erro",
+          "roteiro": [
+            "duracao=3s",
+            "500 serial=liga",
+            "1500 serial=pisca",
+            "2500 serial=desliga"
+          ]
+        },
+        {
+          "nome": "Liga duas vezes",
+          "roteiro": [
+            "duracao=2s",
+            "300 serial=liga",
+            "1000 serial=liga"
+          ],
+          "oculto": true
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(13, OUTPUT);",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (Serial.available() > 0) {",
+          "    String cmd = Serial.readStringUntil('\\n');",
+          "    cmd.trim();",
+          "    if (cmd == \"liga\") {",
+          "      digitalWrite(13, HIGH);",
+          "      Serial.println(\"LED aceso\");",
+          "    } else if (cmd == \"desliga\") {",
+          "      digitalWrite(13, LOW);",
+          "      Serial.println(\"LED apagado\");",
+          "    } else {",
+          "      Serial.print(\"Comando desconhecido: \");",
+          "      Serial.println(cmd);",
+          "    }",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`readStringUntil` devolve a linha sem o `\\n`.",
+        "Compare a `String` com `==`."
+      ]
+    },
+    {
+      "id": "ard-se-03",
+      "titulo": "Soma acumulada",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Números inteiros chegam pela serial, um por linha. A cada número, responda a **soma de todos** até agora:",
+        "`Soma: 15`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "cenarios": [
+        {
+          "nome": "Três números",
+          "roteiro": [
+            "duracao=3s",
+            "500 serial=10",
+            "1500 serial=5",
+            "2500 serial=-3"
+          ]
+        },
+        {
+          "nome": "Grandes",
+          "roteiro": [
+            "duracao=2s",
+            "500 serial=40000",
+            "1500 serial=40000"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "long soma = 0;",
+          "",
+          "void setup() {",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (Serial.available() > 0) {",
+          "    soma += Serial.readStringUntil('\\n').toInt();",
+          "    Serial.print(\"Soma: \");",
+          "    Serial.println(soma);",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Leia a linha inteira e converta com `toInt()`.",
+        "Num Uno de verdade, `int` vai só até 32767: use `long` para a soma."
+      ]
+    },
+    {
+      "id": "ard-se-04",
+      "titulo": "Tabuada",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Quando chegar um número N pela serial, escreva a tabuada dele de 1 a 5, uma linha por conta: `7 x 1 = 7` … `7 x 5 = 35`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "cenarios": [
+        {
+          "nome": "Do 7",
+          "roteiro": [
+            "duracao=1s",
+            "300 serial=7"
+          ]
+        },
+        {
+          "nome": "Do 3 e do 12",
+          "roteiro": [
+            "duracao=2s",
+            "300 serial=3",
+            "1000 serial=12"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (Serial.available() > 0) {",
+          "    int n = Serial.readStringUntil('\\n').toInt();",
+          "    for (int i = 1; i <= 5; i++) {",
+          "      Serial.print(n);",
+          "      Serial.print(\" x \");",
+          "      Serial.print(i);",
+          "      Serial.print(\" = \");",
+          "      Serial.println(n * i);",
+          "    }",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Leia a linha e converta para número.",
+        "Um `for` de 1 a 5 com vários `print`."
+      ]
+    }
+  ]
+}

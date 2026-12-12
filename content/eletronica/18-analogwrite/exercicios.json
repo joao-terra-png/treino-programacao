@@ -1,0 +1,182 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-pw-01",
+      "titulo": "Dimmer",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Potenciômetro em **A0** e LED no pino **9** (um pino com ~, que faz PWM). O brilho segue o potenciômetro: leia a cada",
+        "**50 ms** e escreva `analogWrite(9, leitura / 4)` (1023 / 4 ≈ 255)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "pot A0\nled D9 amarelo",
+      "cenarios": [
+        {
+          "nome": "Girando",
+          "roteiro": [
+            "duracao=1500",
+            "A0=0",
+            "500 A0=400",
+            "1000 A0=1023"
+          ]
+        },
+        {
+          "nome": "Meio",
+          "roteiro": [
+            "duracao=600",
+            "A0=512"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "D9",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(9, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  analogWrite(9, analogRead(A0) / 4);",
+          "  delay(50);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "analogRead vai até 1023 e analogWrite até 255.",
+        "Dividir por 4 (ou `map(v, 0, 1023, 0, 255)`)."
+      ]
+    },
+    {
+      "id": "ard-pw-02",
+      "titulo": "Acender devagar",
+      "dificuldade": "facil",
+      "enunciado": [
+        "LED no pino **9**. Ao ligar, ele acende devagar: brilho **0, 5, 10, …, 255**, um passo a cada **20 ms**. Depois fica",
+        "no máximo."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D9 amarelo",
+      "cenarios": [
+        {
+          "roteiro": "duracao=1500"
+        }
+      ],
+      "observar": "D9",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(9, OUTPUT);",
+          "  for (int b = 0; b <= 255; b += 5) {",
+          "    analogWrite(9, b);",
+          "    delay(20);",
+          "  }",
+          "}",
+          "",
+          "void loop() {",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Um `for` de 0 a 255 de 5 em 5 no setup.",
+        "255 é divisível por 5: o último passo é 255."
+      ]
+    },
+    {
+      "id": "ard-pw-03",
+      "titulo": "Respiração",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O LED do pino **9** \"respira\": brilho sobe de **0 a 250** de 10 em 10 e desce de **250 a 0** de 10 em 10, um passo a",
+        "cada **20 ms**, sem repetir os extremos (… 240, 250, 240 … 10, 0, 10 …)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D9 azul",
+      "cenarios": [
+        {
+          "roteiro": "duracao=3s"
+        }
+      ],
+      "observar": "D9",
+      "solucao": {
+        "arduino": [
+          "int brilho = 0;",
+          "int passo = 10;",
+          "",
+          "void setup() {",
+          "  pinMode(9, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  analogWrite(9, brilho);",
+          "  delay(20);",
+          "  if (brilho + passo > 250 || brilho + passo < 0) passo = -passo;",
+          "  brilho += passo;",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Guarde o brilho e o passo (+10 ou −10).",
+        "Inverta o passo quando o próximo valor sair da faixa."
+      ]
+    },
+    {
+      "id": "ard-pw-04",
+      "titulo": "Cores no LED RGB",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um LED RGB com o vermelho no pino **9**, o verde no **10** e o azul no **11**. Mostre, **1 s** cada e repetindo:",
+        "**laranja** (255, 100, 0), **roxo** (128, 0, 255) e **branco** (255, 255, 255).",
+        "",
+        "Escreva uma função `cor(r, g, b)`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "rgb D9 D10 D11",
+      "cenarios": [
+        {
+          "roteiro": "duracao=3500"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void cor(int r, int g, int b) {",
+          "  analogWrite(9, r);",
+          "  analogWrite(10, g);",
+          "  analogWrite(11, b);",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(9, OUTPUT);",
+          "  pinMode(10, OUTPUT);",
+          "  pinMode(11, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  cor(255, 100, 0);",
+          "  delay(1000);",
+          "  cor(128, 0, 255);",
+          "  delay(1000);",
+          "  cor(255, 255, 255);",
+          "  delay(1000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Cada cor é a mistura dos três PWMs.",
+        "A função escreve os três pinos."
+      ]
+    }
+  ]
+}

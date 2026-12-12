@@ -16,7 +16,7 @@ export const Texto = z
 /** "digital": as respostas de lógica digital (expressão, circuito, máquina de estados), como texto. */
 /** "verilog": Verilog/SystemVerilog, que roda no simulador DE0-CV (src/de0). */
 /** "circuito": circuitos elétricos em texto (src/eletronica/circuito.ts). */
-export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql', 'riscv', 'digital', 'verilog', 'circuito'] as const;
+export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql', 'riscv', 'digital', 'verilog', 'circuito', 'arduino'] as const;
 export const LinguagemSchema = z.enum(LINGUAGENS);
 export type Linguagem = z.infer<typeof LinguagemSchema>;
 
@@ -40,7 +40,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm', 'verilog', 'simulacao', 'medidas'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm', 'verilog', 'simulacao', 'medidas', 'arduino'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -196,6 +196,15 @@ export const ExercicioSchema = z
     })).min(1).optional(),
     /** medidas: peças do enunciado que precisam continuar iguais (nomes separados por espaço, como na solução). */
     pecas: z.string().optional(),
+    /**
+     * arduino: os cenários da correção (src/arduino/correcao.ts). Cada um é um roteiro de entradas (src/arduino/roteiro.ts:
+     * "duracao=3s; 1000 D2=0; A0=700; serial=42") rodado no sketch do aluno e na solução; os ocultos só no envio.
+     */
+    cenarios: z.array(z.strictObject({ nome: z.string().min(1).optional(), roteiro: Texto.optional(), oculto: z.boolean().optional() })).min(1).optional(),
+    /** arduino: o que comparar ("pinos serial", "D13", "lcd", "servo", "tom"); padrão "pinos serial". */
+    observar: z.string().regex(/^(pinos|serial|lcd|servo|tom|[DA]?\d{1,2})(\s+(pinos|serial|lcd|servo|tom|[DA]?\d{1,2}))*$/, 'use pinos, serial, lcd, servo, tom ou pinos como D13 e A0').optional(),
+    /** arduino: componentes ligados à placa na tela (src/arduino/componentes.ts): "led D13; botao D2; pot A0". */
+    componentes: Texto.optional(),
   })
   .superRefine((ex, ctx) => {
     const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
@@ -210,6 +219,20 @@ export const ExercicioSchema = z
       }
     }
     if (ex.correcao !== 'verilog' && ex.vetores) erro('vetores', '"vetores" só vale na correção "verilog"');
+    for (const c of ['cenarios', 'observar'] as const) if (ex.correcao !== 'arduino' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "arduino"`);
+    if (ex.componentes !== undefined && !ex.linguagens.includes('arduino')) erro('componentes', '"componentes" só vale em exercícios de Arduino');
+    if (ex.correcao === 'arduino') {
+      // A solução de referência é a fonte da verdade: os dois sketches rodam em cada cenário e as placas são comparadas.
+      if (ex.linguagens.join() !== 'arduino') erro('linguagens', 'exercícios de arduino são em ["arduino"]');
+      if (ex.solucao.arduino === undefined) erro('solucao', 'falta a solução em arduino');
+      if (ex.testes.length) erro('testes', 'exercícios de arduino usam "cenarios", não "testes"');
+      if (!ex.cenarios) erro('cenarios', 'faltam os cenários');
+      else if (!ex.cenarios.some((c) => !c.oculto)) erro('cenarios', 'precisa de pelo menos um cenário visível');
+      for (const c of ['verificacoes', 'algoritmo', 'entrada', 'colunas', 'expressao', 'visualizacao', 'perguntas', 'modulos', 'conferir', 'variacoes'] as const) {
+        if (ex[c] !== undefined) erro(c, `"${c}" não vale na correção "arduino"`);
+      }
+      return;
+    }
     for (const c of ['simulador', 'opcoes'] as const) if (ex.correcao !== 'simulacao' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "simulacao"`);
     for (const c of ['medidas', 'pecas'] as const) if (ex.correcao !== 'medidas' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "medidas"`);
     if (ex.correcao === 'medidas') {

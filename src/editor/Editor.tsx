@@ -12,7 +12,7 @@ import { javascript } from '@codemirror/lang-javascript';
 import { html } from '@codemirror/lang-html';
 import { camada2 } from './ts';
 import { classHighlighter } from '@lezer/highlight';
-import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, riscvLanguage, shellLanguage, sqlLanguage, verilogLanguage } from './linguagens';
+import { cLanguage, arduinoLanguage, cppLanguage, csharpLanguage, pseudoLanguage, riscvLanguage, shellLanguage, sqlLanguage, verilogLanguage } from './linguagens';
 import { completar } from './completar';
 import { useConfig, type Config } from '../config';
 import type { Diagnostic, Lang } from '../runners/types';
@@ -49,6 +49,7 @@ function linguagemExt(l: Lang, modulos?: Record<string, string>): Extension[] {
     case 'csharp': return [new LanguageSupport(csharpLanguage), completar(l)];
     case 'c': return [new LanguageSupport(cLanguage), completar(l)];
     case 'cpp': return [new LanguageSupport(cppLanguage), completar(l)];
+    case 'arduino': return [new LanguageSupport(arduinoLanguage), completar(l)];
     case 'pseudocodigo': return [new LanguageSupport(pseudoLanguage), completar(l)];
     // Camada 2 (TypeScript num worker); dentro do HTML, o CSS do <style> e as tags completam pelo lang-html.
     case 'javascript': return [javascript(), camada2(false, modulos)];

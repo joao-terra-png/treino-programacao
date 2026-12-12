@@ -1,0 +1,78 @@
+/* Arduino (src/arduino): placa, componentes, monitor serial e plotter. Só tokens de tokens.css. */
+
+.ard-simulador { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ard-controles { flex-wrap: wrap; gap: 6px; }
+.ard-controles select { font: inherit; }
+.ard-fase { font-size: 13px; }
+.ard-aviso { font-size: 13px; margin: 0; }
+
+.ard-placa { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.ard-cartao {
+  margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
+  background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda); border-radius: var(--raio); min-width: 110px;
+}
+.ard-cartao figcaption { font-size: 12px; text-align: center; }
+.ard-uno { flex: 1 1 280px; max-width: 360px; }
+.ard-uno wokwi-arduino-uno { width: 100%; height: auto; }
+.ard-cartao wokwi-lcd1602 { max-width: 100%; }
+.ard-valor { font: 12px var(--fonte-codigo); color: var(--cor-texto-2); }
+
+.ard-botao { background: none; border: 2px solid transparent; border-radius: var(--raio); padding: 2px; cursor: pointer; touch-action: none; }
+.ard-botao:focus-visible { border-color: var(--cor-primaria); outline: none; }
+.ard-botao:disabled { cursor: not-allowed; opacity: 0.6; }
+.ard-botao wokwi-pushbutton { pointer-events: none; }
+.ard-botao:active:not(:disabled) { transform: translateY(1px); }
+
+.ard-faixa { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ard-faixa label { display: flex; flex-direction: column; font-size: 12px; align-items: center; }
+.ard-faixa input[type='range'] { width: 120px; accent-color: var(--cor-primaria); }
+
+.ard-motor-corpo { fill: var(--cor-superficie); stroke: var(--cor-texto); stroke-width: 2; }
+.ard-motor-helice { fill: var(--cor-primaria); transform-origin: 40px 40px; animation: ard-girar linear infinite; }
+.ard-motor-eixo { fill: var(--cor-texto); }
+@keyframes ard-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ard-motor-helice { animation: none; } }
+
+.ard-serial { display: flex; flex-direction: column; gap: 6px; }
+.ard-saida { min-height: 90px; max-height: 240px; overflow: auto; margin: 0; white-space: pre-wrap; }
+.ard-enviar { gap: 6px; flex-wrap: wrap; }
+.ard-enviar input:not([type]) { flex: 1 1 180px; min-width: 0; font: 13px var(--fonte-codigo); padding: 4px 6px;
+  border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); background: var(--cor-superficie); color: var(--cor-texto); }
+.ard-enviar label { font-size: 12px; }
+
+.ard-plotter { margin: 0; background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); padding: 6px; }
+.ard-plotter svg { width: 100%; height: auto; display: block; }
+.ard-plotter text { font: 11px var(--fonte-codigo); fill: var(--cor-texto-2); }
+.ard-eixo { stroke: var(--cor-borda); }
+.ard-legenda { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; margin-top: 4px; }
+.ard-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
+.ard-plotter-vazio { font-size: 13px; min-height: 90px; margin: 0; }
+
+.ard-componentes { display: flex; flex-direction: column; gap: 6px; }
+.ard-componentes textarea { font: 13px var(--fonte-codigo); min-height: 64px; resize: vertical; padding: 6px;
+  border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); background: var(--cor-superficie); color: var(--cor-texto); }
+.ard-erro { color: var(--cor-erro); font-size: 13px; margin: 0; }
+
+.ard-pagina { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .ard-pagina { grid-template-columns: minmax(0, 1fr); } }
+.ard-pagina .cartao { min-width: 0; }
+.ard-cenarios { font-size: 14px; }
+.ard-cenarios pre { margin: 4px 0 0; font-size: 12px; }
+
+.ard-bloco { margin: 16px 0; }
+.ard-bloco .ard-simulador { margin-top: 8px; }
+
+.mono { font-family: var(--fonte-codigo); font-variant-ligatures: none; }
+.ard-abas { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--cor-borda); }
+.ard-abas button[role='tab'] { border: 0; background: none; padding: 4px 10px; border-bottom: 2px solid transparent; cursor: pointer;
+  color: var(--cor-texto); font: inherit; font-size: 13px; }
+.ard-abas button[aria-selected='true'] { border-bottom-color: var(--cor-primaria); font-weight: 600; }
+
+/* Tela do exercício: a placa embaixo do editor; no celular, na aba "Placa" (como a do Verilog). */
+.exercicio-arduino .painel-codigo { position: static; }
+.exercicio-arduino .parte-placa { margin-top: 12px; }
+@media (max-width: 899px) {
+  .exercicio-arduino .painel-codigo[data-aba='placa'] .parte-codigo { display: none; }
+  .exercicio-arduino .painel-codigo[data-aba='codigo'] .parte-placa { display: none; }
+  .exercicio-arduino .parte-placa { margin-top: 0; }
+}

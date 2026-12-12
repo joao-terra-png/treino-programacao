@@ -105,7 +105,7 @@ export function mesclar(local: Tabelas, importado: Tabelas): Tabelas {
 
 // ---------- soluções aceitas em .zip ----------
 
-export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs', pseudocodigo: 'alg', javascript: 'js', html: 'html', git: 'sh', sql: 'sql', riscv: 's', digital: 'txt', verilog: 'sv', circuito: 'txt' };
+export const EXTENSAO: Record<Lang, string> = { python: 'py', c: 'c', cpp: 'cpp', csharp: 'cs', pseudocodigo: 'alg', javascript: 'js', html: 'html', git: 'sh', sql: 'sql', riscv: 's', digital: 'txt', verilog: 'sv', circuito: 'txt', arduino: 'ino' };
 
 function cabecalho(s: Submissao): string {
   const d = new Date(s.criadoEm);

@@ -14,6 +14,7 @@ export const MODELOS: Record<Lang, string> = {
   riscv: '.text\nmain:\n    \n\n.data\n',
   digital: '',
   circuito: '',
+  arduino: 'void setup() {\n  \n}\n\nvoid loop() {\n  \n}\n',
   verilog: 'module top(\n  input  logic [9:0] SW,\n  output logic [9:0] LEDR);\n  \nendmodule\n',
   html: '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n  <meta charset="utf-8">\n  <title>Página</title>\n</head>\n<body>\n  \n</body>\n</html>\n',
 };

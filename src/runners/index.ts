@@ -32,7 +32,7 @@ const hosts = {
 export type RuntimeId = keyof typeof hosts;
 
 export function runtimeOf(lang: Lang): RuntimeId {
-  return lang === 'c' || lang === 'cpp' ? 'clang' : lang;
+  return lang === 'c' || lang === 'cpp' || lang === 'arduino' ? 'clang' : lang;
 }
 
 export function hostFor(lang: Lang): Host {
@@ -58,6 +58,7 @@ export const LANG_LABEL: Record<Lang, string> = {
   digital: 'Lógica digital',
   verilog: 'SystemVerilog',
   circuito: 'Circuito',
+  arduino: 'Arduino',
 };
 
 export type { Lang, RunResult } from './types';

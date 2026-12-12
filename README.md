@@ -469,6 +469,33 @@ a unidade no fim (`mA`, `mW`, `uA`). Faixa por `min`/`max`, ou `valor` com `tole
   acima) e `cores`.
 - **`protoboard`** (sem `entrada`): `ligados a5 e5` → `sim`/`nao` (colunas 1–30, linhas a–j, trilhas `S+ S- I+ I-`).
 
+### Exercícios de Arduino (`correcao: "arduino"`)
+
+O sketch e a solução rodam no simulador da placa (`src/arduino/`) com o tempo simulado, em cada cenário, e a correção compara
+o que acontece no que o `observar` lista (padrão `pinos serial`; também `lcd`, `servo`, `tom` ou pinos como `D13 A0`). O tempo
+tem folga de max(3 ms, 2%); a serial é comparada por linhas; no LCD contam só as telas que ficam 5 ms ou mais.
+
+```json
+{
+  "linguagens": ["arduino"], "correcao": "arduino",
+  "componentes": "botao D2\nled D8 verde",
+  "cenarios": [
+    { "nome": "Aperta de 1 s a 2 s", "roteiro": ["duracao=3s", "1000 D2=0", "2000 D2=solto"] },
+    { "roteiro": "duracao=3s; 500 serial=42", "oculto": true }
+  ],
+  "observar": "D8",
+  "solucao": { "arduino": ["void setup() { … }", "void loop() { … }"] }
+}
+```
+
+- **Roteiro**: itens separados por `;` ou por linha, `[tempo] alvo=valor` (tempo em ms, `2.5s`; sem tempo = 0). Alvos: `D0`–`D13`
+  (`0`/`1`/`HIGH`/`LOW`/`solto`), `A0`–`A5` (0–1023), `serial=texto` (com `\n` no fim; entre aspas, exatamente o texto),
+  `distancia=cm` (ultrassom) e `duracao=5s` (padrão 5 s).
+- **Componentes** (texto, um por linha ou separados por `;`): `led D13 [cor]`, `rgb D9 D10 D11`, `botao D2`, `pot A0`, `ldr A1`,
+  `temperatura A0`, `buzzer D8`, `servo D9`, `lcd [RS E D4 D5 D6 D7]` (padrão 12 11 5 4 3 2), `seg7 a b c d e f g`,
+  `ultrassom trig echo`, `motor en in1 in2`. Também valem em exercícios de outras correções com `linguagens: ["arduino"]`.
+- O validador roda a solução contra ela mesma em cada cenário e avisa se o código inicial já passa ou se a simulação foi cortada.
+
 ### Exercícios de SystemVerilog (`correcao: "verilog"`)
 
 ```json
@@ -780,6 +807,7 @@ W 12,12 4,12
 | `cores-resistor [faixas ou valor]` | código de cores: escolher as faixas ou digitar o valor |
 | `protoboard` | protoboard clicável (mostra os furos ligados) |
 | `led` | calculadora do resistor do LED |
+| `arduino` | sketch editável (cerca ` ```arduino `) na placa simulada ao vivo; cercas opcionais ` ```componentes ` e ` ```roteiro ` (entradas automáticas sem o modo ao vivo) |
 | `placa` | SystemVerilog editável (cerca ` ```verilog `, um arquivo ou um pacote) e "Rodar na placa", que abre o simulador DE0-CV embutido |
 
 ### Validação

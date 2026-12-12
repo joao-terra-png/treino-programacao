@@ -1,0 +1,231 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-mi-01",
+      "titulo": "Dois ritmos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Dois LEDs piscando **ao mesmo tempo** em ritmos diferentes: o do pino **13** troca a cada **500 ms** e o do pino",
+        "**12** troca a cada **300 ms**. Os dois começam apagados e trocam pela primeira vez no fim do primeiro intervalo.",
+        "",
+        "Com `delay` isso não dá certo: use `millis()`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D13 vermelho\nled D12 verde",
+      "cenarios": [
+        {
+          "roteiro": "duracao=3s"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "unsigned long t13 = 0, t12 = 0;",
+          "bool e13 = false, e12 = false;",
+          "",
+          "void setup() {",
+          "  pinMode(13, OUTPUT);",
+          "  pinMode(12, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  unsigned long agora = millis();",
+          "  if (agora - t13 >= 500) { t13 += 500; e13 = !e13; digitalWrite(13, e13); }",
+          "  if (agora - t12 >= 300) { t12 += 300; e12 = !e12; digitalWrite(12, e12); }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Para cada LED, guarde quando ele trocou pela última vez.",
+        "Troque quando `millis() - ultimo >= intervalo` e some o intervalo ao último."
+      ]
+    },
+    {
+      "id": "ard-mi-02",
+      "titulo": "Piscar sem atrasar o botão",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O LED do pino **13** pisca (1 s aceso, 1 s apagado, começando aceso) e, ao mesmo tempo, o LED do pino **8** segue o",
+        "botão do pino **2** (`INPUT_PULLUP`) **na hora**: aceso enquanto apertado.",
+        "",
+        "Com `delay(1000)` o LED 8 demoraria até 1 s para responder."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D13 vermelho\nbotao D2\nled D8 verde",
+      "cenarios": [
+        {
+          "nome": "Aperta no meio do pisca",
+          "roteiro": [
+            "duracao=4s",
+            "1300 D2=0",
+            "2700 D2=solto"
+          ]
+        },
+        {
+          "nome": "Toque rápido",
+          "roteiro": [
+            "duracao=3s",
+            "400 D2=0",
+            "600 D2=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "unsigned long ultimo = 0;",
+          "bool aceso = true;",
+          "",
+          "void setup() {",
+          "  pinMode(13, OUTPUT);",
+          "  pinMode(8, OUTPUT);",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  digitalWrite(13, HIGH);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (millis() - ultimo >= 1000) {",
+          "    ultimo += 1000;",
+          "    aceso = !aceso;",
+          "    digitalWrite(13, aceso);",
+          "  }",
+          "  digitalWrite(8, digitalRead(2) == LOW);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "O pisca vira \"se já passou 1 s desde a última troca, troca\".",
+        "O botão é lido a cada volta do loop, que agora é rapidíssima."
+      ]
+    },
+    {
+      "id": "ard-mi-03",
+      "titulo": "Luz de escada",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um botão no pino **2** (`INPUT_PULLUP`) acende a luz (LED no pino **8**). Ela apaga sozinha **2 s depois do último",
+        "aperto**: apertar de novo com a luz acesa recomeça a contagem."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2\nled D8 amarelo",
+      "cenarios": [
+        {
+          "nome": "Aperta duas vezes",
+          "roteiro": [
+            "duracao=5s",
+            "500 D2=0",
+            "600 D2=solto",
+            "1500 D2=0",
+            "1600 D2=solto"
+          ]
+        },
+        {
+          "nome": "Segura o botão",
+          "roteiro": [
+            "duracao=5s",
+            "300 D2=0",
+            "2000 D2=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "D8",
+      "solucao": {
+        "arduino": [
+          "unsigned long apertou = 0;",
+          "bool acesa = false;",
+          "",
+          "void setup() {",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  pinMode(8, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (digitalRead(2) == LOW) {",
+          "    apertou = millis();",
+          "    if (!acesa) { acesa = true; digitalWrite(8, HIGH); }",
+          "  }",
+          "  if (acesa && millis() - apertou >= 2000) {",
+          "    acesa = false;",
+          "    digitalWrite(8, LOW);",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Enquanto o botão estiver apertado, guarde `millis()`.",
+        "Apague quando passarem 2000 ms desde o último instante apertado."
+      ]
+    },
+    {
+      "id": "ard-mi-04",
+      "titulo": "Cronômetro",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Um cronômetro na serial: a cada **1 s** escreva `t = N s` (N = 1, 2, 3…). Ao mesmo tempo, qualquer caractere que",
+        "chegar pela serial zera o cronômetro e responde `zerado` (a contagem recomeça: o próximo é `t = 1 s`, 1 s depois)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "cenarios": [
+        {
+          "nome": "Zera no meio",
+          "roteiro": [
+            "duracao=5500",
+            "2500 serial=z"
+          ]
+        },
+        {
+          "nome": "Zera duas vezes",
+          "roteiro": [
+            "duracao=4s",
+            "500 serial=x",
+            "1700 serial=x"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "unsigned long inicio = 0;",
+          "unsigned long ultimo = 0;",
+          "",
+          "void setup() {",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (Serial.available() > 0) {",
+          "    while (Serial.available() > 0) Serial.read();",
+          "    inicio = millis();",
+          "    ultimo = 0;",
+          "    Serial.println(\"zerado\");",
+          "  }",
+          "  unsigned long s = (millis() - inicio) / 1000;",
+          "  if (s > ultimo) {",
+          "    ultimo = s;",
+          "    Serial.print(\"t = \");",
+          "    Serial.print(s);",
+          "    Serial.println(\" s\");",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Guarde o instante do começo e calcule os segundos inteiros desde ele.",
+        "Escreva quando o número de segundos mudar; ao zerar, esvazie o que chegou."
+      ]
+    }
+  ]
+}

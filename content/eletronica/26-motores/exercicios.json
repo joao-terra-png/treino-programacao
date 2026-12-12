@@ -1,0 +1,217 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-mo-01",
+      "titulo": "Frente, para e ré",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Motor numa ponte H: **EN** no pino **5**, **IN1** no **6**, **IN2** no **7**. Repita: **frente** (IN1 = HIGH,",
+        "IN2 = LOW) em velocidade máxima por **2 s**, **parado** (EN = 0) **1 s**, **ré** (IN1 = LOW, IN2 = HIGH) em velocidade",
+        "máxima **2 s**, parado **1 s**."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "motor D5 D6 D7",
+      "cenarios": [
+        {
+          "roteiro": "duracao=7s"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void mover(int en, int in1, int in2, int ms) {",
+          "  analogWrite(5, en);",
+          "  digitalWrite(6, in1);",
+          "  digitalWrite(7, in2);",
+          "  delay(ms);",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(5, OUTPUT);",
+          "  pinMode(6, OUTPUT);",
+          "  pinMode(7, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  mover(255, HIGH, LOW, 2000);",
+          "  mover(0, HIGH, LOW, 1000);",
+          "  mover(255, LOW, HIGH, 2000);",
+          "  mover(0, LOW, HIGH, 1000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "EN com `analogWrite` (255 = máxima, 0 = parado).",
+        "O sentido é IN1/IN2: HIGH/LOW ou LOW/HIGH."
+      ]
+    },
+    {
+      "id": "ard-mo-02",
+      "titulo": "Acelerador",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Motor (EN **5**, IN1 **6**, IN2 **7**) sempre para a **frente** e um potenciômetro em **A0** como acelerador: a",
+        "velocidade (EN) é `analogRead(A0) / 4`. Atualize a cada **50 ms**."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "motor D5 D6 D7\npot A0",
+      "cenarios": [
+        {
+          "nome": "Acelerando",
+          "roteiro": [
+            "duracao=1500",
+            "A0=0",
+            "500 A0=600",
+            "1000 A0=1023"
+          ]
+        },
+        {
+          "nome": "Devagar",
+          "roteiro": [
+            "duracao=500",
+            "A0=200"
+          ],
+          "oculto": true
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(5, OUTPUT);",
+          "  pinMode(6, OUTPUT);",
+          "  pinMode(7, OUTPUT);",
+          "  digitalWrite(6, HIGH);",
+          "  digitalWrite(7, LOW);",
+          "}",
+          "",
+          "void loop() {",
+          "  analogWrite(5, analogRead(A0) / 4);",
+          "  delay(50);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "O sentido é fixo: escreva IN1 e IN2 uma vez no setup.",
+        "No loop, só a velocidade muda."
+      ]
+    },
+    {
+      "id": "ard-mo-03",
+      "titulo": "Rampa",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Motor (EN **5**, IN1 **6**, IN2 **7**) para a frente. Partir de uma vez puxa muita corrente: acelere em **rampa**,",
+        "velocidade **0, 25, 50, …, 250**, um passo a cada **100 ms**, e mantenha em 250."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "motor D5 D6 D7",
+      "cenarios": [
+        {
+          "roteiro": "duracao=2s"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(5, OUTPUT);",
+          "  pinMode(6, OUTPUT);",
+          "  pinMode(7, OUTPUT);",
+          "  digitalWrite(6, HIGH);",
+          "  digitalWrite(7, LOW);",
+          "  for (int v = 0; v <= 250; v += 25) {",
+          "    analogWrite(5, v);",
+          "    delay(100);",
+          "  }",
+          "}",
+          "",
+          "void loop() {",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Um `for` de 0 a 250 de 25 em 25 no setup.",
+        "Fixe o sentido antes da rampa."
+      ]
+    },
+    {
+      "id": "ard-mo-04",
+      "titulo": "Robô que desvia",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Um robô com dois motores: **esquerdo** (EN **5**, IN1 **2**, IN2 **4**) e **direito** (EN **6**, IN1 **7**, IN2",
+        "**8**), e o ultrassom na frente (Trig **9**, Echo **10**). A cada **100 ms**, meça a distância:",
+        "",
+        "- **30 cm ou mais**: os dois para a frente, velocidade **200**;",
+        "- **menos de 30 cm**: gira no lugar para a direita (esquerdo para a frente, direito para trás, os dois em **150**)",
+        "  por **500 ms**, e então volta a medir."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "motor D5 D2 D4\nmotor D6 D7 D8\nultrassom D9 D10",
+      "cenarios": [
+        {
+          "nome": "Parede na frente",
+          "roteiro": [
+            "duracao=2500",
+            "distancia=100",
+            "800 distancia=20",
+            "1500 distancia=90"
+          ]
+        },
+        {
+          "nome": "Sempre longe",
+          "roteiro": [
+            "duracao=1s",
+            "distancia=200"
+          ],
+          "oculto": true
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void motores(int ve, int e1, int e2, int vd, int d1, int d2) {",
+          "  analogWrite(5, ve); digitalWrite(2, e1); digitalWrite(4, e2);",
+          "  analogWrite(6, vd); digitalWrite(7, d1); digitalWrite(8, d2);",
+          "}",
+          "",
+          "long distancia() {",
+          "  digitalWrite(9, HIGH);",
+          "  delayMicroseconds(10);",
+          "  digitalWrite(9, LOW);",
+          "  return pulseIn(10, HIGH) / 58;",
+          "}",
+          "",
+          "void setup() {",
+          "  int saidas[] = {2, 4, 5, 6, 7, 8, 9};",
+          "  for (int p : saidas) pinMode(p, OUTPUT);",
+          "  pinMode(10, INPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (distancia() >= 30) {",
+          "    motores(200, HIGH, LOW, 200, HIGH, LOW);",
+          "  } else {",
+          "    motores(150, HIGH, LOW, 150, LOW, HIGH);",
+          "    delay(500);",
+          "  }",
+          "  delay(100);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Uma função que acerta os seis pinos dos motores de uma vez.",
+        "Girar no lugar = um motor para a frente e o outro para trás."
+      ]
+    }
+  ]
+}

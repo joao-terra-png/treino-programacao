@@ -18,6 +18,7 @@ const TelaVerilog = lazy(() => import('../exercicio/TelaVerilog').then((m) => ({
 // Caminho de dados, pipeline, cache e desempenho: perguntas que a simulação responde (src/organizacao).
 const TelaSimulacao = lazy(() => import('../exercicio/TelaSimulacao').then((m) => ({ default: m.TelaSimulacao })));
 const TelaGit = lazy(() => import('../exercicio/TelaGit').then((m) => ({ default: m.TelaGit })));
+const TelaArduino = lazy(() => import('../exercicio/TelaArduino').then((m) => ({ default: m.TelaArduino })));
 
 /** Exercício de uma trilha: #/trilha/:trilha/:topico/:exercicio */
 export function Exercicio() {
@@ -55,6 +56,7 @@ export function Exercicio() {
     return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaAoc key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
   }
   if (ex.correcao === 'verilog') return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaVerilog key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
+  if (ex.correcao === 'arduino') return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaArduino key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
   if (ex.correcao === 'sql') return <TelaSql key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   if (ex.correcao === 'dom') return <TelaWeb key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} />;
   if (ex.correcao === 'simulacao') return <Suspense fallback={<p className="muted">Carregando…</p>}><TelaSimulacao key={ex.id} ex={ex} rascunho={rascunho} contexto={contexto} /></Suspense>;
