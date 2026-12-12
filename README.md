@@ -496,6 +496,30 @@ tem folga de max(3 ms, 2%); a serial é comparada por linhas; no LCD contam só 
   `ultrassom trig echo`, `motor en in1 in2`. Também valem em exercícios de outras correções com `linguagens: ["arduino"]`.
 - O validador roda a solução contra ela mesma em cada cenário e avisa se o código inicial já passa ou se a simulação foi cortada.
 
+### Exercícios de robô (`correcao: "robo"`)
+
+O sketch (Arduino com a `Robo.h`) dirige o robô em cada arena e passa quando cumpre **todos os objetivos** dela; não há
+comparação com a solução (o caminho pode ser outro). As arenas `oculto` só rodam no envio.
+
+```json
+{
+  "linguagens": ["arduino"], "correcao": "robo",
+  "arenas": [
+    { "nome": "Parede a 150 cm", "arena": ["arena 200 80", "inicio 20 40 0", "parede 150 0 150 80", "objetivo posicao 130 40 4"] },
+    { "arena": "…", "oculto": true }
+  ],
+  "solucao": { "arduino": ["#include <Robo.h>", "…"] }
+}
+```
+
+- **Arena** (texto, centímetros, y para cima, uma peça por linha; `#` comenta): `arena largura altura` (a primeira),
+  `inicio x y graus`, `linha x y x y …` (fita preta de 2 cm), `parede x1 y1 x2 y2`, `caixa x y largura altura`, `objeto x y`,
+  `chegada x y raio`, `vaga x y largura altura graus`, `tempo 30s`, `ruido 0.02` (desvio dos sensores, fração do fundo de escala).
+- **Objetivos**: `chegar`, `coletar`, `estacionar` (dentro da vaga, ±15°), `linha 90` (% do caminho a até 4 cm da fita),
+  `batidas 0` (no máximo), `posicao x y raio` e `angulo graus tolerancia` (os três últimos de estado: o robô precisa estar parado
+  no fim). A simulação acaba quando os objetivos de chegar, coletar e parar foram cumpridos, ou no `tempo`.
+- O validador roda a solução (precisa cumprir tudo) e o código inicial (não pode cumprir).
+
 ### Exercícios de SystemVerilog (`correcao: "verilog"`)
 
 ```json
@@ -808,6 +832,8 @@ W 12,12 4,12
 | `protoboard` | protoboard clicável (mostra os furos ligados) |
 | `led` | calculadora do resistor do LED |
 | `arduino` | sketch editável (cerca ` ```arduino `) na placa simulada ao vivo; cercas opcionais ` ```componentes ` e ` ```roteiro ` (entradas automáticas sem o modo ao vivo) |
+| `robo` | sketch do robô (cerca ` ```arduino `) rodado na arena da cerca ` ```arena `, com replay, objetivos e sensores |
+| `pid` | `:::pid kp=60 ki=0 kd=0 base=150`: sliders dos ganhos e o gráfico do erro, recalculados na hora; cerca ` ```arena ` opcional (padrão: pista em onda) |
 | `placa` | SystemVerilog editável (cerca ` ```verilog `, um arquivo ou um pacote) e "Rodar na placa", que abre o simulador DE0-CV embutido |
 
 ### Validação

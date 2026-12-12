@@ -1,0 +1,387 @@
+{
+  "exercicios": [
+    {
+      "id": "rob-lab-01",
+      "titulo": "Corredor com uma curva",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O corredor tem **uma curva**, para a esquerda ou para a direita (cada arena é de um jeito). Ande até ficar perto da",
+        "parede da frente, **descubra para que lado o corredor segue** (gire e meça) e vá até a chegada."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Curva para a esquerda",
+          "arena": [
+            "arena 160 120",
+            "inicio 20 20 0",
+            "parede 0 40 120 40",
+            "parede 120 40 120 120",
+            "chegada 140 100 12",
+            "tempo 25s",
+            "objetivo chegar",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Curva para a direita",
+          "arena": [
+            "arena 160 120",
+            "inicio 20 100 0",
+            "parede 0 80 120 80",
+            "parede 120 0 120 80",
+            "chegada 140 20 12",
+            "tempo 25s",
+            "objetivo chegar",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (robo.distancia() > 12) {",
+          "    robo.motores(130, 130);",
+          "    delay(10);",
+          "    return;",
+          "  }",
+          "  robo.parar();",
+          "  robo.girar(90);                          // olha para a esquerda",
+          "  if (robo.distancia() < 25) robo.girar(180);  // fechado: o corredor segue para a direita",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Gire 90° e meça: se a parede está perto, o outro lado é que está aberto.",
+        "Depois de virar, o mesmo loop leva o robô até a chegada."
+      ]
+    },
+    {
+      "id": "rob-lab-02",
+      "titulo": "Regra da mão esquerda",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Saia do labirinto (casas de 40 cm) pela **regra da mão esquerda**: em cada casa, prefira virar à esquerda; se estiver",
+        "fechado, em frente; senão, à direita; senão, volte. Com um sensor só, \"olhar\" para um lado é girar e medir."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Labirinto 1",
+          "arena": [
+            "arena 160 120",
+            "inicio 20 20 0",
+            "parede 40 0 40 80",
+            "parede 40 80 80 80",
+            "parede 120 80 160 80",
+            "parede 80 0 80 80",
+            "parede 120 40 120 120",
+            "chegada 140 20 12",
+            "tempo 60s",
+            "objetivo chegar",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Labirinto 2",
+          "arena": [
+            "arena 160 120",
+            "inicio 20 20 0",
+            "parede 0 40 80 40",
+            "parede 120 0 120 80",
+            "parede 40 80 160 80",
+            "chegada 140 100 12",
+            "tempo 80s",
+            "objetivo chegar",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "bool livre() { return robo.distancia() > 25; }",
+          "",
+          "void acertar() {",
+          "  float d = robo.distancia();",
+          "  if (d < 25) robo.andar(d - 12);  // no meio da casa a parede fica a 12 cm",
+          "}",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  acertar();",
+          "  robo.girar(90);",
+          "  if (!livre()) {",
+          "    robo.girar(-90);",
+          "    if (!livre()) {",
+          "      robo.girar(-90);",
+          "      if (!livre()) robo.girar(-90);",
+          "    }",
+          "  }",
+          "  robo.andar(40);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Em cada casa: `girar(90)`, medir; se fechado, `girar(-90)` e medir; e assim por diante. Depois `andar(40)`.",
+        "O erro da odometria se acumula: com uma parede na frente, ande até ela ficar a 12 cm para acertar a posição."
+      ]
+    },
+    {
+      "id": "rob-lab-03",
+      "titulo": "O caminho já conhecido",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O mapa do labirinto está na aba Arena. Escreva o caminho como uma sequência de letras — **F** (uma casa para a",
+        "frente, 40 cm), **E** (girar 90° para a esquerda) e **D** (para a direita) — e complete `executar` para seguir a sequência."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Labirinto 2",
+          "arena": [
+            "arena 160 120",
+            "inicio 20 20 0",
+            "parede 0 40 80 40",
+            "parede 120 0 120 80",
+            "parede 40 80 160 80",
+            "chegada 140 100 12",
+            "tempo 60s",
+            "objetivo chegar",
+            "objetivo batidas 0"
+          ]
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "const char* CAMINHO = \"\";  // F = frente, E = esquerda, D = direita",
+          "",
+          "void executar(const char* c) {",
+          "  // siga cada letra",
+          "}",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "  executar(CAMINHO);",
+          "}",
+          "",
+          "void loop() {}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "const char* CAMINHO = \"FFEFEFFDFDFFF\";",
+          "",
+          "void executar(const char* c) {",
+          "  for (int i = 0; c[i]; i++) {",
+          "    if (c[i] == 'F') robo.andar(40);",
+          "    else if (c[i] == 'E') robo.girar(90);",
+          "    else if (c[i] == 'D') robo.girar(-90);",
+          "  }",
+          "}",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "  executar(CAMINHO);",
+          "}",
+          "",
+          "void loop() {}"
+        ]
+      },
+      "dicas": [
+        "Começando virado para a direita: duas casas em frente, depois para cima…",
+        "Percorra a string com um `for` até o `'\\0'` e use `andar`/`girar` conforme a letra."
+      ]
+    },
+    {
+      "id": "rob-lab-04",
+      "titulo": "Busca em largura no mapa",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "O labirinto está no código como um vetor de paredes por casa. Use **busca em largura** (como na trilha de AED) para",
+        "achar o **caminho mais curto** da casa (0, 0) até a (2, 3) e percorra com `mover(direcao)`.",
+        "",
+        "Dica de caminho: faça a busca **a partir da chegada**; depois, da largada, vá sempre para a vizinha com distância um a menos."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Labirinto 3",
+          "arena": [
+            "arena 160 120",
+            "inicio 20 100 0",
+            "parede 40 80 40 120",
+            "parede 40 40 40 80",
+            "parede 80 0 80 40",
+            "parede 40 80 80 80",
+            "parede 120 40 120 80",
+            "parede 120 80 160 80",
+            "chegada 140 20 12",
+            "tempo 60s",
+            "objetivo chegar",
+            "objetivo batidas 0"
+          ]
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "// O labirinto em casas de 40 cm: 3 linhas (0 = de cima) e 4 colunas. Cada casa diz as paredes dela:",
+          "// 1 = norte (cima), 2 = leste (direita), 4 = sul (baixo), 8 = oeste (esquerda).",
+          "const int LINHAS = 3, COLUNAS = 4;",
+          "const int PAREDES[LINHAS][COLUNAS] = {",
+          "  {11, 13,  1,  7},",
+          "  {10,  9,  2, 11},",
+          "  {12,  6, 12,  6}",
+          "};",
+          "// Direções: 0 = norte, 1 = leste, 2 = sul, 3 = oeste.",
+          "const int DL[4] = {-1, 0, 1, 0}, DC[4] = {0, 1, 0, -1};",
+          "",
+          "int direcao = 1;  // o robô começa virado para o leste",
+          "",
+          "/** Vira para a direção d (0 a 3) e anda uma casa. */",
+          "void mover(int d) {",
+          "  int giro = (d - direcao + 4) % 4;  // 1 = direita, 3 = esquerda",
+          "  if (giro == 1) robo.girar(-90);",
+          "  else if (giro == 2) robo.girar(180);",
+          "  else if (giro == 3) robo.girar(90);",
+          "  direcao = d;",
+          "  robo.andar(40);",
+          "}",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "  // Comece na casa (linha 0, coluna 0) e chegue na (2, 3): busca em largura no mapa e depois mover() em cada passo.",
+          "}",
+          "",
+          "void loop() {}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "// O labirinto em casas de 40 cm: 3 linhas (0 = de cima) e 4 colunas. Cada casa diz as paredes dela:",
+          "// 1 = norte (cima), 2 = leste (direita), 4 = sul (baixo), 8 = oeste (esquerda).",
+          "const int LINHAS = 3, COLUNAS = 4;",
+          "const int PAREDES[LINHAS][COLUNAS] = {",
+          "  {11, 13,  1,  7},",
+          "  {10,  9,  2, 11},",
+          "  {12,  6, 12,  6}",
+          "};",
+          "// Direções: 0 = norte, 1 = leste, 2 = sul, 3 = oeste.",
+          "const int DL[4] = {-1, 0, 1, 0}, DC[4] = {0, 1, 0, -1};",
+          "",
+          "int direcao = 1;  // o robô começa virado para o leste",
+          "",
+          "/** Vira para a direção d (0 a 3) e anda uma casa. */",
+          "void mover(int d) {",
+          "  int giro = (d - direcao + 4) % 4;  // 1 = direita, 3 = esquerda",
+          "  if (giro == 1) robo.girar(-90);",
+          "  else if (giro == 2) robo.girar(180);",
+          "  else if (giro == 3) robo.girar(90);",
+          "  direcao = d;",
+          "  robo.andar(40);",
+          "}",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "  // Busca em largura a partir da chegada: dist[l][c] = passos até ela.",
+          "  int dist[LINHAS][COLUNAS];",
+          "  for (int l = 0; l < LINHAS; l++)",
+          "    for (int c = 0; c < COLUNAS; c++) dist[l][c] = -1;",
+          "  int fila[LINHAS * COLUNAS], ini = 0, fim = 0;",
+          "  dist[2][3] = 0;",
+          "  fila[fim++] = 2 * COLUNAS + 3;",
+          "  while (ini < fim) {",
+          "    int l = fila[ini] / COLUNAS, c = fila[ini] % COLUNAS;",
+          "    ini++;",
+          "    for (int d = 0; d < 4; d++) {",
+          "      if (PAREDES[l][c] & (1 << d)) continue;",
+          "      int nl = l + DL[d], nc = c + DC[d];",
+          "      if (dist[nl][nc] >= 0) continue;",
+          "      dist[nl][nc] = dist[l][c] + 1;",
+          "      fila[fim++] = nl * COLUNAS + nc;",
+          "    }",
+          "  }",
+          "  // Da largada, sempre para a vizinha mais perto da chegada.",
+          "  int l = 0, c = 0;",
+          "  while (dist[l][c] > 0) {",
+          "    for (int d = 0; d < 4; d++) {",
+          "      if (PAREDES[l][c] & (1 << d)) continue;",
+          "      int nl = l + DL[d], nc = c + DC[d];",
+          "      if (dist[nl][nc] == dist[l][c] - 1) {",
+          "        mover(d);",
+          "        l = nl;",
+          "        c = nc;",
+          "        break;",
+          "      }",
+          "    }",
+          "  }",
+          "}",
+          "",
+          "void loop() {}"
+        ]
+      },
+      "dicas": [
+        "A fila guarda `linha * COLUNAS + coluna`; o bit `1 << d` de `PAREDES` diz se há parede na direção `d`.",
+        "Com as distâncias até a chegada, o caminho é descer de 1 em 1 a partir da largada."
+      ]
+    }
+  ]
+}

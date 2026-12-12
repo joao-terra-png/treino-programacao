@@ -71,6 +71,9 @@ Se o gerador aceitar "negative prompt", use:
 | `trilha-git.png` | three glossy orange orbs connected by branching glass tubes (a branch diagram) |
 | `trilha-aoc.png` | a glossy computer processor chip with golden pins |
 | `trilha-eletronica.png` | a small glossy breadboard with a glowing red LED and a resistor |
+| `circuitos.png` | a glossy multimeter with a blue body and a small green-glowing display (no digits), two probe wires curling out |
+| `arduino.png` | a small glossy teal microcontroller board with a row of golden pins and one tiny glowing green LED (no text, no logo) |
+| `robotica.png` | a small friendly two-wheeled robot car seen from above at an angle, glossy white and sky-blue shell, two black rubber wheels, a row of tiny glowing sensors at the front and two round ultrasonic "eyes" |
 
 Python, C, C# e Problemas ficam com a sigla em azulejo colorido (feito em CSS). Os logos oficiais dessas linguagens são marcas
 registradas, então não vale pedir ao gerador para desenhá-los.

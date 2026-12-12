@@ -9,8 +9,9 @@ import arduinoH from '../arduino/c/Arduino.h?raw';
 import servoH from '../arduino/c/Servo.h?raw';
 import lcdH from '../arduino/c/LiquidCrystal.h?raw';
 import nucleoCpp from '../arduino/c/nucleo.cpp?raw';
+import roboH from '../arduino/c/Robo.h?raw';
 
-const FONTES_ARDUINO: FontesArduino = { 'Arduino.h': arduinoH, 'Servo.h': servoH, 'LiquidCrystal.h': lcdH, 'nucleo.cpp': nucleoCpp };
+const FONTES_ARDUINO: FontesArduino = { 'Arduino.h': arduinoH, 'Servo.h': servoH, 'LiquidCrystal.h': lcdH, 'Robo.h': roboH, 'nucleo.cpp': nucleoCpp };
 
 const CLANG_URL = `https://cdn.jsdelivr.net/npm/@yowasp/clang@${CLANG_VERSION}/gen/bundle.js`;
 

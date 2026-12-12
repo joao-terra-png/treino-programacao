@@ -75,6 +75,8 @@ export class Placa {
   private chamadasDesdeCeder = 0;
   pausado = false;
   private aoRetomar: (() => void) | null = null;
+  /** O mundo do robô (Fase 17) acompanha o relógio: chamado a cada avanço, antes das interrupções. */
+  aoAvancar: ((us: number) => void) | null = null;
   /** Avisado a cada mudança (o worker junta e manda para a tela). */
   aoMudar: (() => void) | null = null;
 
@@ -136,9 +138,23 @@ export class Placa {
     const depois = this.lerNivel(p);
     if (antes !== depois) {
       this.registrar({ t, tipo: 'pino', pino: p, v: depois, entrada: true });
-      const int = this.interrupcoes.get(p);
-      if (int && (int.modo === 1 || (int.modo === 3 && depois) || ((int.modo === 2 || int.modo === 0) && !depois))) this.pendentes.push(int.f);
+      this.borda(p, depois);
     }
+  }
+
+  private borda(p: number, depois: number) {
+    const int = this.interrupcoes.get(p);
+    if (int && (int.modo === 1 || (int.modo === 3 && depois) || ((int.modo === 2 || int.modo === 0) && !depois))) this.pendentes.push(int.f);
+  }
+
+  /** Um sensor do robô (Fase 17) mudou o nível de um pino: dispara a interrupção, mas não vira evento (seriam milhares). */
+  sensor(p: number, nivel: number | null) {
+    const x = this.pinos[p];
+    if (!x) return;
+    const antes = this.lerNivel(p);
+    x.externo = nivel;
+    const depois = this.lerNivel(p);
+    if (antes !== depois) this.borda(p, depois);
   }
 
   /** Botão de verdade: apertado liga o pino ao GND com INPUT_PULLUP, ou ao 5 V com INPUT (resistor de pull-down). */
@@ -171,6 +187,7 @@ export class Placa {
     const alvo = this.us + dus;
     this.aplicarFila(alvo);
     this.us = Math.max(this.us, alvo);
+    this.aoAvancar?.(this.us);
     this.atender();
     const limite = this.opcoes.duracaoMs;
     if (!this.opcoes.aoVivo && limite !== undefined && this.us > limite * 1000) throw new FimDaSimulacao();

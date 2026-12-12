@@ -1,0 +1,304 @@
+{
+  "exercicios": [
+    {
+      "id": "rob-se-01",
+      "titulo": "Parar antes da parede",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Ande para a frente e **pare a 12 cm da parede** (a distância que o ultrassom mede, da frente do robô), sem encostar.",
+        "",
+        "Use `robo.distancia()` e `robo.motores(esq, dir)`; a velocidade fica por sua conta."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Parede a 150 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "parede 150 0 150 80",
+            "tempo 10s",
+            "objetivo posicao 130 40 4",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Parede a 110 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "parede 110 0 110 80",
+            "tempo 10s",
+            "objetivo posicao 90 40 4",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (robo.distancia() > 12) robo.motores(120, 120);",
+          "  else robo.parar();",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "No loop: se a distância ainda é maior que 12, motores para a frente; senão, `robo.parar()`.",
+        "Uma velocidade média (uns 120) freia mais perto do ponto certo."
+      ]
+    },
+    {
+      "id": "rob-se-02",
+      "titulo": "Parar na faixa",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Há uma **faixa preta** atravessada no caminho. Ande para a frente e **pare assim que algum sensor de linha enxergar a faixa**.",
+        "",
+        "`robo.viuLinha()` diz se algum dos cinco sensores está no preto."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Faixa em x = 120",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "linha 120 10 120 70",
+            "tempo 10s",
+            "objetivo posicao 113 40 4",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Faixa em x = 90",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "linha 90 10 90 70",
+            "tempo 10s",
+            "objetivo posicao 83 40 4",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (robo.viuLinha()) robo.parar();",
+          "  else robo.motores(120, 120);",
+          "  delay(5);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Os sensores ficam 6 cm à frente do centro: o robô para um pouco antes da faixa.",
+        "Leia os sensores com frequência (um `delay` pequeno), senão ele passa da faixa."
+      ]
+    },
+    {
+      "id": "rob-se-03",
+      "titulo": "Bateu, volta",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Ande para a frente até o **para-choque** encostar na parede (`robo.bateu()`), então dê **10 cm de ré** e pare de vez.",
+        "",
+        "Aqui a batida é de propósito: o objetivo aceita uma."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Parede a 150 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "parede 150 0 150 80",
+            "tempo 10s",
+            "objetivo posicao 132 40 4",
+            "objetivo batidas 1"
+          ]
+        },
+        {
+          "nome": "Parede a 110 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "parede 110 0 110 80",
+            "tempo 10s",
+            "objetivo posicao 92 40 4",
+            "objetivo batidas 1"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "bool terminou = false;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (terminou) return;",
+          "  if (robo.bateu()) {",
+          "    robo.parar();",
+          "    robo.andar(-10);",
+          "    terminou = true;",
+          "  } else {",
+          "    robo.motores(120, 120);",
+          "  }",
+          "  delay(5);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`robo.andar(-10)` anda 10 cm para trás contando os pulsos dos encoders.",
+        "Depois de voltar, o loop não pode mandar o robô para a frente de novo: guarde num `bool` que já terminou."
+      ]
+    },
+    {
+      "id": "rob-se-04",
+      "titulo": "Chegar e virar",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Ande até ficar a **12 cm da parede**, então **gire 90° para a esquerda** (`robo.girar(90)`) e pare."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Parede a 150 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "parede 150 0 150 80",
+            "tempo 10s",
+            "objetivo posicao 130 40 4",
+            "objetivo angulo 90 10",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Parede a 120 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "parede 120 0 120 80",
+            "tempo 10s",
+            "objetivo posicao 100 40 4",
+            "objetivo angulo 90 10",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "bool virou = false;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (virou) return;",
+          "  if (robo.distancia() > 12) {",
+          "    robo.motores(120, 120);",
+          "    delay(10);",
+          "  } else {",
+          "    robo.parar();",
+          "    robo.girar(90);",
+          "    virou = true;",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Ângulo positivo em `girar` é para a esquerda (sentido anti-horário).",
+        "Depois de girar, pare de mandar os motores andarem (um `bool` resolve)."
+      ]
+    }
+  ]
+}

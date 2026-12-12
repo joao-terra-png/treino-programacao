@@ -1,0 +1,347 @@
+{
+  "exercicios": [
+    {
+      "id": "rob-me-01",
+      "titulo": "Frente, ré e parado",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Três estados: **FRENTE** (anda até o para-choque bater), **RE** (anda para trás por **1 s**, contado com `millis()`) e",
+        "**PARADO**. Não use `andar` nem `delay` longos: o loop roda sempre e decide pelo estado."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Parede a 150 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "parede 150 0 150 80",
+            "tempo 10s",
+            "objetivo posicao 129 40 4",
+            "objetivo batidas 1"
+          ]
+        },
+        {
+          "nome": "Parede a 120 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "parede 120 0 120 80",
+            "tempo 10s",
+            "objetivo posicao 99 40 4",
+            "objetivo batidas 1"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "enum Estado { FRENTE, RE, PARADO };",
+          "Estado estado = FRENTE;",
+          "unsigned long inicioRe = 0;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (estado == FRENTE) {",
+          "    robo.motores(120, 120);",
+          "    if (robo.bateu()) {",
+          "      estado = RE;",
+          "      inicioRe = millis();",
+          "    }",
+          "  } else if (estado == RE) {",
+          "    robo.motores(-120, -120);",
+          "    if (millis() - inicioRe >= 1000) estado = PARADO;",
+          "  } else {",
+          "    robo.parar();",
+          "  }",
+          "  delay(5);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Guarde o `millis()` do momento em que entrou no estado RE.",
+        "Em RE, troque para PARADO quando `millis() - inicio >= 1000`."
+      ]
+    },
+    {
+      "id": "rob-me-02",
+      "titulo": "Contornar a caixa",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Uma caixa (20 × 30 cm) bloqueia o corredor. Ande até ficar a uns 15 cm dela, **contorne pela direita** (gire, ande,",
+        "gire…) e siga até a chegada. A caixa não fica sempre no mesmo lugar: decida pelo ultrassom, não por uma distância fixa."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Caixa em x = 100",
+          "arena": [
+            "arena 240 120",
+            "inicio 20 60 0",
+            "caixa 100 45 20 30",
+            "chegada 220 60 12",
+            "tempo 30s",
+            "objetivo chegar",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Caixa em x = 130",
+          "arena": [
+            "arena 240 120",
+            "inicio 20 60 0",
+            "caixa 130 45 20 30",
+            "chegada 220 60 12",
+            "tempo 30s",
+            "objetivo chegar",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "bool contornou = false;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (!contornou && robo.distancia() < 15) {",
+          "    robo.parar();",
+          "    robo.girar(-90);  // direita",
+          "    robo.andar(35);",
+          "    robo.girar(90);",
+          "    robo.andar(50);   // passa a caixa",
+          "    robo.girar(90);",
+          "    robo.andar(35);",
+          "    robo.girar(-90);  // de volta à direção do corredor",
+          "    contornou = true;",
+          "  }",
+          "  robo.motores(140, 140);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Contornar = sair de lado, passar a caixa e voltar para a linha do corredor.",
+        "A caixa tem 20 cm de comprimento e o robô tem 16 cm de diâmetro: ande uns 50 cm ao lado dela."
+      ]
+    },
+    {
+      "id": "rob-me-03",
+      "titulo": "Seguir e parar no obstáculo",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Siga a linha com o controle proporcional e **pare a 15 cm do obstáculo** que está em cima dela."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Caixa em x = 150",
+          "arena": [
+            "arena 240 120",
+            "inicio 10 60 0",
+            "linha 10 60 230 60",
+            "caixa 150 45 20 30",
+            "tempo 15s",
+            "objetivo posicao 127 60 4",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Caixa em x = 120",
+          "arena": [
+            "arena 240 120",
+            "inicio 10 60 0",
+            "linha 10 60 230 60",
+            "caixa 120 45 20 30",
+            "tempo 15s",
+            "objetivo posicao 97 60 4",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 60;",
+          "int base = 130;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  float erro = robo.posicaoDaLinha();  // -2 (linha na esquerda) a 2 (na direita)",
+          "  float ajuste = Kp * erro;",
+          "  robo.motores(base + ajuste, base - ajuste);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 60;",
+          "int base = 130;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (robo.distancia() < 15) {",
+          "    robo.parar();",
+          "  } else {",
+          "    float ajuste = Kp * robo.posicaoDaLinha();",
+          "    robo.motores(base + ajuste, base - ajuste);",
+          "  }",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Dois estados: SEGUINDO e PARADO; a transição é a distância.",
+        "Teste o ultrassom antes de calcular o ajuste."
+      ]
+    },
+    {
+      "id": "rob-me-04",
+      "titulo": "Ida e volta",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Siga a linha até o **fim**, **gire 180°**, siga de volta e **pare quando a linha acabar de novo** (perto de onde começou).",
+        "Um estado para cada etapa: IDA, VOLTA e PARADO."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Linha de 140 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "linha 20 40 160 40",
+            "tempo 25s",
+            "objetivo posicao 24 40 5",
+            "objetivo angulo 180 15",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Linha de 100 cm",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "linha 20 40 120 40",
+            "tempo 25s",
+            "objetivo posicao 24 40 5",
+            "objetivo angulo 180 15",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "enum Estado { IDA, VOLTA, PARADO };",
+          "Estado estado = IDA;",
+          "",
+          "void seguir() {",
+          "  float ajuste = 60 * robo.posicaoDaLinha();",
+          "  robo.motores(130 + ajuste, 130 - ajuste);",
+          "}",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (estado == PARADO) {",
+          "    robo.parar();",
+          "  } else if (!robo.viuLinha()) {",
+          "    robo.parar();",
+          "    if (estado == IDA) {",
+          "      robo.girar(180);",
+          "      estado = VOLTA;",
+          "    } else {",
+          "      estado = PARADO;",
+          "    }",
+          "  } else {",
+          "    seguir();",
+          "  }",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "O fim da linha é o mesmo teste nas duas etapas (`!robo.viuLinha()`); o que muda é o que fazer.",
+        "Depois de `girar(180)` os sensores já estão de novo em cima da linha."
+      ]
+    }
+  ]
+}

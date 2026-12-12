@@ -4,7 +4,7 @@
 
 ## Fase atual
 
-**Fase 16 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 17 — Robótica: simulador 2D, arenas, PID e lições.**
+**Fase 17 concluída** (PR aberto em 2026-12-12). **Próxima: Fase 18** (ver `docs/ESPECIFICACAO.md`).
 
 **Ajuste depois da Fase 10:** o mapa de linhas da tela inicial foi redesenhado: cada trilha na sua fileira, ramos por
 baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletrônica (prévia em
@@ -42,6 +42,29 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 17 — Robótica: simulador 2D, arenas, PID e lições (2026-12-12)
+
+- **Mundo do robô** (`src/robotica/`, puro e testado): tração diferencial com atraso e zona morta dos motores, cinco sensores de
+  linha analógicos, ultrassom em cone, para-choque, encoders (40 bordas por volta), batidas, objetos, chegada, vaga, ruído com
+  semente e o rastro para o replay. Arenas em texto (`arena.ts`: `arena`, `inicio`, `linha`, `parede`, `caixa`, `objeto`,
+  `chegada`, `vaga`, `tempo`, `ruido`, `objetivo`).
+- **Programado com o Arduino da Fase 16**: a biblioteca `Robo.h` (pinos de um kit com ponte H L298N) e o mundo ligado à placa
+  simulada (`robo-placa.ts`); `run('arduino', sketch, arena)` devolve o rastro em `RunResult.robo` (decisão 101).
+- **Página `#/robotica`** (Ferramentas): 5 arenas prontas com um sketch que resolve cada uma (seguir a linha, desviar, labirinto,
+  estacionar, coletar), "Minha arena" com o editor (parede, caixa, linha, objeto, início, chegada, vaga, apagar, grade, texto),
+  replay com velocidade, objetivos (clique para ir ao instante), sensores de cada instante e o monitor serial/plotter.
+- **Blocos da teoria** `:::robo` (sketch + arena) e `:::pid` (sliders Kp/Ki/Kd/base e o gráfico do erro, recalculados na hora).
+- **Correção nova `robo`** (`TelaRobo`, abas Enunciado/Código/Arena): o sketch roda em cada arena do exercício e passa quando
+  cumpre os objetivos; as ocultas só no envio. Submissões com linguagem `arduino`.
+- **6 tópicos novos na trilha `eletronica`** (28–33, 24 exercícios): o robô e seus sensores, controle liga/desliga, P e PID,
+  máquinas de estados no robô, odometria e labirintos (mão esquerda e busca em largura no mapa).
+- Validador: a solução de cada exercício cumpre os objetivos, o código inicial não; os blocos `:::robo` rodam; as arenas
+  prontas da página cumprem os seus objetivos.
+- **Ficou de fora**: modo ao vivo do robô (o replay faz esse papel), programar o robô em Python/JavaScript (opcional na
+  especificação), física com inércia e atrito lateral, sensores laterais. O PID não fica instável de verdade nesta física
+  (os sensores 6 cm à frente amortecem): com Kp alto o erro só troca de sinal a toda hora, e o D acalma isso.
+- **Decisões novas**: 101–104 no `CLAUDE.md`.
 
 ### Fase 16 — Arduino: placa simulada, monitor serial e lições (2026-12-11)
 

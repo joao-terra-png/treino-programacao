@@ -1,4 +1,5 @@
 import type { Evento } from '../arduino/placa.ts';
+import type { Rastro } from '../robotica/mundo.ts';
 // Interface comum dos runners (ver docs/ESPECIFICACAO.md, "Execução de código").
 
 export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo' | 'javascript' | 'html' | 'git' | 'sql' | 'riscv' | 'digital' | 'verilog' | 'circuito' | 'arduino';
@@ -35,6 +36,8 @@ export interface RunResult {
   tabelas?: { colunas: string[]; linhas: (number | string | null | Uint8Array)[][] }[];
   /** Arduino: o que aconteceu na placa (pinos, servos, LCD, serial) no tempo simulado. */
   arduino?: RegistroArduino;
+  /** Robô (Fase 17): o percurso na arena, as batidas e os objetivos, para o replay e a correção. */
+  robo?: Rastro;
   /** Arduino: o programa compilado, para o modo ao vivo rodar sem compilar de novo. */
   wasm?: Uint8Array;
 }

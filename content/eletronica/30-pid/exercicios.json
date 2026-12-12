@@ -1,0 +1,335 @@
+{
+  "exercicios": [
+    {
+      "id": "rob-pid-01",
+      "titulo": "Controle proporcional",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O sketch já calcula o **erro** (`robo.posicaoDaLinha()`, de −2 a 2) e aplica `ajuste = Kp * erro`, mas o `Kp` está",
+        "em 0: o robô sai reto. Escolha um `Kp` que faça o robô seguir a pista oval.",
+        "",
+        "Erro positivo = a linha está à **direita**: a roda esquerda acelera e a direita freia."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Pista oval",
+          "arena": [
+            "arena 200 120",
+            "inicio 70 25 0",
+            "linha 70 25 85 25 100 25 115 25 130 25 139 26 148 30 155 35 160 42 164 51 165 60 164 69 160 78 155 85 148 90 139 94 130 95 115 95 100 95 85 95 70 95 61 94 53 90 45 85 40 78 36 69 35 60 36 51 40 43 45 35 53 30 61 26 70 25",
+            "tempo 15s",
+            "objetivo linha 95",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Pista em onda",
+          "arena": [
+            "arena 240 100",
+            "inicio 10 50 45",
+            "linha 10 50 15 55 20 59.7 25 64.1 30 67.9 35 71 40 73.3 45 74.6 50 75 55 74.3 60 72.7 65 70.2 70 66.9 75 62.9 80 58.4 85 53.5 90 48.5 95 43.6 100 38.9 105 34.7 110 31.1 115 28.2 120 26.2 125 25.2 130 25.1 135 26 140 27.9 145 30.7 150 34.2 155 38.4 160 43 165 47.9 170 52.9 175 57.8 180 62.4 185 66.4 190 69.8 195 72.5 200 74.2 205 75 210 74.7 215 73.5 220 71.4 225 68.4 230 64.6",
+            "tempo 10s",
+            "objetivo linha 95",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 0;   // ajuste",
+          "int base = 150;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  float erro = robo.posicaoDaLinha();  // -2 (linha na esquerda) a 2 (na direita)",
+          "  float ajuste = Kp * erro;",
+          "  robo.motores(base + ajuste, base - ajuste);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 60;",
+          "int base = 150;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  float erro = robo.posicaoDaLinha();  // -2 (linha na esquerda) a 2 (na direita)",
+          "  float ajuste = Kp * erro;",
+          "  robo.motores(base + ajuste, base - ajuste);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Com o erro máximo (2), o ajuste é 2 × Kp: para virar de verdade ele precisa ser da ordem da base.",
+        "Experimente entre 30 e 100."
+      ]
+    },
+    {
+      "id": "rob-pid-02",
+      "titulo": "Mais rápido",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O robô precisa chegar ao fim da pista em onda em **10 s**, sem sair da linha. Com `base = 150` ele é lento demais.",
+        "Aumente a `base` e ajuste o `Kp` para ele continuar na linha."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Pista em onda",
+          "arena": [
+            "arena 240 100",
+            "inicio 10 50 45",
+            "linha 10 50 15 55 20 59.7 25 64.1 30 67.9 35 71 40 73.3 45 74.6 50 75 55 74.3 60 72.7 65 70.2 70 66.9 75 62.9 80 58.4 85 53.5 90 48.5 95 43.6 100 38.9 105 34.7 110 31.1 115 28.2 120 26.2 125 25.2 130 25.1 135 26 140 27.9 145 30.7 150 34.2 155 38.4 160 43 165 47.9 170 52.9 175 57.8 180 62.4 185 66.4 190 69.8 195 72.5 200 74.2 205 75 210 74.7 215 73.5 220 71.4 225 68.4 230 64.6",
+            "chegada 225 68 10",
+            "tempo 10s",
+            "objetivo chegar",
+            "objetivo linha 90",
+            "objetivo batidas 0"
+          ]
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 60;",
+          "int base = 150;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  float erro = robo.posicaoDaLinha();  // -2 (linha na esquerda) a 2 (na direita)",
+          "  float ajuste = Kp * erro;",
+          "  robo.motores(base + ajuste, base - ajuste);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 100;",
+          "int base = 230;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  float erro = robo.posicaoDaLinha();",
+          "  float ajuste = Kp * erro;",
+          "  robo.motores(base + ajuste, base - ajuste);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Mais rápido, o robô percorre mais caminho entre duas correções: o ganho precisa crescer junto.",
+        "A base perto de 230 e o Kp perto de 100 funcionam."
+      ]
+    },
+    {
+      "id": "rob-pid-03",
+      "titulo": "Curvas fechadas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A pista retangular tem **cantos fechados**. Com `Kp = 25` o robô sai da linha em todo canto. Aumente o `Kp` e",
+        "complete o controlador com o **D** (`Kd * (erro - erroAnterior)`) para ele fazer os cantos sem balançar demais."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Pista retangular",
+          "arena": [
+            "arena 200 120",
+            "inicio 100 20 0",
+            "linha 162 20 164.1 20.3 166 21.1 167.7 22.3 168.9 24 169.7 25.9 170 28 170 92 169.7 94.1 168.9 96 167.7 97.7 166 98.9 164.1 99.7 162 100 38 100 35.9 99.7 34 98.9 32.3 97.7 31.1 96 30.3 94.1 30 92 30 28 30.3 25.9 31.1 24 32.3 22.3 34 21.1 35.9 20.3 38 20 162 20",
+            "tempo 15s",
+            "objetivo linha 90",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Pista em onda",
+          "arena": [
+            "arena 240 100",
+            "inicio 10 50 45",
+            "linha 10 50 15 55 20 59.7 25 64.1 30 67.9 35 71 40 73.3 45 74.6 50 75 55 74.3 60 72.7 65 70.2 70 66.9 75 62.9 80 58.4 85 53.5 90 48.5 95 43.6 100 38.9 105 34.7 110 31.1 115 28.2 120 26.2 125 25.2 130 25.1 135 26 140 27.9 145 30.7 150 34.2 155 38.4 160 43 165 47.9 170 52.9 175 57.8 180 62.4 185 66.4 190 69.8 195 72.5 200 74.2 205 75 210 74.7 215 73.5 220 71.4 225 68.4 230 64.6",
+            "tempo 10s",
+            "objetivo linha 90",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 25, Kd = 0;",
+          "int base = 150;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  float erro = robo.posicaoDaLinha();",
+          "  float ajuste = Kp * erro;   // falta o D",
+          "  robo.motores(base + ajuste, base - ajuste);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 70, Kd = 300;",
+          "int base = 150;",
+          "float erroAnterior = 0;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  float erro = robo.posicaoDaLinha();",
+          "  float ajuste = Kp * erro + Kd * (erro - erroAnterior);",
+          "  erroAnterior = erro;",
+          "  robo.motores(base + ajuste, base - ajuste);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Num canto o erro cresce rápido: o Kp precisa ser grande o bastante para virar antes de a linha sumir dos sensores.",
+        "`erro - erroAnterior` é a variação em 10 ms (pequena): o Kd fica algumas vezes maior que o Kp."
+      ]
+    },
+    {
+      "id": "rob-pid-04",
+      "titulo": "O erro calculado por você",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Sem usar `robo.posicaoDaLinha()`: escreva `erroDaLinha()` com a **média ponderada** dos cinco sensores, como na teoria.",
+        "Cada sensor `i` (0 a 4) tem peso `i - 2`; use `robo.linha(i) - 200` (zero se negativo) como intensidade. Sem preto",
+        "nenhum, devolva o último erro calculado."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Pista oval",
+          "arena": [
+            "arena 200 120",
+            "inicio 70 25 0",
+            "linha 70 25 85 25 100 25 115 25 130 25 139 26 148 30 155 35 160 42 164 51 165 60 164 69 160 78 155 85 148 90 139 94 130 95 115 95 100 95 85 95 70 95 61 94 53 90 45 85 40 78 36 69 35 60 36 51 40 43 45 35 53 30 61 26 70 25",
+            "tempo 15s",
+            "objetivo linha 90",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Pista retangular",
+          "arena": [
+            "arena 200 120",
+            "inicio 100 20 0",
+            "linha 162 20 164.1 20.3 166 21.1 167.7 22.3 168.9 24 169.7 25.9 170 28 170 92 169.7 94.1 168.9 96 167.7 97.7 166 98.9 164.1 99.7 162 100 38 100 35.9 99.7 34 98.9 32.3 97.7 31.1 96 30.3 94.1 30 92 30 28 30.3 25.9 31.1 24 32.3 22.3 34 21.1 35.9 20.3 38 20 162 20",
+            "tempo 15s",
+            "objetivo linha 90",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 70;",
+          "int base = 150;",
+          "",
+          "float erroDaLinha() {",
+          "  // média ponderada dos sensores: -2 (linha na esquerda) a 2 (na direita)",
+          "  return 0;",
+          "}",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  float ajuste = Kp * erroDaLinha();",
+          "  robo.motores(base + ajuste, base - ajuste);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "float Kp = 70;",
+          "int base = 150;",
+          "float ultimo = 0;",
+          "",
+          "float erroDaLinha() {",
+          "  float soma = 0, peso = 0;",
+          "  for (int i = 0; i < 5; i++) {",
+          "    float w = robo.linha(i) - 200;",
+          "    if (w < 0) w = 0;",
+          "    soma += w * (i - 2);",
+          "    peso += w;",
+          "  }",
+          "  if (peso >= 150) ultimo = soma / peso;",
+          "  return ultimo;",
+          "}",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  float ajuste = Kp * erroDaLinha();",
+          "  robo.motores(base + ajuste, base - ajuste);",
+          "  delay(10);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Some `w * (i - 2)` e `w` separadamente e divida no fim.",
+        "Peso total pequeno = nenhum sensor no preto: devolva o último valor."
+      ]
+    }
+  ]
+}

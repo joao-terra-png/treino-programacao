@@ -1,6 +1,6 @@
 {
   "titulo": "Eletrônica, Arduino e Robótica",
-  "descricao": "Circuitos elétricos no simulador (lei de Ohm, Kirchhoff, divisores, LEDs, capacitores, transistores, PWM) e Arduino numa placa simulada: saídas, botões, entradas analógicas, serial, millis, interrupções, servos, displays, sensores e motores.",
+  "descricao": "Circuitos elétricos no simulador (lei de Ohm, Kirchhoff, divisores, LEDs, capacitores, transistores, PWM), Arduino numa placa simulada (saídas, botões, entradas analógicas, serial, millis, interrupções, servos, displays, sensores e motores) e robótica: um robô de duas rodas numa arena, PID, máquinas de estados, odometria e labirintos.",
   "linguagem": "circuito",
   "topicos": [
     {
@@ -137,6 +137,36 @@
       "pasta": "27-projetos",
       "titulo": "Projetos integrados",
       "resumo": "Juntando tudo: jogo de reação, alarme de distância, estação de medição e controle por serial."
+    },
+    {
+      "pasta": "28-robo-e-sensores",
+      "titulo": "O robô e seus sensores",
+      "resumo": "O robô de duas rodas da Robo.h: motores, sensores de linha, ultrassom, para-choque e encoders."
+    },
+    {
+      "pasta": "29-controle-liga-desliga",
+      "titulo": "Controle liga/desliga",
+      "resumo": "Seguir a linha com um e com dois sensores: virar para um lado ou para o outro, sem meio-termo."
+    },
+    {
+      "pasta": "30-pid",
+      "titulo": "Proporcional e PID",
+      "resumo": "Corrigir na medida do erro: o P, o D que amortece, o I que tira o erro que sobra, e como ajustar os ganhos."
+    },
+    {
+      "pasta": "31-estados-no-robo",
+      "titulo": "Máquinas de estados no robô",
+      "resumo": "Comportamentos em etapas: um estado por vez, as transições pelos sensores e pelo tempo com millis."
+    },
+    {
+      "pasta": "32-odometria",
+      "titulo": "Odometria",
+      "resumo": "Saber onde o robô está pelos encoders: pulsos viram centímetros e graus, e o erro que se acumula."
+    },
+    {
+      "pasta": "33-labirintos",
+      "titulo": "Labirintos",
+      "resumo": "Sair de labirintos: o corredor com curva, a regra da mão esquerda e a busca em largura quando o mapa é conhecido."
     }
   ]
 }

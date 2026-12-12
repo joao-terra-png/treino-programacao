@@ -40,7 +40,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm', 'verilog', 'simulacao', 'medidas', 'arduino'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm', 'verilog', 'simulacao', 'medidas', 'arduino', 'robo'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -203,6 +203,8 @@ export const ExercicioSchema = z
     cenarios: z.array(z.strictObject({ nome: z.string().min(1).optional(), roteiro: Texto.optional(), oculto: z.boolean().optional() })).min(1).optional(),
     /** arduino: o que comparar ("pinos serial", "D13", "lcd", "servo", "tom"); padrão "pinos serial". */
     observar: z.string().regex(/^(pinos|serial|lcd|servo|tom|[DA]?\d{1,2})(\s+(pinos|serial|lcd|servo|tom|[DA]?\d{1,2}))*$/, 'use pinos, serial, lcd, servo, tom ou pinos como D13 e A0').optional(),
+    /** robo: as arenas (texto de src/robotica/arena.ts, com os objetivos); as ocultas só rodam no envio. */
+    arenas: z.array(z.strictObject({ nome: z.string().min(1).optional(), arena: Texto, oculto: z.boolean().optional() })).min(1).optional(),
     /** arduino: componentes ligados à placa na tela (src/arduino/componentes.ts): "led D13; botao D2; pot A0". */
     componentes: Texto.optional(),
   })
@@ -221,6 +223,19 @@ export const ExercicioSchema = z
     if (ex.correcao !== 'verilog' && ex.vetores) erro('vetores', '"vetores" só vale na correção "verilog"');
     for (const c of ['cenarios', 'observar'] as const) if (ex.correcao !== 'arduino' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "arduino"`);
     if (ex.componentes !== undefined && !ex.linguagens.includes('arduino')) erro('componentes', '"componentes" só vale em exercícios de Arduino');
+    if (ex.correcao !== 'robo' && ex.arenas !== undefined) erro('arenas', '"arenas" só vale na correção "robo"');
+    if (ex.correcao === 'robo') {
+      // O sketch dirige o robô em cada arena e a correção confere os objetivos dela; a solução só precisa cumpri-los.
+      if (ex.linguagens.join() !== 'arduino') erro('linguagens', 'exercícios de robô são em ["arduino"]');
+      if (ex.solucao.arduino === undefined) erro('solucao', 'falta a solução em arduino');
+      if (ex.testes.length) erro('testes', 'exercícios de robô usam "arenas", não "testes"');
+      if (!ex.arenas) erro('arenas', 'faltam as arenas');
+      else if (!ex.arenas.some((a) => !a.oculto)) erro('arenas', 'precisa de pelo menos uma arena visível');
+      for (const c of ['verificacoes', 'algoritmo', 'entrada', 'colunas', 'expressao', 'visualizacao', 'perguntas', 'modulos', 'conferir', 'variacoes', 'cenarios', 'observar', 'componentes'] as const) {
+        if (ex[c] !== undefined) erro(c, `"${c}" não vale na correção "robo"`);
+      }
+      return;
+    }
     if (ex.correcao === 'arduino') {
       // A solução de referência é a fonte da verdade: os dois sketches rodam em cada cenário e as placas são comparadas.
       if (ex.linguagens.join() !== 'arduino') erro('linguagens', 'exercícios de arduino são em ["arduino"]');

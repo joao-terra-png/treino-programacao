@@ -19,6 +19,8 @@ const BlocoOrganizacao = lazy(() => import('../organizacao/Blocos').then((m) => 
 const BlocoEletronica = lazy(() => import('../eletronica/Blocos').then((m) => ({ default: m.BlocoEletronica })));
 // Arduino: o sketch na placa simulada (traz o clang só ao rodar e os componentes da Wokwi).
 const BlocoArduino = lazy(() => import('../arduino/Blocos').then((m) => ({ default: m.BlocoArduino })));
+// Robô: o sketch na arena com replay (robo) e o controlador PID que roda na página (pid).
+const BlocoRobotica = lazy(() => import('../robotica/Blocos').then((m) => ({ default: m.BlocoRobotica })));
 // Verilog na placa do simulador DE0-CV (iframe).
 const BlocoPlaca = lazy(() => import('./BlocoPlaca').then((m) => ({ default: m.BlocoPlaca })));
 
@@ -52,6 +54,7 @@ export function Teoria({ blocos }: { blocos: BlocoTeoria[] }) {
           case 'eletrico': case 'cores-resistor': case 'protoboard': case 'led':
             return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoEletronica bloco={b} /></Suspense>;
           case 'arduino': return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoArduino bloco={b} /></Suspense>;
+          case 'robo': case 'pid': return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoRobotica bloco={b} /></Suspense>;
           case 'caixa':
             return (
               <aside key={i} className={`bloco caixa-${b.variante}`}>

@@ -72,6 +72,11 @@ src/arduino/                  → Arduino (Fase 16): c/ (Arduino.h, Servo.h, Liq
                                 componentes.ts, estado.ts, aovivo.worker.ts (modo ao vivo com JSPI), useArduino.ts, PlacaArduino.tsx
                                 (@wokwi/elements), MonitorSerial.tsx (monitor e plotter), SerialReal.tsx (Web Serial),
                                 SimuladorArduino.tsx, Blocos.tsx; página #/arduino (src/pages/Arduino.tsx); estilos em src/styles/arduino.css
+src/robotica/                 → robô (Fase 17), puro e testado: arena.ts (formato em texto, objetivos, geometria), mundo.ts (tração
+                                diferencial, sensores, batidas, objetivos, rastro do replay), robo-placa.ts (o mundo ligado aos pinos
+                                da placa), pid.ts (o controlador do bloco :::pid), correcao.ts ("robo"), exemplos.ts (arenas prontas);
+                                c/Robo.h fica em src/arduino/c/; ArenaSvg.tsx, SimuladorRobo.tsx (rodar + replay + objetivos + sensores),
+                                EditorArena.tsx, Blocos.tsx; página #/robotica (src/pages/Robotica.tsx); estilos em src/styles/robotica.css
 src/digital/                  → lógica digital: booleana.ts (Quine-McCluskey, expressões, mapa), circuito.ts, fsm.ts, correcao.ts
                                 (expressao, circuito, fsm), representacao.ts (bases, complemento de dois, IEEE 754, UTF-8);
                                 MapaKarnaugh, EditorCircuito, EditorFsm, Conversores (bases, ieee754, bytes)
@@ -520,3 +525,18 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     de max(3 ms, 2%) no tempo. Linguagem `arduino` nas submissões (`.ino` no zip).
 100. **Componentes = texto** (`componentes.ts`, uma peça por linha: `led D13 vermelho`, `lcd`, `servo D9`…), desenhados com o
     `@wokwi/elements` (MIT, só os elementos usados, pedaço lazy); o simulador não liga peças entre si: cada uma lê ou escreve pinos.
+
+101. **O robô é programado com o Arduino da Fase 16**, não com uma API própria: a `Robo.h` só usa a API do Arduino nos pinos de um kit
+    com ponte H L298N (motores D4–D9, encoders D2/D3 em interrupção, sensores de linha A0–A4, ultrassom D11/D12, para-choque D10), e
+    o mundo (`mundo.ts`) acompanha o relógio da placa pelo gancho `aoAvancar` (passos de 1 ms), lê os motores dos pinos e escreve os
+    sensores com `placa.sensor` (dispara interrupções sem virar evento). A entrada que começa com `arena` liga o modo robô no mesmo
+    `run('arduino', …)`; o resultado leva o rastro em `RunResult.robo`. Um robô de verdade ligado assim roda o mesmo sketch.
+102. **Física de propósito simples**: cada roda segue o comando com atraso de 1ª ordem (0,15 s acelerando, 0,02 s freando) e zona
+    morta de 12% do PWM; batida não desliza (o robô para, as rodas patinam e os encoders contam); ruído com semente fixa. Só o
+    modo rápido + replay (sem modo ao vivo): a correção e o validador rodam o mesmo caminho, e o replay mostra tudo depois.
+103. **Correção "robo" por objetivos da arena**, não contra a solução: o caminho pode ser outro. Objetivos de estado (`estacionar`,
+    `posicao`, `angulo`) exigem o robô parado no fim; a simulação acaba cedo quando chegar/coletar/parar já foram cumpridos. Como o
+    sketch não lê a arena, as arenas ocultas só servem a exercícios que decidem pelos sensores (os de caminho fixo têm uma arena).
+104. **PID do bloco em TypeScript** (`pid.ts`, sobre o `Mundo`): os sliders recalculam o percurso e o gráfico na hora, sem compilar.
+    Nesta física o P não fica instável (os sensores 6 cm à frente amortecem): Kp alto faz o erro trocar de sinal a toda hora e o D
+    acalma isso; os exercícios conferem o que dá para medir (seguir a linha, cantos fechados, chegar no tempo).
