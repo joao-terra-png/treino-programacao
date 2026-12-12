@@ -1,0 +1,327 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-it-01",
+      "titulo": "Contar pulsos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um sensor manda pulsos no pino **2** (cada pulso: vai a LOW e volta a HIGH). Conte os pulsos com uma **interrupção**",
+        "na borda de descida e, a cada **1 s**, escreva o total na serial (`Pulsos: N`), começando em 1 s.",
+        "",
+        "O loop passa quase todo o tempo num `delay(1000)`: só a interrupção pega os pulsos."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2",
+      "cenarios": [
+        {
+          "nome": "7 pulsos",
+          "roteiro": [
+            "duracao=3500",
+            "D2=1",
+            "200 D2=0",
+            "220 D2=1",
+            "500 D2=0",
+            "520 D2=1",
+            "800 D2=0",
+            "820 D2=1",
+            "1100 D2=0",
+            "1120 D2=1",
+            "1400 D2=0",
+            "1420 D2=1",
+            "1700 D2=0",
+            "1720 D2=1",
+            "2000 D2=0",
+            "2020 D2=1"
+          ]
+        },
+        {
+          "nome": "Rajada",
+          "roteiro": [
+            "duracao=2500",
+            "D2=1",
+            "1100 D2=0",
+            "1110 D2=1",
+            "1150 D2=0",
+            "1160 D2=1",
+            "1200 D2=0",
+            "1210 D2=1",
+            "1250 D2=0",
+            "1260 D2=1",
+            "1300 D2=0",
+            "1310 D2=1",
+            "1350 D2=0",
+            "1360 D2=1",
+            "1400 D2=0",
+            "1410 D2=1",
+            "1450 D2=0",
+            "1460 D2=1",
+            "1500 D2=0",
+            "1510 D2=1",
+            "1550 D2=0",
+            "1560 D2=1",
+            "1600 D2=0",
+            "1610 D2=1",
+            "1650 D2=0",
+            "1660 D2=1"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "volatile int pulsos = 0;",
+          "",
+          "void contar() {",
+          "  pulsos++;",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  Serial.begin(9600);",
+          "  attachInterrupt(digitalPinToInterrupt(2), contar, FALLING);",
+          "}",
+          "",
+          "void loop() {",
+          "  delay(1000);",
+          "  Serial.print(\"Pulsos: \");",
+          "  Serial.println(pulsos);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`attachInterrupt(digitalPinToInterrupt(2), funcao, FALLING)` no setup.",
+        "A variável mudada na interrupção precisa ser `volatile`."
+      ]
+    },
+    {
+      "id": "ard-it-02",
+      "titulo": "Botão de emergência",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O loop faz um trabalho demorado: pisca o LED **13** com `delay(2000)` (2 s aceso, 2 s apagado). Um botão de",
+        "**emergência** no pino **3** (`INPUT_PULLUP`) precisa acender o LED de alarme (pino **8**) **na hora** em que for",
+        "apertado. Use uma interrupção (o LED de alarme fica aceso para sempre)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D13 vermelho\nbotao D3\nled D8 vermelho",
+      "cenarios": [
+        {
+          "nome": "Aperta em 2,7 s",
+          "roteiro": [
+            "duracao=5s",
+            "2700 D3=0",
+            "2900 D3=solto"
+          ]
+        },
+        {
+          "nome": "Aperta em 0,5 s",
+          "roteiro": [
+            "duracao=3s",
+            "500 D3=0",
+            "700 D3=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void alarme() {",
+          "  digitalWrite(8, HIGH);",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(13, OUTPUT);",
+          "  pinMode(8, OUTPUT);",
+          "  pinMode(3, INPUT_PULLUP);",
+          "  attachInterrupt(digitalPinToInterrupt(3), alarme, FALLING);",
+          "}",
+          "",
+          "void loop() {",
+          "  digitalWrite(13, HIGH);",
+          "  delay(2000);",
+          "  digitalWrite(13, LOW);",
+          "  delay(2000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "O pino 3 é a interrupção 1 (`digitalPinToInterrupt(3)`).",
+        "A rotina só precisa acender o LED."
+      ]
+    },
+    {
+      "id": "ard-it-03",
+      "titulo": "Frequencímetro",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Meça a **frequência** do sinal no pino **2**: conte as bordas de **subida** (RISING) durante cada janela de **1 s** e,",
+        "no fim da janela, escreva `Frequencia: N Hz` e zere a contagem."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2",
+      "cenarios": [
+        {
+          "nome": "5 Hz, depois 10 Hz",
+          "roteiro": [
+            "duracao=2500",
+            "D2=0",
+            "0 D2=1",
+            "100 D2=0",
+            "200 D2=1",
+            "300 D2=0",
+            "400 D2=1",
+            "500 D2=0",
+            "600 D2=1",
+            "700 D2=0",
+            "800 D2=1",
+            "900 D2=0",
+            "1000 D2=1",
+            "1050 D2=0",
+            "1100 D2=1",
+            "1150 D2=0",
+            "1200 D2=1",
+            "1250 D2=0",
+            "1300 D2=1",
+            "1350 D2=0",
+            "1400 D2=1",
+            "1450 D2=0",
+            "1500 D2=1",
+            "1550 D2=0",
+            "1600 D2=1",
+            "1650 D2=0",
+            "1700 D2=1",
+            "1750 D2=0",
+            "1800 D2=1",
+            "1850 D2=0",
+            "1900 D2=1",
+            "1950 D2=0"
+          ]
+        },
+        {
+          "nome": "3 Hz",
+          "roteiro": [
+            "duracao=1500",
+            "D2=0",
+            "100 D2=1",
+            "200 D2=0",
+            "400 D2=1",
+            "500 D2=0",
+            "700 D2=1",
+            "800 D2=0"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "volatile unsigned int bordas = 0;",
+          "",
+          "void subiu() {",
+          "  bordas++;",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(2, INPUT);",
+          "  Serial.begin(9600);",
+          "  attachInterrupt(digitalPinToInterrupt(2), subiu, RISING);",
+          "}",
+          "",
+          "void loop() {",
+          "  delay(1000);",
+          "  noInterrupts();",
+          "  unsigned int n = bordas;",
+          "  bordas = 0;",
+          "  interrupts();",
+          "  Serial.print(\"Frequencia: \");",
+          "  Serial.print(n);",
+          "  Serial.println(\" Hz\");",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Interrupção em RISING contando as bordas.",
+        "A cada 1 s: copie a contagem, zere e escreva (desligue as interrupções durante a cópia)."
+      ]
+    },
+    {
+      "id": "ard-it-04",
+      "titulo": "Subidas e descidas",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Com **uma** interrupção em **CHANGE** no pino **2**, conte as subidas e as descidas separadamente. A cada **1 s**,",
+        "escreva `Subidas: S Descidas: D`.",
+        "",
+        "Na rotina, `digitalRead(2)` diz para qual nível o pino acabou de ir."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2",
+      "cenarios": [
+        {
+          "nome": "Três toques",
+          "roteiro": [
+            "duracao=2500",
+            "D2=1",
+            "200 D2=0",
+            "300 D2=1",
+            "450 D2=0",
+            "550 D2=1",
+            "700 D2=0",
+            "800 D2=1"
+          ]
+        },
+        {
+          "nome": "Fica em baixo",
+          "roteiro": [
+            "duracao=1500",
+            "D2=1",
+            "500 D2=0"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "volatile int subidas = 0, descidas = 0;",
+          "",
+          "void mudou() {",
+          "  if (digitalRead(2) == HIGH) subidas++;",
+          "  else descidas++;",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(2, INPUT);",
+          "  Serial.begin(9600);",
+          "  attachInterrupt(digitalPinToInterrupt(2), mudou, CHANGE);",
+          "}",
+          "",
+          "void loop() {",
+          "  delay(1000);",
+          "  Serial.print(\"Subidas: \");",
+          "  Serial.print(subidas);",
+          "  Serial.print(\" Descidas: \");",
+          "  Serial.println(descidas);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "CHANGE chama a rotina nas duas bordas.",
+        "Dentro dela, leia o pino para saber qual foi."
+      ]
+    }
+  ]
+}

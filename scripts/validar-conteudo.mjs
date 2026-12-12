@@ -59,6 +59,10 @@ import { corrigirGit } from '../src/git/verificar.ts';
 import { compararTabelas, executarSql } from '../src/runners/sql-nucleo.ts';
 import { casosSql, corrigirSql } from '../src/conteudo/correcao-sql.ts';
 import { corrigirMedidas, relatorio } from '../src/eletronica/medidas.ts';
+import { compilarArduino, executarArduino } from '../src/arduino/executar.ts';
+import { corrigirArduino } from '../src/arduino/correcao.ts';
+import { lerRoteiro } from '../src/arduino/roteiro.ts';
+import { lerComponentes } from '../src/arduino/componentes.ts';
 import { lerCircuitoEletrico, lerValor } from '../src/eletronica/circuito.ts';
 import { resolverDC, simularAte } from '../src/eletronica/mna.ts';
 import { coresDoValor, valorDasCores } from '../src/eletronica/cores.ts';
@@ -212,6 +216,20 @@ async function criarClang() {
   };
 }
 
+/** Arduino: o mesmo Arduino.h e núcleo do worker do site (src/arduino/c/), compilados pelo mesmo clang. */
+async function criarArduino() {
+  const { runClang } = await import('@yowasp/clang');
+  const ler = (n) => readFile(path.join(raiz, 'src', 'arduino', 'c', n), 'utf8');
+  const fontes = { 'Arduino.h': await ler('Arduino.h'), 'Servo.h': await ler('Servo.h'), 'LiquidCrystal.h': await ler('LiquidCrystal.h'), 'nucleo.cpp': await ler('nucleo.cpp') };
+  const compilados = new Map();
+  return async (_l, code, stdin) => {
+    if (!compilados.has(code)) compilados.set(code, await compilarArduino(runClang, code, fontes));
+    const c = compilados.get(code);
+    if (!c.modulo) return resultadoCompilacaoClang(c);
+    return executarArduino(c.modulo, stdin);
+  };
+}
+
 /** Um Chrome/Edge sem janela com uma página em branco; o JS e os iframes rodam nela. */
 let navegador = null;
 async function paginaWeb() {
@@ -316,6 +334,7 @@ async function runnerPara(lang) {
   if (lang === 'python') return (runners.python ??= criarPython());
   if (lang === 'csharp') return (runners.csharp ??= criarCSharp());
   if (lang === 'c' || lang === 'cpp') return (runners.clang ??= criarClang());
+  if (lang === 'arduino') return (runners.arduino ??= criarArduino());
   if (lang === 'pseudocodigo') return async (_l, code, stdin) => executarPseudo(code, stdin, { limitePassos: 5_000_000 });
   if (lang === 'git') return async (_l, code) => { const { sessao: _s, ...r } = await rodarScript(code); return r; };
   if (lang === 'javascript') {
@@ -437,6 +456,25 @@ async function validarExercicio(ex, caminho, contagem) {
       const ri = await corrigirSql(ex, ex.codigoInicial.sql, executar, true);
       if (ri.veredito === 'aceito') avisos.push(`${caminho} ${ex.id}: o código inicial já passa`);
     }
+    return;
+  }
+  if (ex.linguagens.includes('arduino') && ex.componentes !== undefined) {
+    try { lerComponentes(ex.componentes); } catch (e) { erros.push(`${caminho} ${ex.id}: componentes: ${e.message}`); }
+  }
+  if (ex.correcao === 'arduino') {
+    contagem.solucoes++;
+    const onde = `${caminho} ${ex.id} (arduino)`;
+    for (const c of ex.cenarios) { try { lerRoteiro(c.roteiro ?? ''); } catch (e) { erros.push(`${onde}: roteiro "${c.nome ?? ''}": ${e.message}`); return; } }
+    const executar = await runnerPara('arduino');
+    const rodar = (codigo, roteiro) => executar('arduino', codigo, roteiro);
+    let r;
+    try { r = await corrigirArduino(ex, ex.solucao.arduino, rodar, true); } catch (e) { erros.push(`${onde}: ${e.message}`); return; }
+    if (r.veredito !== 'aceito') { erros.push(`${onde}: a solução não passa nos próprios cenários\n${r.casos.filter((c) => c.veredito !== 'aceito').map(descreverFalha).join('\n')}`); return; }
+    const sol = await rodar(ex.solucao.arduino, ex.cenarios[0].roteiro ?? '');
+    if (sol.arduino?.cortado) avisos.push(`${onde}: a solução gerou eventos demais (a placa cortou o registro)`);
+    const inicial = ex.codigoInicial.arduino ?? 'void setup() {}\nvoid loop() {}\n';
+    const ri = await corrigirArduino(ex, inicial, rodar, true);
+    if (ri.veredito === 'aceito') avisos.push(`${onde}: o código inicial já passa`);
     return;
   }
   if (ex.correcao === 'riscv') {
@@ -643,6 +681,14 @@ async function validarBloco(b, caminho, contagem) {
         if (v !== null) coresDoValor(v); else valorDasCores(b.valor.split(/[\s,]+/));
       }
     } catch (e) { erros.push(`${onde}: ${e.message}`); }
+    return;
+  }
+  if (b.tipo === 'arduino') {
+    contagem.blocos++;
+    const onde = `${caminho} linha ${b.linha} (arduino)`;
+    try { lerComponentes(b.componentes); lerRoteiro(b.roteiro); } catch (e) { erros.push(`${onde}: ${e.message}`); return; }
+    const r = await (await runnerPara('arduino'))('arduino', b.codigo, b.roteiro);
+    if (r.status !== 'ok') erros.push(`${onde}: ${r.status}\n${recortar(r.stderr)}`);
     return;
   }
   if (b.tipo === 'placa') {

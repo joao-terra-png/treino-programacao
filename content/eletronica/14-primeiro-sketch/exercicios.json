@@ -1,0 +1,163 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-sl-01",
+      "titulo": "Pisca devagar",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Faça o LED da placa (pino **13**) piscar devagar: **1 segundo aceso, 1 segundo apagado**, para sempre.",
+        "",
+        "Comece aceso."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D13 vermelho",
+      "cenarios": [
+        {
+          "roteiro": "duracao=5s"
+        }
+      ],
+      "observar": "D13",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(13, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  digitalWrite(13, HIGH);",
+          "  delay(1000);",
+          "  digitalWrite(13, LOW);",
+          "  delay(1000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`pinMode(13, OUTPUT)` vai no setup (uma vez só).",
+        "No loop: HIGH, espera 1000 ms, LOW, espera 1000 ms."
+      ]
+    },
+    {
+      "id": "ard-sl-02",
+      "titulo": "Três piscadas e pronto",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Ao ligar, o LED do pino **13** pisca **3 vezes** (200 ms aceso, 200 ms apagado) e depois fica **apagado** para sempre.",
+        "",
+        "Dica: o que deve acontecer uma vez só vai no `setup`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D13 vermelho",
+      "cenarios": [
+        {
+          "roteiro": "duracao=3s"
+        }
+      ],
+      "observar": "D13",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(13, OUTPUT);",
+          "  for (int i = 0; i < 3; i++) {",
+          "    digitalWrite(13, HIGH);",
+          "    delay(200);",
+          "    digitalWrite(13, LOW);",
+          "    delay(200);",
+          "  }",
+          "}",
+          "",
+          "void loop() {",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Um `for` de 3 voltas dentro do `setup`.",
+        "O `loop` pode ficar vazio."
+      ]
+    },
+    {
+      "id": "ard-sl-03",
+      "titulo": "Dois LEDs alternados",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Dois LEDs: um no pino **12** e outro no **11**. Eles se revezam a cada **300 ms**: primeiro acende o 12 (e o 11 fica",
+        "apagado), depois acende o 11 (e o 12 apaga), e assim por diante."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D12 vermelho\nled D11 verde",
+      "cenarios": [
+        {
+          "roteiro": "duracao=2s"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(12, OUTPUT);",
+          "  pinMode(11, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  digitalWrite(12, HIGH);",
+          "  digitalWrite(11, LOW);",
+          "  delay(300);",
+          "  digitalWrite(12, LOW);",
+          "  digitalWrite(11, HIGH);",
+          "  delay(300);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Os dois pinos são saídas.",
+        "Em cada metade do ciclo, um fica HIGH e o outro LOW."
+      ]
+    },
+    {
+      "id": "ard-sl-04",
+      "titulo": "Olá pela serial",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Ao ligar, escreva `Ola, Arduino!` na serial (9600 bauds). Depois, a cada **1 segundo**, escreva quantos segundos se",
+        "passaram, um número por linha: `1`, `2`, `3`…"
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "cenarios": [
+        {
+          "roteiro": "duracao=3500"
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "int segundos = 0;",
+          "",
+          "void setup() {",
+          "  Serial.begin(9600);",
+          "  Serial.println(\"Ola, Arduino!\");",
+          "}",
+          "",
+          "void loop() {",
+          "  delay(1000);",
+          "  segundos++;",
+          "  Serial.println(segundos);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`Serial.begin(9600)` no setup, depois `Serial.println(...)`.",
+        "Uma variável global guarda a contagem entre uma volta do loop e a próxima."
+      ]
+    }
+  ]
+}

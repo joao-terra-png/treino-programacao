@@ -1,0 +1,218 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-an-01",
+      "titulo": "Ler o potenciômetro",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um potenciômetro no pino **A0**. A cada **500 ms**, escreva na serial a leitura (`analogRead`), um número por linha.",
+        "Comece lendo logo ao ligar."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "pot A0",
+      "cenarios": [
+        {
+          "nome": "Girando",
+          "roteiro": [
+            "duracao=2200",
+            "A0=0",
+            "600 A0=512",
+            "1200 A0=1023"
+          ]
+        },
+        {
+          "nome": "Outros valores",
+          "roteiro": [
+            "duracao=1200",
+            "A0=100",
+            "700 A0=800"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  Serial.println(analogRead(A0));",
+          "  delay(500);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`analogRead(A0)` devolve de 0 a 1023.",
+        "Imprima e espere 500 ms."
+      ]
+    },
+    {
+      "id": "ard-an-02",
+      "titulo": "Voltímetro",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Mostre a **tensão** no pino **A0** a cada **1 s**, com duas casas: `Tensao: 2.50 V`.",
+        "",
+        "O conversor tem 10 bits e a referência é 5 V: tensão = leitura × 5,0 / 1023."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "pot A0",
+      "cenarios": [
+        {
+          "nome": "Três tensões",
+          "roteiro": [
+            "duracao=2500",
+            "A0=1023",
+            "1100 A0=512",
+            "2100 A0=0"
+          ]
+        },
+        {
+          "nome": "Quase nada",
+          "roteiro": [
+            "duracao=500",
+            "A0=10"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  float v = analogRead(A0) * 5.0 / 1023;",
+          "  Serial.print(\"Tensao: \");",
+          "  Serial.print(v);",
+          "  Serial.println(\" V\");",
+          "  delay(1000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Multiplique por 5.0 (com ponto: conta em float) antes de dividir.",
+        "`Serial.print(v)` com float já mostra duas casas."
+      ]
+    },
+    {
+      "id": "ard-an-03",
+      "titulo": "Barra de LEDs",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Potenciômetro em **A0** e quatro LEDs nos pinos **2, 3, 4 e 5**: uma barra que cresce com o potenciômetro.",
+        "Use `map(leitura, 0, 1023, 0, 4)`: o resultado diz **quantos** LEDs acendem, a partir do pino 2 (0 = nenhum).",
+        "Leia e atualize a cada **50 ms**."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "pot A0\nled D2 vermelho\nled D3 amarelo\nled D4 verde\nled D5 azul",
+      "cenarios": [
+        {
+          "nome": "Subindo",
+          "roteiro": [
+            "duracao=2s",
+            "A0=0",
+            "400 A0=300",
+            "800 A0=600",
+            "1200 A0=900",
+            "1600 A0=1023"
+          ]
+        },
+        {
+          "nome": "Descendo",
+          "roteiro": [
+            "duracao=1500",
+            "A0=1023",
+            "500 A0=400",
+            "1000 A0=0"
+          ],
+          "oculto": true
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  for (int p = 2; p <= 5; p++) pinMode(p, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  int n = map(analogRead(A0), 0, 1023, 0, 4);",
+          "  for (int i = 0; i < 4; i++) digitalWrite(2 + i, i < n ? HIGH : LOW);",
+          "  delay(50);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`map` faz a regra de três com inteiros.",
+        "O LED i (pino 2 + i) acende se i < n."
+      ]
+    },
+    {
+      "id": "ard-an-04",
+      "titulo": "Termômetro LM35",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O sensor **LM35** no pino **A0** dá **10 mV por °C**. A cada **1 s**, escreva `Temperatura: 25.39 C` (duas casas).",
+        "",
+        "Leitura → milivolts: leitura × 5000,0 / 1024; graus = milivolts / 10."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "temperatura A0",
+      "cenarios": [
+        {
+          "nome": "Esquentando",
+          "roteiro": [
+            "duracao=2500",
+            "A0=52",
+            "1100 A0=62",
+            "2100 A0=74"
+          ]
+        },
+        {
+          "nome": "Frio",
+          "roteiro": [
+            "duracao=500",
+            "A0=8"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  float mv = analogRead(A0) * 5000.0 / 1024;",
+          "  Serial.print(\"Temperatura: \");",
+          "  Serial.print(mv / 10);",
+          "  Serial.println(\" C\");",
+          "  delay(1000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Converta para milivolts primeiro.",
+        "Cada 10 mV é 1 °C."
+      ]
+    }
+  ]
+}

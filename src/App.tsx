@@ -18,6 +18,7 @@ const GuiaGit = lazy(() => import('./pages/GuiaGit').then((m) => ({ default: m.G
 const SimuladorRiscv = lazy(() => import('./pages/SimuladorRiscv').then((m) => ({ default: m.SimuladorRiscv })));
 const Processador = lazy(() => import('./pages/Processador').then((m) => ({ default: m.Processador })));
 const Circuitos = lazy(() => import('./pages/Circuitos').then((m) => ({ default: m.Circuitos })));
+const Arduino = lazy(() => import('./pages/Arduino').then((m) => ({ default: m.Arduino })));
 const Historico = lazy(() => import('./pages/Historico').then((m) => ({ default: m.Historico })));
 
 export function App() {
@@ -45,6 +46,7 @@ export function App() {
           <Route path="/riscv" element={<SimuladorRiscv />} />
           <Route path="/processador" element={<Processador />} />
           <Route path="/circuitos" element={<Circuitos />} />
+          <Route path="/arduino" element={<Arduino />} />
           <Route path="/configuracoes" element={<Configuracoes />} />
           <Route path="*" element={<p>Página não encontrada.</p>} />
         </Routes>

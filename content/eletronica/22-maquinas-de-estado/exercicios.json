@@ -1,0 +1,289 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-me-01",
+      "titulo": "Semáforo",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Semáforo com o **vermelho** no pino **12**, o **amarelo** no **11** e o **verde** no **10**:",
+        "verde **3 s** → amarelo **1 s** → vermelho **3 s** → verde… Começa no verde. Só uma luz acesa por vez."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D12 vermelho\nled D11 amarelo\nled D10 verde",
+      "cenarios": [
+        {
+          "roteiro": "duracao=8s"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void luz(int vermelho, int amarelo, int verde, int ms) {",
+          "  digitalWrite(12, vermelho);",
+          "  digitalWrite(11, amarelo);",
+          "  digitalWrite(10, verde);",
+          "  delay(ms);",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(12, OUTPUT);",
+          "  pinMode(11, OUTPUT);",
+          "  pinMode(10, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  luz(LOW, LOW, HIGH, 3000);",
+          "  luz(LOW, HIGH, LOW, 1000);",
+          "  luz(HIGH, LOW, LOW, 3000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Cada fase acende uma luz e apaga as outras.",
+        "Uma função `luz(v, a, g, ms)` deixa o loop com três linhas."
+      ]
+    },
+    {
+      "id": "ard-me-02",
+      "titulo": "Semáforo com botão de pedestre",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Semáforo de carros (vermelho **12**, amarelo **11**, verde **10**) que fica **verde** até um pedestre apertar o botão",
+        "(pino **2**, `INPUT_PULLUP`). Depois do aperto: o verde continua até completar **2 s** desde que ficou verde (se já",
+        "passou, muda na hora), depois amarelo **1 s**, vermelho **3 s** e volta ao verde, esperando outro aperto.",
+        "",
+        "Apertos durante o amarelo ou o vermelho não contam. Use estados (`enum`) e `millis()`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D12 vermelho\nled D11 amarelo\nled D10 verde\nbotao D2",
+      "cenarios": [
+        {
+          "nome": "Aperta em 3 s",
+          "roteiro": [
+            "duracao=9s",
+            "3000 D2=0",
+            "3200 D2=solto"
+          ]
+        },
+        {
+          "nome": "Aperta logo no começo",
+          "roteiro": [
+            "duracao=9s",
+            "500 D2=0",
+            "700 D2=solto",
+            "2500 D2=0",
+            "2700 D2=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "enum Estado { VERDE, AMARELO, VERMELHO };",
+          "Estado estado = VERDE;",
+          "unsigned long desde = 0;",
+          "bool pedido = false;",
+          "",
+          "void luzes(int r, int a, int g) {",
+          "  digitalWrite(12, r);",
+          "  digitalWrite(11, a);",
+          "  digitalWrite(10, g);",
+          "}",
+          "",
+          "void mudar(Estado e) {",
+          "  estado = e;",
+          "  desde = millis();",
+          "  if (e == VERDE) luzes(LOW, LOW, HIGH);",
+          "  if (e == AMARELO) luzes(LOW, HIGH, LOW);",
+          "  if (e == VERMELHO) luzes(HIGH, LOW, LOW);",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(12, OUTPUT);",
+          "  pinMode(11, OUTPUT);",
+          "  pinMode(10, OUTPUT);",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  mudar(VERDE);",
+          "}",
+          "",
+          "void loop() {",
+          "  unsigned long t = millis() - desde;",
+          "  switch (estado) {",
+          "    case VERDE:",
+          "      if (digitalRead(2) == LOW) pedido = true;",
+          "      if (pedido && t >= 2000) { pedido = false; mudar(AMARELO); }",
+          "      break;",
+          "    case AMARELO:",
+          "      if (t >= 1000) mudar(VERMELHO);",
+          "      break;",
+          "    case VERMELHO:",
+          "      if (t >= 3000) mudar(VERDE);",
+          "      break;",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Três estados; guarde quando entrou no estado atual.",
+        "No verde, o aperto só marca um pedido; a troca acontece quando há pedido e já passaram 2 s."
+      ]
+    },
+    {
+      "id": "ard-me-03",
+      "titulo": "Alarme com senha",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um alarme controlado pela serial, com três estados:",
+        "",
+        "- **desarmado** (começa assim): `armar` passa para **armado** e responde `armado`;",
+        "- **armado**: o sensor de presença no pino **7** (HIGH = alguém) passa para **disparado**, acende a sirene (LED no pino",
+        "  **8**) e escreve `INVASAO!`; `1234` desarma (responde `desarmado`);",
+        "- **disparado**: só `1234` desarma (apaga a sirene e responde `desarmado`).",
+        "",
+        "Ignore outros comandos. Leia linhas com `readStringUntil('\\n')`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D7\nled D8 vermelho",
+      "cenarios": [
+        {
+          "nome": "Invasão",
+          "roteiro": [
+            "duracao=4s",
+            "500 serial=armar",
+            "1500 D7=1",
+            "1700 D7=0",
+            "3000 serial=1234"
+          ]
+        },
+        {
+          "nome": "Presença desarmado, senha errada",
+          "roteiro": [
+            "duracao=4s",
+            "300 D7=1",
+            "500 D7=0",
+            "1000 serial=armar",
+            "1500 serial=0000",
+            "2000 D7=1",
+            "3000 serial=1234"
+          ],
+          "oculto": true
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "enum Estado { DESARMADO, ARMADO, DISPARADO };",
+          "Estado estado = DESARMADO;",
+          "",
+          "void setup() {",
+          "  pinMode(7, INPUT);",
+          "  pinMode(8, OUTPUT);",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  String cmd = \"\";",
+          "  if (Serial.available() > 0) {",
+          "    cmd = Serial.readStringUntil('\\n');",
+          "    cmd.trim();",
+          "  }",
+          "  if (estado == DESARMADO && cmd == \"armar\") {",
+          "    estado = ARMADO;",
+          "    Serial.println(\"armado\");",
+          "  } else if (estado != DESARMADO && cmd == \"1234\") {",
+          "    estado = DESARMADO;",
+          "    digitalWrite(8, LOW);",
+          "    Serial.println(\"desarmado\");",
+          "  } else if (estado == ARMADO && digitalRead(7) == HIGH) {",
+          "    estado = DISPARADO;",
+          "    digitalWrite(8, HIGH);",
+          "    Serial.println(\"INVASAO!\");",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Um `enum` com os três estados e `if`s que olham o estado e o evento.",
+        "O sensor só importa no estado armado."
+      ]
+    },
+    {
+      "id": "ard-me-04",
+      "titulo": "Lâmpada de três toques",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um botão (pino **2**, `INPUT_PULLUP`) e um LED no pino **9** (PWM). Cada toque avança o estado:",
+        "**apagada → fraca (60) → média (150) → forte (255) → apagada**…",
+        "",
+        "Use a borda de descida do botão (troca no momento do aperto)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2\nled D9 amarelo",
+      "cenarios": [
+        {
+          "nome": "Cinco toques",
+          "roteiro": [
+            "duracao=3s",
+            "300 D2=0",
+            "450 D2=solto",
+            "700 D2=0",
+            "850 D2=solto",
+            "1100 D2=0",
+            "1250 D2=solto",
+            "1500 D2=0",
+            "1650 D2=solto",
+            "1900 D2=0",
+            "2050 D2=solto"
+          ]
+        },
+        {
+          "nome": "Dois toques",
+          "roteiro": [
+            "duracao=2s",
+            "200 D2=0",
+            "800 D2=solto",
+            "1200 D2=0",
+            "1300 D2=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "D9",
+      "solucao": {
+        "arduino": [
+          "const int BRILHO[] = {0, 60, 150, 255};",
+          "int estado = 0;",
+          "int anterior = HIGH;",
+          "",
+          "void setup() {",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  pinMode(9, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  int agora = digitalRead(2);",
+          "  if (anterior == HIGH && agora == LOW) {",
+          "    estado = (estado + 1) % 4;",
+          "    analogWrite(9, BRILHO[estado]);",
+          "  }",
+          "  anterior = agora;",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Os brilhos num vetor, o estado é o índice.",
+        "Avance com `(estado + 1) % 4` na borda de descida."
+      ]
+    }
+  ]
+}

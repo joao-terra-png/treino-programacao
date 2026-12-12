@@ -32,7 +32,7 @@ const COMUNS = [
   '-Wl,-z,stack-size=8388608', '-Wl,--stack-first',
 ];
 const FLAGS_C = ['clang', '-std=c17', ...COMUNS];
-const FLAGS_CPP = ['clang++', '-std=c++20', '-fno-exceptions', ...COMUNS];
+export const FLAGS_CPP = ['clang++', '-std=c++20', '-fno-exceptions', ...COMUNS];
 
 export interface CompilacaoClang {
   /** null = erro de compilação. */

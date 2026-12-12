@@ -1,0 +1,286 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-pj-01",
+      "titulo": "Jogo de reação",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Jogo de reação: ao ligar, espere **2 s** e acenda o LED do pino **8**. Meça o tempo até o jogador apertar o botão",
+        "(pino **2**, `INPUT_PULLUP`), apague o LED e escreva `Reacao: N ms`. Repita (espera 2 s, acende…).",
+        "",
+        "Apertos antes de o LED acender não contam."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2\nled D8 verde",
+      "cenarios": [
+        {
+          "nome": "Duas rodadas",
+          "roteiro": [
+            "duracao=6s",
+            "2350 D2=0",
+            "2500 D2=solto",
+            "4790 D2=0",
+            "4900 D2=solto"
+          ]
+        },
+        {
+          "nome": "Apressado",
+          "roteiro": [
+            "duracao=4s",
+            "1000 D2=0",
+            "1100 D2=solto",
+            "2600 D2=0",
+            "2700 D2=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  pinMode(8, OUTPUT);",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  delay(2000);",
+          "  digitalWrite(8, HIGH);",
+          "  unsigned long inicio = millis();",
+          "  while (digitalRead(2) == HIGH) {}",
+          "  unsigned long reacao = millis() - inicio;",
+          "  digitalWrite(8, LOW);",
+          "  Serial.print(\"Reacao: \");",
+          "  Serial.print(reacao);",
+          "  Serial.println(\" ms\");",
+          "  while (digitalRead(2) == LOW) {}",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Guarde `millis()` quando acender e espere o botão num `while`.",
+        "Espere soltar antes da próxima rodada, senão o mesmo aperto conta duas vezes."
+      ]
+    },
+    {
+      "id": "ard-pj-02",
+      "titulo": "Alarme de distância no LCD",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Ultrassom (Trig **7**, Echo **6**), buzzer no pino **8** e o LCD (12, 11, 5, 4, 3, 2). A cada **300 ms**:",
+        "",
+        "- linha 0: `Dist: N cm` (com `lcd.clear()` antes);",
+        "- abaixo de **20 cm**: linha 1 `PERTO!` e `tone(8, 1500)`; senão, linha 1 vazia e `noTone(8)`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "ultrassom D7 D6\nbuzzer D8\nlcd D12 D11 D5 D4 D3 D2",
+      "cenarios": [
+        {
+          "nome": "Aproxima e afasta",
+          "roteiro": [
+            "duracao=2s",
+            "distancia=50",
+            "700 distancia=15",
+            "1300 distancia=40"
+          ]
+        },
+        {
+          "nome": "Muito perto",
+          "roteiro": [
+            "duracao=700",
+            "distancia=5"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "lcd tom",
+      "solucao": {
+        "arduino": [
+          "#include <LiquidCrystal.h>",
+          "",
+          "LiquidCrystal lcd(12, 11, 5, 4, 3, 2);",
+          "",
+          "long distancia() {",
+          "  digitalWrite(7, HIGH);",
+          "  delayMicroseconds(10);",
+          "  digitalWrite(7, LOW);",
+          "  return pulseIn(6, HIGH) / 58;",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(7, OUTPUT);",
+          "  pinMode(6, INPUT);",
+          "  lcd.begin(16, 2);",
+          "}",
+          "",
+          "void loop() {",
+          "  long cm = distancia();",
+          "  lcd.clear();",
+          "  lcd.print(\"Dist: \");",
+          "  lcd.print(cm);",
+          "  lcd.print(\" cm\");",
+          "  if (cm < 20) {",
+          "    lcd.setCursor(0, 1);",
+          "    lcd.print(\"PERTO!\");",
+          "    tone(8, 1500);",
+          "  } else {",
+          "    noTone(8);",
+          "  }",
+          "  delay(300);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Meça, limpe o LCD e escreva a distância.",
+        "O aviso e o som dependem do mesmo `if`."
+      ]
+    },
+    {
+      "id": "ard-pj-03",
+      "titulo": "Estação de medição",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Temperatura (LM35 em **A0**, graus = leitura × 500,0 / 1024) e luz (LDR em **A1**, porcentagem = leitura × 100 / 1023,",
+        "inteira). A cada **1 s**, escreva uma linha no formato do **plotter serial**: `temp:25.39 luz:50`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "temperatura A0\nldr A1",
+      "cenarios": [
+        {
+          "nome": "Dia esquentando",
+          "roteiro": [
+            "duracao=2500",
+            "A0=52",
+            "A1=512",
+            "1100 A0=58",
+            "2100 A1=1023"
+          ]
+        },
+        {
+          "nome": "Noite",
+          "roteiro": [
+            "duracao=500",
+            "A0=40",
+            "A1=30"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  float graus = analogRead(A0) * 500.0 / 1024;",
+          "  int luz = analogRead(A1) * 100L / 1023;",
+          "  Serial.print(\"temp:\");",
+          "  Serial.print(graus);",
+          "  Serial.print(\" luz:\");",
+          "  Serial.println(luz);",
+          "  delay(1000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`nome:valor` separados por espaço viram séries com nome no plotter.",
+        "No Uno, 1023 × 100 passa de 32767: use `100L` para a conta ser em `long`."
+      ]
+    },
+    {
+      "id": "ard-pj-04",
+      "titulo": "Painel por comandos",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Controle três saídas pela serial, com comandos de uma linha:",
+        "",
+        "- `led N` (N de 0 a 255): brilho do LED no pino **9**; responde `led = N`;",
+        "- `servo A` (0 a 180): ângulo do servo no pino **10**; responde `servo = A`;",
+        "- `bip`: `tone(8, 880, 200)`; responde `bip!`;",
+        "- outra coisa: `?`.",
+        "",
+        "Valores fora da faixa são limitados com `constrain`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D9 amarelo\nservo D10\nbuzzer D8",
+      "cenarios": [
+        {
+          "nome": "Três comandos",
+          "roteiro": [
+            "duracao=3s",
+            "500 serial=\"led 128\\n\"",
+            "1200 serial=\"servo 45\\n\"",
+            "2000 serial=bip"
+          ]
+        },
+        {
+          "nome": "Fora da faixa e erro",
+          "roteiro": [
+            "duracao=3s",
+            "500 serial=\"led 900\\n\"",
+            "1200 serial=\"servo -5\\n\"",
+            "2000 serial=oi"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial D9 servo tom",
+      "solucao": {
+        "arduino": [
+          "#include <Servo.h>",
+          "",
+          "Servo s;",
+          "",
+          "void setup() {",
+          "  pinMode(9, OUTPUT);",
+          "  s.attach(10);",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (Serial.available() == 0) return;",
+          "  String cmd = Serial.readStringUntil('\\n');",
+          "  cmd.trim();",
+          "  int espaco = cmd.indexOf(' ');",
+          "  String nome = espaco < 0 ? cmd : cmd.substring(0, espaco);",
+          "  int valor = espaco < 0 ? 0 : cmd.substring(espaco + 1).toInt();",
+          "  if (nome == \"led\") {",
+          "    valor = constrain(valor, 0, 255);",
+          "    analogWrite(9, valor);",
+          "    Serial.print(\"led = \");",
+          "    Serial.println(valor);",
+          "  } else if (nome == \"servo\") {",
+          "    valor = constrain(valor, 0, 180);",
+          "    s.write(valor);",
+          "    Serial.print(\"servo = \");",
+          "    Serial.println(valor);",
+          "  } else if (nome == \"bip\") {",
+          "    tone(8, 880, 200);",
+          "    Serial.println(\"bip!\");",
+          "  } else {",
+          "    Serial.println(\"?\");",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Separe o nome do número pelo espaço (`indexOf` e `substring`).",
+        "`toInt()` converte o resto; `constrain` limita."
+      ]
+    }
+  ]
+}

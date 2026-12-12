@@ -68,6 +68,8 @@ const csharpModo = clike({
 export const csharpLanguage = StreamLanguage.define(csharpModo);
 export const cLanguage = StreamLanguage.define(c);
 export const cppLanguage = StreamLanguage.define(cpp);
+/** Arduino: o realce do C++, numa linguagem própria para ter o autocomplete da API (src/arduino/api.ts). */
+export const arduinoLanguage = StreamLanguage.define(cpp);
 export const shellLanguage = StreamLanguage.define(shell);
 export const sqlLanguage = StreamLanguage.define(sqlite);
 /** Verilog/SystemVerilog: o modo do legacy-modes já tem as palavras do SystemVerilog (logic, always_ff…). */
@@ -84,6 +86,8 @@ export const LINGUAGENS_REALCE: Record<string, Language> = {
   h: cLanguage,
   cpp: cppLanguage,
   'c++': cppLanguage,
+  arduino: arduinoLanguage,
+  ino: arduinoLanguage,
   git: shellLanguage,
   sh: shellLanguage,
   bash: shellLanguage,

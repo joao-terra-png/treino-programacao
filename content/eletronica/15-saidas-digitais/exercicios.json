@@ -1,0 +1,178 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-sd-01",
+      "titulo": "Sequencial",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Quatro LEDs nos pinos **2, 3, 4 e 5**. Acenda um de cada vez, **150 ms** cada, do 2 ao 5, e recomece do 2.",
+        "Só um LED fica aceso por vez."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D2 vermelho\nled D3 amarelo\nled D4 verde\nled D5 azul",
+      "cenarios": [
+        {
+          "roteiro": "duracao=2s"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "const int LEDS[] = {2, 3, 4, 5};",
+          "",
+          "void setup() {",
+          "  for (int i = 0; i < 4; i++) pinMode(LEDS[i], OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  for (int i = 0; i < 4; i++) {",
+          "    digitalWrite(LEDS[i], HIGH);",
+          "    delay(150);",
+          "    digitalWrite(LEDS[i], LOW);",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Guarde os pinos num vetor e percorra com `for`.",
+        "Acende, espera, apaga, passa para o próximo."
+      ]
+    },
+    {
+      "id": "ard-sd-02",
+      "titulo": "Vai e vem",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Os mesmos quatro LEDs (pinos **2 a 5**). A luz vai do 2 ao 5 e volta do 5 ao 2, **100 ms** por LED, sem repetir as",
+        "pontas: a ordem é 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 4, 3…"
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D2 vermelho\nled D3 amarelo\nled D4 verde\nled D5 azul",
+      "cenarios": [
+        {
+          "roteiro": "duracao=2s"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "const int LEDS[] = {2, 3, 4, 5};",
+          "",
+          "void acender(int i) {",
+          "  digitalWrite(LEDS[i], HIGH);",
+          "  delay(100);",
+          "  digitalWrite(LEDS[i], LOW);",
+          "}",
+          "",
+          "void setup() {",
+          "  for (int i = 0; i < 4; i++) pinMode(LEDS[i], OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  for (int i = 0; i < 3; i++) acender(i);",
+          "  for (int i = 3; i > 0; i--) acender(i);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Dois laços: um subindo, outro descendo.",
+        "Para não repetir as pontas, o de subida vai de 0 a 2 e o de descida de 3 a 1."
+      ]
+    },
+    {
+      "id": "ard-sd-03",
+      "titulo": "SOS em Morse",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Pisque **SOS** em código Morse no LED do pino **13**, uma vez só, ao ligar:",
+        "",
+        "- ponto = **200 ms** aceso; traço = **600 ms** aceso;",
+        "- entre os sinais da mesma letra, **200 ms** apagado; entre as letras, **600 ms** apagado.",
+        "",
+        "S = três pontos, O = três traços."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D13 vermelho",
+      "cenarios": [
+        {
+          "roteiro": "duracao=6s"
+        }
+      ],
+      "observar": "D13",
+      "solucao": {
+        "arduino": [
+          "void sinal(int ms) {",
+          "  digitalWrite(13, HIGH);",
+          "  delay(ms);",
+          "  digitalWrite(13, LOW);",
+          "  delay(200);",
+          "}",
+          "",
+          "void letra(int ms) {",
+          "  for (int i = 0; i < 3; i++) sinal(ms);",
+          "  delay(400);  // 200 do último sinal + 400 = 600 entre letras",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(13, OUTPUT);",
+          "  letra(200);",
+          "  letra(600);",
+          "  letra(200);",
+          "}",
+          "",
+          "void loop() {",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Uma função `sinal(ms)` que acende por ms e apaga por 200 ms ajuda muito.",
+        "Entre letras faltam mais 400 ms além dos 200 do último sinal."
+      ]
+    },
+    {
+      "id": "ard-sd-04",
+      "titulo": "Contador binário",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Os quatro LEDs (pinos **2, 3, 4, 5**) mostram um número de 4 bits: o pino 2 é o bit **0** (o menos significativo) e o",
+        "5 é o bit 3. Conte de **0 a 15**, trocando a cada **250 ms**, e volte a 0."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "led D2 vermelho\nled D3 amarelo\nled D4 verde\nled D5 azul",
+      "cenarios": [
+        {
+          "roteiro": "duracao=5s"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "int n = 0;",
+          "",
+          "void setup() {",
+          "  for (int p = 2; p <= 5; p++) pinMode(p, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  for (int b = 0; b < 4; b++) digitalWrite(2 + b, bitRead(n, b));",
+          "  delay(250);",
+          "  n = (n + 1) % 16;",
+          "}"
+        ]
+      },
+      "dicas": [
+        "O bit b do número é `bitRead(n, b)` (ou `(n >> b) & 1`).",
+        "O bit b vai no pino 2 + b."
+      ]
+    }
+  ]
+}

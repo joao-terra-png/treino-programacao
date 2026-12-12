@@ -1,0 +1,206 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-sv-01",
+      "titulo": "Três posições",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um servo no pino **9**. Ao ligar ele vai para **90°**; depois, a cada **1 s**: **0°**, **180°**, **90°**, **0°**…",
+        "(o ciclo 90 → 0 → 180 se repete)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "servo D9",
+      "cenarios": [
+        {
+          "roteiro": "duracao=4500"
+        }
+      ],
+      "observar": "servo",
+      "solucao": {
+        "arduino": [
+          "#include <Servo.h>",
+          "",
+          "Servo s;",
+          "",
+          "void setup() {",
+          "  s.attach(9);",
+          "}",
+          "",
+          "void loop() {",
+          "  s.write(90);",
+          "  delay(1000);",
+          "  s.write(0);",
+          "  delay(1000);",
+          "  s.write(180);",
+          "  delay(1000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`#include <Servo.h>`, um objeto `Servo` e `attach(9)` no setup.",
+        "`write(angulo)` e `delay(1000)` três vezes no loop."
+      ]
+    },
+    {
+      "id": "ard-sv-02",
+      "titulo": "Varredura",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O servo do pino **9** varre de **0° a 180°** de **10 em 10**, um passo a cada **50 ms**, e volta de 180° a 0° do",
+        "mesmo jeito (sem repetir as pontas), para sempre: a varredura de um radar."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "servo D9",
+      "cenarios": [
+        {
+          "roteiro": "duracao=3s"
+        }
+      ],
+      "observar": "servo",
+      "solucao": {
+        "arduino": [
+          "#include <Servo.h>",
+          "",
+          "Servo radar;",
+          "",
+          "void setup() {",
+          "  radar.attach(9);",
+          "}",
+          "",
+          "void loop() {",
+          "  for (int a = 0; a < 180; a += 10) { radar.write(a); delay(50); }",
+          "  for (int a = 180; a > 0; a -= 10) { radar.write(a); delay(50); }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Dois `for`: um subindo, um descendo.",
+        "A subida para antes de 180 e a descida antes de 0, para não repetir."
+      ]
+    },
+    {
+      "id": "ard-sv-03",
+      "titulo": "Servo no potenciômetro",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Potenciômetro em **A0** e servo no pino **9**: o ângulo segue o potenciômetro (0 → 0°, 1023 → 180°). Atualize a cada",
+        "**20 ms**."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "pot A0\nservo D9",
+      "cenarios": [
+        {
+          "nome": "Girando",
+          "roteiro": [
+            "duracao=1500",
+            "A0=0",
+            "500 A0=512",
+            "1000 A0=1023"
+          ]
+        },
+        {
+          "nome": "Quase no fim",
+          "roteiro": [
+            "duracao=500",
+            "A0=1000"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "servo",
+      "solucao": {
+        "arduino": [
+          "#include <Servo.h>",
+          "",
+          "Servo s;",
+          "",
+          "void setup() {",
+          "  s.attach(9);",
+          "}",
+          "",
+          "void loop() {",
+          "  s.write(map(analogRead(A0), 0, 1023, 0, 180));",
+          "  delay(20);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`map(leitura, 0, 1023, 0, 180)`.",
+        "Escreva o ângulo a cada volta."
+      ]
+    },
+    {
+      "id": "ard-sv-04",
+      "titulo": "Cancela do estacionamento",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Uma cancela: servo no pino **9**, começa **fechada (0°)**. Quando o botão do pino **2** (`INPUT_PULLUP`) é apertado,",
+        "ela **abre (90°)**, fica aberta **3 s** e fecha. Apertos com a cancela aberta não mudam nada (ela fecha 3 s depois de",
+        "abrir)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2\nservo D9",
+      "cenarios": [
+        {
+          "nome": "Um carro",
+          "roteiro": [
+            "duracao=5s",
+            "1000 D2=0",
+            "1200 D2=solto"
+          ]
+        },
+        {
+          "nome": "Aperta de novo aberta",
+          "roteiro": [
+            "duracao=6s",
+            "500 D2=0",
+            "600 D2=solto",
+            "2000 D2=0",
+            "2100 D2=solto",
+            "4500 D2=0",
+            "4600 D2=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "servo",
+      "solucao": {
+        "arduino": [
+          "#include <Servo.h>",
+          "",
+          "Servo cancela;",
+          "",
+          "void setup() {",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  cancela.attach(9);",
+          "  cancela.write(0);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (digitalRead(2) == LOW) {",
+          "    cancela.write(90);",
+          "    delay(3000);",
+          "    cancela.write(0);",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Fechada no setup.",
+        "No loop: se apertou, abre, espera 3 s e fecha (o `delay` ignora os apertos durante a espera)."
+      ]
+    }
+  ]
+}

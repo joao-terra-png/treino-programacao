@@ -8,7 +8,8 @@ import {
 import type { Extension } from '@codemirror/state';
 import type { Language } from '@codemirror/language';
 import type { Lang } from '../runners/types';
-import { cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, riscvLanguage, sqlLanguage, verilogLanguage } from './linguagens';
+import { arduinoLanguage, cLanguage, cppLanguage, csharpLanguage, pseudoLanguage, riscvLanguage, sqlLanguage, verilogLanguage } from './linguagens';
+import { API_ARDUINO, CONSTANTES_ARDUINO } from '../arduino/api';
 import { DIRETIVAS, INSTRUCOES, PSEUDO_INSTRUCOES, REGISTRADORES } from '../riscv/instrucoes';
 
 const lista = (s: string, type: string, detail: string): Completion[] => s.split(' ').map((label) => ({ label, type, detail }));
@@ -124,6 +125,18 @@ const SV_TRECHOS: Completion[] = [
   trecho('assign ${saida} = ${expressao};', { label: 'assign', detail: 'fio contínuo', type: 'keyword' }),
 ];
 
+// Arduino: cada função da API com a descrição (a especificação pede) e os esqueletos mais comuns.
+const ARDUINO_OPCOES: Completion[] = [
+  ...API_ARDUINO.map(([label, detail, info]) => ({ label, detail, info, type: /^[A-Z]/.test(label) ? 'class' : 'function' })),
+  ...lista(CONSTANTES_ARDUINO, 'constant', 'constante do Arduino'),
+  ...lista(CPP_CHAVES + ' byte boolean word', 'keyword', 'palavra-chave'),
+  trecho('void setup() {\n\t${}\n}\n\nvoid loop() {\n\t\n}', { label: 'setup', detail: 'setup e loop', type: 'function' }),
+  trecho('pinMode(${pino}, OUTPUT);', { label: 'saida', detail: 'pinMode(…, OUTPUT)', type: 'function' }),
+  trecho('if (millis() - ${anterior} >= ${intervalo}) {\n\t${anterior} = millis();\n\t${}\n}', { label: 'intervalo', detail: 'a cada intervalo, sem delay', type: 'keyword' }),
+  trecho('for (int ${i} = 0; ${i} < ${n}; ${i}++) {\n\t${}\n}', { label: 'for', detail: 'laço de 0 a n-1', type: 'keyword' }),
+  trecho('if (${condicao}) {\n\t${}\n}', { label: 'if', detail: 'se', type: 'keyword' }),
+];
+
 interface Dicionario { linguagem: Language; opcoes: Completion[] }
 
 function dicionario(linguagem: Language, chaves: string, prontas: string, trechos: Completion[]): Dicionario {
@@ -138,6 +151,7 @@ const DICIONARIOS: Partial<Record<Lang, Dicionario>> = {
   sql: dicionario(sqlLanguage, SQL_CHAVES, SQL_PRONTAS, SQL_TRECHOS),
   riscv: { linguagem: riscvLanguage, opcoes: RISCV_OPCOES },
   verilog: dicionario(verilogLanguage, SV_CHAVES, SV_PRONTAS, SV_TRECHOS),
+  arduino: { linguagem: arduinoLanguage, opcoes: ARDUINO_OPCOES },
 };
 
 /** Palavras do arquivo que ainda não estão na lista (nomes de variáveis, funções e tipos do aluno). */

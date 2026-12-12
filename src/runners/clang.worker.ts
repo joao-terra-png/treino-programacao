@@ -4,6 +4,13 @@
 // A compilação e a execução ficam em clang-nucleo.ts (também usado pelo validador no Node).
 import { CLANG_VERSION, compilarClang, executarWasm, resultadoCompilacaoClang, type CompilacaoClang, type RunClang } from './clang-nucleo';
 import { OutputBuffer, post, serve } from './worker-utils';
+import { compilarArduino, executarArduino, type FontesArduino } from '../arduino/executar';
+import arduinoH from '../arduino/c/Arduino.h?raw';
+import servoH from '../arduino/c/Servo.h?raw';
+import lcdH from '../arduino/c/LiquidCrystal.h?raw';
+import nucleoCpp from '../arduino/c/nucleo.cpp?raw';
+
+const FONTES_ARDUINO: FontesArduino = { 'Arduino.h': arduinoH, 'Servo.h': servoH, 'LiquidCrystal.h': lcdH, 'nucleo.cpp': nucleoCpp };
 
 const CLANG_URL = `https://cdn.jsdelivr.net/npm/@yowasp/clang@${CLANG_VERSION}/gen/bundle.js`;
 
@@ -34,6 +41,7 @@ serve({
   },
 
   async run({ id, lang, code, stdin }) {
+    if (lang === 'arduino') return rodarArduino(id, code, stdin);
     if (lang !== 'c' && lang !== 'cpp') throw new Error(`linguagem ${lang} não é deste runner`);
     let compileMs = 0;
     if (!ultima || ultima.lang !== lang || ultima.code !== code) {
@@ -59,3 +67,23 @@ serve({
     post({ type: 'result', id, result });
   },
 });
+
+// Arduino (Fase 16): o sketch compila contra o Arduino.h do site e roda no modo rápido (relógio simulado);
+// stdin é o roteiro de entradas. O wasm volta junto para o modo ao vivo (src/arduino/aovivo.worker.ts).
+let ultimoArduino: { code: string; c: Awaited<ReturnType<typeof compilarArduino>> } | null = null;
+
+async function rodarArduino(id: number, code: string, stdin: string) {
+  let compileMs = 0;
+  if (!ultimoArduino || ultimoArduino.code !== code) {
+    ultimoArduino = { code, c: await compilarArduino(runClang, code, FONTES_ARDUINO) };
+    compileMs = ultimoArduino.c.compileMs;
+  }
+  const c = ultimoArduino.c;
+  if (!c.modulo) {
+    post({ type: 'result', id, result: { ...resultadoCompilacaoClang(c), compileMs } });
+    return;
+  }
+  post({ type: 'running', id, compileMs });
+  const result = await executarArduino(c.modulo, stdin);
+  post({ type: 'result', id, result: { ...result, compileMs, diagnostics: c.diagnostics, ...(c.wasm ? { wasm: c.wasm } : {}) } });
+}

@@ -65,6 +65,13 @@ src/eletronica/               → circuitos elétricos (Fase 15), puros e testad
                                 (pedidos "I(LED1) mA", correção "medidas", campos da "simulacao"), cores.ts (código de cores, E12),
                                 protoboard.ts; EditorEletrico.tsx (editor e simulação ao vivo), Blocos.tsx (blocos da teoria e painéis
                                 do exercício); página #/circuitos (src/pages/Circuitos.tsx); estilos em src/styles/eletronica.css
+src/arduino/                  → Arduino (Fase 16): c/ (Arduino.h, Servo.h, LiquidCrystal.h e nucleo.cpp: a API em C++ chamando
+                                imports "arduino"), sketch.ts (protótipos como a IDE, #line), placa.ts (a placa simulada: pinos, PWM,
+                                ADC, serial, interrupções, servo, LCD, tom, ultrassom; relógio simulado ou ao vivo), roteiro.ts
+                                (entradas com hora), executar.ts (compilar e rodar no modo rápido), correcao.ts (linhas do tempo),
+                                componentes.ts, estado.ts, aovivo.worker.ts (modo ao vivo com JSPI), useArduino.ts, PlacaArduino.tsx
+                                (@wokwi/elements), MonitorSerial.tsx (monitor e plotter), SerialReal.tsx (Web Serial),
+                                SimuladorArduino.tsx, Blocos.tsx; página #/arduino (src/pages/Arduino.tsx); estilos em src/styles/arduino.css
 src/digital/                  → lógica digital: booleana.ts (Quine-McCluskey, expressões, mapa), circuito.ts, fsm.ts, correcao.ts
                                 (expressao, circuito, fsm), representacao.ts (bases, complemento de dois, IEEE 754, UTF-8);
                                 MapaKarnaugh, EditorCircuito, EditorFsm, Conversores (bases, ieee754, bytes)
@@ -496,3 +503,20 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     simulador (mesma ideia das decisões 22, 25 e 86); o circuito aparece sem valores medidos e fica vivo depois de responder.
 95. **Cores da tensão por tokens** (`--tensao-pos`, `--tensao-neg`, `--tensao-zero`, `--corrente`, `color-mix` pela fração da maior
     tensão), como no CircuitJS (verde = alto, cinza = 0 V), e os pontos da corrente param com `prefers-reduced-motion`.
+
+96. **Arduino simulado na API, não no chip** (relatório em `docs/fase16-prototipo-arduino.md`): o sketch é compilado pelo clang do
+    site (decisão 3, wasm32) contra um `Arduino.h` nosso, e `pinMode`, `millis`, `Serial`… viram imports do módulo `arduino`
+    (`placa.ts`). Emular o ATmega328P (avr8js) exigiria um avr-gcc no navegador: os que existem no npm são novos, de um mantenedor
+    só, de 33 a 55 MB e um é AGPL. Consequências: `int` tem 32 bits (16 no Uno; a teoria avisa) e só `delay`/`millis`/chamadas da
+    API contam tempo, não as instruções.
+97. **Dois modos**: o rápido (correção, validador, `executar`) roda com relógio simulado e entradas do roteiro, e o `delay` só soma
+    tempo; o ao vivo roda num worker com **JSPI** (`WebAssembly.Suspending` no import `ceder`, chamado nas funções da API): o
+    programa pausa sem travar a página e recebe botões e potenciômetros na hora. Sem JSPI (Firefox, Safari) a placa reproduz 10 s
+    do modo rápido. Rotinas de interrupção nunca cedem (rodam na borda, entre duas chamadas da API).
+98. **Compilação rápida**: o `nucleo.cpp` é compilado uma vez por instância do clang e só o sketch compila a cada execução (≈ 0,4 s);
+    a `String` é nossa, sem `<string>` (o `std::string` somava ≈ 3 s a cada compilação).
+99. **Correção "arduino" por linha do tempo** (mesma ideia das decisões 61 e 69): sketch e solução rodam em cada cenário e se
+    comparam as mudanças do que o `observar` lista (pinos, serial por linhas, telas do LCD que duram ≥ 5 ms, servo, tom), com folga
+    de max(3 ms, 2%) no tempo. Linguagem `arduino` nas submissões (`.ino` no zip).
+100. **Componentes = texto** (`componentes.ts`, uma peça por linha: `led D13 vermelho`, `lcd`, `servo D9`…), desenhados com o
+    `@wokwi/elements` (MIT, só os elementos usados, pedaço lazy); o simulador não liga peças entre si: cada uma lê ou escreve pinos.

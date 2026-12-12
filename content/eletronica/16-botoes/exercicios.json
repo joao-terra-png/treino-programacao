@@ -1,0 +1,258 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-bt-01",
+      "titulo": "LED segue o botão",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um botão no pino **2** (com `INPUT_PULLUP`: solto lê HIGH, apertado lê LOW) e um LED no pino **8**.",
+        "O LED fica **aceso enquanto o botão estiver apertado**."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2\nled D8 verde",
+      "cenarios": [
+        {
+          "nome": "Aperta de 1 s a 2 s",
+          "roteiro": [
+            "duracao=3s",
+            "1000 D2=0",
+            "2000 D2=solto"
+          ]
+        },
+        {
+          "nome": "Dois toques",
+          "roteiro": [
+            "duracao=3s",
+            "500 D2=0",
+            "800 D2=solto",
+            "1500 D2=0",
+            "2600 D2=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "D8",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  pinMode(8, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (digitalRead(2) == LOW) digitalWrite(8, HIGH);",
+          "  else digitalWrite(8, LOW);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Com pull-up, apertado = LOW.",
+        "No loop: leia o botão e escreva no LED."
+      ]
+    },
+    {
+      "id": "ard-bt-02",
+      "titulo": "Liga e desliga com um toque",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Botão no pino **2** (`INPUT_PULLUP`) e LED no pino **8**. Cada **toque** (apertar e soltar) troca o LED: apagado →",
+        "aceso → apagado… O LED troca no momento em que o botão é **apertado** (não enquanto continua apertado)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2\nled D8 verde",
+      "cenarios": [
+        {
+          "nome": "Dois toques",
+          "roteiro": [
+            "duracao=3s",
+            "500 D2=0",
+            "900 D2=solto",
+            "1500 D2=0",
+            "1800 D2=solto"
+          ]
+        },
+        {
+          "nome": "Três toques, um longo",
+          "roteiro": [
+            "duracao=4s",
+            "300 D2=0",
+            "2000 D2=solto",
+            "2500 D2=0",
+            "2700 D2=solto",
+            "3000 D2=0",
+            "3200 D2=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "D8",
+      "solucao": {
+        "arduino": [
+          "int anterior = HIGH;",
+          "bool aceso = false;",
+          "",
+          "void setup() {",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  pinMode(8, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  int agora = digitalRead(2);",
+          "  if (anterior == HIGH && agora == LOW) {  // borda de descida: acabou de apertar",
+          "    aceso = !aceso;",
+          "    digitalWrite(8, aceso);",
+          "  }",
+          "  anterior = agora;",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Guarde a leitura anterior: a troca acontece quando era HIGH e agora é LOW.",
+        "Uma variável `bool` guarda se o LED está aceso."
+      ]
+    },
+    {
+      "id": "ard-bt-03",
+      "titulo": "Contar apertos com repique",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Botão no pino **2** (`INPUT_PULLUP`). Botões de verdade **repicam**: ao apertar, o contato abre e fecha várias vezes",
+        "em poucos milissegundos. Conte os apertos **de verdade** e, a cada aperto, escreva `Apertos: N` na serial.",
+        "",
+        "Ignore mudanças que aconteçam menos de **50 ms** depois da última mudança aceita (debounce)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2",
+      "cenarios": [
+        {
+          "nome": "Dois apertos com repique",
+          "roteiro": [
+            "duracao=3s",
+            "500 D2=0",
+            "502 D2=solto",
+            "504 D2=0",
+            "506 D2=solto",
+            "508 D2=0",
+            "900 D2=solto",
+            "903 D2=0",
+            "905 D2=solto",
+            "1500 D2=0",
+            "1503 D2=solto",
+            "1506 D2=0",
+            "2000 D2=solto"
+          ]
+        },
+        {
+          "nome": "Três apertos limpos",
+          "roteiro": [
+            "duracao=3s",
+            "300 D2=0",
+            "500 D2=solto",
+            "1000 D2=0",
+            "1200 D2=solto",
+            "2000 D2=0",
+            "2200 D2=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "int estavel = HIGH;",
+          "int lida = HIGH;",
+          "unsigned long mudou = 0;",
+          "int apertos = 0;",
+          "",
+          "void setup() {",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  int agora = digitalRead(2);",
+          "  if (agora != lida) {",
+          "    lida = agora;",
+          "    mudou = millis();",
+          "  }",
+          "  if (millis() - mudou >= 50 && lida != estavel) {",
+          "    estavel = lida;",
+          "    if (estavel == LOW) {",
+          "      apertos++;",
+          "      Serial.print(\"Apertos: \");",
+          "      Serial.println(apertos);",
+          "    }",
+          "  }",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Guarde quando a leitura mudou (`millis()`) e só aceite o novo nível se ele ficar 50 ms sem mudar.",
+        "Conte quando o nível aceito passar a LOW."
+      ]
+    },
+    {
+      "id": "ard-bt-04",
+      "titulo": "Os dois botões juntos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Dois botões (pinos **2** e **3**, ambos `INPUT_PULLUP`) e um LED no pino **8**. O LED acende **só enquanto os dois",
+        "estiverem apertados** (uma trava de segurança de prensa: as duas mãos longe da máquina)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "botao D2\nbotao D3\nled D8 verde",
+      "cenarios": [
+        {
+          "nome": "Um, depois os dois",
+          "roteiro": [
+            "duracao=3s",
+            "500 D2=0",
+            "1000 D3=0",
+            "1500 D2=solto",
+            "2000 D3=solto"
+          ]
+        },
+        {
+          "nome": "Só o segundo",
+          "roteiro": [
+            "duracao=2s",
+            "300 D3=0",
+            "1500 D3=solto"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "D8",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(2, INPUT_PULLUP);",
+          "  pinMode(3, INPUT_PULLUP);",
+          "  pinMode(8, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  bool dois = digitalRead(2) == LOW && digitalRead(3) == LOW;",
+          "  digitalWrite(8, dois ? HIGH : LOW);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Apertado = LOW nos dois.",
+        "Junte as condições com `&&`."
+      ]
+    }
+  ]
+}

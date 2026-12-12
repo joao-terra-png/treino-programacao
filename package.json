@@ -27,6 +27,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
     "@lezer/highlight": "^1.2.5",
+    "@wokwi/elements": "^1.9.2",
     "buffer": "^6.0.3",
     "codemirror": "^6.0.2",
     "dexie": "^4.4.7",

@@ -60,7 +60,12 @@ export type BlocoTeoria =
    */
   | { tipo: 'eletrico'; linha: number; texto: string; circuito: string; escala?: number; estatico: boolean; pecas: string[] }
   | { tipo: 'cores-resistor'; linha: number; texto: string; valor: string }
-  | { tipo: 'protoboard' | 'led'; linha: number; texto: string };
+  | { tipo: 'protoboard' | 'led'; linha: number; texto: string }
+  /**
+   * Arduino (src/arduino): o sketch da cerca ```arduino na placa simulada, com os componentes da cerca ```componentes
+   * ("led D13; botao D2") e, opcional, o roteiro de entradas da cerca ```roteiro (usado ao reproduzir sem o modo ao vivo).
+   */
+  | { tipo: 'arduino'; linha: number; texto: string; codigo: string; componentes: string; roteiro: string };
 
 export const TIPOS_ORGANIZACAO = ['datapath', 'pipeline', 'cache', 'desempenho'] as const;
 export type TipoOrganizacao = (typeof TIPOS_ORGANIZACAO)[number];
@@ -88,7 +93,7 @@ const TIPOS = [
   'complexidade', 'teorema-mestre', 'medicao', 'corrida', 'terminal',
   'riscv', 'decodificador', 'karnaugh', 'circuito', 'fsm', 'bases', 'ieee754', 'bytes', 'placa',
   'datapath', 'pipeline', 'cache', 'desempenho',
-  'eletrico', 'cores-resistor', 'protoboard', 'led',
+  'eletrico', 'cores-resistor', 'protoboard', 'led', 'arduino',
 ] as const;
 
 /** Ids das funções de crescimento aceitas por ":::complexidade" (iguais aos de src/analise/complexidade.ts). */
@@ -326,6 +331,15 @@ function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number
     case 'protoboard':
     case 'led':
       return { tipo, linha, texto: soTexto(tipo, linhas, linha) };
+    case 'arduino': {
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      const de = (info: string) => cercas.filter((c) => c.info === info);
+      const ruim = cercas.find((c) => !['arduino', 'componentes', 'roteiro'].includes(c.info));
+      if (ruim) throw new ErroTeoria(ruim.linha, `cerca "${ruim.info}" desconhecida no bloco "arduino" (use arduino, componentes e roteiro)`);
+      if (de('arduino').length !== 1) throw new ErroTeoria(linha, 'o bloco "arduino" precisa de uma cerca ```arduino (e só uma)');
+      if (de('componentes').length > 1 || de('roteiro').length > 1) throw new ErroTeoria(linha, 'uma cerca ```componentes e uma ```roteiro no máximo');
+      return { tipo, linha, texto, codigo: de('arduino')[0]!.conteudo, componentes: de('componentes')[0]?.conteudo ?? '', roteiro: de('roteiro')[0]?.conteudo ?? '' };
+    }
     case 'placa': {
       const { texto, cercas } = separarCercas(linhas, linha + 1);
       if (cercas.length !== 1 || cercas[0]!.info !== 'verilog') throw new ErroTeoria(linha, 'o bloco "placa" precisa de uma cerca ```verilog (e só ela)');

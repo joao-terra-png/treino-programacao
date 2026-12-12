@@ -1,6 +1,6 @@
 {
   "titulo": "Eletrônica, Arduino e Robótica",
-  "descricao": "Circuitos elétricos no simulador: lei de Ohm, potência, resistores, protoboard, Kirchhoff, divisores, LEDs, capacitores, diodos, transistores, PWM e pull-ups. Arduino e robótica chegam depois.",
+  "descricao": "Circuitos elétricos no simulador (lei de Ohm, Kirchhoff, divisores, LEDs, capacitores, transistores, PWM) e Arduino numa placa simulada: saídas, botões, entradas analógicas, serial, millis, interrupções, servos, displays, sensores e motores.",
   "linguagem": "circuito",
   "topicos": [
     {
@@ -67,6 +67,76 @@
       "pasta": "13-pull-up-e-pull-down",
       "titulo": "Pull-up e pull-down",
       "resumo": "O pino de entrada não pode ficar solto: resistores que definem o nível."
+    },
+    {
+      "pasta": "14-primeiro-sketch",
+      "titulo": "Primeiro sketch: setup e loop",
+      "resumo": "A estrutura do programa do Arduino, pinMode, digitalWrite, delay e o LED da placa."
+    },
+    {
+      "pasta": "15-saidas-digitais",
+      "titulo": "Saídas digitais e sequências",
+      "resumo": "Vários LEDs com vetores e laços: sequências, vai e vem, código Morse e contagem em binário."
+    },
+    {
+      "pasta": "16-botoes",
+      "titulo": "Entradas digitais e botões",
+      "resumo": "digitalRead, INPUT_PULLUP, borda do botão e o repique (debounce)."
+    },
+    {
+      "pasta": "17-entradas-analogicas",
+      "titulo": "Entradas analógicas e map",
+      "resumo": "analogRead de 0 a 1023, converter em tensão e grandezas, e map."
+    },
+    {
+      "pasta": "18-analogwrite",
+      "titulo": "PWM com analogWrite",
+      "resumo": "analogWrite nos pinos ~, brilho, efeito de respiração e o LED RGB."
+    },
+    {
+      "pasta": "19-serial",
+      "titulo": "Comunicação serial",
+      "resumo": "print e println, ler o que chega: available, read, parseInt e comandos de texto."
+    },
+    {
+      "pasta": "20-millis",
+      "titulo": "Multitarefa com millis()",
+      "resumo": "Por que delay trava tudo e como fazer várias coisas ao mesmo tempo com millis()."
+    },
+    {
+      "pasta": "21-interrupcoes",
+      "titulo": "Interrupções",
+      "resumo": "attachInterrupt nos pinos 2 e 3, RISING/FALLING/CHANGE, volatile e rotinas curtas."
+    },
+    {
+      "pasta": "22-maquinas-de-estado",
+      "titulo": "Máquinas de estado",
+      "resumo": "Estados com enum e switch: semáforo, botão de pedestre e um alarme."
+    },
+    {
+      "pasta": "23-servo",
+      "titulo": "Servomotores",
+      "resumo": "A biblioteca Servo: attach, write e read; varredura e controle pelo potenciômetro."
+    },
+    {
+      "pasta": "24-displays",
+      "titulo": "Displays: LCD e 7 segmentos",
+      "resumo": "O LCD 16x2 com LiquidCrystal (setCursor, print, clear) e o display de 7 segmentos."
+    },
+    {
+      "pasta": "25-sensores",
+      "titulo": "Sensores",
+      "resumo": "Ultrassom (HC-SR04) com pulseIn, luz (LDR), temperatura e histerese."
+    },
+    {
+      "pasta": "26-motores",
+      "titulo": "Motores DC e ponte H",
+      "resumo": "A ponte H (L298N/L293D): EN com PWM para a velocidade e IN1/IN2 para o sentido."
+    },
+    {
+      "pasta": "27-projetos",
+      "titulo": "Projetos integrados",
+      "resumo": "Juntando tudo: jogo de reação, alarme de distância, estação de medição e controle por serial."
     }
   ]
 }

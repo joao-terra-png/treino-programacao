@@ -4,7 +4,7 @@
 
 ## Fase atual
 
-**Fase 15 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 16 — Arduino: protótipo da compilação/simulação (relatório antes de seguir), componentes virtuais, lições e monitor serial.**
+**Fase 16 concluída** (PR aberto em 2026-12-11). **Próxima: Fase 17 — Robótica: simulador 2D, arenas, PID e lições.**
 
 **Ajuste depois da Fase 10:** o mapa de linhas da tela inicial foi redesenhado: cada trilha na sua fileira, ramos por
 baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletrônica (prévia em
@@ -42,6 +42,26 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 16 — Arduino: placa simulada, monitor serial e lições (2026-12-11)
+
+- **Protótipo e relatório** (`docs/fase16-prototipo-arduino.md`, aprovado): o sketch compila no clang do site contra um `Arduino.h`
+  nosso e roda numa placa simulada na API (decisão 96); avr8js ficou de fora.
+- **Simulador** (`src/arduino/`): pinos digitais, PWM, ADC, `Serial` (print, read, parseInt, readStringUntil), `millis`/`micros`,
+  `delay`, interrupções externas, `pulseIn`, `tone`, `random`, `map`/`constrain`/`bitRead`, `String`, `Servo` e `LiquidCrystal`;
+  protótipos gerados como na IDE. Modo rápido (relógio simulado) e modo ao vivo com JSPI (reprodução de 10 s sem JSPI).
+- **Página `#/arduino`** (Ferramentas): editor, exemplos, componentes em texto (LED, RGB, botão, potenciômetro, LDR, LM35, buzzer,
+  servo, LCD 16x2, 7 segmentos, ultrassom, motor com ponte H; desenhos do `@wokwi/elements`), velocidade, monitor serial com envio,
+  plotter e o monitor da **placa de verdade** pelo Web Serial (Chrome/Edge).
+- **Bloco da teoria** `:::arduino` e linguagem `arduino` no `executar`/`preveja` (a entrada é o roteiro) e no Laboratório.
+- **Correção nova `arduino`** (`TelaArduino`, abas Enunciado/Código/Placa): cenários com roteiro, linhas do tempo comparadas com a
+  solução (decisão 99). Submissões com linguagem `arduino` (`.ino` no zip, aceita no backup).
+- **14 tópicos novos na trilha `eletronica`** (14–27, 56 exercícios): primeiro sketch, saídas digitais, botões e debounce, entradas
+  analógicas, analogWrite, serial, millis, interrupções, máquinas de estado, servo, displays, sensores, motores e projetos.
+- Validador: compila e roda a solução de cada cenário, confere componentes e roteiros, roda os blocos `:::arduino`.
+- **Ficou de fora**: emulação do ATmega (avr8js), I2C/SPI (LCD por I2C, sensores digitais), física do motor (só o sentido e a
+  velocidade), tempo de cada instrução, gravar na placa pelo site.
+- **Decisões novas**: 96–100 no `CLAUDE.md`.
 
 ### Fase 15 — Eletrônica: simulador de circuitos e lições (2026-12-11)
 

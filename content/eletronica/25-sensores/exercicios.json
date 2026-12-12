@@ -1,0 +1,233 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-sn-01",
+      "titulo": "Medir distância",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Sensor ultrassônico com **Trig** no pino **7** e **Echo** no **6**. A cada **500 ms**: um pulso de **10 µs** no Trig,",
+        "meça o eco com `pulseIn(6, HIGH)` e escreva `Distancia: N cm` (N = duração / 58)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "ultrassom D7 D6",
+      "cenarios": [
+        {
+          "nome": "Aproximando",
+          "roteiro": [
+            "duracao=1600",
+            "distancia=120",
+            "600 distancia=45",
+            "1100 distancia=8"
+          ]
+        },
+        {
+          "nome": "Longe",
+          "roteiro": [
+            "duracao=500",
+            "distancia=300"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "serial",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(7, OUTPUT);",
+          "  pinMode(6, INPUT);",
+          "  Serial.begin(9600);",
+          "}",
+          "",
+          "void loop() {",
+          "  digitalWrite(7, HIGH);",
+          "  delayMicroseconds(10);",
+          "  digitalWrite(7, LOW);",
+          "  long cm = pulseIn(6, HIGH) / 58;",
+          "  Serial.print(\"Distancia: \");",
+          "  Serial.print(cm);",
+          "  Serial.println(\" cm\");",
+          "  delay(500);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "HIGH, `delayMicroseconds(10)`, LOW no Trig.",
+        "O som vai e volta: 58 µs por centímetro."
+      ]
+    },
+    {
+      "id": "ard-sn-02",
+      "titulo": "Sensor de ré",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Ultrassom (Trig **7**, Echo **6**) e buzzer no pino **8**. A cada **200 ms** meça a distância: abaixo de **30 cm**,",
+        "toque `tone(8, 1000)`; senão, `noTone(8)`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "ultrassom D7 D6\nbuzzer D8",
+      "cenarios": [
+        {
+          "nome": "Chegando perto",
+          "roteiro": [
+            "duracao=2s",
+            "distancia=80",
+            "700 distancia=25",
+            "1300 distancia=60"
+          ]
+        },
+        {
+          "nome": "Sempre perto",
+          "roteiro": [
+            "duracao=1s",
+            "distancia=10"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "tom",
+      "solucao": {
+        "arduino": [
+          "long distancia() {",
+          "  digitalWrite(7, HIGH);",
+          "  delayMicroseconds(10);",
+          "  digitalWrite(7, LOW);",
+          "  return pulseIn(6, HIGH) / 58;",
+          "}",
+          "",
+          "void setup() {",
+          "  pinMode(7, OUTPUT);",
+          "  pinMode(6, INPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  if (distancia() < 30) tone(8, 1000);",
+          "  else noTone(8);",
+          "  delay(200);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Uma função `distancia()` deixa o loop simples.",
+        "`tone(pino, frequencia)` sem duração fica tocando até o `noTone`."
+      ]
+    },
+    {
+      "id": "ard-sn-03",
+      "titulo": "Luz automática",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um LDR em **A1** (mais luz, leitura maior) e um LED no pino **8**. A cada **100 ms**: se a leitura for **menor que",
+        "300** (escuro), acenda o LED; senão, apague."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "ldr A1\nled D8 branco",
+      "cenarios": [
+        {
+          "nome": "Anoitecendo",
+          "roteiro": [
+            "duracao=1500",
+            "A1=800",
+            "500 A1=400",
+            "1000 A1=150"
+          ]
+        },
+        {
+          "nome": "Amanhecendo",
+          "roteiro": [
+            "duracao=1s",
+            "A1=100",
+            "500 A1=900"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "D8",
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  pinMode(8, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  digitalWrite(8, analogRead(A1) < 300 ? HIGH : LOW);",
+          "  delay(100);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`analogRead(A1)` e compare com 300.",
+        "Use `if` ou o operador `?:`."
+      ]
+    },
+    {
+      "id": "ard-sn-04",
+      "titulo": "Termostato com histerese",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "LM35 em **A0** (graus = leitura × 500,0 / 1024) e ventilador no pino **7**. A cada **200 ms**: liga o ventilador",
+        "acima de **30 °C** e só desliga abaixo de **28 °C** (entre os dois, mantém como está). Isso é **histerese**: evita",
+        "liga-desliga sem parar quando a temperatura fica perto do limite."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "temperatura A0\nled D7 azul",
+      "cenarios": [
+        {
+          "nome": "Sobe e desce",
+          "roteiro": [
+            "duracao=3s",
+            "A0=55",
+            "500 A0=63",
+            "1000 A0=59",
+            "1500 A0=60",
+            "2000 A0=56"
+          ]
+        },
+        {
+          "nome": "Oscilando perto de 30",
+          "roteiro": [
+            "duracao=2s",
+            "A0=61",
+            "400 A0=62",
+            "800 A0=60",
+            "1200 A0=62"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "D7",
+      "solucao": {
+        "arduino": [
+          "bool ligado = false;",
+          "",
+          "void setup() {",
+          "  pinMode(7, OUTPUT);",
+          "}",
+          "",
+          "void loop() {",
+          "  float graus = analogRead(A0) * 500.0 / 1024;",
+          "  if (!ligado && graus > 30) ligado = true;",
+          "  if (ligado && graus < 28) ligado = false;",
+          "  digitalWrite(7, ligado);",
+          "  delay(200);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Guarde se o ventilador está ligado.",
+        "Ligado só desliga abaixo de 28; desligado só liga acima de 30."
+      ]
+    }
+  ]
+}

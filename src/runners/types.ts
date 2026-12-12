@@ -1,6 +1,7 @@
+import type { Evento } from '../arduino/placa.ts';
 // Interface comum dos runners (ver docs/ESPECIFICACAO.md, "Execução de código").
 
-export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo' | 'javascript' | 'html' | 'git' | 'sql' | 'riscv' | 'digital' | 'verilog' | 'circuito';
+export type Lang = 'python' | 'c' | 'cpp' | 'csharp' | 'pseudocodigo' | 'javascript' | 'html' | 'git' | 'sql' | 'riscv' | 'digital' | 'verilog' | 'circuito' | 'arduino';
 
 /** Módulos prontos que o código JavaScript pode importar ("./util.js" → código). */
 export type Modulos = Record<string, string>;
@@ -32,6 +33,18 @@ export interface RunResult {
   truncated?: boolean;
   /** SQL: o resultado de cada SELECT, na ordem (a correção compara o último). */
   tabelas?: { colunas: string[]; linhas: (number | string | null | Uint8Array)[][] }[];
+  /** Arduino: o que aconteceu na placa (pinos, servos, LCD, serial) no tempo simulado. */
+  arduino?: RegistroArduino;
+  /** Arduino: o programa compilado, para o modo ao vivo rodar sem compilar de novo. */
+  wasm?: Uint8Array;
+}
+
+export interface RegistroArduino {
+  eventos: Evento[];
+  /** Até quando simulou (ms). */
+  duracaoMs: number;
+  /** Mais de 20 mil mudanças: o registro foi cortado. */
+  cortado: boolean;
 }
 
 /** Progresso do carregamento sob demanda de um runtime (Pyodide, clang, .NET). */

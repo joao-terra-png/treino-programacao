@@ -12,6 +12,29 @@ export const EXEMPLOS: Record<Lang, Exemplo[]> = {
   verilog: [],
   // Circuitos: no simulador de circuitos (#/circuitos) e na trilha de Eletrônica.
   circuito: [],
+  // Arduino: a entrada é o roteiro (src/arduino/roteiro.ts) e a saída é a serial. A placa fica em #/arduino.
+  arduino: [
+    {
+      nome: 'Serial: dobro do número',
+      codigo: 'void setup() {\n  Serial.begin(9600);\n  Serial.println("Mande um número:");\n}\n\nvoid loop() {\n  if (Serial.available()) {\n    long n = Serial.parseInt();\n    Serial.print("O dobro é ");\n    Serial.println(n * 2);\n  }\n}\n',
+      stdin: 'duracao=3000\n1000 serial=21\n2000 serial=-4\n',
+    },
+    {
+      nome: 'Botão por interrupção',
+      codigo: 'volatile int vezes = 0;\n\nvoid apertou() {\n  vezes++;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(2, INPUT_PULLUP);\n  attachInterrupt(digitalPinToInterrupt(2), apertou, FALLING);\n}\n\nvoid loop() {\n  Serial.println(vezes);\n  delay(500);\n}\n',
+      stdin: 'duracao=2000\n700 D2=0\n800 D2=solto\n1200 D2=0\n1300 D2=solto\n',
+    },
+    {
+      nome: 'Erro de compilação',
+      codigo: 'void setup() {\n  pinMode(13, OUTPUT)\n}\n\nvoid loop() {\n}\n',
+      stdin: '',
+    },
+    {
+      nome: 'Erro durante a execução',
+      codigo: 'int leituras[5];\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  for (int i = 0; i <= 5; i++) leituras[i] = analogRead(A0);\n  delay(100);\n}\n',
+      stdin: '',
+    },
+  ],
   python: [
     {
       nome: 'Soma da entrada',

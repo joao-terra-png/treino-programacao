@@ -1,0 +1,192 @@
+{
+  "exercicios": [
+    {
+      "id": "ard-di-01",
+      "titulo": "Olá no LCD",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um LCD 16x2 ligado como no exemplo da IDE: `LiquidCrystal lcd(12, 11, 5, 4, 3, 2)`. Escreva `Ola, mundo!` na",
+        "primeira linha e, na segunda, um contador de segundos que aumenta a cada **1 s** (`0`, `1`, `2`…)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "lcd D12 D11 D5 D4 D3 D2",
+      "cenarios": [
+        {
+          "roteiro": "duracao=3500"
+        }
+      ],
+      "observar": "lcd",
+      "solucao": {
+        "arduino": [
+          "#include <LiquidCrystal.h>",
+          "",
+          "LiquidCrystal lcd(12, 11, 5, 4, 3, 2);",
+          "int s = 0;",
+          "",
+          "void setup() {",
+          "  lcd.begin(16, 2);",
+          "  lcd.print(\"Ola, mundo!\");",
+          "}",
+          "",
+          "void loop() {",
+          "  lcd.setCursor(0, 1);",
+          "  lcd.print(s);",
+          "  s++;",
+          "  delay(1000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`lcd.begin(16, 2)` e `lcd.print(...)` no setup.",
+        "No loop, `setCursor(0, 1)` antes de escrever o número."
+      ]
+    },
+    {
+      "id": "ard-di-02",
+      "titulo": "Termômetro no LCD",
+      "dificuldade": "medio",
+      "enunciado": [
+        "LM35 em **A0** (10 mV/°C; graus = leitura × 500,0 / 1024) e o LCD (12, 11, 5, 4, 3, 2). A cada **1 s**:",
+        "primeira linha `Temperatura:`, segunda linha a temperatura com **1 casa** seguida de ` C` (por exemplo `25.4 C`).",
+        "Use `lcd.clear()` a cada atualização."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "temperatura A0\nlcd D12 D11 D5 D4 D3 D2",
+      "cenarios": [
+        {
+          "nome": "Esquentando",
+          "roteiro": [
+            "duracao=2500",
+            "A0=52",
+            "1100 A0=63"
+          ]
+        },
+        {
+          "nome": "Frio",
+          "roteiro": [
+            "duracao=500",
+            "A0=6"
+          ],
+          "oculto": true
+        }
+      ],
+      "observar": "lcd",
+      "solucao": {
+        "arduino": [
+          "#include <LiquidCrystal.h>",
+          "",
+          "LiquidCrystal lcd(12, 11, 5, 4, 3, 2);",
+          "",
+          "void setup() {",
+          "  lcd.begin(16, 2);",
+          "}",
+          "",
+          "void loop() {",
+          "  float graus = analogRead(A0) * 500.0 / 1024;",
+          "  lcd.clear();",
+          "  lcd.print(\"Temperatura:\");",
+          "  lcd.setCursor(0, 1);",
+          "  lcd.print(graus, 1);",
+          "  lcd.print(\" C\");",
+          "  delay(1000);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`lcd.print(valor, 1)` escreve com uma casa.",
+        "`clear()` apaga e volta o cursor para o começo."
+      ]
+    },
+    {
+      "id": "ard-di-03",
+      "titulo": "Um dígito no 7 segmentos",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um display de 7 segmentos (catodo comum: HIGH acende) com os segmentos **a, b, c, d, e, f, g** nos pinos **2 a 8**.",
+        "Mostre o dígito **3** (segmentos a, b, c, d, g)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "seg7 D2 D3 D4 D5 D6 D7 D8",
+      "cenarios": [
+        {
+          "roteiro": "duracao=500"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "void setup() {",
+          "  for (int p = 2; p <= 8; p++) pinMode(p, OUTPUT);",
+          "  //        a  b  c  d  e  f  g",
+          "  int s[] = {1, 1, 1, 1, 0, 0, 1};",
+          "  for (int i = 0; i < 7; i++) digitalWrite(2 + i, s[i]);",
+          "}",
+          "",
+          "void loop() {",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Segmento a = pino 2, b = 3… g = 8.",
+        "O 3 acende a, b, c, d e g."
+      ]
+    },
+    {
+      "id": "ard-di-04",
+      "titulo": "Contagem regressiva",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "No mesmo display (segmentos a–g nos pinos 2 a 8), faça uma contagem regressiva de **9 a 0**, **400 ms** por dígito, e",
+        "pare no 0. Guarde os desenhos dos dígitos numa tabela.",
+        "",
+        "Segmentos de cada dígito (a b c d e f g): 0 = 1111110, 1 = 0110000, 2 = 1101101, 3 = 1111001, 4 = 0110011,",
+        "5 = 1011011, 6 = 1011111, 7 = 1110000, 8 = 1111111, 9 = 1111011."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "arduino",
+      "componentes": "seg7 D2 D3 D4 D5 D6 D7 D8",
+      "cenarios": [
+        {
+          "roteiro": "duracao=5s"
+        }
+      ],
+      "solucao": {
+        "arduino": [
+          "const byte DIGITOS[10] = {",
+          "  0b1111110, 0b0110000, 0b1101101, 0b1111001, 0b0110011,",
+          "  0b1011011, 0b1011111, 0b1110000, 0b1111111, 0b1111011,",
+          "};",
+          "",
+          "void mostrar(int d) {",
+          "  for (int i = 0; i < 7; i++) digitalWrite(2 + i, bitRead(DIGITOS[d], 6 - i));",
+          "}",
+          "",
+          "void setup() {",
+          "  for (int p = 2; p <= 8; p++) pinMode(p, OUTPUT);",
+          "  for (int d = 9; d >= 0; d--) {",
+          "    mostrar(d);",
+          "    delay(400);",
+          "  }",
+          "}",
+          "",
+          "void loop() {",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Uma tabela de 10 bytes com um bit por segmento.",
+        "O segmento a é o bit mais alto (6) e vai no pino 2."
+      ]
+    }
+  ]
+}
