@@ -231,3 +231,15 @@ describe('blocos de análise (Fase 5)', () => {
     expect(() => lerTeoria(md([':::complexidade', '```c', 'x', '```', ':::']), 'c')).toThrow(/não aceita cercas/);
   });
 });
+
+describe('blocos de robótica', () => {
+  it('robo pede uma cerca arduino e uma arena; pid lê os ganhos', () => {
+    const [r] = lerTeoria(md([':::robo', 'Texto.', '```arduino', 'void setup() {}', '```', '```arena', 'arena 100 50', '```', ':::']), 'circuito')
+      .filter((b) => b.tipo === 'robo');
+    expect(r).toMatchObject({ tipo: 'robo', codigo: 'void setup() {}', arena: 'arena 100 50' });
+    expect(() => lerTeoria(md([':::robo', '```arduino', 'x', '```', ':::']), 'circuito')).toThrow(/arena/);
+    const [p] = lerTeoria(md([':::pid kp=80 kd=2.5', ':::']), 'circuito').filter((b) => b.tipo === 'pid');
+    expect(p).toMatchObject({ tipo: 'pid', arena: '', ganhos: { kp: 80, ki: 0, kd: 2.5, base: 150 } });
+    expect(() => lerTeoria(md([':::pid kq=1', ':::']), 'circuito')).toThrow(/kq=1/);
+  });
+});

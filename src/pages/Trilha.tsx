@@ -41,7 +41,11 @@ export function Trilha() {
         </p>
       )}
       {trilha.id === 'eletronica' && (
-        <p><Link className="botao" to="/circuitos"><Icone nome="trilha-eletronica" tamanho={16} />Simulador de circuitos</Link></p>
+        <p className="linha" style={{ flexWrap: 'wrap', gap: 8 }}>
+          <Link className="botao" to="/circuitos"><Icone nome="trilha-eletronica" tamanho={16} />Simulador de circuitos</Link>
+          <Link className="botao" to="/arduino"><Icone nome="trilha-eletronica" tamanho={16} />Arduino</Link>
+          <Link className="botao" to="/robotica"><Icone nome="trilha-eletronica" tamanho={16} />Robótica</Link>
+        </p>
       )}
       {trilha.id === 'git' && (
         <p><Link className="botao" to="/git"><Icone nome="trilha-git" tamanho={16} />Guia de Git: terminal livre e cola de comandos</Link></p>

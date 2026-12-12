@@ -12,7 +12,7 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 a { color: var(--cor-primaria); }
-h1, h2, h3 { line-height: 1.2; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
 code, pre, textarea.codigo { font-family: var(--fonte-codigo); }
 /* Sem ligaduras (">=" virando "≥"): quem aprende precisa ver o que digita. */
 code, pre, textarea, input, .cm-content, .fluxo, .vis-barras, .mesa { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
@@ -156,7 +156,7 @@ pre.codigo {
 .painel-topico-botao { width: 100%; justify-content: center; }
 .painel-topico:not(.aberto) .painel-topico-corpo { display: none; }
 .painel-topico.aberto .painel-topico-corpo { margin-top: 12px; }
-.painel-topico-titulo { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--cor-texto-2); }
+.painel-topico-titulo { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--cor-texto-2); }
 .sumario { list-style: none; margin: 0 0 20px; padding: 0; border-left: 2px solid var(--cor-borda); }
 .sumario button { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; font-size: 14px; color: var(--cor-texto-2);
   padding: 4px 8px 4px 12px; margin-left: -2px; border-left: 2px solid transparent; cursor: pointer; transition: color 300ms, border-color 300ms; }
@@ -283,7 +283,7 @@ kbd {
 .secao h2 { font-size: 18px; margin: 0 0 12px; }
 .secao h3 { font-size: 16px; margin: 0 0 6px; }
 .numeros { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-.numero .valor { font-size: 28px; font-weight: 700; line-height: 1.1; }
+.numero .valor { font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
   .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .numero .valor { font-size: 24px; }

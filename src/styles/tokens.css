@@ -50,6 +50,10 @@
   --serie-1: #257de0; --serie-2: #f47230; --serie-3: #00b894; --serie-4: #f2a600; --serie-5: #ee7fac; --serie-6: #008a17;
   /* Simulador de circuitos (src/eletronica): cor do fio pela tensão e os pontos da corrente. */
   --tensao-pos: #1f9d2b; --tensao-neg: #d0362a; --tensao-zero: #8a96a3; --corrente: #e8b400;
+  /* Arena do robô (src/robotica): chão claro e fita preta nos dois temas (é o que o sensor de linha enxerga). */
+  --arena-chao: #fbfdff; --arena-grade: #dfe8f3; --arena-fita: #1e2a38; --arena-parede: #6b7c90; --arena-caixa: #c9d5e3;
+  --arena-chegada: rgb(29 122 20 / 18%); --arena-vaga: rgb(27 111 208 / 12%); --arena-objeto: #f2a600; --arena-raio: #f47230;
+  --arena-texto: #3f4f64; --robo-corpo: #1b6fd0; --robo-roda: #1e2a38; --robo-sensor: #f2c200; --robo-sensor-apagado: #8a96a3;
   /* Nó preto da árvore rubro-negra: escuro nos dois temas. */
   --no-preto: #1f2328; --no-preto-texto: #ffffff; --no-preto-borda: #1f2328;
 
@@ -135,6 +139,7 @@
   --cod-selecao: #264f78;
   --serie-1: #338ced; --serie-2: #e76624; --serie-3: #00a888; --serie-4: #d28e05; --serie-5: #e24d8b; --serie-6: #0aac23;
   --tensao-pos: #4fdc5a; --tensao-neg: #ff6b5c; --tensao-zero: #6b7c90; --corrente: #ffd23f;
+  --arena-chao: #dfe6ee; --arena-grade: #c6d1de; --arena-caixa: #aebccc; --robo-corpo: #338ced;
   --no-preto: #050608; --no-preto-texto: #e8eaed; --no-preto-borda: #8b949e;
   --papel: url('/fundos/aurora-desenhada-noite.svg');
   --papel-celular: url('/fundos/aurora-desenhada-noite.svg');

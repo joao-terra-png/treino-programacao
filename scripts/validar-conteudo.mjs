@@ -61,6 +61,9 @@ import { casosSql, corrigirSql } from '../src/conteudo/correcao-sql.ts';
 import { corrigirMedidas, relatorio } from '../src/eletronica/medidas.ts';
 import { compilarArduino, executarArduino } from '../src/arduino/executar.ts';
 import { corrigirArduino } from '../src/arduino/correcao.ts';
+import { corrigirRobo } from '../src/robotica/correcao.ts';
+import { lerArena } from '../src/robotica/arena.ts';
+import { EXEMPLOS_ROBO } from '../src/robotica/exemplos.ts';
 import { lerRoteiro } from '../src/arduino/roteiro.ts';
 import { lerComponentes } from '../src/arduino/componentes.ts';
 import { lerCircuitoEletrico, lerValor } from '../src/eletronica/circuito.ts';
@@ -220,7 +223,7 @@ async function criarClang() {
 async function criarArduino() {
   const { runClang } = await import('@yowasp/clang');
   const ler = (n) => readFile(path.join(raiz, 'src', 'arduino', 'c', n), 'utf8');
-  const fontes = { 'Arduino.h': await ler('Arduino.h'), 'Servo.h': await ler('Servo.h'), 'LiquidCrystal.h': await ler('LiquidCrystal.h'), 'nucleo.cpp': await ler('nucleo.cpp') };
+  const fontes = { 'Arduino.h': await ler('Arduino.h'), 'Servo.h': await ler('Servo.h'), 'LiquidCrystal.h': await ler('LiquidCrystal.h'), 'Robo.h': await ler('Robo.h'), 'nucleo.cpp': await ler('nucleo.cpp') };
   const compilados = new Map();
   return async (_l, code, stdin) => {
     if (!compilados.has(code)) compilados.set(code, await compilarArduino(runClang, code, fontes));
@@ -461,6 +464,21 @@ async function validarExercicio(ex, caminho, contagem) {
   if (ex.linguagens.includes('arduino') && ex.componentes !== undefined) {
     try { lerComponentes(ex.componentes); } catch (e) { erros.push(`${caminho} ${ex.id}: componentes: ${e.message}`); }
   }
+  if (ex.correcao === 'robo') {
+    contagem.solucoes++;
+    const onde = `${caminho} ${ex.id} (robo)`;
+    for (const a of ex.arenas) {
+      try { if (!lerArena(a.arena).objetivos.length) throw new Error('a arena não tem objetivos'); } catch (e) { erros.push(`${onde}: arena "${a.nome ?? ''}": ${e.message}`); return; }
+    }
+    const executar = await runnerPara('arduino');
+    const rodar = (codigo, arena) => executar('arduino', codigo, arena);
+    const r = await corrigirRobo(ex, ex.solucao.arduino, rodar, true);
+    if (r.veredito !== 'aceito') { erros.push(`${onde}: a solução não cumpre os objetivos\n${r.casos.filter((c) => c.veredito !== 'aceito').map(descreverFalha).join('\n')}`); return; }
+    const inicial = ex.codigoInicial.arduino ?? 'void setup() {}\nvoid loop() {}\n';
+    const ri = await corrigirRobo(ex, inicial, rodar, true);
+    if (ri.veredito === 'aceito') avisos.push(`${onde}: o código inicial já passa`);
+    return;
+  }
   if (ex.correcao === 'arduino') {
     contagem.solucoes++;
     const onde = `${caminho} ${ex.id} (arduino)`;
@@ -691,6 +709,16 @@ async function validarBloco(b, caminho, contagem) {
     if (r.status !== 'ok') erros.push(`${onde}: ${r.status}\n${recortar(r.stderr)}`);
     return;
   }
+  if (b.tipo === 'robo' || b.tipo === 'pid') {
+    contagem.blocos++;
+    const onde = `${caminho} linha ${b.linha} (${b.tipo})`;
+    try { if (b.tipo === 'robo' || b.arena) lerArena(b.arena); } catch (e) { erros.push(`${onde}: arena: ${e.message}`); return; }
+    if (b.tipo === 'robo') {
+      const r = await (await runnerPara('arduino'))('arduino', b.codigo, b.arena);
+      if (r.status !== 'ok') erros.push(`${onde}: ${r.status}\n${recortar(r.stderr)}`);
+    }
+    return;
+  }
   if (b.tipo === 'placa') {
     contagem.blocos++;
     const onde = `${caminho} linha ${b.linha} (placa)`;
@@ -780,6 +808,16 @@ if (!filtro || 'processador'.includes(filtro)) {
     } catch (e) {
       erros.push(`${onde}: ${e.message}`);
     }
+  }
+}
+
+// As arenas prontas da página #/robotica: cada sketch de exemplo cumpre os objetivos da sua arena.
+if (!filtro || 'robotica'.includes(filtro)) {
+  const executar = await runnerPara('arduino');
+  for (const ex of EXEMPLOS_ROBO) {
+    const r = await corrigirRobo({ arenas: [{ arena: ex.arena }] }, ex.sketch, (c, a) => executar('arduino', c, a), true);
+    if (r.veredito !== 'aceito') erros.push(`exemplo de robótica "${ex.nome}" (src/robotica/exemplos.ts): ${r.casos.map(descreverFalha).join('\n')}`);
+    contagem.solucoes++;
   }
 }
 

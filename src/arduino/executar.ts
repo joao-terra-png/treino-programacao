@@ -8,8 +8,11 @@ import type { RunResult } from '../runners/types.ts';
 import { FimDaSimulacao, Placa } from './placa.ts';
 import { ErroRoteiro, lerRoteiro } from './roteiro.ts';
 import { sketchParaCpp } from './sketch.ts';
+import { ErroArena, lerArena } from '../robotica/arena.ts';
+import { Mundo } from '../robotica/mundo.ts';
+import { ligarRobo } from '../robotica/robo-placa.ts';
 
-export interface FontesArduino { 'Arduino.h': string; 'Servo.h': string; 'LiquidCrystal.h': string; 'nucleo.cpp': string }
+export interface FontesArduino { 'Arduino.h': string; 'Servo.h': string; 'LiquidCrystal.h': string; 'Robo.h': string; 'nucleo.cpp': string }
 
 export const DURACAO_PADRAO_MS = 5000;
 
@@ -61,8 +64,36 @@ export function instanciar(modulo: WebAssembly.Module, placa: Placa, imports?: R
   });
 }
 
+/** Robô (Fase 17): quando a entrada é uma arena ("arena largura altura" na primeira linha), o sketch dirige o robô. */
+export const ehArena = (entrada: string) => /^\s*(?:#[^\n]*\n\s*)*arena\s/.test(entrada);
+
+async function executarRobo(modulo: WebAssembly.Module, texto: string): Promise<RunResult> {
+  let arena;
+  try { arena = lerArena(texto); } catch (e) {
+    if (e instanceof ErroArena) return { status: 'runtime_error', stdout: '', stderr: `Arena: ${e.message}`, timeMs: 0 };
+    throw e;
+  }
+  const placa = new Placa({ duracaoMs: arena.tempo * 1000 });
+  const mundo = new Mundo(arena);
+  ligarRobo(placa, mundo, () => { throw new FimDaSimulacao(); });
+  const { inst } = await instanciar(modulo, placa);
+  const t0 = performance.now();
+  const fim = (status: RunResult['status'], stderr = ''): RunResult => ({ status, stdout: placa.serial, stderr, timeMs: Math.round(performance.now() - t0), robo: mundo.rastro() });
+  try {
+    (inst.exports._start as () => void)();
+    return fim('ok');
+  } catch (e) {
+    if (e instanceof FimDaSimulacao) return fim('ok');
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/proc_exit|exit with exit code/i.test(msg)) return fim('ok');
+    const fn = trapFunction(e instanceof Error ? e.stack : undefined);
+    return fim('runtime_error', `Em t = ${Math.round(placa.ms)} ms: ${explainWasmTrap(msg)}${fn ? ` (na função ${fn})` : ''}`);
+  }
+}
+
 /** Modo rápido: roda até a duração do roteiro (padrão 5 s simulados). stdout = saída serial. */
 export async function executarArduino(modulo: WebAssembly.Module, roteiroTexto: string): Promise<RunResult> {
+  if (ehArena(roteiroTexto)) return executarRobo(modulo, roteiroTexto);
   let roteiro;
   try { roteiro = lerRoteiro(roteiroTexto); } catch (e) {
     if (e instanceof ErroRoteiro) return { status: 'runtime_error', stdout: '', stderr: `Roteiro de entradas: ${e.message}`, timeMs: 0 };

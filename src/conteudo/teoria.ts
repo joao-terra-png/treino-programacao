@@ -65,7 +65,11 @@ export type BlocoTeoria =
    * Arduino (src/arduino): o sketch da cerca ```arduino na placa simulada, com os componentes da cerca ```componentes
    * ("led D13; botao D2") e, opcional, o roteiro de entradas da cerca ```roteiro (usado ao reproduzir sem o modo ao vivo).
    */
-  | { tipo: 'arduino'; linha: number; texto: string; codigo: string; componentes: string; roteiro: string };
+  | { tipo: 'arduino'; linha: number; texto: string; codigo: string; componentes: string; roteiro: string }
+  /** Robô (src/robotica): o sketch da cerca ```arduino dirigindo o robô na arena da cerca ```arena, com replay. */
+  | { tipo: 'robo'; linha: number; texto: string; codigo: string; arena: string }
+  /** PID sem sketch: o controlador roda na página; `:::pid kp=60 ki=0 kd=20 base=150`, cerca ```arena opcional. */
+  | { tipo: 'pid'; linha: number; texto: string; arena: string; ganhos: { kp: number; ki: number; kd: number; base: number } };
 
 export const TIPOS_ORGANIZACAO = ['datapath', 'pipeline', 'cache', 'desempenho'] as const;
 export type TipoOrganizacao = (typeof TIPOS_ORGANIZACAO)[number];
@@ -93,7 +97,7 @@ const TIPOS = [
   'complexidade', 'teorema-mestre', 'medicao', 'corrida', 'terminal',
   'riscv', 'decodificador', 'karnaugh', 'circuito', 'fsm', 'bases', 'ieee754', 'bytes', 'placa',
   'datapath', 'pipeline', 'cache', 'desempenho',
-  'eletrico', 'cores-resistor', 'protoboard', 'led', 'arduino',
+  'eletrico', 'cores-resistor', 'protoboard', 'led', 'arduino', 'robo', 'pid',
 ] as const;
 
 /** Ids das funções de crescimento aceitas por ":::complexidade" (iguais aos de src/analise/complexidade.ts). */
@@ -339,6 +343,25 @@ function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number
       if (de('arduino').length !== 1) throw new ErroTeoria(linha, 'o bloco "arduino" precisa de uma cerca ```arduino (e só uma)');
       if (de('componentes').length > 1 || de('roteiro').length > 1) throw new ErroTeoria(linha, 'uma cerca ```componentes e uma ```roteiro no máximo');
       return { tipo, linha, texto, codigo: de('arduino')[0]!.conteudo, componentes: de('componentes')[0]?.conteudo ?? '', roteiro: de('roteiro')[0]?.conteudo ?? '' };
+    }
+    case 'robo': {
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      const de = (info: string) => cercas.filter((c) => c.info === info);
+      const ruim = cercas.find((c) => !['arduino', 'arena'].includes(c.info));
+      if (ruim) throw new ErroTeoria(ruim.linha, `cerca "${ruim.info}" desconhecida no bloco "robo" (use arduino e arena)`);
+      if (de('arduino').length !== 1 || de('arena').length !== 1) throw new ErroTeoria(linha, 'o bloco "robo" precisa de uma cerca ```arduino e uma ```arena');
+      return { tipo, linha, texto, codigo: de('arduino')[0]!.conteudo, arena: de('arena')[0]!.conteudo };
+    }
+    case 'pid': {
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      if (cercas.some((c) => c.info !== 'arena') || cercas.length > 1) throw new ErroTeoria(linha, 'o bloco "pid" aceita só uma cerca ```arena');
+      const ganhos = { kp: 60, ki: 0, kd: 0, base: 150 };
+      for (const par of args.split(/\s+/).filter(Boolean)) {
+        const m = /^(kp|ki|kd|base)=(\d+(?:\.\d+)?)$/.exec(par);
+        if (!m) throw new ErroTeoria(linha, `opção "${par}" desconhecida no bloco "pid" (use kp=, ki=, kd= e base=)`);
+        ganhos[m[1] as keyof typeof ganhos] = Number(m[2]);
+      }
+      return { tipo, linha, texto, arena: cercas[0]?.conteudo ?? '', ganhos };
     }
     case 'placa': {
       const { texto, cercas } = separarCercas(linhas, linha + 1);

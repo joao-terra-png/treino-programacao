@@ -1,0 +1,312 @@
+{
+  "exercicios": [
+    {
+      "id": "rob-ld-01",
+      "titulo": "Seguir a borda com um sensor",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Siga a linha usando **só o sensor do meio** (`robo.naLinha(2)`): no preto, vire para a **esquerda**; no branco, vire",
+        "para a **direita**. O robô anda pela borda esquerda da fita, em zigue-zague, até a chegada.",
+        "",
+        "Virar = uma roda mais rápida que a outra: `robo.motores(60, 150)` vira para a esquerda."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Reta",
+          "arena": [
+            "arena 200 80",
+            "inicio 10 43 0",
+            "linha 10 40 190 40",
+            "chegada 182 40 10",
+            "tempo 25s",
+            "objetivo chegar",
+            "objetivo linha 80",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Curva suave",
+          "arena": [
+            "arena 200 80",
+            "inicio 10 43 22",
+            "linha 10 40 15 42 20 43.9 25 45.8 30 47.4 35 48.9 40 50.1 45 51 50 51.7 55 52 60 51.9 65 51.6 70 50.9 75 49.9 80 48.7 85 47.2 90 45.5 95 43.6 100 41.7 105 39.7 110 37.7 115 35.8 120 34 125 32.3 130 30.9 135 29.7 140 28.9 145 28.3 150 28 155 28.1 160 28.5 165 29.2 170 30.2 175 31.5 180 33.1 185 34.8 190 36.6",
+            "chegada 182 40 12",
+            "tempo 25s",
+            "objetivo chegar",
+            "objetivo linha 80",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (robo.naLinha(2)) robo.motores(60, 150);  // no preto: sai para a esquerda",
+          "  else robo.motores(150, 60);                  // no branco: volta para a direita",
+          "  delay(5);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Roda direita mais rápida = curva para a esquerda.",
+        "As duas rodas nunca param: o robô avança enquanto corrige."
+      ]
+    },
+    {
+      "id": "rob-ld-02",
+      "titulo": "Dois sensores",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Siga a pista oval com **dois sensores**, `robo.naLinha(1)` (à esquerda do meio) e `robo.naLinha(3)` (à direita):",
+        "",
+        "- só o da esquerda no preto: a linha foi para a esquerda, vire para a esquerda;",
+        "- só o da direita: vire para a direita;",
+        "- nenhum ou os dois: em frente."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Pista oval",
+          "arena": [
+            "arena 200 120",
+            "inicio 70 25 0",
+            "linha 70 25 85 25 100 25 115 25 130 25 139 26 148 30 155 35 160 42 164 51 165 60 164 69 160 78 155 85 148 90 139 94 130 95 115 95 100 95 85 95 70 95 61 94 53 90 45 85 40 78 36 69 35 60 36 51 40 43 45 35 53 30 61 26 70 25",
+            "tempo 15s",
+            "objetivo linha 85",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Pista em onda",
+          "arena": [
+            "arena 240 100",
+            "inicio 10 50 45",
+            "linha 10 50 15 55 20 59.7 25 64.1 30 67.9 35 71 40 73.3 45 74.6 50 75 55 74.3 60 72.7 65 70.2 70 66.9 75 62.9 80 58.4 85 53.5 90 48.5 95 43.6 100 38.9 105 34.7 110 31.1 115 28.2 120 26.2 125 25.2 130 25.1 135 26 140 27.9 145 30.7 150 34.2 155 38.4 160 43 165 47.9 170 52.9 175 57.8 180 62.4 185 66.4 190 69.8 195 72.5 200 74.2 205 75 210 74.7 215 73.5 220 71.4 225 68.4 230 64.6",
+            "tempo 10s",
+            "objetivo linha 85",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  bool esq = robo.naLinha(1), dir = robo.naLinha(3);",
+          "  if (esq && !dir) robo.motores(60, 160);",
+          "  else if (dir && !esq) robo.motores(160, 60);",
+          "  else robo.motores(150, 150);",
+          "  delay(5);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "A linha fica entre os dois sensores: quando um deles enxerga o preto, ela escorregou para aquele lado.",
+        "Vire para o lado do sensor que viu a linha."
+      ]
+    },
+    {
+      "id": "rob-ld-03",
+      "titulo": "Parar no segundo cruzamento",
+      "dificuldade": "medio",
+      "enunciado": [
+        "A linha reta é cortada por **faixas atravessadas**. Ande sobre a linha e **pare no segundo cruzamento**.",
+        "",
+        "Um cruzamento é quando os sensores das pontas (`naLinha(0)` e `naLinha(4)`) enxergam o preto juntos. Cuidado: o",
+        "robô fica vários milissegundos em cima da mesma faixa, então conte só quando ele **entra** nela."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Faixas em 80 e 140",
+          "arena": [
+            "arena 200 80",
+            "inicio 10 40 0",
+            "linha 10 40 190 40",
+            "linha 80 25 80 55",
+            "linha 140 25 140 55",
+            "tempo 15s",
+            "objetivo posicao 134 40 4",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Faixas em 70 e 120",
+          "arena": [
+            "arena 200 80",
+            "inicio 10 40 0",
+            "linha 10 40 190 40",
+            "linha 70 25 70 55",
+            "linha 120 25 120 55",
+            "tempo 15s",
+            "objetivo posicao 114 40 4",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "int cruzamentos = 0;",
+          "bool emCima = false;",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  bool cruzando = robo.naLinha(0) && robo.naLinha(4);",
+          "  if (cruzando && !emCima) cruzamentos++;  // só na borda: entrou agora",
+          "  emCima = cruzando;",
+          "  if (cruzamentos >= 2) robo.parar();",
+          "  else robo.motores(120, 120);",
+          "  delay(5);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "Guarde se o robô estava em cima de uma faixa no loop anterior.",
+        "Conte quando agora está em cima e antes não estava (a borda de subida, como no botão)."
+      ]
+    },
+    {
+      "id": "rob-ld-04",
+      "titulo": "Fim da linha",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Siga a linha (com dois sensores, como antes) e **pare quando ela acabar**: nenhum sensor no preto."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Linha até x = 150",
+          "arena": [
+            "arena 200 80",
+            "inicio 10 40 0",
+            "linha 10 40 150 40",
+            "tempo 15s",
+            "objetivo posicao 146 40 4",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Linha até x = 110",
+          "arena": [
+            "arena 200 80",
+            "inicio 10 40 0",
+            "linha 10 40 110 40",
+            "tempo 15s",
+            "objetivo posicao 106 40 4",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  if (!robo.viuLinha()) {",
+          "    robo.parar();",
+          "  } else {",
+          "    bool esq = robo.naLinha(1), dir = robo.naLinha(3);",
+          "    if (esq && !dir) robo.motores(60, 150);",
+          "    else if (dir && !esq) robo.motores(150, 60);",
+          "    else robo.motores(120, 120);",
+          "  }",
+          "  delay(5);",
+          "}"
+        ]
+      },
+      "dicas": [
+        "`robo.viuLinha()` é falso quando nenhum dos cinco sensores está no preto.",
+        "Teste o fim da linha antes de decidir para que lado virar."
+      ]
+    }
+  ]
+}

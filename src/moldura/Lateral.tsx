@@ -13,6 +13,7 @@ export const FERRAMENTAS = [
   { rota: '/processador', nome: 'Processador e memória', icone: 'trilha-aoc' },
   { rota: '/circuitos', nome: 'Simulador de circuitos', icone: 'trilha-eletronica' },
   { rota: '/arduino', nome: 'Arduino', icone: 'trilha-eletronica' },
+  { rota: '/robotica', nome: 'Robótica', icone: 'trilha-eletronica' },
   { rota: '/configuracoes', nome: 'Configurações', icone: 'configuracoes' },
 ];
 

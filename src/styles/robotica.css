@@ -1,0 +1,73 @@
+/* Robótica (src/robotica): arena, replay, editor de arena e bloco de PID. Só tokens de tokens.css. */
+
+.arena { width: 100%; height: auto; display: block; border: 1px solid var(--cor-borda); border-radius: var(--raio); background: var(--arena-chao); touch-action: none; }
+.arena.editando { cursor: crosshair; }
+.arena .chao { fill: var(--arena-chao); }
+.arena .borda { fill: none; stroke: var(--arena-parede); stroke-width: 1; }
+.arena .grade line { stroke: var(--arena-grade); stroke-width: 0.3; }
+.arena .fita { stroke: var(--arena-fita); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.arena .parede { stroke: var(--arena-parede); stroke-width: 1.6; stroke-linecap: round; }
+.arena .caixa { fill: var(--arena-caixa); stroke: var(--arena-parede); stroke-width: 0.5; }
+.arena .chegada { fill: var(--arena-chegada); stroke: var(--cor-sucesso); stroke-width: 0.5; stroke-dasharray: 2 1; }
+.arena .vaga { fill: var(--arena-vaga); stroke: var(--cor-primaria); stroke-width: 0.5; stroke-dasharray: 2 1; }
+.arena .objeto { fill: var(--arena-objeto); stroke: var(--arena-fita); stroke-width: 0.3; }
+.arena .rastro { fill: none; stroke: var(--serie-1); stroke-width: 0.8; opacity: 0.7; }
+.arena .batida { fill: none; stroke: var(--cor-erro); stroke-width: 0.7; }
+.arena .raio { stroke: var(--arena-raio); stroke-width: 0.5; stroke-dasharray: 1.5 1; }
+.arena .robo-corpo { fill: var(--robo-corpo); stroke: var(--arena-fita); stroke-width: 0.4; }
+.arena .robo-frente { fill: none; stroke: var(--cor-superficie); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round; }
+.arena .roda { fill: var(--robo-roda); }
+.arena .sensor { fill: var(--robo-sensor-apagado); }
+.arena .sensor.aceso { fill: var(--robo-sensor); }
+.arena .alca { fill: var(--cor-superficie); stroke: var(--cor-primaria); stroke-width: 0.5; }
+.arena .selecao { fill: none; stroke: var(--cor-primaria); stroke-width: 0.6; stroke-dasharray: 2 1; }
+
+.robo-simulador { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.robo-status { font-size: 14px; margin: 0; }
+.robo-replay { gap: 8px; flex-wrap: wrap; }
+.robo-replay input[type='range'] { flex: 1 1 160px; min-width: 0; accent-color: var(--cor-primaria); }
+.robo-tempo { font: 13px var(--fonte-codigo); color: var(--cor-texto-2); min-width: 12ch; }
+
+.robo-paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.robo-paineis h3 { font-size: 15px; margin: 0 0 6px; }
+.robo-objetivos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.robo-objetivos li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; }
+.robo-marca { font-weight: 700; color: var(--cor-erro); }
+.robo-objetivos li[data-ok='true'] .robo-marca { color: var(--cor-sucesso); }
+.robo-barras { display: flex; gap: 6px; align-items: flex-end; block-size: 70px; }
+.robo-barra { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; block-size: 100%; justify-content: flex-end; }
+.robo-barra i { display: block; inline-size: 100%; background: var(--robo-sensor-apagado); border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; }
+.robo-barra i[data-preto='true'] { background: var(--robo-sensor); } /* aceso, como o sensor no desenho */
+.robo-barra code { font-size: 11px; }
+.robo-leituras { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 13px; }
+.robo-leituras dt { color: var(--cor-texto-2); }
+.robo-leituras dd { margin: 0; font-family: var(--fonte-codigo); }
+
+.robo-pagina { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .robo-pagina { grid-template-columns: minmax(0, 1fr); } }
+.robo-barra-topo { gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.robo-barra-topo select { font: inherit; }
+
+.robo-editor { display: flex; flex-direction: column; gap: 8px; }
+.robo-ferramentas { gap: 4px; flex-wrap: wrap; }
+.robo-ferramentas .botao[aria-pressed='true'] { border-color: var(--cor-primaria); box-shadow: inset 0 0 0 1px var(--cor-primaria); }
+.robo-ferramentas select { font: inherit; }
+.robo-ajuda { font-size: 13px; margin: 0; }
+.robo-texto { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.robo-texto textarea { font: 13px var(--fonte-codigo); padding: 6px; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno);
+  background: var(--cor-superficie); color: var(--cor-texto); resize: vertical; }
+
+.robo-bloco { display: flex; flex-direction: column; gap: 8px; }
+.robo-ganhos { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; }
+.robo-ganhos label { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.robo-ganhos output { font-family: var(--fonte-codigo); }
+.robo-ganhos input, .robo-instante { accent-color: var(--cor-primaria); }
+.robo-grafico { margin: 0; }
+.robo-grafico svg { width: 100%; height: auto; display: block; background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda); border-radius: var(--raio); }
+.robo-grafico .zero { stroke: var(--cor-borda); stroke-width: 1; }
+.robo-grafico .erro { fill: none; stroke: var(--serie-2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.robo-grafico .agora { stroke: var(--cor-primaria); stroke-width: 1; stroke-dasharray: 3 3; }
+.robo-grafico figcaption { font-size: 13px; margin-top: 4px; }
+
+.exercicio-robo .robo-arenas { padding-left: 20px; }
+.exercicio-robo .robo-arenas li { margin-bottom: 6px; }

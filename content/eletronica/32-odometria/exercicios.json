@@ -1,0 +1,274 @@
+{
+  "exercicios": [
+    {
+      "id": "rob-od-01",
+      "titulo": "50 cm contando pulsos",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Sem usar `robo.andar`: ligue os motores, conte os pulsos dos encoders e **pare depois de 50 cm**.",
+        "Cada pulso vale `ROBO_CM_POR_PULSO` centímetros (uns 0,51)."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Começando em x = 20",
+          "arena": [
+            "arena 200 80",
+            "inicio 20 40 0",
+            "tempo 10s",
+            "objetivo posicao 70 40 2",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Começando em x = 60",
+          "arena": [
+            "arena 200 80",
+            "inicio 60 40 0",
+            "tempo 10s",
+            "objetivo posicao 110 40 2",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "  robo.zerarEncoders();",
+          "  robo.motores(120, 120);",
+          "  while ((robo.pulsosEsq() + robo.pulsosDir()) / 2.0 * ROBO_CM_POR_PULSO < 50) delay(1);",
+          "  robo.parar();",
+          "}",
+          "",
+          "void loop() {}"
+        ]
+      },
+      "dicas": [
+        "A distância é a média dos pulsos das duas rodas vezes `ROBO_CM_POR_PULSO`.",
+        "Espere num laço com `delay(1)`: sem chamar a API, o tempo simulado não anda."
+      ]
+    },
+    {
+      "id": "rob-od-02",
+      "titulo": "Um quadrado",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Ande um **quadrado de 40 cm** (quatro lados, virando à esquerda), passando pelos três objetos dos cantos, e termine",
+        "**onde começou, virado para o mesmo lado**."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Começando em (30, 30)",
+          "arena": [
+            "arena 200 120",
+            "inicio 30 30 0",
+            "objeto 70 30",
+            "objeto 70 70",
+            "objeto 30 70",
+            "tempo 25s",
+            "objetivo coletar",
+            "objetivo posicao 30 30 5",
+            "objetivo angulo 0 10",
+            "objetivo batidas 0"
+          ]
+        },
+        {
+          "nome": "Começando em (100, 40)",
+          "arena": [
+            "arena 200 120",
+            "inicio 100 40 0",
+            "objeto 140 40",
+            "objeto 140 80",
+            "objeto 100 80",
+            "tempo 25s",
+            "objetivo coletar",
+            "objetivo posicao 100 40 5",
+            "objetivo angulo 0 10",
+            "objetivo batidas 0"
+          ],
+          "oculto": true
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "  for (int lado = 0; lado < 4; lado++) {",
+          "    robo.andar(40);",
+          "    robo.girar(90);",
+          "  }",
+          "}",
+          "",
+          "void loop() {}"
+        ]
+      },
+      "dicas": [
+        "Um `for` de 4 voltas com `andar(40)` e `girar(90)`.",
+        "Cada giro erra um pouco (o encoder só enxerga de meio em meio centímetro): por isso a tolerância."
+      ]
+    },
+    {
+      "id": "rob-od-03",
+      "titulo": "Estacionar",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O robô começa em **(30, 90)**, virado para a direita (0°). A vaga vai de x = 120 a 150 e de y = 10 a 40, e o robô",
+        "precisa **parar dentro dela virado para baixo (−90°)**. Planeje o caminho com `andar` e `girar`."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Vaga",
+          "arena": [
+            "arena 200 120",
+            "inicio 30 90 0",
+            "parede 115 5 115 45",
+            "parede 155 5 155 45",
+            "vaga 120 10 30 30 -90",
+            "tempo 20s",
+            "objetivo estacionar",
+            "objetivo batidas 0"
+          ]
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "  robo.andar(105);   // até x = 135, o meio da vaga",
+          "  robo.girar(-90);   // virado para baixo",
+          "  robo.andar(65);    // até y = 25",
+          "}",
+          "",
+          "void loop() {}"
+        ]
+      },
+      "dicas": [
+        "Primeiro até ficar em cima do meio da vaga (x = 135), depois desça.",
+        "Girar −90° vira para a direita (sentido horário)."
+      ]
+    },
+    {
+      "id": "rob-od-04",
+      "titulo": "Coletar na ordem",
+      "dificuldade": "dificil",
+      "enunciado": [
+        "Recolha os **quatro objetos** passando por cima deles: (60, 30), (60, 90), (140, 90) e (140, 30). O robô começa em",
+        "(20, 30), virado para a direita, e há uma caixa no meio da arena."
+      ],
+      "linguagens": [
+        "arduino"
+      ],
+      "correcao": "robo",
+      "arenas": [
+        {
+          "nome": "Quatro objetos",
+          "arena": [
+            "arena 200 120",
+            "inicio 20 30 0",
+            "objeto 60 30",
+            "objeto 60 90",
+            "objeto 140 90",
+            "objeto 140 30",
+            "caixa 90 45 20 30",
+            "tempo 40s",
+            "objetivo coletar",
+            "objetivo batidas 0"
+          ]
+        }
+      ],
+      "codigoInicial": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "}",
+          "",
+          "void loop() {",
+          "  // seu código aqui",
+          "}"
+        ]
+      },
+      "solucao": {
+        "arduino": [
+          "#include <Robo.h>",
+          "",
+          "void setup() {",
+          "  robo.iniciar();",
+          "  robo.andar(40);",
+          "  robo.girar(90);",
+          "  robo.andar(60);",
+          "  robo.girar(-90);",
+          "  robo.andar(80);",
+          "  robo.girar(-90);",
+          "  robo.andar(60);",
+          "}",
+          "",
+          "void loop() {}"
+        ]
+      },
+      "dicas": [
+        "Desenhe o caminho: direita, sobe, direita, desce.",
+        "Os quatro trechos não passam pela caixa (de x = 90 a 110 e de y = 45 a 75)."
+      ]
+    }
+  ]
+}
