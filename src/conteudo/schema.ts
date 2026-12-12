@@ -15,7 +15,8 @@ export const Texto = z
 /** Linguagens com runner (mesmos nomes de src/runners/types.ts). */
 /** "digital": as respostas de lógica digital (expressão, circuito, máquina de estados), como texto. */
 /** "verilog": Verilog/SystemVerilog, que roda no simulador DE0-CV (src/de0). */
-export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql', 'riscv', 'digital', 'verilog'] as const;
+/** "circuito": circuitos elétricos em texto (src/eletronica/circuito.ts). */
+export const LINGUAGENS = ['python', 'c', 'cpp', 'csharp', 'pseudocodigo', 'javascript', 'html', 'git', 'sql', 'riscv', 'digital', 'verilog', 'circuito'] as const;
 export const LinguagemSchema = z.enum(LINGUAGENS);
 export type Linguagem = z.infer<typeof LinguagemSchema>;
 
@@ -39,7 +40,7 @@ export const TAGS = {
 export type Tag = keyof typeof TAGS;
 export const TagSchema = z.enum(Object.keys(TAGS) as [Tag, ...Tag[]]);
 
-export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm', 'verilog', 'simulacao'] as const;
+export const CORRECOES = ['saida', 'teste-de-mesa', 'tabela-verdade', 'estado', 'dom', 'git', 'sql', 'riscv', 'expressao', 'circuito', 'fsm', 'verilog', 'simulacao', 'medidas'] as const;
 export type Correcao = (typeof CORRECOES)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use só letras minúsculas, números e hífens');
@@ -178,9 +179,23 @@ export const ExercicioSchema = z
      * simulacao: o simulador da AOC que calcula as respostas (src/organizacao/perguntas.ts). A `entrada` é o programa
      * RISC-V (datapath, pipeline e cache com fonte "programa") ou os endereços (cache); `perguntas` pedem um `campo`.
      */
-    simulador: z.enum(['datapath', 'pipeline', 'cache', 'desempenho']).optional(),
+    simulador: z.enum(['datapath', 'pipeline', 'cache', 'desempenho', 'circuito', 'cores', 'protoboard']).optional(),
     /** simulacao: as opções do simulador (forwarding, predicao, tamanho, bloco, vias, mix, fracao…). */
     opcoes: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+    /**
+     * medidas: o que a correção mede no circuito do aluno (src/eletronica/medidas.ts): "I(LED1) mA" entre `min` e
+     * `max`, ou perto de `valor` (`tolerancia` relativa, padrão 2%), na unidade da medida.
+     */
+    medidas: z.array(z.strictObject({
+      medida: z.string().min(1),
+      min: z.number().optional(),
+      max: z.number().optional(),
+      valor: z.number().optional(),
+      tolerancia: z.number().positive().max(1).optional(),
+      texto: z.string().min(1).optional(),
+    })).min(1).optional(),
+    /** medidas: peças do enunciado que precisam continuar iguais (nomes separados por espaço, como na solução). */
+    pecas: z.string().optional(),
   })
   .superRefine((ex, ctx) => {
     const erro = (campo: string, message: string) => ctx.addIssue({ code: 'custom', path: [campo], message });
@@ -196,14 +211,32 @@ export const ExercicioSchema = z
     }
     if (ex.correcao !== 'verilog' && ex.vetores) erro('vetores', '"vetores" só vale na correção "verilog"');
     for (const c of ['simulador', 'opcoes'] as const) if (ex.correcao !== 'simulacao' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "simulacao"`);
+    for (const c of ['medidas', 'pecas'] as const) if (ex.correcao !== 'medidas' && ex[c] !== undefined) erro(c, `"${c}" só vale na correção "medidas"`);
+    if (ex.correcao === 'medidas') {
+      // O aluno monta o circuito e a correção mede (a solução de referência só precisa passar nas medidas).
+      if (ex.linguagens.join() !== 'circuito') erro('linguagens', 'exercícios de medidas são em ["circuito"]');
+      if (ex.solucao.circuito === undefined) erro('solucao', 'falta a solução (o circuito)');
+      if (!ex.medidas) erro('medidas', 'faltam as medidas');
+      for (const m of ex.medidas ?? []) {
+        if (m.valor === undefined && m.min === undefined && m.max === undefined) erro('medidas', `"${m.medida}": diga "valor" ou "min"/"max"`);
+        if (m.valor !== undefined && (m.min !== undefined || m.max !== undefined)) erro('medidas', `"${m.medida}": use "valor" ou "min"/"max", não os dois`);
+      }
+      if (ex.testes.length) erro('testes', 'exercícios de medidas não têm testes');
+      for (const c of ['verificacoes', 'algoritmo', 'entrada', 'colunas', 'expressao', 'visualizacao', 'perguntas', 'modulos', 'conferir', 'variacoes'] as const) {
+        if (ex[c] !== undefined) erro(c, `"${c}" não vale na correção "medidas"`);
+      }
+      return;
+    }
     if (ex.correcao === 'estado' && ex.perguntas?.some((q) => !q.marco)) erro('perguntas', 'cada pergunta de estado precisa do "marco"');
     if (ex.correcao === 'simulacao') {
       // A simulação é a fonte da verdade: não há testes nem solução (a resposta é calculada).
       if (!ex.simulador) erro('simulador', 'diga qual simulador calcula as respostas');
       if (!ex.perguntas) erro('perguntas', 'faltam as perguntas');
       else if (ex.perguntas.some((q) => !q.campo || q.marco !== undefined || q.desenho !== undefined)) erro('perguntas', 'nas perguntas de simulação use só "campo" e "texto"');
-      if (ex.simulador !== 'desempenho' && !ex.entrada) erro('entrada', 'falta a entrada (o programa ou os endereços)');
-      if (ex.linguagens.join() !== 'riscv') erro('linguagens', 'exercícios de simulacao são em ["riscv"]');
+      const eletronica = ex.simulador === 'circuito' || ex.simulador === 'cores' || ex.simulador === 'protoboard';
+      if (ex.simulador !== 'desempenho' && ex.simulador !== 'protoboard' && !ex.entrada) erro('entrada', 'falta a entrada (o programa, os endereços, o circuito ou as cores)');
+      const lang = eletronica ? 'circuito' : 'riscv';
+      if (ex.linguagens.join() !== lang) erro('linguagens', `exercícios de simulacao com o simulador ${ex.simulador} são em ["${lang}"]`);
       if (ex.testes.length) erro('testes', 'exercícios de simulacao não têm testes');
       if (Object.keys(ex.solucao).length) erro('solucao', 'exercícios de simulacao não têm solução (a resposta é calculada)');
       for (const c of ['verificacoes', 'algoritmo', 'colunas', 'expressao', 'visualizacao', 'modulos', 'conferir', 'variacoes'] as const) {

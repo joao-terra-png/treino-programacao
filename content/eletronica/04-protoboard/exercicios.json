@@ -1,0 +1,124 @@
+{
+  "exercicios": [
+    {
+      "id": "el-pb-01",
+      "titulo": "Quem está ligado com quem",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Olhe a protoboard (colunas numeradas de 1 a 30, linhas de **a** a **j**, trilhas **+** e **−** em cima e embaixo)."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "protoboard",
+      "perguntas": [
+        {
+          "campo": "ligados a1 e1",
+          "texto": "Os furos a1 e e1 estão ligados? (sim ou não)"
+        },
+        {
+          "campo": "ligados a1 a2",
+          "texto": "a1 e a2?"
+        },
+        {
+          "campo": "ligados e1 f1",
+          "texto": "e1 e f1?"
+        }
+      ],
+      "dicas": [
+        "Cada coluna tem dois grupos de 5 furos: a–e e f–j.",
+        "O vão do meio separa e de f; colunas diferentes não se ligam."
+      ]
+    },
+    {
+      "id": "el-pb-02",
+      "titulo": "O LED que não acende",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um colega pôs o LED com o anodo em **c10** e o catodo em **d10**, e ele não acende de jeito nenhum."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "protoboard",
+      "perguntas": [
+        {
+          "campo": "ligados c10 d10",
+          "texto": "c10 e d10 estão ligados? (sim ou não)"
+        },
+        {
+          "campo": "ligados c10 c11",
+          "texto": "E se o catodo fosse para c11: c10 e c11 estariam ligados?"
+        }
+      ],
+      "dicas": [
+        "c e d estão na mesma metade da coluna 10.",
+        "As duas pernas no mesmo grupo = LED em curto: a corrente passa pelo metal da protoboard, não pelo LED."
+      ]
+    },
+    {
+      "id": "el-pb-03",
+      "titulo": "As trilhas de alimentação",
+      "dificuldade": "facil",
+      "enunciado": [
+        "As trilhas **S+**/**S−** ficam em cima e **I+**/**I−** embaixo (nesta protoboard elas vão de ponta a ponta)."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "protoboard",
+      "perguntas": [
+        {
+          "campo": "ligados S+3 S+28",
+          "texto": "S+3 e S+28 estão ligados?"
+        },
+        {
+          "campo": "ligados S+3 S-3",
+          "texto": "S+3 e S−3?"
+        },
+        {
+          "campo": "ligados S+3 I+3",
+          "texto": "S+3 e I+3 (a trilha + de cima e a de baixo)?"
+        }
+      ],
+      "dicas": [
+        "Cada trilha corre no comprimento da placa.",
+        "As trilhas de cima e de baixo não se ligam sozinhas: precisa de um fio."
+      ]
+    },
+    {
+      "id": "el-pb-04",
+      "titulo": "Atravessando o vão",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um resistor tem uma perna em **e12** e a outra em **f12**, atravessando o vão do meio."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "protoboard",
+      "perguntas": [
+        {
+          "campo": "ligados e12 f12",
+          "texto": "As duas pernas estão em curto (e12 e f12 ligados)?"
+        },
+        {
+          "campo": "ligados f12 j12",
+          "texto": "f12 e j12 estão ligados?"
+        },
+        {
+          "campo": "ligados j12 I-12",
+          "texto": "j12 e I−12 estão ligados (sem fio)?"
+        }
+      ],
+      "dicas": [
+        "O vão separa e de f: o resistor funciona.",
+        "f12 até j12 é o mesmo grupo; para chegar à trilha − é preciso um fio."
+      ]
+    }
+  ]
+}

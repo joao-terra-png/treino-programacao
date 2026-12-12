@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 15 — proposta: Simulador de circuitos</title>
+<style>
+  :root {
+    --cor-fundo: #f3f7fc; --cor-superficie: #fff; --cor-superficie-2: #eef4fb; --cor-borda: #c5d6ea; --cor-texto: #1e2a38;
+    --cor-texto-2: #3f4f64; --cor-titulo: #0b3d91; --cor-primaria: #1b6fd0; --cor-sucesso: #1d7a14; --cor-erro: #c0391b;
+    --serie-1: #257de0; --serie-2: #f47230; --serie-3: #00b894; --serie-4: #f2a600;
+    --fonte-ui: 'Segoe UI', system-ui, sans-serif; --fonte-codigo: Consolas, 'Cascadia Mono', monospace;
+    --botao-fundo: linear-gradient(#f2f2f2 0, #ebebeb 45%, #dddddd 50%, #cfcfcf 100%);
+    --cmd-fundo: linear-gradient(#fafdff 0, #eaf3fc 48%, #dce9f7 50%, #d3e3f4 100%);
+    --linha-eletronica: #b8860b;
+  }
+  body { margin: 0; background: linear-gradient(160deg, #04234f, #0a4f9a 40%, #1489cf 75%, #4fc4e8); font: 14px/1.45 var(--fonte-ui); color: var(--cor-texto); padding: 24px; }
+  .janela { max-width: 1180px; margin: 0 auto 32px; background: var(--cor-superficie); border-radius: 8px; box-shadow: 0 14px 46px rgb(0 18 50 / 60%); overflow: hidden; }
+  .titulo { background: rgb(96 160 210 / 50%); padding: 8px 14px; color: #000; text-shadow: 0 0 6px #fff; font-weight: 600; }
+  .corpo { padding: 16px 20px 24px; }
+  h1 { color: var(--cor-titulo); font-size: 22px; font-weight: 400; margin: 0 0 4px; }
+  h2 { color: var(--cor-titulo); font-size: 17px; font-weight: 400; margin: 22px 0 6px; border-bottom: 1px solid var(--cor-borda); padding-bottom: 4px; }
+  .muted { color: var(--cor-texto-2); }
+  .nota { background: #eaf3fe; border-radius: 4px; padding: 8px 12px; margin: 8px 0; }
+  .barra { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; background: var(--cmd-fundo); border: 1px solid #a0b8d3; border-radius: 4px; padding: 6px 8px; margin: 8px 0; }
+  .botao { background: var(--botao-fundo); border: 1px solid #707070; border-radius: 3px; padding: 2px 10px; font: inherit; }
+  .botao.sel { background: #cde4fb; border-color: var(--cor-primaria); }
+  .sep { width: 1px; align-self: stretch; background: #a0b8d3; margin: 0 4px; }
+  select, input { font: inherit; }
+  .grade2 { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; }
+  @media (max-width: 800px) { .grade2 { grid-template-columns: 1fr; } }
+  code, pre, .mono { font-family: var(--fonte-codigo); font-size: 13px; }
+  pre { background: #f7fafd; border: 1px solid var(--cor-borda); border-radius: 4px; padding: 8px; margin: 0; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid var(--cor-borda); padding: 2px 6px; }
+  th { background: var(--cor-superficie-2); font-weight: 600; text-align: left; }
+  td.n { text-align: right; font-family: var(--fonte-codigo); }
+  .painel { border: 1px solid var(--cor-borda); border-radius: 4px; padding: 8px 10px; margin-bottom: 10px; }
+  .painel h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--cor-titulo); }
+  .visor { background: #20302a; color: #9df29d; font: 22px var(--fonte-codigo); padding: 6px 10px; border-radius: 4px; text-align: right; }
+  .aviso { background: #fff4e0; border-left: 3px solid var(--serie-4); padding: 4px 8px; margin: 6px 0; }
+  /* circuito */
+  .placa { width: 100%; height: auto; border: 1px solid var(--cor-borda); border-radius: 4px;
+    background: #fbfdff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='1' fill='%23c5d6ea'/%3E%3C/svg%3E"); }
+  .placa .fio { stroke-width: 3; fill: none; stroke-linecap: round; }
+  .placa .v5 { stroke: #2e9b2e; } .placa .v3 { stroke: #7fb84a; } .placa .v0 { stroke: #8a96a3; }
+  .placa .corpo { fill: #fff; stroke: #1e2a38; stroke-width: 1.6; }
+  .placa text { font: 12px var(--fonte-ui); fill: var(--cor-texto); }
+  .placa .val { font: 11px var(--fonte-codigo); fill: var(--cor-primaria); }
+  .placa .ponto { fill: #f2c200; }
+  .placa .sel { stroke: var(--cor-primaria); stroke-width: 2; stroke-dasharray: 4 3; fill: none; }
+  .scope { width: 100%; height: auto; background: #10201a; border-radius: 4px; }
+  .cores { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .res { width: 220px; height: 54px; }
+  .pb { width: 100%; max-width: 520px; height: auto; background: #f4f1e8; border-radius: 4px; }
+  .pb circle { fill: #cfc8b6; } .pb .lig { fill: var(--serie-1); }
+  ul { margin: 4px 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+
+<div class="janela">
+  <div class="titulo">Proposta da Fase 15 — Eletrônica: simulador de circuitos e lições</div>
+  <div class="corpo">
+    <h1>Simulador de circuitos</h1>
+    <p class="muted">Página nova <code>#/circuitos</code> (na lateral, em Ferramentas, e um botão na página da trilha), com o simulador próprio por
+      <b>análise nodal modificada</b>: DC e transientes RC/RL. O mesmo editor entra na teoria (<code>:::eletrico</code>) e nos exercícios.</p>
+
+    <h2>1. Editor e simulação ao vivo</h2>
+    <div class="barra">
+      <button class="botao">Selecionar</button><span class="sep"></span>
+      <button class="botao sel">Fio</button><button class="botao">Fonte</button><button class="botao">Resistor</button><button class="botao">Capacitor</button>
+      <button class="botao">Indutor</button><button class="botao">LED ▾</button><button class="botao">Diodo</button><button class="botao">Chave</button>
+      <button class="botao">Potenciômetro</button><button class="botao">Transistor</button><button class="botao">Onda quadrada</button><button class="botao">Terra</button><button class="botao">Rótulo</button>
+      <span class="sep"></span><button class="botao">⏸ Pausar</button> <label>Velocidade <select><option>1 ms/s</option></select></label>
+      <span class="sep"></span><select><option>Exemplos…</option><option>LED com resistor</option><option>Divisor de tensão</option><option>Carga RC</option></select>
+    </div>
+    <div class="grade2">
+      <div>
+        <svg class="placa" viewBox="0 0 640 320" role="img" aria-label="Fonte de 5 V, chave, resistor de 220 Ω e LED vermelho">
+          <!-- fios: cor pela tensão do nó -->
+          <path class="fio v5" d="M80 220 V80 H200" />
+          <path class="fio v5" d="M240 80 H320" />
+          <path class="fio v3" d="M400 80 H480 V140" />
+          <path class="fio v0" d="M480 200 V260 H80 V240" />
+          <!-- pontos da corrente (animados no site) -->
+          <g class="ponto"><circle cx="80" cy="150" r="3"/><circle cx="130" cy="80" r="3"/><circle cx="290" cy="80" r="3"/><circle cx="440" cy="80" r="3"/><circle cx="480" cy="110" r="3"/><circle cx="300" cy="260" r="3"/><circle cx="170" cy="260" r="3"/></g>
+          <!-- fonte -->
+          <circle class="corpo" cx="80" cy="230" r="0" />
+          <line x1="62" y1="220" x2="98" y2="220" stroke="#1e2a38" stroke-width="2.4"/><line x1="70" y1="240" x2="90" y2="240" stroke="#1e2a38" stroke-width="2.4"/>
+          <text x="104" y="226">V1</text><text class="val" x="104" y="242">5 V</text><text x="60" y="214" font-size="11">+</text>
+          <!-- chave fechada -->
+          <circle cx="200" cy="80" r="3" fill="#1e2a38"/><circle cx="240" cy="80" r="3" fill="#1e2a38"/><line x1="200" y1="80" x2="240" y2="80" stroke="#1e2a38" stroke-width="2"/>
+          <text x="208" y="66">S1</text>
+          <!-- resistor -->
+          <rect class="corpo" x="320" y="70" width="80" height="20" rx="2"/>
+          <text x="346" y="62">R1</text><text class="val" x="330" y="108">220 Ω · 13,6 mA</text>
+          <rect class="sel" x="314" y="56" width="92" height="58" rx="4"/>
+          <!-- LED -->
+          <polygon class="corpo" points="466,140 494,140 480,164" fill="#ff5a4a"/><line x1="464" y1="166" x2="496" y2="166" stroke="#1e2a38" stroke-width="2"/>
+          <line x1="480" y1="164" x2="480" y2="200" stroke="#8a96a3" stroke-width="3"/>
+          <circle cx="480" cy="152" r="26" fill="#ff5a4a" opacity=".22"/>
+          <text x="504" y="150">LED1</text><text class="val" x="504" y="166">vermelho · 1,8 V</text>
+          <!-- terra -->
+          <line x1="66" y1="276" x2="94" y2="276" stroke="#1e2a38" stroke-width="2"/><line x1="72" y1="282" x2="88" y2="282" stroke="#1e2a38" stroke-width="2"/><line x1="78" y1="288" x2="82" y2="288" stroke="#1e2a38" stroke-width="2"/>
+          <line x1="80" y1="260" x2="80" y2="276" stroke="#8a96a3" stroke-width="3"/>
+          <!-- rótulo -->
+          <text x="404" y="72" class="val">Vout = 1,80 V</text>
+        </svg>
+        <p class="muted">Arraste de um ponto da grade a outro para pôr a peça escolhida. Clique numa peça para ver as medidas e mudar o valor
+          (a chave alterna com um clique). Os fios mudam de cor com a tensão (verde = alta, cinza = 0 V) e os pontos amarelos andam com a corrente
+          (parados com <i>movimento reduzido</i>). No celular, o editor rola de lado e as peças se escolhem num menu.</p>
+        <p class="aviso">⚠ Avisos em português quando acontece: <b>curto-circuito</b> na fonte V1 · <b>LED1 queimaria</b> (45 mA, máximo 20 mA) · nó solto (sem ligação ao terra).</p>
+        <div class="barra"><button class="botao">Copiar o circuito (texto)</button><button class="botao">Abrir no CircuitJS (Falstad) ↗</button><button class="botao">Limpar</button></div>
+        <pre>V V1 4,11 4,12 5        # fonte: + no primeiro ponto
+S S1 10,4 12,4 fechada
+R R1 16,4 20,4 220
+D LED1 24,7 24,10 vermelho
+W 4,11 4,4 10,4         # fios
+G 4,13</pre>
+        <p class="muted">O circuito é texto (uma peça por linha, pontos da grade): é o que vai nos exercícios, nas submissões e no histórico.</p>
+      </div>
+      <div>
+        <div class="painel">
+          <h3>Multímetro — R1</h3>
+          <div class="visor">13,64 mA</div>
+          <div class="barra" style="margin:6px 0 0"><button class="botao">V</button><button class="botao sel">A</button><button class="botao">W</button><button class="botao">Ω</button></div>
+          <table style="margin-top:6px; width:100%">
+            <tr><th>Tensão</th><td class="n">3,00 V</td></tr>
+            <tr><th>Corrente</th><td class="n">13,64 mA</td></tr>
+            <tr><th>Potência</th><td class="n">40,9 mW</td></tr>
+          </table>
+          <p class="muted" style="margin:6px 0 0">Ou modo <b>ponta de prova</b>: clique em dois pontos e veja a tensão entre eles.</p>
+        </div>
+        <div class="painel">
+          <h3>Osciloscópio</h3>
+          <svg class="scope" viewBox="0 0 270 130">
+            <g stroke="#2c4a3c" stroke-width="1"><path d="M0 32H270M0 65H270M0 98H270M54 0V130M108 0V130M162 0V130M216 0V130"/></g>
+            <path d="M0 120 C30 60 60 35 100 22 S170 12 270 10" stroke="#9df29d" stroke-width="2" fill="none"/>
+            <path d="M0 10 C30 70 60 95 100 108 S170 118 270 120" stroke="#ffb35c" stroke-width="2" fill="none"/>
+            <text x="6" y="14" fill="#9df29d" font-size="10">V(C1)</text><text x="6" y="126" fill="#ffb35c" font-size="10">I(C1)</text>
+            <text x="200" y="126" fill="#7fa08f" font-size="10">1 ms/div</text>
+          </svg>
+          <p class="muted" style="margin:6px 0 0">Até 2 traços (tensão ou corrente de uma peça), escolhidos com "Ver no osciloscópio".</p>
+        </div>
+        <div class="painel">
+          <h3>Peças</h3>
+          <ul class="muted">
+            <li>fonte DC e onda quadrada (frequência e ciclo de trabalho, para o PWM)</li>
+            <li>resistor, capacitor, indutor, potenciômetro (com controle deslizante)</li>
+            <li>LED (5 cores, brilho pela corrente), diodo, chave, transistor NPN</li>
+            <li>terra e rótulo de nó (<code>Vout</code>)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h2>2. Blocos da teoria</h2>
+    <div class="grade2">
+      <div>
+        <p><code>:::eletrico</code> — o editor acima, com um circuito pronto (e só as peças que a lição usa na paleta).</p>
+        <p><code>:::cores-resistor</code> — leitura do código de cores: escolha as faixas e veja o valor, ou digite o valor e veja as cores.</p>
+        <div class="cores">
+          <svg class="res" viewBox="0 0 220 54">
+            <line x1="0" y1="27" x2="220" y2="27" stroke="#999" stroke-width="3"/>
+            <rect x="40" y="8" width="140" height="38" rx="14" fill="#e8d3a8" stroke="#a8895a"/>
+            <rect x="62" y="8" width="10" height="38" fill="#8b4513"/><rect x="84" y="8" width="10" height="38" fill="#111"/>
+            <rect x="106" y="8" width="10" height="38" fill="#d62020"/><rect x="152" y="8" width="10" height="38" fill="#c9a227"/>
+          </svg>
+          <span class="mono">marrom · preto · vermelho · dourado = <b>1 kΩ ± 5%</b></span>
+        </div>
+        <p><code>:::protoboard</code> — clique num furo e veja tudo o que está ligado a ele (colunas de 5, trilhas de alimentação, o vão do meio).</p>
+        <svg class="pb" viewBox="0 0 520 120">
+          <g><circle cx="20" cy="12" r="4"/><circle cx="36" cy="12" r="4"/><circle cx="52" cy="12" r="4"/><circle cx="68" cy="12" r="4"/><circle cx="84" cy="12" r="4"/></g>
+          <g><circle cx="20" cy="36" r="4"/><circle class="lig" cx="36" cy="36" r="4"/><circle cx="52" cy="36" r="4"/></g>
+          <g><circle cx="20" cy="50" r="4"/><circle class="lig" cx="36" cy="50" r="4"/><circle cx="52" cy="50" r="4"/></g>
+          <g><circle cx="20" cy="64" r="4"/><circle class="lig" cx="36" cy="64" r="4" stroke="#0b3d91" stroke-width="2"/><circle cx="52" cy="64" r="4"/></g>
+          <rect x="10" y="74" width="500" height="6" fill="#e2dccb"/>
+          <g><circle cx="20" cy="92" r="4"/><circle cx="36" cy="92" r="4"/><circle cx="52" cy="92" r="4"/></g>
+          <text x="120" y="60" font-size="12" fill="#3f4f64">(desenho completo: 30 colunas, a–j e as duas trilhas + e −)</text>
+        </svg>
+        <p><code>:::led</code> — calculadora do resistor do LED: tensão da fonte, cor do LED e corrente → R = (V − V<sub>LED</sub>) / I e o valor comercial (E12) mais próximo acima.</p>
+      </div>
+      <div class="painel">
+        <h3>Lições (13 tópicos novos na trilha Eletrônica)</h3>
+        <ol style="margin:0; padding-left:20px">
+          <li>Tensão, corrente e resistência (lei de Ohm)</li>
+          <li>Potência</li>
+          <li>Código de cores dos resistores</li>
+          <li>Protoboard</li>
+          <li>Série e paralelo</li>
+          <li>Leis de Kirchhoff</li>
+          <li>Divisor de tensão</li>
+          <li>Resistor para o LED</li>
+          <li>Capacitores e carga RC (e o indutor)</li>
+          <li>Diodos</li>
+          <li>Transistor como chave</li>
+          <li>PWM</li>
+          <li>Pull-up e pull-down</li>
+        </ol>
+        <p class="muted">Arduino (Fase 16) e robótica (Fase 17) continuam a mesma trilha depois.</p>
+      </div>
+    </div>
+
+    <h2>3. Exercícios (duas formas de corrigir)</h2>
+    <div class="grade2">
+      <div>
+        <p><b>Monte o circuito</b> (correção nova <code>"medidas"</code>, os "valores medidos" da especificação): o aluno monta ou ajusta o circuito
+          no editor e a correção mede. Ex.: "Escolha o resistor para o LED vermelho acender com 10 a 15 mA numa fonte de 9 V".</p>
+        <pre>"medidas": [
+  { "medida": "I(LED1)", "min": 0.010, "max": 0.015 },
+  { "medida": "V(Vout)", "valor": 2.5, "tolerancia": 0.02 }
+],
+"pecas": "V1 LED1"   // peças que precisam continuar lá</pre>
+        <table style="margin-top:8px">
+          <tr><th></th><th>Medida</th><th>Pedido</th><th>No seu circuito</th></tr>
+          <tr><td>✔</td><td>corrente no LED1</td><td>10 a 15 mA</td><td class="n">12,4 mA</td></tr>
+          <tr><td style="color:var(--cor-erro)">✘</td><td>potência no R1</td><td>até 250 mW</td><td class="n">96 mW ✔</td></tr>
+        </table>
+        <p class="muted">Como no resto do site, só mostra o que mediu e se passou; a solução de referência aparece ao acertar ou ao pedir.</p>
+      </div>
+      <div>
+        <p><b>Calcule</b> (a correção <code>"simulacao"</code> da Fase 14 com o simulador <code>circuito</code>): o circuito aparece pronto e as perguntas
+          pedem medidas que o simulador calcula (<code>V(R2)</code>, <code>I(LED1)</code>, <code>P(R1)</code>, <code>V(Vout)</code>,
+          <code>V(C1)@2ms</code>). Também <code>cores</code> (valor de um resistor) e <code>protoboard</code> ("os furos a5 e e5 estão ligados?").</p>
+        <p class="nota">As duas gravam a submissão com a linguagem nova <b>Circuito</b> (o texto do circuito), então histórico, estatísticas,
+          revisão e backup funcionam sem mudança. O Laboratório também roda circuitos: imprime a tensão de cada nó e a corrente de cada peça.</p>
+      </div>
+    </div>
+
+    <h2>Fica de fora (fica para depois)</h2>
+    <ul class="muted">
+      <li>Corrente alternada senoidal, impedância e filtros (só onda quadrada, para RC e PWM); amplificador com transistor (só como chave).</li>
+      <li>Fios que se cruzam no meio só ligam nas pontas (como no CircuitJS); para circuitos maiores, o link para o CircuitJS.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

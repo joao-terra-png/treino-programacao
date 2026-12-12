@@ -58,6 +58,10 @@ import { prepararSessao, rodarScript } from '../src/git/rodar.ts';
 import { corrigirGit } from '../src/git/verificar.ts';
 import { compararTabelas, executarSql } from '../src/runners/sql-nucleo.ts';
 import { casosSql, corrigirSql } from '../src/conteudo/correcao-sql.ts';
+import { corrigirMedidas, relatorio } from '../src/eletronica/medidas.ts';
+import { lerCircuitoEletrico, lerValor } from '../src/eletronica/circuito.ts';
+import { resolverDC, simularAte } from '../src/eletronica/mna.ts';
+import { coresDoValor, valorDasCores } from '../src/eletronica/cores.ts';
 import { BIBLIOTECAS } from '../src/runners/express-simulado.ts';
 import { criarFerramentas } from '../src/riscv/montador.ts';
 import { descreverEstado, executarRiscv, lerConferir, lerPreparacao } from '../src/riscv/nucleo.ts';
@@ -299,6 +303,11 @@ async function riscv() {
 const runners = {};
 async function runnerPara(lang) {
   if (lang === 'riscv') { const f = await riscv(); return async (_l, code, stdin) => executarRiscv(f, code, stdin).r; }
+  if (lang === 'circuito') {
+    return async (_l, code) => {
+      try { return { status: 'ok', stdout: relatorio(code), stderr: '', timeMs: 0 }; } catch (e) { return { status: 'compile_error', stdout: '', stderr: e.message, timeMs: 0 }; }
+    };
+  }
   if (lang === 'digital') {
     return async (_l, code) => {
       try { return { status: 'ok', stdout: tabelaDeExpressoes(code), stderr: '', timeMs: 0 }; } catch (e) { return { status: 'runtime_error', stdout: '', stderr: e.message, timeMs: 0 }; }
@@ -378,6 +387,20 @@ async function validarExercicio(ex, caminho, contagem) {
     const r = respostasSimulacao({ ...ex, entrada: ex.entrada ?? '' }, await riscv());
     if ('erro' in r) erros.push(`${caminho} ${ex.id}: ${r.erro}`);
     else if (r.certas.some((c) => !c.length || c.some((v) => !v.trim() || v === '—' || v === 'NaN'))) erros.push(`${caminho} ${ex.id}: alguma pergunta tem resposta vazia`);
+    return;
+  }
+  if (ex.correcao === 'medidas') {
+    // O aluno monta o circuito: a solução de referência passa em todas as medidas, e o circuito inicial não.
+    contagem.solucoes++;
+    const r = corrigirMedidas(ex, ex.solucao.circuito);
+    if (r.veredito !== 'aceito') {
+      const falhas = r.casos.filter((c) => c.veredito !== 'aceito').map((c) => `      ${c.entrada}: esperado ${c.esperado}, mediu ${c.obtido} ${c.stderr}`).join('\n');
+      erros.push(`${caminho} ${ex.id} (medidas): a solução de referência falhou\n${falhas}`);
+    }
+    for (const nome of (ex.pecas ?? '').split(/\s+/).filter(Boolean)) {
+      if (!lerCircuitoEletrico(ex.solucao.circuito).pecas.some((p) => p.nome === nome)) erros.push(`${caminho} ${ex.id}: a peça "${nome}" de "pecas" não está na solução`);
+    }
+    if (ex.codigoInicial.circuito !== undefined && corrigirMedidas(ex, ex.codigoInicial.circuito).veredito === 'aceito') avisos.push(`${caminho} ${ex.id}: o circuito inicial já passa`);
     return;
   }
   if (ex.correcao === 'git') {
@@ -601,6 +624,24 @@ async function validarBloco(b, caminho, contagem) {
         if (ruim) erros.push(`${onde}: ${ruim}`);
       }
       if (b.tipo === 'desempenho' && typeof b.opcoes.mix === 'string' && typeof lerMix(b.opcoes.mix) === 'string') erros.push(`${onde}: ${lerMix(b.opcoes.mix)}`);
+    } catch (e) { erros.push(`${onde}: ${e.message}`); }
+    return;
+  }
+  if (['eletrico', 'cores-resistor', 'protoboard', 'led'].includes(b.tipo)) {
+    contagem.blocos++;
+    const onde = `${caminho} linha ${b.linha} (${b.tipo})`;
+    try {
+      if (b.tipo === 'eletrico') {
+        const c = lerCircuitoEletrico(b.circuito);
+        const dinamico = c.pecas.some((p) => p.tipo === 'C' || p.tipo === 'L' || p.tipo === 'F');
+        const s = dinamico ? simularAte(c, b.escala ?? 1) : resolverDC(c);
+        const ruins = s.avisos.filter((a) => a.startsWith('Curto'));
+        if (ruins.length) avisos.push(`${onde}: ${ruins.join(' ')}`);
+      }
+      if (b.tipo === 'cores-resistor' && b.valor) {
+        const v = lerValor(b.valor);
+        if (v !== null) coresDoValor(v); else valorDasCores(b.valor.split(/[\s,]+/));
+      }
     } catch (e) { erros.push(`${onde}: ${e.message}`); }
     return;
   }

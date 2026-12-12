@@ -53,7 +53,14 @@ export type BlocoTeoria =
    * (":::pipeline sem-forwarding 2-bits", ":::cache tamanho=64 bloco=16 vias=2 FIFO") no mesmo formato das `opcoes`
    * dos exercícios "simulacao"; o programa vem de uma cerca ```riscv e os endereços da cache de uma ```enderecos.
    */
-  | { tipo: TipoOrganizacao; linha: number; texto: string; opcoes: Record<string, string | number | boolean>; codigo: string; enderecos: string };
+  | { tipo: TipoOrganizacao; linha: number; texto: string; opcoes: Record<string, string | number | boolean>; codigo: string; enderecos: string }
+  /**
+   * Eletrônica (src/eletronica): o simulador de circuitos com o circuito da cerca ```circuito (":::eletrico escala=0.01
+   * estatico pecas=R,V,LED"), o código de cores (":::cores-resistor 4k7" ou as cores), a protoboard e a calculadora do LED.
+   */
+  | { tipo: 'eletrico'; linha: number; texto: string; circuito: string; escala?: number; estatico: boolean; pecas: string[] }
+  | { tipo: 'cores-resistor'; linha: number; texto: string; valor: string }
+  | { tipo: 'protoboard' | 'led'; linha: number; texto: string };
 
 export const TIPOS_ORGANIZACAO = ['datapath', 'pipeline', 'cache', 'desempenho'] as const;
 export type TipoOrganizacao = (typeof TIPOS_ORGANIZACAO)[number];
@@ -81,6 +88,7 @@ const TIPOS = [
   'complexidade', 'teorema-mestre', 'medicao', 'corrida', 'terminal',
   'riscv', 'decodificador', 'karnaugh', 'circuito', 'fsm', 'bases', 'ieee754', 'bytes', 'placa',
   'datapath', 'pipeline', 'cache', 'desempenho',
+  'eletrico', 'cores-resistor', 'protoboard', 'led',
 ] as const;
 
 /** Ids das funções de crescimento aceitas por ":::complexidade" (iguais aos de src/analise/complexidade.ts). */
@@ -297,6 +305,27 @@ function lerBloco(tipo: TipoBloco, args: string, linhas: string[], linha: number
       }
       return { tipo, linha, texto, opcoes, codigo, enderecos };
     }
+    case 'eletrico': {
+      let escala: number | undefined, estatico = false, pecas: string[] = [];
+      for (const a of args.split(/\s+/).filter(Boolean)) {
+        const kv = /^(escala|pecas)=(\S+)$/.exec(a);
+        if (kv?.[1] === 'escala' && Number(kv[2]) > 0) escala = Number(kv[2]);
+        else if (kv?.[1] === 'pecas') pecas = kv[2]!.split(',');
+        else if (a === 'estatico') estatico = true;
+        else throw new ErroTeoria(linha, `argumento "${a}" desconhecido (use escala=0.01, pecas=R,V,LED ou estatico)`);
+      }
+      const ok = ['W', 'V', 'F', 'R', 'C', 'L', 'LED', 'D', 'S', 'P', 'Q', 'G', 'N'];
+      const ruim = pecas.find((p) => !ok.includes(p));
+      if (ruim) throw new ErroTeoria(linha, `peça "${ruim}" desconhecida em pecas= (use ${ok.join(', ')})`);
+      const { texto, cercas } = separarCercas(linhas, linha + 1);
+      if (cercas.length !== 1 || cercas[0]!.info !== 'circuito') throw new ErroTeoria(linha, 'o bloco "eletrico" precisa de uma cerca ```circuito (e só ela)');
+      return { tipo, linha, texto, circuito: cercas[0]!.conteudo, ...(escala ? { escala } : {}), estatico, pecas };
+    }
+    case 'cores-resistor':
+      return { tipo, linha, texto: soTexto(tipo, linhas, linha), valor: args };
+    case 'protoboard':
+    case 'led':
+      return { tipo, linha, texto: soTexto(tipo, linhas, linha) };
     case 'placa': {
       const { texto, cercas } = separarCercas(linhas, linha + 1);
       if (cercas.length !== 1 || cercas[0]!.info !== 'verilog') throw new ErroTeoria(linha, 'o bloco "placa" precisa de uma cerca ```verilog (e só ela)');

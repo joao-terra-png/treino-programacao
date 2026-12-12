@@ -1,0 +1,72 @@
+{
+  "titulo": "Eletrônica, Arduino e Robótica",
+  "descricao": "Circuitos elétricos no simulador: lei de Ohm, potência, resistores, protoboard, Kirchhoff, divisores, LEDs, capacitores, diodos, transistores, PWM e pull-ups. Arduino e robótica chegam depois.",
+  "linguagem": "circuito",
+  "topicos": [
+    {
+      "pasta": "01-lei-de-ohm",
+      "titulo": "Tensão, corrente e resistência",
+      "resumo": "Volts, ampères e ohms; a lei de Ohm (V = R · I) e o simulador."
+    },
+    {
+      "pasta": "02-potencia",
+      "titulo": "Potência",
+      "resumo": "P = V · I, o calor nos resistores e a potência que eles aguentam."
+    },
+    {
+      "pasta": "03-codigo-de-cores",
+      "titulo": "Código de cores dos resistores",
+      "resumo": "Ler as faixas: algarismos, multiplicador e tolerância; a série E12."
+    },
+    {
+      "pasta": "04-protoboard",
+      "titulo": "Protoboard",
+      "resumo": "Como os furos são ligados por dentro: colunas de 5, o vão do meio e as trilhas de alimentação."
+    },
+    {
+      "pasta": "05-serie-e-paralelo",
+      "titulo": "Série e paralelo",
+      "resumo": "Resistência equivalente, corrente e tensão em cada resistor."
+    },
+    {
+      "pasta": "06-leis-de-kirchhoff",
+      "titulo": "Leis de Kirchhoff",
+      "resumo": "A corrente que entra num nó sai dele; as tensões numa malha somam zero."
+    },
+    {
+      "pasta": "07-divisor-de-tensao",
+      "titulo": "Divisor de tensão",
+      "resumo": "Vout = Vin · R2 / (R1 + R2), o potenciômetro e o efeito da carga."
+    },
+    {
+      "pasta": "08-resistor-do-led",
+      "titulo": "Resistor para o LED",
+      "resumo": "Queda de tensão do LED, a corrente certa e o valor comercial do resistor."
+    },
+    {
+      "pasta": "09-capacitores-e-rc",
+      "titulo": "Capacitores e carga RC",
+      "resumo": "O capacitor carrega e descarrega com a constante de tempo τ = R · C; o indutor."
+    },
+    {
+      "pasta": "10-diodos",
+      "titulo": "Diodos",
+      "resumo": "Corrente num sentido só, a queda de 0,7 V e usos: proteção e retificação."
+    },
+    {
+      "pasta": "11-transistor-como-chave",
+      "titulo": "Transistor como chave",
+      "resumo": "Corrente de base controla a do coletor: corte, região ativa e saturação."
+    },
+    {
+      "pasta": "12-pwm",
+      "titulo": "PWM",
+      "resumo": "Ligar e desligar rápido: ciclo de trabalho, valor médio e o filtro RC."
+    },
+    {
+      "pasta": "13-pull-up-e-pull-down",
+      "titulo": "Pull-up e pull-down",
+      "resumo": "O pino de entrada não pode ficar solto: resistores que definem o nível."
+    }
+  ]
+}

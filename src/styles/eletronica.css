@@ -1,0 +1,83 @@
+/* Trilha de Eletrônica: editor de circuitos (src/eletronica). Só tokens de tokens.css. */
+
+.el-editor { display: flex; flex-direction: column; gap: 8px; min-width: 0; container-type: inline-size; }
+.el-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.el-barra .botao[aria-pressed='true'] { border-color: var(--cor-primaria); box-shadow: inset 0 0 0 1px var(--cor-primaria); }
+.el-sep { width: 1px; align-self: stretch; background: var(--cor-borda); margin: 0 4px; }
+.el-dica { font-size: 13px; margin: 0; }
+.el-placa-rolagem { overflow: auto; max-width: 100%; border-radius: var(--raio-pequeno); }
+.el-placa-rolagem:focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: 2px; }
+.el-placa { display: block; width: 100%; height: auto; background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno); user-select: none; -webkit-user-select: none; }
+.el-placa.el-grade {
+  width: auto;
+  background-image: radial-gradient(circle, var(--cor-borda) 1.1px, transparent 1.3px);
+  background-size: 20px 20px; background-position: 10px 10px;
+}
+.el-placa.el-desenhando { cursor: crosshair; touch-action: none; }
+.el-placa text { font: 12px var(--fonte-ui); fill: var(--cor-texto); }
+.el-placa .el-nome { font-weight: 600; }
+.el-placa .el-valor { font: 11px var(--fonte-codigo); fill: var(--cor-texto-2); }
+.el-placa .el-rotulo { font: 600 12px var(--fonte-codigo); fill: var(--cor-primaria); }
+.el-placa .el-mais { font-size: 13px; font-weight: 700; }
+.el-fio { stroke: var(--cor-texto-2); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.el-simbolo { stroke: var(--cor-texto); stroke-width: 1.8; fill: none; stroke-linecap: round; }
+.el-corpo { fill: var(--cor-superficie); stroke: var(--cor-texto); stroke-width: 1.6; }
+.el-terminal, .el-rotulo-ponto { fill: var(--cor-texto); }
+.el-seta { fill: var(--cor-texto); }
+.el-juncao { fill: var(--cor-texto); }
+.el-corrente { fill: var(--corrente); }
+.el-brilho { pointer-events: none; }
+.el-alvo { stroke: transparent; stroke-width: 16; fill: transparent; pointer-events: stroke; cursor: pointer; }
+rect.el-alvo { pointer-events: all; }
+.el-placa.el-desenhando .el-alvo { pointer-events: none; }
+.el-peca.el-sel .el-corpo, .el-peca.el-sel .el-simbolo { stroke: var(--cor-primaria); }
+.el-peca.el-sel .el-nome { fill: var(--cor-primaria); }
+.el-previa { stroke: var(--cor-primaria); stroke-width: 3; stroke-dasharray: 5 4; }
+.el-ponta { fill: none; stroke: var(--cor-erro); stroke-width: 2.5; }
+.el-ponta + .el-ponta { stroke: var(--cor-texto); }
+
+.el-avisos { margin: 0; padding: 6px 12px; list-style: none; background: var(--cor-aviso-fundo); color: var(--cor-aviso);
+  border-left: 3px solid var(--cor-aviso); border-radius: var(--raio-pequeno); font-size: 14px; }
+.el-lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@container (min-width: 760px) { .el-lado { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.el-tempo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; grid-column: 1 / -1; }
+.el-multimetro { border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); padding: 8px 10px; font-size: 14px; }
+.el-multimetro h3 { margin: 0 0 6px; font-size: 14px; color: var(--cor-titulo); }
+.el-multimetro p { margin: 4px 0 0; font-size: 13px; }
+.el-visor { background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda); font: 22px var(--fonte-codigo); padding: 4px 10px;
+  border-radius: var(--raio-pequeno); text-align: right; color: var(--cor-titulo); }
+.el-tabela { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 13px; }
+.el-tabela th, .el-tabela td { border: 1px solid var(--cor-borda); padding: 2px 8px; }
+.el-tabela th { text-align: left; background: var(--cor-superficie-2); font-weight: 600; }
+.el-tabela td { text-align: right; font-family: var(--fonte-codigo); }
+.el-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.el-campo input[type='range'] { flex: 1; min-width: 120px; }
+.el-scope svg { width: 100%; height: auto; background: var(--cor-codigo-fundo); border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); }
+.el-scope-grade { stroke: var(--cor-borda); stroke-width: 1; fill: none; }
+.el-scope path:not(.el-scope-grade) { fill: none; stroke-width: 2; }
+.el-traco-0 path { stroke: var(--serie-1); } .el-traco-0 text { fill: var(--serie-1); }
+.el-traco-1 path { stroke: var(--serie-2); } .el-traco-1 text { fill: var(--serie-2); }
+.el-scope text { font: 11px var(--fonte-codigo); }
+.el-scope .el-scope-escala { fill: var(--cor-texto-2); }
+.el-texto { grid-column: 1 / -1; font-size: 14px; }
+.el-texto summary { cursor: pointer; }
+.el-textarea { width: 100%; box-sizing: border-box; font-size: 13px; margin-top: 6px; }
+.el-ajuda { font-size: 13px; }
+
+/* Código de cores, protoboard e calculadora do LED */
+.el-resistor { width: 100%; max-width: 280px; height: auto; }
+.el-faixas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.el-faixas select { font: inherit; }
+.el-amostra { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--cor-borda); border-radius: 2px; vertical-align: -1px; }
+.el-protoboard { width: 100%; height: auto; min-width: 560px; }
+.el-protoboard .pb-fundo { fill: var(--cor-superficie-2); stroke: var(--cor-borda); }
+.el-protoboard .pb-vao { fill: var(--cor-borda); opacity: .6; }
+.el-protoboard .pb-furo { fill: var(--cor-codigo-fundo); stroke: var(--cor-texto-2); stroke-width: 1; cursor: pointer; }
+.el-protoboard .pb-furo.pb-ligado { fill: var(--serie-1); stroke: var(--serie-1); }
+.el-protoboard .pb-furo.pb-escolhido { stroke: var(--cor-titulo); stroke-width: 2.5; }
+.el-protoboard text { font: 10px var(--fonte-codigo); fill: var(--cor-texto-2); }
+.el-protoboard .pb-mais { stroke: var(--serie-2); stroke-width: 2; }
+.el-protoboard .pb-menos { stroke: var(--serie-1); stroke-width: 2; }
+.el-calc { display: grid; grid-template-columns: max-content minmax(0, 14em); gap: 6px 10px; align-items: center; font-size: 14px; }
+.el-calc output { font-family: var(--fonte-codigo); }

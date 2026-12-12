@@ -10,6 +10,7 @@ const FIXAS: Record<string, string> = {
   problemas: 'Problemas gerais', estatisticas: 'Estatísticas', visualizacoes: 'Visualizações',
   laboratorio: 'Laboratório', configuracoes: 'Configurações', historico: 'Estatísticas', git: 'Guia de Git', riscv: 'Simulador RISC-V',
   processador: 'Processador e memória',
+  circuitos: 'Simulador de circuitos',
 };
 
 export function caminhoDe(pathname: string): Segmento[] {

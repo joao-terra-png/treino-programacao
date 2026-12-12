@@ -23,4 +23,4 @@ export const TRILHAS: TrilhaInfo[] = [
 ];
 
 /** Ordem de estudo sugerida (mapa, barra de tarefas): a lógica primeiro, os problemas gerais por último. */
-export const ORDEM_DE_ESTUDO = ['logica', 'python', 'csharp', 'c', 'aed', 'aoc', 'web', 'git', 'problemas'];
+export const ORDEM_DE_ESTUDO = ['logica', 'python', 'csharp', 'c', 'aed', 'aoc', 'eletronica', 'web', 'git', 'problemas'];

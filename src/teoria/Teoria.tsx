@@ -15,6 +15,8 @@ const BlocoTerminal = lazy(() => import('./BlocoTerminal').then((m) => ({ defaul
 const BlocoAoc = lazy(() => import('./BlocosAoc').then((m) => ({ default: m.BlocoAoc })));
 // Caminho de dados, pipeline, cache e desempenho (AOC parte 3).
 const BlocoOrganizacao = lazy(() => import('../organizacao/Blocos').then((m) => ({ default: m.BlocoOrganizacao })));
+// Eletrônica: simulador de circuitos, código de cores, protoboard e calculadora do LED.
+const BlocoEletronica = lazy(() => import('../eletronica/Blocos').then((m) => ({ default: m.BlocoEletronica })));
 // Verilog na placa do simulador DE0-CV (iframe).
 const BlocoPlaca = lazy(() => import('./BlocoPlaca').then((m) => ({ default: m.BlocoPlaca })));
 
@@ -45,6 +47,8 @@ export function Teoria({ blocos }: { blocos: BlocoTeoria[] }) {
           case 'placa': return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoPlaca bloco={b} /></Suspense>;
           case 'datapath': case 'pipeline': case 'cache': case 'desempenho':
             return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoOrganizacao bloco={b} /></Suspense>;
+          case 'eletrico': case 'cores-resistor': case 'protoboard': case 'led':
+            return <Suspense key={i} fallback={<p className="muted">Carregando…</p>}><BlocoEletronica bloco={b} /></Suspense>;
           case 'caixa':
             return (
               <aside key={i} className={`bloco caixa-${b.variante}`}>

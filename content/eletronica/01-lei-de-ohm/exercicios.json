@@ -1,0 +1,156 @@
+{
+  "exercicios": [
+    {
+      "id": "el-ohm-01",
+      "titulo": "Uma pilha de 9 V e um resistor",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Uma fonte de **9 V** alimenta um resistor de **1 kΩ**.",
+        "",
+        "Quanto vale a corrente no resistor?"
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 9",
+        "G 4,12",
+        "W 4,4 12,4",
+        "R R1 12,4 12,12 1k",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente no R1, em mA"
+        }
+      ],
+      "dicas": [
+        "I = V / R, com R em ohms: 9 / 1000 A.",
+        "9 / 1000 = 0,009 A = 9 mA."
+      ]
+    },
+    {
+      "id": "el-ohm-02",
+      "titulo": "Corrente num resistor de 220 Ω",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Agora a fonte tem **5 V** e o resistor **220 Ω**. Responda com duas casas decimais."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 5",
+        "G 4,12",
+        "W 4,4 12,4",
+        "R R1 12,4 12,12 220",
+        "W 12,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "I(R1) mA",
+          "texto": "Corrente no R1, em mA"
+        },
+        {
+          "campo": "V(R1)",
+          "texto": "Tensão no R1, em V"
+        }
+      ],
+      "dicas": [
+        "I = 5 / 220 A. Multiplique por 1000 para ter mA.",
+        "O resistor está ligado direto na fonte: a tensão nele é a da fonte."
+      ]
+    },
+    {
+      "id": "el-ohm-03",
+      "titulo": "Escolha o resistor: 10 mA",
+      "dificuldade": "facil",
+      "enunciado": [
+        "A fonte **V1** tem 5 V. Troque o valor do resistor **R1** para que passem **10 mA** por ele.",
+        "",
+        "Clique no resistor para ver a corrente no multímetro e mudar o valor (aceita `470`, `4k7`, `1.2k`)."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,4 4,12 5",
+          "G 4,12",
+          "W 4,4 12,4",
+          "R R1 12,4 12,12 1k",
+          "W 12,12 4,12"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,4 4,12 5",
+          "G 4,12",
+          "W 4,4 12,4",
+          "R R1 12,4 12,12 500",
+          "W 12,12 4,12"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "I(R1) mA",
+          "valor": 10,
+          "tolerancia": 0.02
+        }
+      ],
+      "pecas": "V1",
+      "dicas": [
+        "R = V / I = 5 / 0,01.",
+        "500 Ω."
+      ]
+    },
+    {
+      "id": "el-ohm-04",
+      "titulo": "Escolha a fonte: 3 mA em 2,2 kΩ",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O resistor **R1** é de 2,2 kΩ. Ajuste a tensão da fonte **V1** para passarem **3 mA** por ele."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,4 4,12 1",
+          "G 4,12",
+          "W 4,4 12,4",
+          "R R1 12,4 12,12 2.2k",
+          "W 12,12 4,12"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,4 4,12 6.6",
+          "G 4,12",
+          "W 4,4 12,4",
+          "R R1 12,4 12,12 2.2k",
+          "W 12,12 4,12"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "I(R1) mA",
+          "valor": 3,
+          "tolerancia": 0.02
+        }
+      ],
+      "pecas": "R1",
+      "dicas": [
+        "V = R · I = 2200 · 0,003.",
+        "6,6 V."
+      ]
+    }
+  ]
+}

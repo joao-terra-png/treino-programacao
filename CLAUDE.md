@@ -60,6 +60,11 @@ src/organizacao/              → processador por dentro (AOC parte 3), puro e t
                                 predição, multiciclo), cache.ts, desempenho.ts, perguntas.ts (respostas da correção "simulacao");
                                 Ferramentas.tsx (CaminhoDeDados, DiagramaPipeline, SimuladorCache, Desempenho), DesenhoDatapath.tsx
                                 (SVG), Blocos.tsx (blocos da teoria e painel do exercício); estilos em src/styles/processador.css
+src/eletronica/               → circuitos elétricos (Fase 15), puros e testados: circuito.ts (formato em texto, valores com prefixo),
+                                mna.ts (análise nodal modificada: DC e transitório RC/RL, diodo/LED/NPN por partes), medidas.ts
+                                (pedidos "I(LED1) mA", correção "medidas", campos da "simulacao"), cores.ts (código de cores, E12),
+                                protoboard.ts; EditorEletrico.tsx (editor e simulação ao vivo), Blocos.tsx (blocos da teoria e painéis
+                                do exercício); página #/circuitos (src/pages/Circuitos.tsx); estilos em src/styles/eletronica.css
 src/digital/                  → lógica digital: booleana.ts (Quine-McCluskey, expressões, mapa), circuito.ts, fsm.ts, correcao.ts
                                 (expressao, circuito, fsm), representacao.ts (bases, complemento de dois, IEEE 754, UTF-8);
                                 MapaKarnaugh, EditorCircuito, EditorFsm, Conversores (bases, ieee754, bytes)
@@ -472,3 +477,22 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
     solução, calculadas no programa sem a preparação. Serve para "reordene para tirar as bolhas" sem perder a correção por estado.
 88. **`#/processador` e os blocos são lazy** (Ferramentas, desenho e CSS entram só quando usados). O diagrama do pipeline para em 120
     instruções e o rastro em 100 mil.
+
+89. **Simulador de circuitos próprio** (`src/eletronica/mna.ts`), não o CircuitJS embutido: precisamos rodar a mesma simulação no
+    validador e na correção, medir peças por nome e mostrar tudo em português e nos temas do site. Análise nodal modificada com
+    eliminação de Gauss; fios e chaves fechadas = 1 mΩ; ilhas sem terra ganham um terra (no − de uma fonte); sistema singular vira
+    erro em português. O texto do circuito abre no CircuitJS só como link de referência.
+90. **Diodo, LED e transistor por partes** (queda constante + R_ON 0,01 Ω, ou aberto com G_OFF 1e-9; NPN: V_BE 0,7, V_CE(sat) 0,2,
+    corte/ativa/saturação), iterando os estados até ficarem coerentes. São os modelos das contas de bancada que a teoria ensina, então
+    a resposta calculada bate com a conta do aluno; o exponencial de Shockley daria respostas que a conta não reproduz.
+91. **Transitório por Euler implícito** (modelos companheiros de C e L), passo de t/2000 (no máximo 1/200 do período da onda mais
+    lenta); em DC o capacitor é aberto e o indutor um fio. Médias de PWM (`Vmed`) rodam 100 períodos e fazem a média dos 20% finais.
+92. **Circuito = texto de uma peça por linha sobre uma grade** (`circuito.ts`): é o que o rascunho, a submissão (linguagem `circuito`,
+    `.txt` no zip), o histórico e o backup guardam, como os outros editores visuais (decisão 70). Fios só ligam pelas pontas.
+93. **Correção "medidas"**: o aluno monta/ajusta e a correção mede (faixa `min`/`max` ou `valor` ± `tolerancia`, padrão 2%); `pecas`
+    lista as que não podem mudar (senão "troque a fonte para 3 V" passaria sempre). Curto-circuito (> 10 A) reprova. Cada medida é
+    um caso do resultado comum.
+94. **`simulacao` também para eletrônica** (simuladores `circuito`, `cores`, `protoboard`, linguagem `circuito`): a resposta sai do
+    simulador (mesma ideia das decisões 22, 25 e 86); o circuito aparece sem valores medidos e fica vivo depois de responder.
+95. **Cores da tensão por tokens** (`--tensao-pos`, `--tensao-neg`, `--tensao-zero`, `--corrente`, `color-mix` pela fração da maior
+    tensão), como no CircuitJS (verde = alto, cinza = 0 V), e os pontos da corrente param com `prefers-reduced-motion`.

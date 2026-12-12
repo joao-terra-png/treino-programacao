@@ -10,6 +10,8 @@ export interface Exemplo {
 export const EXEMPLOS: Record<Lang, Exemplo[]> = {
   // Verilog roda na placa do simulador DE0-CV (exercícios e teoria da AOC), não no laboratório.
   verilog: [],
+  // Circuitos: no simulador de circuitos (#/circuitos) e na trilha de Eletrônica.
+  circuito: [],
   python: [
     {
       nome: 'Soma da entrada',

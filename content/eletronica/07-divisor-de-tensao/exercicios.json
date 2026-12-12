@@ -1,0 +1,169 @@
+{
+  "exercicios": [
+    {
+      "id": "el-div-01",
+      "titulo": "Um divisor simples",
+      "dificuldade": "facil",
+      "enunciado": [
+        "Um divisor com **R1 = 1 kΩ** em cima e **R2 = 2 kΩ** embaixo, numa fonte de **12 V**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 12",
+        "G 4,12",
+        "W 4,4 10,4",
+        "R R1 10,4 10,8 1k",
+        "R R2 10,8 10,12 2k",
+        "W 10,12 4,12",
+        "N Vout 10,8"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(Vout)",
+          "texto": "Tensão em Vout, em V"
+        }
+      ],
+      "dicas": [
+        "Vout = 12 · 2k / (1k + 2k).",
+        "8 V."
+      ]
+    },
+    {
+      "id": "el-div-02",
+      "titulo": "O divisor com carga",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um divisor de 10 kΩ e 10 kΩ numa fonte de 12 V daria 6 V. Mas agora ele alimenta uma **carga RL = 10 kΩ**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,4 4,12 12",
+        "G 4,12",
+        "W 4,4 10,4",
+        "R R1 10,4 10,8 10k",
+        "R R2 10,8 10,12 10k",
+        "W 10,12 4,12",
+        "N Vout 10,8",
+        "R RL 10,8 16,8 10k",
+        "W 16,8 16,12",
+        "W 16,12 10,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "V(Vout)",
+          "texto": "Tensão em Vout, em V"
+        },
+        {
+          "campo": "I(RL) mA",
+          "texto": "Corrente na carga, em mA"
+        }
+      ],
+      "dicas": [
+        "R2 em paralelo com RL = 5 kΩ.",
+        "Vout = 12 · 5k / (10k + 5k) = 4 V."
+      ]
+    },
+    {
+      "id": "el-div-03",
+      "titulo": "3,3 V a partir de 5 V",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Com **R1 = 1 kΩ** fixo e a fonte de 5 V, escolha **R2** para **Vout = 3,3 V** (como no pino de um sensor de 3,3 V)."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,4 4,12 5",
+          "G 4,12",
+          "W 4,4 10,4",
+          "R R1 10,4 10,8 1k",
+          "R R2 10,8 10,12 1k",
+          "W 10,12 4,12",
+          "N Vout 10,8"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,4 4,12 5",
+          "G 4,12",
+          "W 4,4 10,4",
+          "R R1 10,4 10,8 1k",
+          "R R2 10,8 10,12 1.94k",
+          "W 10,12 4,12",
+          "N Vout 10,8"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "V(Vout)",
+          "valor": 3.3,
+          "tolerancia": 0.02
+        }
+      ],
+      "pecas": "V1 R1",
+      "dicas": [
+        "3,3 = 5 · R2 / (1000 + R2).",
+        "R2 = 3,3 · 1000 / 1,7 ≈ 1,94 kΩ (2 kΩ comercial também passa)."
+      ]
+    },
+    {
+      "id": "el-div-04",
+      "titulo": "Gire o potenciômetro",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O potenciômetro **P1** de 10 kΩ é um divisor que você ajusta girando o cursor. Deixe o ponto **Cursor** com **2 V**.",
+        "",
+        "Clique no potenciômetro e arraste o controle do cursor."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,4 4,12 5",
+          "G 4,12",
+          "W 4,4 10,4",
+          "P P1 10,4 10,10 10k 0.5",
+          "W 10,10 10,12",
+          "W 10,12 4,12",
+          "N Cursor 8,7"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,4 4,12 5",
+          "G 4,12",
+          "W 4,4 10,4",
+          "P P1 10,4 10,10 10k 0.6",
+          "W 10,10 10,12",
+          "W 10,12 4,12",
+          "N Cursor 8,7"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "V(Cursor)",
+          "valor": 2,
+          "tolerancia": 0.02
+        }
+      ],
+      "pecas": "V1 P1",
+      "dicas": [
+        "O cursor divide os 10 kΩ em duas partes: de cima até ele e dele até o terra.",
+        "2 V = 5 · (parte de baixo) / 10k: a parte de baixo é 4 kΩ, cursor a 60% do caminho."
+      ]
+    }
+  ]
+}

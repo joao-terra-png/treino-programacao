@@ -1,0 +1,193 @@
+{
+  "exercicios": [
+    {
+      "id": "el-tr-01",
+      "titulo": "Transistor saturado",
+      "dificuldade": "medio",
+      "enunciado": [
+        "Um NPN (β = 100) com **RB = 10 kΩ** na base e **RC = 1 kΩ** no coletor, tudo em 5 V.",
+        "",
+        "Use V<sub>BE</sub> = 0,7 V e V<sub>CE(sat)</sub> = 0,2 V. Duas casas decimais."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,2 4,12 5",
+        "G 4,12",
+        "W 4,2 8,2",
+        "W 8,2 14,2",
+        "R RC 14,2 14,6 1k",
+        "R RB 8,2 8,8 10k",
+        "W 8,8 12,8",
+        "Q Q1 12,8",
+        "W 14,10 14,12",
+        "W 14,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "Ib(Q1) mA",
+          "texto": "Corrente de base, em mA"
+        },
+        {
+          "campo": "I(Q1) mA",
+          "texto": "Corrente de coletor, em mA"
+        },
+        {
+          "campo": "V(Q1)",
+          "texto": "V<sub>CE</sub>, em V"
+        }
+      ],
+      "dicas": [
+        "Ib = (5 − 0,7) / 10k = 0,43 mA; β · Ib = 43 mA.",
+        "O RC só deixa passar (5 − 0,2) / 1k = 4,8 mA: o transistor satura."
+      ]
+    },
+    {
+      "id": "el-tr-02",
+      "titulo": "Base fraca: região ativa",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O mesmo circuito, mas agora **RB = 1 MΩ**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,2 4,12 5",
+        "G 4,12",
+        "W 4,2 8,2",
+        "W 8,2 14,2",
+        "R RC 14,2 14,6 1k",
+        "R RB 8,2 8,8 1M",
+        "W 8,8 12,8",
+        "Q Q1 12,8",
+        "W 14,10 14,12",
+        "W 14,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "Ib(Q1) uA",
+          "texto": "Corrente de base, em µA"
+        },
+        {
+          "campo": "I(Q1) mA",
+          "texto": "Corrente de coletor, em mA"
+        },
+        {
+          "campo": "V(Q1)",
+          "texto": "V<sub>CE</sub>, em V"
+        }
+      ],
+      "dicas": [
+        "Ib = 4,3 V / 1 MΩ = 4,3 µA; Ic = β · Ib = 0,43 mA.",
+        "V<sub>CE</sub> = 5 − 1k · 0,43 mA."
+      ]
+    },
+    {
+      "id": "el-tr-03",
+      "titulo": "Saturar para acender o LED",
+      "dificuldade": "medio",
+      "enunciado": [
+        "O transistor acende o LED vermelho (com R1 = 330 Ω). Com **RB = 470 kΩ** ele não satura e o LED fica fraco.",
+        "Escolha RB para o transistor **saturar** (V<sub>CE</sub> até 0,3 V) sem puxar mais de 1 mA da base."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "medidas",
+      "codigoInicial": {
+        "circuito": [
+          "V V1 4,2 4,12 5",
+          "G 4,12",
+          "W 4,2 8,2",
+          "W 8,2 14,2",
+          "R R1 14,2 14,4 330",
+          "D LED1 14,4 14,6 vermelho",
+          "R RB 8,2 8,8 470k",
+          "W 8,8 12,8",
+          "Q Q1 12,8",
+          "W 14,10 14,12",
+          "W 14,12 4,12"
+        ]
+      },
+      "solucao": {
+        "circuito": [
+          "V V1 4,2 4,12 5",
+          "G 4,12",
+          "W 4,2 8,2",
+          "W 8,2 14,2",
+          "R R1 14,2 14,4 330",
+          "D LED1 14,4 14,6 vermelho",
+          "R RB 8,2 8,8 10k",
+          "W 8,8 12,8",
+          "Q Q1 12,8",
+          "W 14,10 14,12",
+          "W 14,12 4,12"
+        ]
+      },
+      "medidas": [
+        {
+          "medida": "V(Q1)",
+          "max": 0.3,
+          "texto": "V<sub>CE</sub> do Q1"
+        },
+        {
+          "medida": "Ib(Q1) mA",
+          "max": 1,
+          "texto": "corrente de base"
+        }
+      ],
+      "pecas": "V1 R1 LED1",
+      "dicas": [
+        "Saturado, Ic = (5 − 1,8 − 0,2) / 330 ≈ 9,1 mA; precisa de Ib ≥ 9,1 / 100 = 0,091 mA.",
+        "RB ≤ 4,3 / 0,091 mA ≈ 47 kΩ, e RB ≥ 4,3 kΩ para Ib ≤ 1 mA. 10 kΩ é o clássico."
+      ]
+    },
+    {
+      "id": "el-tr-04",
+      "titulo": "Chave aberta: corte",
+      "dificuldade": "facil",
+      "enunciado": [
+        "O circuito do LED com o transistor, mas a chave **S1** da base está **aberta**."
+      ],
+      "linguagens": [
+        "circuito"
+      ],
+      "correcao": "simulacao",
+      "simulador": "circuito",
+      "entrada": [
+        "V V1 4,2 4,12 5",
+        "G 4,12",
+        "W 4,2 8,2",
+        "W 8,2 14,2",
+        "R R1 14,2 14,4 330",
+        "D LED1 14,4 14,6 vermelho",
+        "S S1 8,2 8,4 aberta",
+        "R RB 8,4 8,8 10k",
+        "W 8,8 12,8",
+        "Q Q1 12,8",
+        "W 14,10 14,12",
+        "W 14,12 4,12"
+      ],
+      "perguntas": [
+        {
+          "campo": "Ib(Q1) mA",
+          "texto": "Corrente de base, em mA"
+        },
+        {
+          "campo": "I(LED1) mA",
+          "texto": "Corrente no LED, em mA"
+        }
+      ],
+      "dicas": [
+        "Com a chave aberta, a base fica sem corrente.",
+        "Sem corrente de base, o transistor corta: nada passa pelo coletor, e o LED fica apagado."
+      ]
+    }
+  ]
+}

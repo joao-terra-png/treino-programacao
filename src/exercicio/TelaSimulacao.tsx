@@ -11,12 +11,15 @@ import { compararResposta, configCache, mostrarCerta, opcoesPipeline, respostasS
 import type { ContextoExercicio } from './TelaExercicio';
 import { TelaPerguntas } from './TelaPerguntas';
 import '../styles/processador.css';
+import { CenarioEletronica, PainelEletronica } from '../eletronica/Blocos';
+import { ehEletronica } from '../organizacao/perguntas';
 
-const NOME = { datapath: 'Caminho de dados', pipeline: 'Pipeline', cache: 'Cache', desempenho: 'Desempenho' } as const;
+const NOME = { datapath: 'Caminho de dados', pipeline: 'Pipeline', cache: 'Cache', desempenho: 'Desempenho', circuito: 'Circuito', cores: 'Código de cores', protoboard: 'Protoboard' } as const;
 
 function Cenario({ ex }: { ex: Exercicio }) {
   const o = ex.opcoes ?? {};
   const entrada = ex.entrada ?? '';
+  if (ehEletronica(ex.simulador)) return <CenarioEletronica simulador={ex.simulador} entrada={entrada} />;
   switch (ex.simulador) {
     case 'pipeline': {
       const p = opcoesPipeline(o);
@@ -52,6 +55,19 @@ function Cenario({ ex }: { ex: Exercicio }) {
 export function TelaSimulacao({ ex, contexto, rascunho }: { ex: Exercicio; contexto: ContextoExercicio; rascunho: string | undefined }) {
   const r = useMemo(() => respostasSimulacao(ex, riscv), [ex]);
   if ('erro' in r || !ex.simulador) return <p className="erro">Exercício com problema: {'erro' in r ? r.erro : 'falta o simulador'}</p>;
+  if (ehEletronica(ex.simulador)) {
+    const sim = ex.simulador;
+    return (
+      <TelaPerguntas ex={ex} contexto={contexto} rascunho={rascunho} linguagem="circuito" certas={r.certas} rotulos={r.rotulos}
+        comparar={compararResposta} mostrar={mostrarCerta} etiqueta={`Simulação: ${NOME[sim].toLowerCase()}`}
+        descricao={`${ex.titulo} (${NOME[sim]})`} placeholder="resposta"
+        ajuda={sim === 'protoboard' ? 'Responda sim ou não.' : sim === 'cores' ? 'Números com vírgula ou ponto; cores separadas por espaço (marrom preto vermelho ouro).' : 'Números com vírgula ou ponto (1,5), na unidade pedida, sem escrevê-la.'}
+        dicaErro={sim === 'circuito' ? 'Refaça a conta: lei de Ohm em cada peça e as leis de Kirchhoff nos nós e nas malhas.' : 'Confira com a tabela da teoria.'}
+        painelRotulo={sim === 'circuito' ? 'o circuito no simulador' : sim === 'cores' ? 'o código de cores' : 'a protoboard'}
+        painel={() => <PainelEletronica simulador={sim} entrada={ex.entrada ?? ''} />}
+        cabecalho={<Cenario ex={ex} />} />
+    );
+  }
   const cenario = { simulador: ex.simulador, codigo: ex.opcoes?.fonte === 'programa' || ex.simulador !== 'cache' ? ex.entrada ?? '' : '', enderecos: ex.simulador === 'cache' ? ex.entrada ?? '' : '', opcoes: ex.opcoes ?? {} };
   return (
     <TelaPerguntas ex={ex} contexto={contexto} rascunho={rascunho} linguagem="riscv" certas={r.certas} rotulos={r.rotulos}
