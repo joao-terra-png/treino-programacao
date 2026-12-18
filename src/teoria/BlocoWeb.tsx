@@ -13,7 +13,7 @@ export function BlocoWeb({ bloco }: { bloco: Bloco }) {
   const restaurar = () => { setCodigo(bloco.codigo); setChave((k) => k + 1); };
   return (
     <div className="bloco">
-      <div className="bloco-titulo">▶ Experimente<span className="muted" style={{ fontWeight: 400 }}> · a prévia muda enquanto você digita</span></div>
+      <div className="bloco-titulo">▶ Experimente<span className="muted" style={{ fontWeight: 400 }}>: a prévia muda enquanto você digita</span></div>
       {bloco.texto && <Markdown texto={bloco.texto} />}
       <div className="bloco-web">
         <Editor key={chave} valorInicial={bloco.codigo} linguagem="html" rotulo="Código da página" aoMudar={setCodigo} alturaMin="0" alturaMax="420px" />

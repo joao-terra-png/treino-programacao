@@ -71,7 +71,7 @@ export function PainelBanco({ banco }: { banco: string }) {
                   <tr key={c.nome}>
                     <td><code>{c.nome}</code></td>
                     <td>{c.tipo || '—'}</td>
-                    <td>{c.chave && 'primária'}{c.chave && c.ref && ' · '}{c.ref && <>→ <code>{c.ref}</code></>}</td>
+                    <td>{c.chave && 'primária'}{c.chave && c.ref && ', '}{c.ref && <>→ <code>{c.ref}</code></>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -225,7 +225,7 @@ export function TelaSql({ ex, contexto, rascunho }: Props) {
               {ocupado === 'envio' ? 'Enviando…' : 'Enviar'}
             </button>
             <span className="muted so-desktop" style={{ fontSize: 13 }}>
-              <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confere · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> envia
+              <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confere, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> envia
             </span>
             <span className="espaco" />
             <button className="botao pequeno" onClick={restaurar}>Código inicial</button>

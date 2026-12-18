@@ -236,7 +236,7 @@ function PainelRepo({ painel }: { painel: Painel | null }) {
       {painel.grafo && <GrafoCommits grafo={painel.grafo} />}
       {painel.remoto && (
         <>
-          <h3 className="tg-titulo">Remoto <span className="muted">{painel.remoto.nome} · {painel.remoto.url.replace(/^https:\/\//, '')}</span></h3>
+          <h3 className="tg-titulo">Remoto <span className="muted">{painel.remoto.nome} ({painel.remoto.url.replace(/^https:\/\//, '')})</span></h3>
           <GrafoCommits grafo={painel.remoto.grafo} vazio="O remoto ainda está vazio." />
         </>
       )}

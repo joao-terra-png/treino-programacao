@@ -55,7 +55,7 @@ export function Estatisticas() {
   const totalErros = TIPOS_ERRO.reduce((s, t) => s + erros[t], 0);
   const nomeTopico = (chave: string) => {
     const [trilha = '', topico = ''] = chave.split('/');
-    return `${tituloTrilha(trilha)} · ${titulos.get(chave) ?? TAGS[topico as Tag] ?? topico}`;
+    return `${tituloTrilha(trilha)} ▸ ${titulos.get(chave) ?? TAGS[topico as Tag] ?? topico}`;
   };
 
   return (
@@ -74,7 +74,7 @@ export function Estatisticas() {
             <Numero valor={String(r.resolvidos)} rotulo={r.resolvidos === 1 ? 'exercício resolvido' : 'exercícios resolvidos'} detalhe={`${r.resolvidosSemAjuda} sem dica nem solução`} />
             <Numero valor={porcento(r.taxaAcerto)} rotulo="taxa de acerto" detalhe={`${r.aceitas} de ${plural(r.submissoes, 'envio')}`} />
             <Numero valor={r.mediaTentativas === null ? '—' : umaCasa(r.mediaTentativas)} rotulo="envios até acertar" detalhe="média nos resolvidos" />
-            <Numero valor={plural(seq.atual, 'dia')} rotulo="sequência atual" detalhe={`maior: ${seq.maior} · ${plural(r.diasAtivos, 'dia ativo', 'dias ativos')}`} />
+            <Numero valor={plural(seq.atual, 'dia')} rotulo="sequência atual" detalhe={`maior: ${seq.maior}; ${plural(r.diasAtivos, 'dia ativo', 'dias ativos')}`} />
             <Numero valor={duracao(r.tempoGastoMs)} rotulo="tempo nos exercícios" detalhe="somando os envios" />
           </div>
 
@@ -95,7 +95,7 @@ export function Estatisticas() {
                   {fracos.map((g) => (
                     <li key={g.chave}>
                       <span>{nomeTopico(g.chave)}</span>
-                      <span className="muted">{porcento(g.taxaAcerto)} de acerto · {g.resolvidos}/{g.tentados} resolvidos</span>
+                      <span className="muted">{porcento(g.taxaAcerto)} de acerto, {g.resolvidos}/{g.tentados} resolvidos</span>
                     </li>
                   ))}
                 </ul>

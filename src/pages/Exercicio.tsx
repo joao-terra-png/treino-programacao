@@ -48,7 +48,7 @@ export function Exercicio() {
     rotaDe,
     anterior: exercicios[indice - 1],
     proximo: exercicios[indice + 1],
-    descricao: `${t.titulo} · ${tp.titulo}`,
+    descricao: `${t.titulo} ▸ ${tp.titulo}`,
     voltar: { rota: `/trilha/${t.id}`, texto: 'Voltar à trilha' },
   };
   // Teste de mesa, tabela-verdade e "estado depois do passo" não têm editor: outras telas.

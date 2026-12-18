@@ -54,7 +54,7 @@ export function PainelResultado({ r, envio }: { r: ResultadoCorrecao; envio: boo
           {r.veredito === 'aceito' && envio ? '🎉 Aceito!' : VEREDITO_TEXTO[r.veredito]}
         </span>
         <span className="muted" style={{ fontSize: 14 }}>
-          {envio ? 'Envio' : 'Teste com os casos visíveis'} · {aprovados} de {total} casos · {r.timeMs} ms
+          {envio ? 'Envio' : 'Teste com os casos visíveis'}: {aprovados} de {total} casos, {r.timeMs} ms
         </span>
       </div>
       {r.veredito === 'aceito' && !envio && (

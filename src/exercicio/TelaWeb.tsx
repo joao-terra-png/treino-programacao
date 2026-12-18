@@ -30,7 +30,7 @@ export function PainelVerificacoes({ r, envio }: { r: ResultadoCorrecao; envio: 
     <div className="resultado" aria-live="polite">
       <div className="linha">
         <span className={`veredito ${ok ? 'ok' : r.veredito === 'timeout' ? 'aviso' : 'erro'}`}>{ok && envio ? '🎉 Aceito!' : VEREDITO_TEXTO[r.veredito]}</span>
-        <span className="muted" style={{ fontSize: 14 }}>{envio ? 'Envio' : 'Verificações visíveis'} · {certas} de {r.casos.length}</span>
+        <span className="muted" style={{ fontSize: 14 }}>{envio ? 'Envio' : 'Verificações visíveis'}: {certas} de {r.casos.length}</span>
       </div>
       {ok && !envio && <p className="muted" style={{ fontSize: 14, margin: '4px 0' }}>Passou nas verificações visíveis. Agora envie para rodar as ocultas também.</p>}
       <ul className="verificacoes">
@@ -166,7 +166,7 @@ export function TelaWeb({ ex, contexto, rascunho }: Props) {
               {ocupado === 'envio' ? 'Enviando…' : 'Enviar'}
             </button>
             <span className="muted so-desktop" style={{ fontSize: 13 }}>
-              <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confere · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> envia
+              <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confere, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> envia
             </span>
             <span className="espaco" />
             <button className="botao pequeno" onClick={restaurar}>Código inicial</button>

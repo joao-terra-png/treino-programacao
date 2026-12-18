@@ -56,7 +56,7 @@ export function ConversorBases({ inicial }: { inicial: string }) {
           </table>
           <p className="muted conv-soma">
             {u === 0 ? '0' : termos.map((i) => `2${sobrescrito(i)}`).join(' + ')} = {u}
-            {comSinal(v, n) < 0 && <> · com sinal, o bit {n - 1} vale −2{sobrescrito(n - 1)}: {u} − {2 ** n} = {comSinal(v, n)}</>}
+            {comSinal(v, n) < 0 && <>; com sinal, o bit {n - 1} vale −2{sobrescrito(n - 1)}: {u} − {2 ** n} = {comSinal(v, n)}</>}
           </p>
         </>
       )}

@@ -161,7 +161,7 @@ export function Laboratorio() {
         {resultado && <Resultado r={resultado} />}
         {cargas[rt] && (
           <div className="muted" style={{ fontSize: 13 }}>
-            Runtime carregado em {(cargas[rt]!.loadMs / 1000).toFixed(1)} s · {mb(cargas[rt]!.decodedBytes)} (descomprimido)
+            Runtime carregado em {(cargas[rt]!.loadMs / 1000).toFixed(1)} s, {mb(cargas[rt]!.decodedBytes)} (descomprimido)
           </div>
         )}
       </div>
@@ -208,8 +208,8 @@ function Resultado({ r }: { r: RunResult }) {
       <div>
         <strong className={cor}>{STATUS_TEXTO[r.status]}</strong>
         <span className="muted" style={{ fontSize: 14 }}>
-          {r.compileMs != null && ` · compilação ${r.compileMs} ms`}
-          {r.status !== 'compile_error' && ` · execução ${r.timeMs} ms`}
+          {r.compileMs != null && `, compilação ${r.compileMs} ms`}
+          {r.status !== 'compile_error' && `, execução ${r.timeMs} ms`}
         </span>
       </div>
       <pre className="saida" aria-label="Saída">{r.stdout || <span className="muted">(sem saída)</span>}</pre>
