@@ -92,6 +92,10 @@ src/visualizacao/             → motor de visualização: tipos.ts (+ lerGrafo)
                                 Grafico.tsx, Corrida.tsx, memoria.ts (máquina de memória de C), estado.ts (respostas dos
                                 exercícios de estado), sonorizar.ts (nota de cada passo), Visualizador.tsx, Fluxograma.tsx,
                                 PassoAPasso.tsx, Grades.tsx, GrafoCommits.tsx (grafo de commits do Git)
+src/pages/Carreira.tsx        → Modo Carreira (Fase 18): #/carreira e #/carreira/:chamado (crachá, pastas, lista e leitura);
+                                AtenderChamado.tsx (#/carreira/:chamado/atender, a TelaExercicio com o local do problema);
+                                XP e cargo em src/dados/carreira.ts (puro e testado); chamados em content/carreira/chamados.json;
+                                estilos em src/styles/carreira.css
 src/estatisticas/             → calendário, "Revisar hoje", seus dados (backup/zip) e formatação dos números
 src/editor/                   → CodeMirror 6 (Editor.tsx; EditorArquivos.tsx: abas de arquivos sobre o Editor), realce estático (realce.ts), linguagens (linguagens.ts),
                                 autocomplete da camada 1 (completar.ts) e camada 2 de JavaScript (ts.ts + ts.worker.ts:
@@ -540,3 +544,18 @@ com `status` ∈ `ok | compile_error | runtime_error | timeout`.
 104. **PID do bloco em TypeScript** (`pid.ts`, sobre o `Mundo`): os sliders recalculam o percurso e o gráfico na hora, sem compilar.
     Nesta física o P não fica instável (os sensores 6 cm à frente amortecem): Kp alto faz o erro trocar de sinal a toda hora e o D
     acalma isso; os exercícios conferem o que dá para medir (seguir a linha, cantos fechados, chegar no tempo).
+
+105. **Modo Carreira opcional e por fora do estudo**: `config.carreira` (desligado por padrão) só põe o atalho na lateral; a rota
+    `#/carreira` existe sempre (no celular, sem lateral, o caminho é Configurações → Modo Carreira). Nada de balões, sons ou
+    indicadores da carreira na moldura nem nas telas de estudo.
+106. **Chamado = o mesmo problema geral**: `AtenderChamado` usa a `TelaExercicio` com o mesmo `local` de `Problema.tsx` (trilha
+    `problemas`, tópico = primeira tag, mesmo id), então rascunho, submissões, progresso, histórico e backup são os mesmos nos dois
+    modos; só mudam migalhas, `rotaDe`, `voltar` e `descricao`.
+107. **XP e cargo não são guardados** (`src/dados/carreira.ts`, como as estatísticas da decisão 15): só o primeiro aceito de cada
+    exercício conta (trilha 10 + 5 sem dica nem solução; chamado 30 + 15), cargos em 0/300/1500/5000. Sem tabela nova no Dexie e
+    sem mudança no backup: importar dá o mesmo cargo. Os chamados chegam pela dificuldade do problema (fácil: estagiário; médio:
+    júnior; difícil: pleno), e um problema resolvido no modo de estudo já aparece em Resolvidos.
+108. **Chamados são conteúdo** (`content/carreira/chamados.json`, `ChamadoSchema`): e-mails de pessoas e empresas fictícias, datas de
+    2010, um por problema (`validarEstrutura` confere que o problema existe e não se repete). O campo `tipo` só aceita `"problema"`:
+    é o encaixe da Fase 21, que acrescenta `"pentest"` (um desafio da trilha de Segurança) sem mudar o resto da carreira. Carregados
+    pela página lazy (zod e conteúdo fora do pedaço principal, decisões 16 e 35).

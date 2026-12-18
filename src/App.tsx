@@ -20,6 +20,8 @@ const Processador = lazy(() => import('./pages/Processador').then((m) => ({ defa
 const Circuitos = lazy(() => import('./pages/Circuitos').then((m) => ({ default: m.Circuitos })));
 const Arduino = lazy(() => import('./pages/Arduino').then((m) => ({ default: m.Arduino })));
 const Robotica = lazy(() => import('./pages/Robotica').then((m) => ({ default: m.Robotica })));
+const Carreira = lazy(() => import('./pages/Carreira').then((m) => ({ default: m.Carreira })));
+const AtenderChamado = lazy(() => import('./pages/AtenderChamado').then((m) => ({ default: m.AtenderChamado })));
 const Historico = lazy(() => import('./pages/Historico').then((m) => ({ default: m.Historico })));
 
 export function App() {
@@ -27,7 +29,8 @@ export function App() {
   const exercicioDeTrilha = useMatch('/trilha/:trilha/:topico/:exercicio');
   const problema = useMatch('/problemas/:id');
   const visualizacao = useMatch('/visualizacoes/:id');
-  const largo = exercicioDeTrilha !== null || problema !== null || visualizacao !== null;
+  const chamado = useMatch('/carreira/:chamado/atender');
+  const largo = exercicioDeTrilha !== null || problema !== null || visualizacao !== null || chamado !== null;
   return (
     <Moldura largo={largo}>
       <Suspense fallback={<p className="muted">Carregando…</p>}>
@@ -49,6 +52,9 @@ export function App() {
           <Route path="/circuitos" element={<Circuitos />} />
           <Route path="/arduino" element={<Arduino />} />
           <Route path="/robotica" element={<Robotica />} />
+          <Route path="/carreira" element={<Carreira />} />
+          <Route path="/carreira/:chamado" element={<Carreira />} />
+          <Route path="/carreira/:chamado/atender" element={<AtenderChamado />} />
           <Route path="/configuracoes" element={<Configuracoes />} />
           <Route path="*" element={<p>Página não encontrada.</p>} />
         </Routes>

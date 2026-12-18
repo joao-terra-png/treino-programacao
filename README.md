@@ -144,6 +144,17 @@ Na página de cada tópico, em telas largas, a coluna da direita mostra **Nesta 
 conforme a leitura) e **Minhas notas** (texto livre do tópico, salvo no navegador e no backup). No celular as duas ficam
 num botão no fim da página.
 
+## Modo Carreira 2010
+
+Opcional: ligue em **Configurações → Modo Carreira** (desligado, nada dele aparece na moldura). Em `#/carreira` os problemas
+gerais chegam como e-mails de clientes fictícios de 2010, numa caixa de entrada com as pastas **Caixa de entrada**,
+**Resolvidos** e **Ainda não chegaram**. **Atender chamado** abre o problema na tela de exercício de sempre: a submissão é a
+mesma dos problemas gerais, então rascunho, progresso, estatísticas, histórico e backup não mudam.
+
+O crachá mostra o cargo (Estagiário, Júnior com 300 XP, Pleno com 1.500, Sênior com 5.000) e o XP, calculado das submissões
+(`src/dados/carreira.ts`): o primeiro acerto de cada exercício de trilha vale 10 (+5 sem dica nem solução) e o de cada chamado
+vale 30 (+15 sem ajuda). Os chamados fáceis chegam desde o começo, os médios a partir de Júnior e os difíceis a partir de Pleno.
+
 ## Temas, sons, editor e busca
 
 O visual é o **Aero** (estilo Windows Vista/7), com **Aero Noite** e **Aero Básico** (sem transparência). Em
@@ -262,6 +273,27 @@ Um único arquivo `{ "exercicios": [ … ] }` com o mesmo formato acima, mais o 
 - entrada e saída simples, sem nada específico de uma linguagem (ex.: números com ponto decimal, sem `locale`).
 
 As URLs ficam `#/problemas/<id>`.
+
+### Chamados do Modo Carreira (`content/carreira/chamados.json`)
+
+`{ "chamados": [ … ] }`, um por problema geral. Cada chamado embrulha um problema que já existe num e-mail:
+
+```json
+{
+  "id": "letreiro-da-padaria",
+  "tipo": "problema",
+  "problema": "palindromo-frase",
+  "de": "Dona Lurdes",
+  "empresa": "Padaria Pão da Vó",
+  "assunto": "O letreiro da vitrine aceita frase de trás pra frente?",
+  "chegada": "2010-03-01T09:12",
+  "mensagem": ["Bom dia, moço do computador!", "", "…"]
+}
+```
+
+`tipo` hoje só aceita `"problema"` (a Fase 21 acrescenta os chamados de pentest). `chegada` é uma data de 2010; a mensagem é
+Markdown e não precisa repetir o enunciado (ele aparece ao atender). Pessoas e empresas são fictícias. O teste do schema e o
+validador conferem que cada `problema` existe e aparece em um chamado só.
 
 ### Exercícios Web (`correcao: "dom"`) e módulos prontos
 

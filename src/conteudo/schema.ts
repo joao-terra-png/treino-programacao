@@ -413,6 +413,36 @@ export const TrilhaSchema = z.strictObject({
 });
 export type TrilhaConteudo = z.infer<typeof TrilhaSchema>;
 
+/**
+ * Chamado do Modo Carreira (content/carreira/chamados.json): o e-mail de um cliente fictício que embrulha um
+ * exercício que já existe. Resolver o chamado é resolver o exercício (mesma submissão, mesmo progresso).
+ */
+export const ChamadoSchema = z.strictObject({
+  id: Slug,
+  /**
+   * O que o chamado pede. Hoje só "problema" (um problema geral). A Fase 21 acrescenta aqui o "pentest"
+   * (um desafio da trilha de Segurança) e o setor do chamado; o resto da carreira não precisa mudar.
+   */
+  tipo: z.literal('problema'),
+  /** Id do problema geral (content/problemas/problemas.json). */
+  problema: Slug,
+  /** Quem escreveu (pessoa fictícia). */
+  de: z.string().min(1),
+  /** Empresa fictícia do cliente. */
+  empresa: z.string().min(1),
+  assunto: z.string().min(1),
+  /** Data e hora do e-mail, no ano de 2010 do Modo Carreira ("2010-03-15T09:12"). */
+  chegada: z.string().regex(/^2010-\d{2}-\d{2}T\d{2}:\d{2}$/, 'use o formato "2010-03-15T09:12"'),
+  /** Corpo do e-mail em Markdown (o enunciado completo aparece ao atender). */
+  mensagem: Texto,
+});
+export type Chamado = z.infer<typeof ChamadoSchema>;
+
+export const ArquivoChamadosSchema = z.strictObject({
+  $schema: z.string().optional(),
+  chamados: z.array(ChamadoSchema).min(1),
+});
+
 /** "03-condicionais" -> "condicionais" (o id que aparece na URL). */
 export function idDoTopico(pasta: string): string {
   return pasta.replace(/^\d+-/, '');

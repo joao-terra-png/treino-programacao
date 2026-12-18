@@ -21,4 +21,11 @@ describe('caminhoDe', () => {
     const [id, titulo] = indice.problemas[0]!;
     expect(caminhoDe(`/problemas/${id}`)[1]?.rotulo).toBe(titulo);
   });
+  it('Modo Carreira: caixa de entrada, chamado e atendimento', () => {
+    expect(caminhoDe('/carreira/x/atender')).toEqual([
+      { rotulo: 'Modo Carreira', rota: '/carreira' },
+      { rotulo: 'Chamado', rota: '/carreira/x' },
+      { rotulo: 'Atendimento', rota: '/carreira/x/atender' },
+    ]);
+  });
 });
