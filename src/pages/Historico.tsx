@@ -22,7 +22,7 @@ export function Historico() {
       ) : (
         <>
           <p className="muted" style={{ marginTop: 0 }}>
-            {subs.length} {subs.length === 1 ? 'envio' : 'envios'}, do mais recente para o mais antigo ·{' '}
+            {subs.length} {subs.length === 1 ? 'envio' : 'envios'}, do mais recente para o mais antigo.{' '}
             <Link to={rotaDoExercicio(ultima)}>Abrir o exercício</Link>
           </p>
           <ol className="historico" reversed>
@@ -38,9 +38,9 @@ export function Historico() {
                     <span className="muted" style={{ fontSize: 14 }}>{dataHora(s.criadoEm)}</span>
                   </summary>
                   <p className="muted" style={{ fontSize: 13, margin: '8px 0' }}>
-                    Execução: {s.timeMs} ms · tempo no exercício: {duracao(s.tempoGastoMs)}
-                    {s.dicasVistas > 0 && ` · ${s.dicasVistas} ${s.dicasVistas === 1 ? 'dica vista' : 'dicas vistas'}`}
-                    {s.viuSolucao && ' · já tinha visto a solução'}
+                    Execução: {s.timeMs} ms, tempo no exercício: {duracao(s.tempoGastoMs)}
+                    {s.dicasVistas > 0 && `, ${s.dicasVistas} ${s.dicasVistas === 1 ? 'dica vista' : 'dicas vistas'}`}
+                    {s.viuSolucao && ', já tinha visto a solução'}
                   </p>
                   <CodigoEstatico codigo={s.codigo} linguagem={s.linguagem} />
                 </details>

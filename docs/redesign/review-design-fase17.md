@@ -51,8 +51,9 @@ exercício, estatísticas, robótica; celular (≈ 400 px) e 1440 px; Aero e Aer
 
 ## Sugestões para depois (não feitas)
 
-1. Trocar os `·` das linhas de detalhe (26 lugares, ex.: "Teste com os casos visíveis · 0 de 1 casos · 44 ms") por vírgulas ou por
-   duas linhas. Muda texto em muitas telas; vale como uma tarefa própria.
+1. ~~Trocar os `·` das linhas de detalhe (26 lugares, ex.: "Teste com os casos visíveis · 0 de 1 casos · 44 ms") por vírgulas ou por
+   duas linhas. Muda texto em muitas telas; vale como uma tarefa própria.~~ Feito depois da Fase 17: vírgulas, ponto e vírgula ou
+   parênteses; "trilha ▸ tópico" como no caminho. Os `·` de fórmulas (a·T(n/b), A·B) ficaram.
 2. Estatísticas no celular: 5 números em 2 colunas deixam o último sozinho; dá para o último ocupar a linha toda.
 3. Os 3 ícones novos (`circuitos.png`, `arduino.png`, `robotica.png`, prompts em `prompts-imagens.md`): hoje as três ferramentas usam
    o ícone da trilha Eletrônica na lateral.

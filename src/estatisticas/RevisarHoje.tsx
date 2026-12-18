@@ -17,7 +17,7 @@ export function RevisarHoje({ itens, agora, limite }: { itens: ItemRevisao[]; ag
             <Link to={rotaDoExercicio(i)}>{i.titulo}</Link>
             <span className="muted">
               {i.motivo === 'pendente'
-                ? `ainda não resolvido · tentou ${haQuanto(i.desde, agora)}`
+                ? `ainda não resolvido, tentou ${haQuanto(i.desde, agora)}`
                 : haQuanto(i.desde, agora) === 'hoje' ? 'hora de refazer' : `hora de refazer (venceu ${haQuanto(i.desde, agora)})`}
             </span>
           </li>
