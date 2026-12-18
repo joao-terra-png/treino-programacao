@@ -25,7 +25,7 @@ function Cenario({ ex }: { ex: Exercicio }) {
       const p = opcoesPipeline(o);
       return (
         <>
-          <p className="muted"><b>Pipeline:</b> forwarding {p.forwarding ? 'ligado' : 'desligado'} · desvios: {PREDICOES[p.predicao].toLowerCase()}.</p>
+          <p className="muted"><b>Pipeline:</b> forwarding {p.forwarding ? 'ligado' : 'desligado'}; desvios: {PREDICOES[p.predicao].toLowerCase()}.</p>
           <CodigoEstatico codigo={entrada} linguagem="riscv" />
         </>
       );

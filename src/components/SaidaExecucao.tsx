@@ -13,7 +13,7 @@ export function SaidaExecucao({ r }: { r: RunResult }) {
   return (
     <div style={{ marginTop: 8 }} aria-live="polite">
       <div style={{ fontSize: 13 }}>
-        <strong className={s.classe}>{s.texto}</strong> <span className="muted">· {r.timeMs} ms</span>
+        <strong className={s.classe}>{s.texto}</strong><span className="muted">, {r.timeMs} ms</span>
       </div>
       <pre className="saida" style={{ marginTop: 4 }}>
         {r.stdout}

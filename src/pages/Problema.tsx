@@ -28,7 +28,7 @@ export function Problema() {
       rotaDe: (e: Exercicio) => `/problemas/${e.id}`,
       anterior: problemas[indice - 1],
       proximo: problemas[indice + 1],
-      descricao: `Problemas gerais · ${TAGS[tag]}`,
+      descricao: `Problemas gerais ▸ ${TAGS[tag]}`,
       voltar: { rota: '/problemas', texto: 'Voltar aos problemas' },
     }} />
   );

@@ -67,7 +67,7 @@ export function Busca() {
             <li key={r.rota} id={`${id}-${i}`} role="option" aria-selected={i === ativo}
               onMouseDown={(e) => { e.preventDefault(); ir(r); }} onMouseEnter={() => setAtivo(i)}>
               <Sigla trilha={r.trilha} />
-              <span className="pesquisa-texto"><b>{r.titulo}</b><small>{ROTULO[r.tipo]} · {r.onde}</small></span>
+              <span className="pesquisa-texto"><b>{r.titulo}</b><small>{ROTULO[r.tipo]}, {r.onde}</small></span>
             </li>
           ))}
         </ul>

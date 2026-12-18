@@ -52,7 +52,7 @@ export function PlacaArduino({ componentes, estado, entradas, aoMudarEntrada, ao
     <div className="ard-placa">
       <figure className="ard-cartao ard-uno">
         <Wokwi tag="wokwi-arduino-uno" props={{ led13: !!estado.niveis[13] || (estado.pwm[13] ?? 0) > 0, ledPower: true, ledTX: false }} />
-        <figcaption>Arduino Uno <span className="muted">· {formatarTempo(estado.ms)}</span></figcaption>
+        <figcaption>Arduino Uno <span className="muted">({formatarTempo(estado.ms)})</span></figcaption>
       </figure>
       {componentes.map((c) => (
         <figure key={c.id} className="ard-cartao">

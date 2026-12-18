@@ -32,7 +32,7 @@ export interface ContextoExercicio {
   rotaDe: (e: Exercicio) => string;
   anterior?: Exercicio;
   proximo?: Exercicio;
-  /** Texto do "Continuar de onde parei" (ex.: "Python · Condicionais"). */
+  /** Texto do "Continuar de onde parei" (ex.: "Python ▸ Condicionais"). */
   descricao: string;
   /** Para onde ir depois de resolver o último exercício da lista. */
   voltar: { rota: string; texto: string };
@@ -233,7 +233,7 @@ export function TelaExercicio({ ex, contexto, lang: langInicial, rascunho }: Pro
               {ocupado === 'envio' ? 'Enviando…' : 'Enviar'}
             </button>
             <span className="muted so-desktop" style={{ fontSize: 13 }}>
-              <kbd>Ctrl</kbd>+<kbd>Enter</kbd> roda · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> envia
+              <kbd>Ctrl</kbd>+<kbd>Enter</kbd> roda, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> envia
             </span>
             <span className="espaco" />
             <button className="botao pequeno" onClick={restaurar}>Código inicial</button>

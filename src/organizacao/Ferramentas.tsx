@@ -185,7 +185,7 @@ export function DiagramaPipeline({ codigo, opcoesIniciais }: { codigo: string; o
               const quem = nesse.filter((x) => x.celula.estagio === e);
               const txt = quem.length ? quem.map((x) => `${x.linha.descartada ? '(descartada) ' : ''}${x.linha.texto}${x.celula.parado ? ' (parada)' : ''}`).join(', ') : 'bolha / vazio';
               return `${e} = ${txt}`;
-            }).join(' · ')}</>
+            }).join('; ')}</>
               : 'Clique num número de ciclo para ver o que cada estágio faz nele. Passe o mouse numa instrução com ⚠ para ver por que ela parou.'}
           </p>
           {r.adiantamentos.length > 0 && (
@@ -257,9 +257,9 @@ export function SimuladorCache({ codigo, enderecosIniciais = '0 4 16 64 0 E:20 1
           </select></label>
         )}
       </div>
-      <p className="muted pr-legenda">{nomeDoMapeamento(c)} · {linhas} blocos em {bits.conjuntos} {bits.conjuntos === 1 ? 'conjunto' : 'conjuntos'} ·
-        endereço = tag ({bits.tag} bits) | índice ({bits.indice}) | deslocamento ({bits.deslocamento}) ·
-        {c.escrita === 'write-back' ? ' write-back aloca o bloco na escrita' : ' write-through não aloca na escrita'}</p>
+      <p className="muted pr-legenda">{nomeDoMapeamento(c)}, {linhas} blocos em {bits.conjuntos} {bits.conjuntos === 1 ? 'conjunto' : 'conjuntos'}.
+        endereço = tag ({bits.tag} bits) | índice ({bits.indice}) | deslocamento ({bits.deslocamento}).
+        {c.escrita === 'write-back' ? ' Write-back aloca o bloco na escrita.' : ' Write-through não aloca na escrita.'}</p>
       {erroCfg && <p className="erro">{erroCfg}</p>}
       {fonte === 'enderecos' && (
         <label className="pr-enderecos">Endereços (E: = escrita):
