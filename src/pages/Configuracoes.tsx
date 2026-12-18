@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FONTES_CODIGO, FUNDOS, TEMAS, TEMAS_CODIGO, mudarConfig, useConfig } from '../config';
 import { SONS, tocar } from '../sons/sons';
 import { Icone } from '../moldura/visual';
@@ -122,6 +123,17 @@ export function Configuracoes() {
           </p>
         </div>
       </div>
+
+      <h2 className="titulo-secao"><Icone nome="conquista" tamanho={20} />Modo Carreira</h2>
+      <label className="linha">
+        <input type="checkbox" checked={c.carreira} onChange={(e) => mudarConfig({ carreira: e.target.checked })} />
+        Mostrar o Modo Carreira na lateral
+      </label>
+      <p className="muted sobre">
+        Os problemas gerais chegam como chamados de clientes de 2010 e o seu cargo, de estagiário a sênior, sai do XP dos exercícios
+        que você já resolveu. Resolver um chamado é resolver o problema: nada muda no modo de estudo.
+        {c.carreira && <> <Link to="/carreira">Abrir a caixa de entrada</Link>.</>}
+      </p>
 
       <h2 className="titulo-secao"><Icone nome="info" tamanho={20} />Sobre</h2>
       <p className="muted sobre">

@@ -36,7 +36,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAMINHO_PROBLEMAS, validarEstrutura } from '../src/conteudo/estrutura.ts';
+import { CAMINHO_CHAMADOS, CAMINHO_PROBLEMAS, validarEstrutura } from '../src/conteudo/estrutura.ts';
 import { corrigir, VEREDITO_TEXTO } from '../src/conteudo/correcao.ts';
 import { compararSaida } from '../src/conteudo/comparador.ts';
 import { preencherLacunas } from '../src/conteudo/teoria.ts';
@@ -764,7 +764,12 @@ const jsonProblemas = await lerSeExistir(path.join(raiz, CAMINHO_PROBLEMAS));
 if (jsonProblemas !== undefined) {
   try { problemasBrutos = JSON.parse(jsonProblemas); } catch (err) { erros.push(`${CAMINHO_PROBLEMAS}: JSON inválido (${err.message})`); }
 }
-const { trilhas, problemas, erros: errosEstrutura } = validarEstrutura(brutas, problemasBrutos);
+let chamadosBrutos;
+const jsonChamados = await lerSeExistir(path.join(raiz, CAMINHO_CHAMADOS));
+if (jsonChamados !== undefined) {
+  try { chamadosBrutos = JSON.parse(jsonChamados); } catch (err) { erros.push(`${CAMINHO_CHAMADOS}: JSON inválido (${err.message})`); }
+}
+const { trilhas, problemas, erros: errosEstrutura } = validarEstrutura(brutas, problemasBrutos, chamadosBrutos);
 erros.push(...errosEstrutura);
 
 const contagem = { topicos: 0, exercicios: 0, solucoes: 0, blocos: 0 };

@@ -1,0 +1,78 @@
+/* Hallmark · app screen · shape: app screen · genre: modern-minimal · theme: Aero do projeto (tokens.css) · v2.0.0 */
+/* critique: caixa de entrada de chamados no vidro do Aero; o crachá diz o cargo e o XP sem disputar com a fila. */
+/* Modo Carreira (#/carreira): crachá, pastas, lista de chamados e painel de leitura. Só tokens de tokens.css. */
+
+.carreira { display: grid; gap: 16px; }
+
+/* Crachá: cargo e XP numa faixa, sem cartão dentro de cartão. */
+.cracha { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 320px); gap: 8px 16px; align-items: start; padding-bottom: 12px; border-bottom: 1px solid var(--cor-borda); }
+.cracha-texto { min-width: 0; }
+.cracha-empresa { display: block; font-size: 13px; color: var(--cor-texto-2); }
+.cracha-cargo { margin: 0; font-size: 27px; font-weight: 400; color: var(--cor-titulo); overflow-wrap: break-word; }
+.cracha-xp { display: grid; gap: 4px; }
+.cracha-xp-linha { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cracha-como summary { font-size: 13px; color: var(--cor-primaria); cursor: pointer; }
+.cracha-como summary:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.cracha-como p { font-size: 13px; margin: 8px 0; }
+.cracha-como table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cracha-como td { padding: 2px 0; border-bottom: 1px solid var(--cor-borda); }
+.cracha-como td + td { text-align: right; padding-left: 12px; white-space: nowrap; }
+
+/* Correio: pastas em cima, lista e leitura lado a lado. */
+.correio {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr);
+  border: 1px solid var(--cor-borda); border-radius: var(--raio); overflow: hidden; background: var(--cor-superficie); min-height: 440px;
+}
+.pastas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: var(--cmd-fundo); border-bottom: 1px solid var(--cmd-borda); }
+.pastas a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; font-size: 14px; color: var(--cor-texto);
+  text-decoration: none; border: 1px solid transparent; border-radius: var(--raio-pequeno); transition: border-color 300ms, background-color 300ms;
+}
+.pastas a:hover { border-color: var(--quente-borda); background: var(--quente-fundo); transition-duration: 80ms; }
+.pastas a:active, a.chamado:active { background: var(--sel-fundo); }
+.pastas a[aria-current='page'] { border-color: var(--sel-borda); background: var(--sel-fundo); }
+.pastas a:focus-visible, .chamado:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; transition: none; }
+.contagem { font-size: 13px; color: var(--cor-texto-2); font-variant-numeric: tabular-nums; }
+
+.chamados { list-style: none; margin: 0; padding: 0; overflow-y: auto; border-right: 1px solid var(--cor-borda); }
+.chamado {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 8px 12px; color: var(--cor-texto); text-decoration: none;
+  border-bottom: 1px solid var(--cor-borda); border-left: 0; transition: background-color 300ms;
+}
+.chamado:hover { background: var(--quente-fundo); transition-duration: 80ms; }
+.chamado[aria-current='true'] { background: var(--sel-fundo); }
+.chamado-de { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chamado-data { font-size: 13px; color: var(--cor-texto-2); font-variant-numeric: tabular-nums; }
+.chamado-assunto { grid-column: 1; font-size: 14px; color: var(--cor-texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chamado.bloqueado { color: var(--cor-texto-2); }
+.chamado.bloqueado:hover { background: none; }
+.chamados .vazio { padding: 16px 12px; font-size: 14px; }
+.chamado.novo .chamado-de, .chamado.novo .chamado-assunto { font-weight: 600; color: var(--cor-texto); }
+.chamado-situacao { grid-column: 2; grid-row: 2; justify-self: end; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--cor-texto-2); }
+.chamado-situacao.novo { color: var(--cor-primaria); font-weight: 600; }
+.chamado-situacao.resolvido { color: var(--cor-sucesso); }
+
+.leitura { padding: 16px 20px 20px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.leitura-vazia { display: grid; place-items: center; text-align: center; font-size: 14px; }
+.leitura-voltar { display: none; font-size: 14px; }
+.leitura-assunto { margin: 0; font-size: 20px; font-weight: 400; color: var(--cor-titulo); overflow-wrap: break-word; }
+.leitura-cabecalho { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; margin: 0; font-size: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--cor-borda); }
+.leitura-cabecalho dt { color: var(--cor-texto-2); }
+.leitura-cabecalho dd { margin: 0; }
+.leitura-corpo { max-width: 62ch; }
+.leitura-corpo p { margin: 0 0 12px; }
+.leitura-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: auto; padding-top: 8px; }
+
+/* Celular: só a lista; o chamado abre na tela toda. */
+@media (max-width: 899px) {
+  .cracha { grid-template-columns: auto minmax(0, 1fr); }
+  .cracha-xp { grid-column: 1 / -1; }
+  .correio { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .chamados { border-right: 0; }
+  .correio:not(.lendo) .leitura { display: none; }
+  .correio.lendo .chamados, .correio.lendo .pastas, .carreira:has(.correio.lendo) .cracha { display: none; }
+  .leitura-voltar { display: inline-flex; align-items: center; min-height: 44px; }
+  .leitura { padding: 8px 16px 16px; }
+  .chamado { min-height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .pastas a, .chamado { transition: none; } }

@@ -13,6 +13,7 @@ const FIXAS: Record<string, string> = {
   circuitos: 'Simulador de circuitos',
   arduino: 'Arduino',
   robotica: 'Robótica',
+  carreira: 'Modo Carreira',
 };
 
 export function caminhoDe(pathname: string): Segmento[] {
@@ -29,6 +30,10 @@ export function caminhoDe(pathname: string): Segmento[] {
   }
   const primeiro = { rotulo: FIXAS[raiz] ?? raiz, rota: raiz === 'historico' ? '/estatisticas' : `/${raiz}` };
   if (!a) return [primeiro];
+  if (raiz === 'carreira') {
+    const seg = [primeiro, { rotulo: 'Chamado', rota: `/carreira/${a}` }];
+    return b ? [...seg, { rotulo: 'Atendimento', rota: pathname }] : seg;
+  }
   if (raiz === 'problemas') return [primeiro, { rotulo: indice.problemas.find(([id]) => id === a)?.[1] ?? a, rota: pathname }];
   return [primeiro, { rotulo: raiz === 'historico' ? 'Histórico' : 'Visualização', rota: pathname }];
 }

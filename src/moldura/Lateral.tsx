@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { indice } from '../conteudo/indice-conteudo';
 import { resolvidosNaTrilha, topicoCompleto } from './progresso';
+import { useConfig } from '../config';
 import { Icone, Sigla } from './visual';
 
 export const FERRAMENTAS = [
@@ -20,6 +21,7 @@ export const FERRAMENTAS = [
 /** Painel de navegação. Dentro de uma trilha mostra os tópicos e os exercícios do tópico aberto. */
 export function Lateral({ resolvidos }: { resolvidos: Set<string> | undefined }) {
   const { pathname } = useLocation();
+  const { carreira } = useConfig();
   const [, raiz, trilhaId, topicoId, exercicioId] = pathname.split('/');
   const trilha = raiz === 'trilha' && trilhaId ? indice.trilhas[trilhaId] : undefined;
   const feito = (id: string) => resolvidos?.has(id) ?? false;
@@ -32,6 +34,7 @@ export function Lateral({ resolvidos }: { resolvidos: Set<string> | undefined })
       <h2><Icone nome="dica" tamanho={16} />Atalhos</h2>
       <NavLink to="/" end className="no"><Icone nome="inicio" />Início</NavLink>
       <NavLink to="/estatisticas" className="no"><Icone nome="estatisticas" />Estatísticas</NavLink>
+      {carreira && <NavLink to="/carreira" className="no"><Icone nome="conquista" />Modo Carreira</NavLink>}
       {trilha && trilhaId ? (
         <>
           <h2><Sigla trilha={trilhaId} />

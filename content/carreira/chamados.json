@@ -1,0 +1,342 @@
+{
+  "chamados": [
+    {
+      "id": "letreiro-da-padaria",
+      "tipo": "problema",
+      "problema": "palindromo-frase",
+      "de": "Dona Lurdes",
+      "empresa": "Padaria Pão da Vó",
+      "assunto": "O letreiro da vitrine aceita frase de trás pra frente?",
+      "chegada": "2010-03-01T09:12",
+      "mensagem": [
+        "Bom dia, moço do computador!",
+        "",
+        "Meu neto instalou um letreiro de LED na vitrine da padaria e eu queria colocar só frases que se leem igual de trás",
+        "pra frente, tipo *Socorram-me, subi no ônibus em Marrocos*. Os clientes adoram.",
+        "",
+        "Dá para o programa dizer SIM ou NÃO antes de eu mandar a frase? Sem ligar para espaço e pontuação, por favor.",
+        "",
+        "Obrigada, Lurdes"
+      ]
+    },
+    {
+      "id": "recado-da-gincana",
+      "tipo": "problema",
+      "problema": "cifra-de-cesar",
+      "de": "Prof. Bento",
+      "empresa": "Escolinha Saber Mais",
+      "assunto": "Recado secreto para a gincana",
+      "chegada": "2010-03-04T08:25",
+      "mensagem": [
+        "Olá, pessoal do suporte.",
+        "",
+        "Na gincana de sexta as equipes vão receber as pistas embaralhadas com a cifra de César, cada uma com um",
+        "deslocamento diferente. Preciso de um programinha que cifre o texto e também decifre (com o deslocamento",
+        "negativo), sem estragar a pontuação nem as maiúsculas.",
+        "",
+        "As crianças já estão ansiosas!",
+        "",
+        "Bento"
+      ]
+    },
+    {
+      "id": "jogo-de-palavras",
+      "tipo": "problema",
+      "problema": "anagramas",
+      "de": "Marcela Duarte",
+      "empresa": "Revista Passatempo Já",
+      "assunto": "Conferir anagramas da edição de abril",
+      "chegada": "2010-03-08T14:40",
+      "mensagem": [
+        "Oi,",
+        "",
+        "A seção de anagramas da revista sai toda semana e os leitores mandam carta quando a gente erra",
+        "(\"alegria\" e \"regalia\" passou, mas teve um par com uma letra a mais que ninguém viu).",
+        "",
+        "Vocês fazem um conferidor? Recebe as duas palavras e responde se são anagramas.",
+        "",
+        "Abraço, Marcela"
+      ]
+    },
+    {
+      "id": "caixa-rapido",
+      "tipo": "problema",
+      "problema": "caixa-eletronico",
+      "de": "Seu Arlindo",
+      "empresa": "Caixa Rápido Arlindo",
+      "assunto": "Caixa eletrônico solta nota demais",
+      "chegada": "2010-03-11T17:40",
+      "mensagem": [
+        "Prezados,",
+        "",
+        "Comprei um caixa eletrônico usado para o mercadinho e ele entrega o saque com um monte de nota de 2.",
+        "O cofre esvazia rápido e o cliente reclama do bolo de dinheiro.",
+        "",
+        "Quero que ele use sempre o menor número de notas e moedas possível e mostre quantas de cada saíram.",
+        "",
+        "Atenciosamente, Arlindo"
+      ]
+    },
+    {
+      "id": "notas-da-turma",
+      "tipo": "problema",
+      "problema": "mediana",
+      "de": "Coordenação",
+      "empresa": "Cursinho Vestibular Certo",
+      "assunto": "Média engana, queremos a mediana",
+      "chegada": "2010-03-16T10:05",
+      "mensagem": [
+        "Boa tarde,",
+        "",
+        "No último simulado um aluno tirou zero porque faltou e a média da sala despencou. A diretora pediu",
+        "para divulgarmos a mediana das notas em vez da média.",
+        "",
+        "Mandamos a quantidade de alunos e as notas; o sistema devolve a mediana com uma casa decimal.",
+        "",
+        "Coordenação Pedagógica"
+      ]
+    },
+    {
+      "id": "arquivo-no-disquete",
+      "tipo": "problema",
+      "problema": "compressao-rle",
+      "de": "Tânia Moraes",
+      "empresa": "Gráfica Moraes",
+      "assunto": "Arquivo muito grande para o disquete",
+      "chegada": "2010-04-06T11:03",
+      "mensagem": [
+        "Olá,",
+        "",
+        "Ainda mando os arquivos das faixas para a máquina de recorte num disquete (sim, em 2010) e eles têm",
+        "muita letra repetida seguida. Ouvi falar de compressão por repetição: `aaab` vira `a3b`.",
+        "",
+        "Só não quero que o arquivo fique maior depois de \"comprimido\". Se não compensar, manda o original.",
+        "",
+        "Tânia"
+      ]
+    },
+    {
+      "id": "receitas-da-vovo",
+      "tipo": "problema",
+      "problema": "soma-de-fracoes",
+      "de": "Chef Rui Batista",
+      "empresa": "Bistrô Panela de Barro",
+      "assunto": "Somar as frações das receitas",
+      "chegada": "2010-04-20T15:30",
+      "mensagem": [
+        "Fala, pessoal!",
+        "",
+        "Estou juntando as receitas do bistrô num livro e cada uma usa 1/2 xícara disso, 3/4 daquilo, 2/3 de outra",
+        "coisa. Na hora de comprar o mantimento do mês eu preciso da soma de tudo, e na forma mais simples:",
+        "ninguém pede 6/8 de saco de farinha.",
+        "",
+        "Valeu! Rui"
+      ]
+    },
+    {
+      "id": "senhas-primas",
+      "tipo": "problema",
+      "problema": "primos-no-intervalo",
+      "de": "Eduardo Kanashiro",
+      "empresa": "Clube de Matemática Euclides",
+      "assunto": "Quantos primos cabem na faixa?",
+      "chegada": "2010-05-03T19:47",
+      "mensagem": [
+        "Boa noite,",
+        "",
+        "O clube faz uma brincadeira toda semana: alguém sorteia uma faixa de números e quem adivinhar quantos",
+        "primos tem ali ganha. O problema é conferir a resposta quando a faixa vai até um milhão: o programa",
+        "que fizemos no netbook do clube demora uma eternidade.",
+        "",
+        "Precisa ser rápido. Eduardo"
+      ]
+    },
+    {
+      "id": "etiquetas-hexadecimais",
+      "tipo": "problema",
+      "problema": "conversao-de-base",
+      "de": "Wesley Prado",
+      "empresa": "Eletrônica Prado Consertos",
+      "assunto": "Conversor de base para as etiquetas",
+      "chegada": "2010-05-18T09:58",
+      "mensagem": [
+        "E aí,",
+        "",
+        "Aqui na oficina cada técnico quer o número de série numa base diferente: um usa hexadecimal, outro",
+        "binário, o do rádio amador usa base 36. A calculadora do computador não ajuda com tudo isso.",
+        "",
+        "Preciso de um conversor: número em decimal e a base, e ele escreve o número na base pedida.",
+        "",
+        "Wesley"
+      ]
+    },
+    {
+      "id": "fila-do-bandejao",
+      "tipo": "problema",
+      "problema": "fila-do-ru",
+      "de": "Sônia Ferraz",
+      "empresa": "Restaurante Universitário do Campus Norte",
+      "assunto": "Controle da fila do bandejão",
+      "chegada": "2010-06-01T11:20",
+      "mensagem": [
+        "Prezados,",
+        "",
+        "Na hora do almoço a fila do restaurante dobra o prédio e tem gente que desiste no meio. Queremos testar",
+        "um controle simples antes de comprar a catraca: quem chega, quem é atendido, quem desiste e quem ficou",
+        "na fila quando fechamos.",
+        "",
+        "Sônia Ferraz, administração do RU"
+      ]
+    },
+    {
+      "id": "placar-da-corrida",
+      "tipo": "problema",
+      "problema": "ranking-maratona",
+      "de": "Paulo Trote",
+      "empresa": "Trote Eventos Esportivos",
+      "assunto": "Placar da maratona saiu fora de ordem",
+      "chegada": "2010-06-22T14:58",
+      "mensagem": [
+        "Olá,",
+        "",
+        "Organizamos a maratona de programação das faculdades da região e o placar que a planilha montou saiu",
+        "torto: empate virou posições diferentes e a posição seguinte não pulou.",
+        "",
+        "Precisamos do placar certinho, com os critérios de desempate, antes da premiação de sábado.",
+        "",
+        "Paulo"
+      ]
+    },
+    {
+      "id": "brinquedo-educativo",
+      "tipo": "problema",
+      "problema": "torre-de-hanoi",
+      "de": "Renata Lopes",
+      "empresa": "Brinquedos Cuca Fresca",
+      "assunto": "Manual da Torre de Hanói",
+      "chegada": "2010-07-13T16:10",
+      "mensagem": [
+        "Olá!",
+        "",
+        "Vamos lançar uma Torre de Hanói de madeira para o Dia das Crianças e o manual precisa trazer a solução",
+        "com o menor número de movimentos, para 3, 4 e até 10 discos.",
+        "",
+        "Escrever isso à mão não dá. O programa lista os movimentos e o total?",
+        "",
+        "Renata, Cuca Fresca"
+      ]
+    },
+    {
+      "id": "nomes-de-produto",
+      "tipo": "problema",
+      "problema": "permutacoes",
+      "de": "Fábio Neves",
+      "empresa": "Agência Ideia Fixa",
+      "assunto": "Todas as combinações de letras",
+      "chegada": "2010-08-02T10:35",
+      "mensagem": [
+        "Oi, gente,",
+        "",
+        "Um cliente quer registrar o nome do produto novo e pediu todas as combinações possíveis das letras",
+        "da marca, em ordem alfabética, para a gente ver quais ainda estão livres.",
+        "",
+        "São no máximo 6 letras, todas diferentes. Dá para gerar a lista?",
+        "",
+        "Fábio"
+      ]
+    },
+    {
+      "id": "mapa-do-arquipelago",
+      "tipo": "problema",
+      "problema": "ilhas",
+      "de": "Comandante Iara",
+      "empresa": "Passeios Náuticos Maré Alta",
+      "assunto": "Contar as ilhas no mapa da baía",
+      "chegada": "2010-08-24T07:50",
+      "mensagem": [
+        "Bom dia,",
+        "",
+        "Digitalizamos o mapa da baía numa grade de terra e água e queremos oferecer o passeio das ilhas.",
+        "Preciso saber quantas ilhas existem e o tamanho da maior para planejar a parada do almoço.",
+        "",
+        "Ilha encostada só pela diagonal conta separada, viu?",
+        "",
+        "Comandante Iara"
+      ]
+    },
+    {
+      "id": "degraus-da-academia",
+      "tipo": "problema",
+      "problema": "escada-quebrada",
+      "de": "Jorge Mattos",
+      "empresa": "Academia Sobe e Desce",
+      "assunto": "Desafio da escada com degraus interditados",
+      "chegada": "2010-09-06T18:15",
+      "mensagem": [
+        "Olá,",
+        "",
+        "Temos um desafio na escada da academia: subir pulando 1, 2 ou 3 degraus. Alguns degraus estão",
+        "interditados para reforma e não podem ser pisados.",
+        "",
+        "Os alunos apostam de quantas maneiras dá para chegar ao topo. Precisamos de um juiz confiável.",
+        "",
+        "Jorge"
+      ]
+    },
+    {
+      "id": "planeta-de-celulas",
+      "tipo": "problema",
+      "problema": "jogo-da-vida",
+      "de": "Dra. Helena Siqueira",
+      "empresa": "Museu de Ciências Interativo",
+      "assunto": "Simulação para a exposição de autômatos",
+      "chegada": "2010-09-28T13:22",
+      "mensagem": [
+        "Caros,",
+        "",
+        "A exposição de novembro terá um painel com o Jogo da Vida de Conway. Precisamos de um simulador que",
+        "mostre o tabuleiro depois de um certo número de gerações, para conferir os padrões impressos nas",
+        "placas da exposição.",
+        "",
+        "Atenção: todas as células mudam ao mesmo tempo. Nossa primeira versão errou justamente nisso.",
+        "",
+        "Helena Siqueira"
+      ]
+    },
+    {
+      "id": "saida-de-emergencia",
+      "tipo": "problema",
+      "problema": "labirinto",
+      "de": "Cláudio Reis",
+      "empresa": "Parque Aventura Labirintos",
+      "assunto": "Menor caminho até a saída",
+      "chegada": "2010-10-19T10:00",
+      "mensagem": [
+        "Bom dia,",
+        "",
+        "O parque tem um labirinto de cerca viva e a brigada de incêndio exige a distância mínima da entrada",
+        "até a saída, contada em passos na grade da planta. Em alguns desenhos novos talvez nem exista caminho.",
+        "",
+        "Preciso disso para o alvará. Cláudio"
+      ]
+    },
+    {
+      "id": "bagagem-da-excursao",
+      "tipo": "problema",
+      "problema": "mochila",
+      "de": "Lívia Ramos",
+      "empresa": "Turismo Mochilão",
+      "assunto": "O que levar na mochila da excursão",
+      "chegada": "2010-11-09T09:40",
+      "mensagem": [
+        "Oi, suporte,",
+        "",
+        "Nas trilhas da agência cada guia leva uma mochila com limite de peso e uma lista de itens, cada um com",
+        "o peso e o quanto ele é útil. Os guias escolhem pelo mais útil primeiro e às vezes sobra espaço mal",
+        "aproveitado.",
+        "",
+        "Queremos o maior valor possível sem passar do peso. Lívia"
+      ]
+    }
+  ]
+}

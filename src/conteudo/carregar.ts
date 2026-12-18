@@ -1,8 +1,8 @@
 // Carregamento do conteúdo no navegador. Cada arquivo de content/ vira um pedaço separado do
 // bundle (import.meta.glob preguiçoso): a página só baixa a trilha/tópico que abriu.
 import {
-  ArquivoExerciciosSchema, TrilhaSchema, formatarErroZod, idDoTopico,
-  type Exercicio, type TopicoInfo, type TrilhaConteudo,
+  ArquivoChamadosSchema, ArquivoExerciciosSchema, TrilhaSchema, formatarErroZod, idDoTopico,
+  type Chamado, type Exercicio, type TopicoInfo, type TrilhaConteudo,
 } from './schema';
 import { lerTeoria, type BlocoTeoria } from './teoria';
 import type { z } from 'zod';
@@ -92,5 +92,17 @@ export function carregarProblemas(): Promise<Exercicio[]> {
     const carregar = problemasJson[arquivo];
     if (!carregar) return [];
     return validar(ArquivoExerciciosSchema, await carregar(), arquivo.slice(1)).exercicios;
+  });
+}
+
+const chamadosJson = import.meta.glob<unknown>('/content/carreira/chamados.json', { import: 'default' });
+
+/** Chamados do Modo Carreira (content/carreira/chamados.json). */
+export function carregarChamados(): Promise<Chamado[]> {
+  return memo('chamados', async () => {
+    const arquivo = '/content/carreira/chamados.json';
+    const carregar = chamadosJson[arquivo];
+    if (!carregar) return [];
+    return validar(ArquivoChamadosSchema, await carregar(), arquivo.slice(1)).chamados;
   });
 }

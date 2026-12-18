@@ -21,6 +21,8 @@ export interface Config {
   editorQuebra: boolean;
   /** Botão de mudo do player das visualizações. */
   visMudo: boolean;
+  /** Modo Carreira (Fase 18): opcional; desligado, nada dele aparece na moldura. */
+  carreira: boolean;
 }
 
 export type TemaCodigo = 'aero' | 'one-dark' | 'github-claro';
@@ -61,7 +63,7 @@ export const FUNDOS: { id: string; nome: string }[] = [
 const PADRAO: Config = {
   tema: 'auto', fundo: 'padrao', sons: false, volume: 0.6,
   editorTema: 'aero', editorFonte: 'sistema', editorTamanho: 14, editorAlturaLinha: 1.55, editorTab: 4, editorQuebra: false,
-  visMudo: false,
+  visMudo: false, carreira: false,
 };
 
 function ler(): Config {

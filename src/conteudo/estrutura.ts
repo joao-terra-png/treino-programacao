@@ -1,8 +1,8 @@
 // Validação estrutural de todo o conteúdo (schema + regras entre arquivos), sem executar nada.
 // Usada pelo teste do schema (arquivos via import.meta.glob) e pelo validador do CI (via fs).
 import {
-  ArquivoExerciciosSchema, LINGUAGENS, TrilhaSchema, formatarErroZod, idDoTopico,
-  type Exercicio, type TopicoInfo, type TrilhaConteudo,
+  ArquivoChamadosSchema, ArquivoExerciciosSchema, LINGUAGENS, TrilhaSchema, formatarErroZod, idDoTopico,
+  type Chamado, type Exercicio, type TopicoInfo, type TrilhaConteudo,
 } from './schema.ts';
 import { lerTeoria, type BlocoTeoria } from './teoria.ts';
 
@@ -14,6 +14,8 @@ export const MIN_PROBLEMAS = 15;
 export const LINGUAGENS_PROBLEMAS = ['python', 'c', 'cpp', 'csharp'] as const satisfies readonly (typeof LINGUAGENS)[number][];
 /** Onde ficam os problemas gerais. */
 export const CAMINHO_PROBLEMAS = 'content/problemas/problemas.json';
+/** Onde ficam os chamados do Modo Carreira. */
+export const CAMINHO_CHAMADOS = 'content/carreira/chamados.json';
 
 /** Arquivos de uma trilha como lidos do disco (ainda sem validar). */
 export interface TrilhaBruta {
@@ -45,6 +47,8 @@ export interface EstruturaValidada {
   trilhas: TrilhaValidada[];
   /** Problemas gerais (vazio se o arquivo não foi passado ou é inválido). */
   problemas: Exercicio[];
+  /** Chamados do Modo Carreira (vazio se o arquivo não foi passado ou é inválido). */
+  chamados: Chamado[];
   erros: string[];
 }
 
@@ -52,7 +56,7 @@ export interface EstruturaValidada {
  * Valida as trilhas e, se passado, o arquivo dos problemas gerais (JSON já lido, ainda sem validar).
  * Os ids de exercício precisam ser únicos no site todo (são a chave do progresso).
  */
-export function validarEstrutura(brutas: TrilhaBruta[], problemasBrutos?: unknown): EstruturaValidada {
+export function validarEstrutura(brutas: TrilhaBruta[], problemasBrutos?: unknown, chamadosBrutos?: unknown): EstruturaValidada {
   const erros: string[] = [];
   const trilhas: TrilhaValidada[] = [];
   const idsExercicios = new Map<string, string>();
@@ -132,5 +136,23 @@ export function validarEstrutura(brutas: TrilhaBruta[], problemasBrutos?: unknow
       }
     }
   }
-  return { trilhas, problemas, erros };
+  let chamados: Chamado[] = [];
+  if (chamadosBrutos !== undefined) {
+    const r = ArquivoChamadosSchema.safeParse(chamadosBrutos);
+    if (!r.success) erros.push(`${CAMINHO_CHAMADOS}:\n${formatarErroZod(r.error)}`);
+    else {
+      chamados = r.data.chamados;
+      // Um chamado por problema: o chamado é o problema (mesmo progresso), dois seriam o mesmo serviço.
+      const ids = new Set<string>();
+      const usados = new Set<string>();
+      for (const c of chamados) {
+        if (ids.has(c.id)) erros.push(`${CAMINHO_CHAMADOS}: id "${c.id}" repetido`);
+        ids.add(c.id);
+        if (!problemas.some((p) => p.id === c.problema)) erros.push(`${CAMINHO_CHAMADOS}: "${c.id}" aponta para o problema "${c.problema}", que não existe`);
+        if (usados.has(c.problema)) erros.push(`${CAMINHO_CHAMADOS}: o problema "${c.problema}" está em mais de um chamado`);
+        usados.add(c.problema);
+      }
+    }
+  }
+  return { trilhas, problemas, chamados, erros };
 }

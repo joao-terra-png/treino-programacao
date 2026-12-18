@@ -4,7 +4,7 @@
 
 ## Fase atual
 
-**Fase 17 concluída** (PR aberto em 2026-12-12). **Próxima: Fase 18** (ver `docs/ESPECIFICACAO.md`).
+**Fase 18 concluída** (PR aberto em 2026-12-17). **Próxima: Fase 19** (ver `docs/ESPECIFICACAO.md`).
 
 **Ajuste depois da Fase 10:** o mapa de linhas da tela inicial foi redesenhado: cada trilha na sua fileira, ramos por
 baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletrônica (prévia em
@@ -25,7 +25,8 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
     assembly com o rvdis.
   - **Forense básica**: metadados e esteganografia simples.
   - **Modo CTF**: desafios com flags `LC{...}` nas categorias web, crypto, rev, pwn, forense e misc, e um placar local. No **Modo
-    Carreira** (Fase 18) vira chamados de "pentest autorizado" de clientes fictícios.
+    Carreira** (Fase 18) vira chamados de "pentest autorizado" de clientes fictícios (encaixe: `tipo: "pentest"` em
+    `content/carreira/chamados.json`, decisão 108).
   - **Referências externas** (só links, sem integração): TryHackMe (salas guiadas para iniciantes), Hack The Box (Academy e
     máquinas), CTFtime (calendário de CTFs e times), picoCTF, OverTheWire (Bandit, para Linux), PortSwigger Web Security Academy,
     OWASP Juice Shop e CryptoHack.
@@ -42,6 +43,20 @@ baldeações, nome no fim da linha; nada se sobrepõe, já contando AOC e Eletr�
   - **easter eggs**: página 404 "Esta estação não existe", respostas engraçadas na busca (ex.: `sudo`).
 
 ## Fases concluídas
+
+### Fase 18 — Modo Carreira 2010 (2026-12-17)
+
+- **Opcional**: Configurações → Modo Carreira (desligado por padrão) põe o atalho na lateral; desligado, nada muda na moldura nem no
+  estudo. Proposta visual aprovada antes (capturas em `docs/redesign/carreira-*.jpg`).
+- **`#/carreira`**: caixa de entrada dentro da janela Aero, com crachá (cargo, XP, barra até o próximo cargo e "De onde vem o XP"),
+  pastas (Caixa de entrada, Resolvidos, Ainda não chegaram), lista e painel de leitura; no celular, a lista e depois o chamado na
+  tela toda. **Atender chamado** abre `#/carreira/:chamado/atender`, a tela de exercício comum com o mesmo registro do problema.
+- **18 chamados** (`content/carreira/chamados.json`), um por problema geral, de clientes fictícios de 2010.
+- **XP e cargos** das submissões (`src/dados/carreira.ts`, testado): Estagiário, Júnior (300), Pleno (1.500), Sênior (5.000).
+- **Encaixe da Fase 21**: o campo `tipo` dos chamados (hoje só `"problema"`) recebe o `"pentest"`.
+- **Ficou de fora**: aviso de promoção (balão ou som) e e-mails de resposta do cliente depois de resolver; data "do jogo" que
+  avança com o aluno (as datas são fixas no arquivo).
+- **Decisões novas**: 105–108 no `CLAUDE.md`.
 
 ### Fase 17 — Robótica: simulador 2D, arenas, PID e lições (2026-12-12)
 

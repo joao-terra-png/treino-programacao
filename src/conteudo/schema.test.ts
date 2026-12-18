@@ -191,6 +191,20 @@ describe('problemas gerais', () => {
     expect(erros).toMatch(/"py-teste-01" repetido/);
   });
 
+  it('chamados do Modo Carreira: problema que não existe, problema repetido e data fora de 2010', () => {
+    const chamado = (id: string, problemaId: string, extra = {}) => ({
+      id, tipo: 'problema', problema: problemaId, de: 'Ana', empresa: 'Loja', assunto: 'Ajuda', chegada: '2010-03-15T09:12', mensagem: ['Oi'], ...extra,
+    });
+    const ok = validarEstrutura([], { exercicios: muitos(MIN_PROBLEMAS) }, { chamados: [chamado('c1', 'p-0')] });
+    expect(ok.erros).toEqual([]);
+    expect(ok.chamados[0]!.mensagem).toBe('Oi');
+    const erros = validarEstrutura([], { exercicios: muitos(MIN_PROBLEMAS) },
+      { chamados: [chamado('c1', 'p-0'), chamado('c2', 'p-0'), chamado('c3', 'nada')] }).erros.join('\n');
+    expect(erros).toMatch(/"p-0" está em mais de um chamado/);
+    expect(erros).toMatch(/"c3" aponta para o problema "nada"/);
+    expect(validarEstrutura([], undefined, { chamados: [chamado('c1', 'x', { chegada: '2026-01-01T10:00' })] }).erros.join()).toMatch(/2010-03-15T09:12/);
+  });
+
   it('rejeita tag desconhecida', () => {
     expect(ExercicioSchema.safeParse({ ...exercicio, tags: ['culinaria'] }).success).toBe(false);
   });
@@ -217,10 +231,13 @@ describe('conteúdo em content/', () => {
 
   const problemas = Object.values(import.meta.glob<unknown>('/content/problemas/problemas.json', { eager: true, import: 'default' }))[0];
 
-  it('tudo segue o schema e as regras entre arquivos (trilhas e problemas gerais)', () => {
-    const r = validarEstrutura(brutas, problemas);
+  const chamados = Object.values(import.meta.glob<unknown>('/content/carreira/chamados.json', { eager: true, import: 'default' }))[0];
+
+  it('tudo segue o schema e as regras entre arquivos (trilhas, problemas gerais e chamados)', () => {
+    const r = validarEstrutura(brutas, problemas, chamados);
     expect(r.erros).toEqual([]);
     expect(r.problemas.length).toBeGreaterThanOrEqual(MIN_PROBLEMAS);
+    expect(r.chamados.length).toBe(r.problemas.length);
   });
 });
 
